@@ -80,7 +80,7 @@ window.mount();`,
                 : a.path === '@/lib/auth-client'
                   ? `export const authClient={updateUser:async()=>({error:null})};`
                   : a.path === '@bitbaum/chatkit/react'
-                    ? `export {Markdown} from 'fixture-chatkit';export const useDictation=()=>({supported:true,status:'idle',start(){},stop(){}});`
+                    ? `export {DictationField,Markdown} from 'fixture-chatkit';export const useDictation=()=>({supported:true,status:'idle',start(){},stop(){}});`
                     : a.path.includes('PhotoSearch')
                       ? `export function PhotoSearch(){return null}`
                       : `export function ReplyComposer(){return null}`,

@@ -611,6 +611,7 @@ function ComposerEditor({
         </label>
         <DictationField
           id="write-title"
+          ariaLabel="Title"
           className={styles.title}
           multiline={false}
           value={title}
