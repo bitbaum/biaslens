@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — a microphone in the last plain fields
+
+- **Say it in more places.** The article title on `/write`, a notebook's one-line fields (tap to edit) and "What the illustration should show" on an investigation are chatkit's one-line `DictationField` (chatkit ^0.44): the same microphone, 16px text and Undo as every other field, and Enter saves the notebook field or draws the illustration. Names, links, DOIs and search boxes stay plain inputs.
+
 ## Unreleased — a signed-in writer's path
 
 From a signed-in dogfood at 1920px (12 Nov 2026, 10:30–10:37).

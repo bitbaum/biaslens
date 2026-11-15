@@ -54,13 +54,16 @@ function Editable({
         </div>
       );
     return (
-      <input
-        aria-label={label}
+      <DictationField
+        ariaLabel={label}
+        multiline={false}
         autoFocus
         value={value}
+        onValueChange={onChange}
         maxLength={400}
-        onChange={(event) => onChange(event.target.value)}
         onBlur={() => setEditing(false)}
+        onSubmit={() => setEditing(false)}
+        voice={{ transcribeUrl: '/api/transcribe', rememberKey: 'biaslens:dictation' }}
       />
     );
   }

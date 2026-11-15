@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { DictationField } from '@bitbaum/chatkit/react';
+
 import styles from './investigation.module.css';
 
 type Props = { id: string; revision: number; token: string | null; defaultSubject: string };
@@ -37,10 +39,16 @@ export function AiIllustration({ id, revision, token, defaultSubject }: Props) {
         every page.
       </p>
       <div className={styles.actions}>
-        <input
-          aria-label="What the illustration should show"
+        <DictationField
+          ariaLabel="What the illustration should show"
+          multiline={false}
           value={subject}
-          onChange={(e) => setSubject(e.target.value)}
+          onValueChange={setSubject}
+          maxLength={400}
+          onSubmit={() => {
+            if (!busy && subject.trim().length >= 4) void run();
+          }}
+          voice={{ transcribeUrl: '/api/transcribe', rememberKey: 'biaslens:dictation' }}
         />
         <button
           type="button"
