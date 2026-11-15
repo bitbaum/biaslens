@@ -11,7 +11,7 @@ import {
   type KeyboardEvent,
   type SetStateAction,
 } from 'react';
-import { Markdown } from '@bitbaum/chatkit/react';
+import { DictationField, Markdown } from '@bitbaum/chatkit/react';
 
 import { useWritingOperation } from '@/app/_components/writing/useWritingOperation';
 import { authClient } from '@/lib/auth-client';
@@ -609,15 +609,18 @@ function ComposerEditor({
         <label className={styles.label} htmlFor="write-title">
           Title
         </label>
-        <input
+        <DictationField
           id="write-title"
-          className={`${styles.title} bb-control`}
+          ariaLabel="Title"
+          className={styles.title}
+          multiline={false}
           value={title}
-          onChange={(event) => setTitle(event.target.value)}
+          onValueChange={setTitle}
           maxLength={WRITING_LIMITS.title}
           placeholder="Say it in one line"
-          autoComplete="off"
+          inputProps={{ autoComplete: 'off' }}
           disabled={!!busy}
+          voice={{ transcribeUrl: '/api/transcribe', rememberKey: 'biaslens:dictation' }}
         />
         <div className={styles.editorHead}>
           <div className={styles.tabs} role="tablist" aria-label="Write or preview">
