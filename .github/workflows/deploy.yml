@@ -1,12 +1,9 @@
 name: Deploy
 
 on:
-  workflow_dispatch: {}
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
+  push:
     branches: [main]
-
+  workflow_dispatch: {}
 # The shared deploy refuses a commit whose CI is red by reading this commit's
 # workflow runs. On a PRIVATE repo the org's default token cannot read Actions,
 # so the gate saw "API unreachable" and passed every deploy (2026-09-26).
@@ -20,17 +17,12 @@ concurrency:
 
 jobs:
   prepare:
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_branch == 'main' &&
-       github.event.workflow_run.event != 'pull_request')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.sha }}
       - name: Prepare existing Fleet services
         env:
           SSH_KEY: ${{ secrets.HETZNER_SSH_PRIVATE_KEY }}
@@ -84,6 +76,6 @@ jobs:
     uses: bitbaum/loki/.github/workflows/selfhost-deploy.yml@main
     with:
       app: biaslens
-      git-ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      git-ref: ${{ github.sha }}
     secrets:
       HETZNER_SSH_PRIVATE_KEY: ${{ secrets.HETZNER_SSH_PRIVATE_KEY }}
