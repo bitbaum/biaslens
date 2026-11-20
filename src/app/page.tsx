@@ -8,6 +8,8 @@ import {
   loadFeatured,
   recentChanges,
 } from '@/lib/investigations/featured';
+import { loadWire } from '@/lib/wire/load';
+import { trendingTopics } from '@/lib/writing/trending';
 
 import { SinceLastVisit } from './_components/SinceLastVisit';
 import { EvidenceVerifier } from './EvidenceVerifier';
@@ -17,6 +19,12 @@ import styles from './today.module.css';
 export const dynamic = 'force-dynamic';
 
 const TOOLS = [
+  {
+    href: '/write',
+    icon: '✎',
+    title: 'Write an article',
+    text: 'Your own piece: from scratch, about a headline, or in answer to another.',
+  },
   {
     href: '/analyze',
     icon: '⌕',
@@ -45,6 +53,7 @@ const TOOLS = [
 
 export default async function Today() {
   const featured = await loadFeatured();
+  const wire = await loadWire();
   const lead = featured[0]!;
   const inv = lead.investigation;
   const latest = inv.drafts?.at(-1);
@@ -65,6 +74,9 @@ export default async function Today() {
     month: 'long',
   }).format(new Date());
   const image = inv.images?.[0];
+  const topics = trendingTopics(wire.items, 5);
+  const writeAbout = (item: { link: string; title: string; source: string }) =>
+    `/write?about=${encodeURIComponent(item.link)}&title=${encodeURIComponent(item.title)}&source=${encodeURIComponent(item.source)}`;
 
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
@@ -75,12 +87,66 @@ export default async function Today() {
           section={{
             kind: 'hero',
             statement: 'Today on BiasLens',
-            lead: [
-              'Stories taken apart claim by claim, with the evidence from every side in view.',
-            ],
+            lead: ['The latest headlines first. Below them, stories taken apart claim by claim.'],
           }}
         />
       </header>
+
+      <section className={styles.wireSection} aria-labelledby="wire-heading">
+        <div className={styles.sectionHead}>
+          <h2 id="wire-heading">The latest</h2>
+          <p className={styles.meta}>
+            Headlines from public wires, newest first. Examine opens the article here; Write starts
+            your own piece about it. The original stays at the publisher.
+          </p>
+        </div>
+        {topics.length > 0 && (
+          <div className={styles.trending} role="group" aria-labelledby="trending-heading">
+            <span id="trending-heading" className={styles.kicker}>
+              In headlines from more than one source
+            </span>
+            <p className={`${styles.meta} ${styles.trendingNote}`}>
+              Words that two or more of the wires below put in a headline. Open one to see those
+              headlines together and write about them.
+            </p>
+            {topics.map((t) => (
+              <Link
+                key={t.label}
+                href={`/write?topic=${encodeURIComponent(t.label)}`}
+                title={`“${t.label}” is in headlines from ${t.sources} sources. See them and write about it.`}
+              >
+                {t.label}
+                <span className={styles.meta}> · {t.sources} sources</span>
+              </Link>
+            ))}
+          </div>
+        )}
+        {wire.items.length === 0 ? (
+          <p className={styles.meta}>
+            The wires could not be read just now. The investigations below are unchanged.
+          </p>
+        ) : (
+          <ol className={styles.wire}>
+            {wire.items.map((item) => (
+              <li key={item.link}>
+                <div>
+                  <a href={item.link} rel="noreferrer">
+                    {item.title}
+                  </a>
+                  <p className={styles.meta}>
+                    {item.source}
+                    {item.published ? ` · ${zurichTime(item.published)}` : ''}
+                    {' · '}
+                    <Link href={`/analyze?u=${encodeURIComponent(item.link)}`}>Examine</Link>
+                    {' · '}
+                    <Link href={writeAbout(item)}>Write about it</Link>
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
 
       <div className={styles.grid}>
         <article className={styles.lead}>
@@ -186,7 +252,8 @@ export default async function Today() {
         <div className={styles.sectionHead}>
           <h2 id="tools-heading">Start your own</h2>
           <p className={styles.meta}>
-            No account needed. AI interpretations are labelled and provisional.
+            Writing needs an account; examining does not. AI interpretations are labelled and
+            provisional.
           </p>
         </div>
         <div className={styles.tools}>

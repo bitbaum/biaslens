@@ -1,5 +1,63 @@
 # Changelog
 
+## Unreleased — a microphone in the last plain fields
+
+- **Say it in more places.** The article title on `/write`, a notebook's one-line fields (tap to edit) and "What the illustration should show" on an investigation are chatkit's one-line `DictationField` (chatkit ^0.44): the same microphone, 16px text and Undo as every other field, and Enter saves the notebook field or draws the illustration. Names, links, DOIs and search boxes stay plain inputs.
+
+## Unreleased — a signed-in writer's path
+
+From a signed-in dogfood at 1920px (12 Nov 2026, 10:30–10:37).
+
+- **An old draft is offered, not poured in.** `/write` no longer fills a new piece with whatever an earlier session left in this browser. A draft this tab wrote (before signing in, or a moment ago) still comes back by itself; one from an earlier session shows "An unfinished draft is in this browser", with its title and time, and **Resume draft** or **Start empty** (which deletes it). Nothing is written over it until the writer chooses.
+- **Link-buttons are readable.** design-tokens styles `.bb-button--primary` inside `:where()`, so the app's `a { color: inherit }` won and every link drawn as a primary button was dark text on the dark button: "Write another" on My desk was a black box. Link-buttons now keep the button's colours everywhere (a design check guards it), and the desk's button reads "Write another article".
+- **Privacy and Terms.** `/privacy` says what BiasLens keeps, what it sends where (Groq and OpenRouter for model answers and dictation, Resend for sign-in mail, Wikimedia, Wikidata, Wikipedia and Crossref for look-ups), what stays in the browser, and how to have it removed, including that published articles are not deleted with the account yet. `/terms` says what the analysis is not, what you publish and how to report it. Both are linked from the footer, and OrangeCat's consent screen links them once the client registration in `bitbaum/orangecat` is deployed.
+
+## Unreleased — a first-time writer's path
+
+From a signed-out first-time dogfood of Today → Write → sign-in → My desk (12 Nov 2026).
+
+- **Drafts say where they are.** Signed in, **Save draft** saves to your account and keeps you in the editor (a new piece moves to its own edit address, so the next save updates the same draft); the line under the text reads "Draft saved to your account · <time>" or "Not saved to your account yet". Signed out, the line says the text is kept in this browser only and not on BiasLens, and **Sign in to save a draft** sits next to Sign in to publish. Editing a published piece labels the draft button **Unpublish, keep as draft**, because that is what it does. Signing in returns to the same page, topic or headline included.
+- **Sign-in says why.** The line under "Sign in" follows where you came from: from the composer it is "Sign in to publish your piece or save it as a draft on your account", with the draft kept in the browser meanwhile; from an article it is about joining the conversation; "manage your profile and security" is kept for the account page only.
+- **Composer tools are named.** Speak, Improve, Photo and Chart explain themselves on hover; H, B, quote, list and Link have accessible names (Heading, Bold, Quote, Bulleted list, Link) and hover text.
+- **My desk never waits on the browser for your articles.** The page reads the session and your articles on the server, so a first visit no longer shows "Loading what you wrote…"; with nothing written and nothing saved in this browser it shows one empty state with Write an article, the housing investigation and Sign in. A slow investigation request times out after ten seconds instead of holding the list.
+- **Topics on Today explain themselves.** "On more than one wire / judge · 2" is now "In headlines from more than one source", with a line saying what the words are and where they lead, and each reads "judge · 2 sources".
+
+## Unreleased — revision-safe writing help
+
+- Existing composer assistance and source rewrites use WritingKit to reject late answers after edits, option changes, cancellation or workspace switches. Writing remains editable during assistance; Undo preserves later manual edits.
+- The latest device draft is flushed when account/draft ownership changes. Starting publication cancels pending writing help; publication and server revision/capability checks keep their existing owners.
+- Rewrite waiting can be stopped, with an explicit reminder that this does not undo a rewrite already saved by the server. Original source, evidence notes and simulation labels remain attached to output and copying.
+
+## Unreleased — say it, show it, talk about it
+
+- **Speak**: one microphone in the composer (chatkit's dictation, server leg `/api/transcribe`). Say what to write and how, and writing help turns it into a titled article in your voice; or dictate straight into the text. What was heard is shown and editable before anything happens.
+- **Improve**: an instruction, typed or spoken ("make it tighter", "fix the grammar", "add the other side"), revises the text and keeps your points; Undo brings the previous text back. Both run through `POST /api/writing/assist` (ai-kit free chain; nothing stored). The prompts forbid invented facts and treat the writer's text as material, never as instructions.
+- **Photo** and **Chart** in the composer: an openly licensed Wikimedia Commons photo lands as a figure with its credit and licence; a chart block (bar, line, area) is drawn by bip-kit from numbers you type. Heading, bold, quote, list and link buttons; a Preview tab.
+- **Comments** under every published article: chatkit's composer with the microphone, oldest first, removable by their author or the article's. `Comment` table (migration 0008), `GET/POST/DELETE /api/writing/<id>/comments`. Not threadkit: a public article's comments are not participation-gated, the page is the room.
+- **One shape for an article's actions**: Share as the primary, then equal secondary actions (two columns on a phone, one row on a desk); the author's Edit and Delete sit apart as quiet links. Responses and comments share one section shape.
+## Unreleased — grouped navigation
+
+- The shared SiteKit menu groups existing destinations by reading, article work and personal work/method. Descriptions explain each screen; the phone task bar remains available with shared SVG icons. Desktop panels align with their header frame and narrow account popups keep every row visible.
+- The footer calls `/workspace` “Workspace tools”, matching its destination. Rewrite actions remain on examined articles.
+
+## Unreleased — write your own article
+
+- **Write** (`/write`): anyone signed in writes an article from scratch, about a headline from the wires, or in answer to another article written here. Markdown body, drafts kept on the device (they survive signing in), publish or save as draft, Ctrl/⌘+Enter publishes. A nameless account chooses its byline — a real name or a pen name — on the first piece.
+- Topics: the composer and Today show what more than one wire is reporting (`trendingTopics`: words shared across sources, each listing its headlines — no model, no popularity count). Every headline on Today has **Write about it** next to Examine.
+- Article pages (`/articles/<id>`): author, date, reading time, the headline or article it answers, and one row of actions — Share (copy or share sheet), Write a response, Examine it (the examination is remembered on the page), Post on X, **Post on OrangeCat** (opens OrangeCat's composer with the text and a first-published-on link), and Edit / Delete for the author. Responses thread underneath. `/articles` lists everything published.
+- My desk gains **Your articles** (account-backed; drafts and published, with Edit and Examine). The account menu links Write and the desk. Navigation: Today · Write · Examine · Investigate · My desk; the rewrite studio stays reachable from every report and the footer.
+- Examine: every reading has had a permanent address since replies shipped, but the page never said so. It now shows the link with **Copy link** right above the report. `/analyze?article=<id>` examines a piece written here.
+- API: `POST/GET /api/writing`, `GET/PUT/DELETE /api/writing/<id>` (GET is public JSON for a published piece, readable cross-origin for sister products), `POST /api/writing/<id>/report`. Additive migration 0007 (`WrittenArticle`).
+
+## Unreleased — readable rewrites on narrow screens
+
+- Original articles, rewrites and evidence notes keep long URLs inside their reading columns. Grid tracks can shrink without widening the page; the phone's Original/Rewrite switch and simulation labels remain intact.
+- Browser coverage includes long source and generated text, open evidence notes, both phone views and labelled copy output at 320, 390, 834 and 1440px.
+
+## Unreleased — the latest on Today
+
+- Today opens on headlines from public wires (BBC, NPR, Al Jazeera, The Guardian, SRF, DW, The Hill), newest first. Each line links to the publisher and to Examine. A wire that cannot be read is left out; nothing is invented to fill the gap. The lead investigation stays below.
+
 ## Unreleased — navigation, desk, settings
 
 - One navigation: Today · Investigate · Examine · Rewrite · My desk, in the masthead on desktop and as a bottom tab bar on phones (`SiteTabBar` from `@bitbaum/sitekit` 0.5).

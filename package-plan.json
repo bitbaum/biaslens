@@ -5,7 +5,7 @@
       "bindings": [
         {
           "file": "src/app/_components/Chrome.tsx",
-          "symbols": ["SiteMasthead"]
+          "symbols": ["SiteMasthead", "SiteTabBar", "SiteIcon"]
         },
         {
           "file": "src/app/_components/Footer.tsx",
@@ -19,7 +19,8 @@
           "file": "src/app/workspace/page.tsx",
           "symbols": ["HeroSection"]
         }
-      ]
+      ],
+      "notes": "SiteKit owns the grouped menu markup, responsive layout and dismissal. Chrome supplies destinations and descriptions; the mobile tab bar retains frequent task shortcuts. The masthead tabBar shortcut is intentionally not enabled: the grouped menu carries destinations beyond the five phone shortcuts."
     },
     "identity": {
       "package": "@bitbaum/accountkit",
@@ -39,7 +40,7 @@
       ]
     },
     "publishing": {
-      "package": "bip-kit",
+      "package": "@bitbaum/bip-kit",
       "surfaces": [
         "src/app/roadmap/page.tsx",
         "src/app/changelog/page.tsx",
@@ -77,6 +78,30 @@
         {
           "file": "src/app/explore/NotebookAssistant.tsx",
           "symbols": ["Composer"]
+        },
+        {
+          "file": "src/app/articles/[id]/Comments.tsx",
+          "symbols": ["CommentThread"]
+        },
+        {
+          "file": "src/app/_components/replies/ReplyComposer.tsx",
+          "symbols": ["DictationField"]
+        },
+        {
+          "file": "src/app/analyze/AnalyzeWorkspace.tsx",
+          "symbols": ["DictationField"]
+        },
+        {
+          "file": "src/app/explore/NotebookFields.tsx",
+          "symbols": ["DictationField"]
+        },
+        {
+          "file": "src/app/explore/SourceAdder.tsx",
+          "symbols": ["DictationField"]
+        },
+        {
+          "file": "src/app/investigations/InvestigationEditor.tsx",
+          "symbols": ["DictationField"]
         }
       ]
     },
@@ -116,7 +141,7 @@
       ]
     },
     "limits": {
-      "package": "limitkit",
+      "package": "@bitbaum/limitkit",
       "bindings": [
         {
           "file": "src/app/api/analyze/route.ts",
@@ -129,7 +154,7 @@
       ]
     },
     "forms": {
-      "package": "ai-forms",
+      "package": "@bitbaum/ai-forms",
       "bindings": [
         {
           "file": "src/lib/config/ai-forms.ts",
@@ -153,11 +178,30 @@
           "symbols": ["BarChart", "LineChart", "ShareBars"]
         }
       ]
+    },
+    "writing": {
+      "package": "@bitbaum/writingkit",
+      "bindings": [
+        {
+          "file": "src/app/_components/writing/useWritingOperation.ts",
+          "symbols": ["WritingSession"]
+        }
+      ],
+      "notes": "WritingKit owns operation reservation, cancellation and identity/revision safety for the existing composer assistance and source rewrite workspace. BiasLens owns editor fields, safe Undo, device/account drafts, transport, publishing and evidence/simulation labels. Versioned investigation writes retain their server capability and optimistic revision checks."
     }
   },
   "productOwned": {
     "investigation": "Article reasoning, evidence/provenance contracts, research notebook and transcript metrics are BiasLens domain behavior; no fleet package implements these domain decisions.",
     "theme": "src/app/theme.css is the single product palette/type/spacing adapter, loaded after package defaults. Shared renderers retain ownership of chrome, controls, auth and publishing. docs/design-contract.md governs acceptance.",
     "entry": "The workspace tools and illustrative question examples configure BiasLens investigation journeys; sitekit continues to own shared chrome and hero rendering."
+  },
+  "experience": {
+    "ceiling": {
+      "bareTextareas": 0,
+      "localChrome": 0,
+      "localComposers": 0,
+      "localComments": 0,
+      "localArticleEditors": 0
+    }
   }
 }

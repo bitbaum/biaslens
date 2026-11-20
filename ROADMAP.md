@@ -6,6 +6,44 @@ reply worth reading. The build plan behind these items is
 `docs/plans/2026-10-report-v2.md`. It carries no delivery dates; a checked
 milestone means the capability is implemented and verified, not merely proposed.
 
+## Direction (Nov 2026): one loop
+
+See `docs/plans/2026-11-one-loop.md`. BiasLens becomes one simple loop: a feed from followed sources, one paste box, one article page with Read · Talk · Check · Rewrite, chosen lenses always labelled, and outlet track records under the Open Epistemic Method (no per-article bias score). Earlier items below are absorbed into this.
+
+- [x] Grouped descriptive navigation through SiteKit, with keyboard and four-width acceptance
+- [ ] Phase 1: one article page, global paste box, sitekit nav, retire duplicate doors
+- [ ] Phase 2: Talk (chatkit) with Explain / Dig deeper / What's missing chips
+- [ ] Phase 3: source registry, follow sources, Today feed, paywall headline mode
+  - [x] Today leads with headlines from a fixed set of public wires, each linked to Examine
+  - [ ] Followed sources replace that fixed set
+- [ ] Phase 4: chosen lens and tailored rewrites, always labelled
+- [ ] Phase 5: outlet track records and visible method changelog
+- [ ] Phase 6: profiles on Loki (fix stale "bias scores" text), OrangeCat and Solon
+
+## Writing (Nov 2026)
+
+- [x] WritingKit lifecycle adoption in the existing composer and source rewrite studio, with revision-safe responses and guarded Undo
+
+
+BiasLens is also where you write, not only where you check: the wires suggest what is happening, you say what you think, the evidence checks it, others answer.
+
+- [x] Write an article from scratch, about a headline, or in response to another; publish, share, edit, delete
+- [x] Topics across the wires on Today and in the composer; "Write about it" on every headline
+- [x] Article pages with responses threaded underneath; `/articles`; Your articles on the desk
+- [x] Examine your own article; the examination is remembered on its page
+- [x] Post on OrangeCat (its composer imports the piece with attribution)
+- [x] Comments under an article (chatkit composer with the microphone); author notification is next
+- [x] Speak to write: a spoken brief becomes a draft; dictate into the text; improve with an instruction, with Undo
+- [x] Photos (Commons, credited) and charts (bip-kit) from the composer; preview tab
+- [x] First-time writer path (dogfood 12 Nov 2026): Save draft to the account that stays in the editor and says when it saved; an honest browser-only line when signed out; sign-in says it is for publishing; named, hover-explained composer tools; a desk that loads on the server with a real empty state; topics on Today that explain themselves
+- [x] Signed-in writer path (dogfood 12 Nov 2026): earlier drafts offered with Resume or Start empty; readable link-buttons; /privacy and /terms
+- [ ] Delete a person's published articles and comments with their account
+- [ ] AI illustrations in the composer once the server sets IMAGE_GEN_API / IMAGE_GEN_MODEL
+- [ ] Notify the author of a comment or a response (mail-kit)
+- [ ] Several bylines under one account (Morulia "lives"), so a person can write under more than one name
+- [ ] Followed sources feeding the topic suggestions; a daily "write about this" prompt
+- [ ] Reactions and reader counts shown honestly (per link, never a popularity score)
+
 ## Now
 
 ### A report worth reading
@@ -13,6 +51,7 @@ milestone means the capability is implemented and verified, not merely proposed.
 Every finding points to a passage in the article, and every voice is named with
 who they are and whether they support the main claim.
 
+- [x] Long URLs stay within original/rewrite reading columns, with phone comparison and labelled-copy browser coverage
 - [x] An evaluation harness and rubric that score reports before and after every method change
 - [ ] A test set of about twelve real Swiss and English articles in it
 - [x] A published catalogue of writing techniques, each with what counts and what does not

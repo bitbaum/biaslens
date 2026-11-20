@@ -2,8 +2,155 @@
 
 Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 
+## New direction (read first)
+
+As of 2026-11-03 the product direction is `docs/plans/2026-11-one-loop.md`: collapse Examine/Investigate/Rewrite/notebook into one article page (Read · Talk · Check · Rewrite), add chat, a followed-sources feed and sitekit nav. Its last section is a ready-to-paste build brief for phase 1. The briefs further down are superseded where they conflict.
+
+## Signed-in writer path (12 Nov 2026)
+
+Drafts: `src/app/write/Composer.tsx` restores a local draft only when this tab
+wrote it (`sessionStorage` mark `biaslens:draft-tab:<key>`, set on every local
+save and on the unmount flush); otherwise it offers Resume / Start empty and
+pauses local saving until the choice. Link-buttons: `src/app/globals.css`
+(`a.bb-button--primary`) beats the link reset; `scripts/design-check.mjs`
+guards it. `/privacy` and `/terms` state only what the code does — change them
+with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
+and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
+in `bitbaum/orangecat`); both are separate pull requests in those repos.
+
+## First-time writer path (12 Nov 2026)
+
+A signed-out dogfood found: no Save draft on `/write`, sign-in copy about the
+profile, `/desk` stuck on "Loading what you wrote…", unlabeled composer tools
+and an unexplained "On more than one wire" row on Today. All five are fixed in
+one PR (see `CHANGELOG.md`, "a first-time writer's path"). Server drafts were
+already stored (`WrittenArticle.status = 'draft'`); the change is the path to
+them and the honest state line (`src/lib/writing/draft-state.ts`). The sign-in
+line is chosen from `next` in `src/app/account/purpose.ts`. The desk reads
+articles on the server (`src/app/desk/page.tsx`); `GET /api/writing` remains
+for other clients. Open: drafts still need a title and some text to save
+(validation unchanged), and a signed-in composer does not autosave to the
+account — it saves on Save draft.
+
+## WritingKit composer and source rewrite adoption
+
+Implementation branch: `feat/writingkit-biaslens`, starting from navigation release
+`91a3819f3dc7799136884ce0809c9c8cfd48a282`. Scope: adopt the verified WritingKit
+release in existing composer assistance and source RewriteStudio. Preserve the
+current editor/tools, original sources, simulation labels and copied output.
+Keep Undo and storage in the composer. Investigation revision writes are a
+separate adapter scope: retain their server capability/revision checks and
+history; stopping a browser request does not roll back a committed server write.
+
+Acceptance: synchronous overlap prevention, Strict Mode lifecycle, late answers
+after manual edit/revert, account/draft/report switches, cancellation followed
+by new work, safe Undo after editing and source rewrite option changes. Run the
+normal full verify/build/browser gates and existing server conflict/capability
+checks, then fleet sweep, deployed receipt and current-artifact journey.
+Host adapters are implemented using the verified Git artifact; its compiled
+entry matched the tagged source. Full verify passed (211 tests in 42 files plus nine design checks), the
+production build passed, and the controlled browser lifecycle suite passed at 320/390/834/1440px, including an abort-ignoring
+provider, Strict Mode, edit/revert, safe Undo, account/draft/report switches,
+latest anonymous-draft handoff and labelled source-copy preservation. Friendly
+network-error/retry and instruction-edit coverage also passed. The screenshot
+fixture exposed the existing client-input import of a server store; PUBLIC_ID
+now has one client-safe producer and the store preserves its public export.
+Full local browser smoke passed: 42 page captures, shared shell, existing
+investigation journeys and the four-width WritingKit suite. The fixture uses the
+complete product stylesheet stack with controlled auth/model/publishing boundaries.
+[PR #194](https://github.com/bitbaum/biaslens/pull/194) owns exact candidate CI,
+fleet-sweep merge, deployment and served-receipt/journey evidence; inspect it before
+resuming. Concurrent ChatKit 0.23.0 (#193) and generated fleet rules (#195)
+were reconciled into this candidate; retain both when refreshing it. Local
+checks alone do not establish those later stages. Next after this
+bounded adoption: the one-loop workspace and a versioned investigation adapter
+that reconciles server writes rather than pretending browser abort rolls them
+back. Wider one-loop consolidation, Heidi/Loki and physical keyboard/production
+publication acceptance remain open.
+
+## Grouped navigation canary
+
+Current candidate uses published SiteKit 0.7.0, tagged at
+`28012464359deaec61deee35b81ba6cabfcc0cfe`.
+[Release](https://github.com/bitbaum/sitekit/actions/runs/42132915819),
+[exact-commit CI](https://github.com/bitbaum/sitekit/actions/runs/42132997173)
+and [npm publication](https://github.com/bitbaum/sitekit/actions/runs/42132997593)
+passed. The exact-version npm metadata matched that commit and the locked
+integrity. Local online installation hit upstream proxy transport errors and
+offline installation failed for missing cached metadata. The candidate's normal
+online CI installation and full verification passed; its source tree matched the
+locally built and browser-tested implementation.
+
+BiasLens supplies descriptive groups; SiteKit owns the disclosure, layout,
+keyboard/focus behavior and dismissal. The phone shortcuts use SiteKit SVG
+icons. Keep the masthead `tabBar` shortcut off: hiding the grouped menu would
+remove destinations beyond the five shortcuts. The footer labels `/workspace`
+as “Workspace tools”, matching its destination.
+
+Screenshot review drove shared corrections in
+[SiteKit #47](https://github.com/bitbaum/sitekit/pull/47) and
+[#48](https://github.com/bitbaum/sitekit/pull/48): align desktop panels with the
+header frame, avoid clipping narrow account popups, and preserve nested host
+widget styling. Consumer checks measure actual AccountKit popup bounds and row
+anatomy in both account states at 320/390/834/1440px. The signed-in menu fixture
+is controlled; it is not a real production sign-in or physical-keyboard test.
+
+Browser screenshots use Playwright against the production build with the same
+page list, dimensions and PNG checks after the Chromium CLI capture timed out.
+The harness owns its Next process directly so cleanup stops the server.
+Generated browser evidence stays out of source formatting and Git.
+
+Source preserves the writing-tools/comments work from #189 and the published
+package floors from #190/#191. [PR #192](https://github.com/bitbaum/biaslens/pull/192)
+is the authority for current candidate, merge and deployment evidence.
+[Candidate CI](https://github.com/bitbaum/biaslens/actions/runs/42134378213)
+passed online frozen install, full verify (211 unit tests in 42 files plus nine
+design checks) and production build.
+[Browser CI](https://github.com/bitbaum/biaslens/actions/runs/42134378714)
+passed both screenshots/user flows and the database-backed account lifecycle.
+Corrected desktop, phone and 320px account-menu screenshots were inspected;
+local production-build browser checks also passed. Later documentation-only
+commits retain normal required checks. A source commit or PR merge alone does
+not establish deployment: check the PR's served receipt and current-artifact
+journey before treating the canary as deployed.
+The wider one-loop/WritingKit adoption remains open; follow
+[Fleet's content plan](https://github.com/bitbaum/fleet/blob/main/docs/content-workflow-plan-2026-11-05.md)
+for Heidi, Loki and cross-product ownership. Private drafts do not synchronize.
+
 ## Current state
 
+- Writing tools (`src/app/write/WritingTools.tsx`): Speak (chatkit `useDictation`, server leg
+  `/api/transcribe`) → `POST /api/writing/assist` (`src/lib/writing/assist.ts`, ai-kit free
+  chain) for draft/improve with Undo; Photo (Commons `PhotoSearch`, inserted as a bip-kit
+  figure); Chart (bip-kit `chart` fence); Preview (chatkit `Markdown`). Comments
+  (`src/lib/writing/comments.ts`, `Comment` table, migration 0008) under published articles,
+  posted through chatkit's `Composer`. Article actions are one shape (`article.module.css`
+  `.actionRow`). Browser-tested locally: toolbar, chart render, comments post/remove, phone.
+- Writing (`src/lib/writing/`, `src/app/write/`, `src/app/articles/`, `src/app/api/writing/`):
+  account-backed written articles (`WrittenArticle`, migration 0007) with drafts, responses
+  (`respondToId`), the headline a piece is about (`sourceUrl`/`sourceTitle`) and the author's
+  examination (`reportId`). `trendingTopics` (`src/lib/writing/trending.ts`) finds subjects
+  shared across wires for Today and the composer. A nameless account sets its byline in the
+  composer (`authClient.updateUser`). "Post on OrangeCat" opens
+  `orangecat.ch/articles/new?import=<this article's JSON url>`; OrangeCat's composer reads it
+  through its own server proxy. Tested end to end in a browser against a local Postgres
+  (sign-up → write → publish → share → respond → edit → draft → delete, phone and desktop).
+
+- Responsive rewrite repair: `rewrite.module.css` uses shrinkable grid tracks
+  and wraps imported/generated long text; `report.module.css` does the same for
+  the annotated source. `scripts/investigation-browser-check.mjs` includes
+  long URLs, both phone comparison views, open evidence notes and labelled copy
+  output. Run through `pnpm run browser:smoke` against a production build.
+  This repair does not complete the one-loop migration or navigation redesign.
+- Navigation: `Chrome.tsx` configures SiteKit's grouped masthead, tab bar and SVG
+  icons. The package owns markup and interaction; the canary checkpoint above
+  records verification and deployment state.
+- Shared authoring follow-up: follow Fleet's linked content plan and
+  [OrangeCat's writing checkpoint](https://github.com/bitbaum/orangecat/blob/main/docs/development/2026-11-05-writing-handoff.md).
+  BiasLens's WritingKit adoption and one-loop consolidation remain open. Keep
+  evidence policies, simulation labels, capability tokens and server revision
+  checks here. Heidi retains its variety-pack boundary and source provenance.
+  This navigation change adds no cross-product draft synchronization.
 - Live: https://biaslens.orangecat.ch — demo investigation at
   https://biaslens.orangecat.ch/investigations/demo; a saved test investigation
   with five model-written versions at
@@ -23,7 +170,7 @@ Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
   (Economist / FT / Reason voices among presets), fact diff, "what the original
   omitted", optional evidence from an investigation.
 
-- Home is "Today" (`src/app/page.tsx`, `src/lib/investigations/featured.ts`): featured ids only (`FEATURED_IDS`), never every saved link. Visit streak, follows and edit links live in `src/lib/client/local.ts` (device only).
+- Home is "Today" (`src/app/page.tsx`, `src/lib/investigations/featured.ts`): the page now opens on a public wire (`src/lib/wire/`), then the featured investigation. Featured ids only (`FEATURED_IDS`), never every saved link. Visit streak, follows and edit links live in `src/lib/client/local.ts` (device only).
 
 - Navigation: `src/app/_components/Chrome.tsx` (one list → sitekit `SiteMasthead` + `SiteTabBar`). Pages `/investigations`, `/desk` (`MyDesk`, device-local), `/settings` (`SettingsForm`, `PreferencesApplier` sets `data-text-size`/`data-motion` on `<html>`), `AccountTabs` across desk/settings/account.
 
@@ -50,6 +197,15 @@ Screenshots: a Playwright helper outside the repo; any headless Chromium at
 (`gh workflow run auto-merge.yml` if it stalls); deploy follows on main.
 
 ## Known issues
+
+- The sign-in page shows "Continue with OrangeCat" whenever `SIGNIN_*` is set, but Morulia
+  (`morulia.orangecat.ch/api/providers`) has no provider switched on yet, so the button dead-ends.
+  The fix belongs in `@bitbaum/accountkit` (hide the button when the issuer publishes no
+  providers) and in Morulia (paste one provider's keys).
+- Writing help answers 503 until the server has an ai-kit key (`GROQ_API_KEY` /
+  `OPENROUTER_API_KEY` via `/opt/fleet/env`); the composer says so in words.
+- Tab icons are still unicode glyphs; `@bitbaum/sitekit` 0.6 (PR #45) adds `SiteIcon` and the
+  masthead `tabBar` prop. Switch `Chrome.tsx` to them when the floor-raise lands.
 
 - The citation check is a model pass: it can miss or over-flag (it flags
   numbers cited to an indicator *definition* finding; the fix is to cite the

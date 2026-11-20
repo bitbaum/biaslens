@@ -17,8 +17,10 @@ export function SiteFooter() {
         {
           label: 'Tools',
           links: [
+            { href: ROUTES.write, label: 'Write an article' },
+            { href: ROUTES.articles, label: 'Articles' },
             { href: '/investigations', label: 'Investigations' },
-            { href: ROUTES.workspace, label: 'Rewrite studio' },
+            { href: ROUTES.workspace, label: 'Workspace tools' },
             { href: ROUTES.analyze, label: 'Examine text' },
             { href: ROUTES.explore, label: 'Research notebook' },
             { href: ROUTES.arena, label: 'Conversations' },
@@ -46,6 +48,8 @@ export function SiteFooter() {
         <>
           <span>Beta research software</span>
           <a href={PROJECT_LINKS.repository}>Source code</a>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
         </>
       }
     />

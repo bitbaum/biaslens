@@ -73,6 +73,9 @@
   flex-wrap: wrap;
   margin-block: 16px;
 }
+.actions > :first-child {
+  flex: 1 1 260px;
+}
 .form label {
   display: block;
   font-size: 13px;
