@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
+import { ShareBar } from '@/app/_components/share/ShareBar';
 import { profileCopy } from '@/lib/config/profile-copy';
 import { PROJECT_LINKS, ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
@@ -29,6 +30,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: `${profile.label}${profile.description ? ', ' + profile.description : ''}: public record, own work, and what BiasLens holds.`,
     // People are named here next to AI text in their voice; kept out of search until reviewed.
     robots: { index: false },
+    openGraph: { title: profile.label, type: 'profile' },
+    twitter: { card: 'summary_large_image' },
   };
 }
 
@@ -84,6 +87,13 @@ export default async function ProfilePage({ params }: Props) {
       </p>
       <h1>{profile.label}</h1>
       {profile.description && <p className={styles.dek}>{profile.description}</p>}
+      <ShareBar
+        path={`${ROUTES.who}/${profile.qid}`}
+        imagePath={`${ROUTES.who}/${profile.qid}/opengraph-image`}
+        title={profile.label}
+        text={`${profile.label} on BiasLens: public record, own work with sources, and AI text in ${person ? 'their' : 'its'} voice kept apart.`}
+        language="en"
+      />
 
       <section className={styles.section}>
         <h2>Public record</h2>

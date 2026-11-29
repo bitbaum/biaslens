@@ -42,6 +42,8 @@ export interface RewriteCopy {
     corrected: string;
     none: string;
   };
+  /** What goes with a shared simulation's link: it must carry the label by itself. */
+  shareText: (title: string, name: string, article: string) => string;
   /** Which model writes a simulated voice. */
   model: {
     free: string;
@@ -146,6 +148,8 @@ const en: RewriteCopy = {
     corrected: 'Written again after a reader changed an assumed position.',
     none: 'No position in this text could be traced. Read it as assumed throughout.',
   },
+  shareText: (title, name, article) =>
+    `“${title}”: how ${name} might answer “${article}”. An AI simulation, not written by ${name}.`,
   model: {
     free: 'Written by a free AI model. A stronger model sounds far more like the person.',
     own: (label) => `Written by your own model (${label}).`,
@@ -257,6 +261,8 @@ const de: RewriteCopy = {
     corrected: 'Neu geschrieben, nachdem jemand eine angenommene Position geändert hat.',
     none: 'Keine Position in diesem Text ließ sich zuordnen. Lies ihn durchgehend als angenommen.',
   },
+  shareText: (title, name, article) =>
+    `«${title}»: Wie ${name} auf «${article}» antworten könnte. Eine KI-Simulation, nicht von ${name} geschrieben.`,
   model: {
     free: 'Von einem kostenlosen KI-Modell geschrieben. Ein stärkeres Modell klingt deutlich mehr nach der Person.',
     own: (label) => `Von deinem eigenen Modell geschrieben (${label}).`,
@@ -363,6 +369,8 @@ const fr: RewriteCopy = {
     corrected: 'Réécrit après qu’un lecteur a modifié une position supposée.',
     none: 'Aucune position de ce texte n’a pu être rattachée. À lire comme supposé d’un bout à l’autre.',
   },
+  shareText: (title, name, article) =>
+    `« ${title} » : comment ${name} pourrait répondre à « ${article} ». Une simulation par IA, non écrite par ${name}.`,
   model: {
     free: 'Écrit par un modèle d’IA gratuit. Un modèle plus fort ressemble bien plus à la personne.',
     own: (label) => `Écrit par votre propre modèle (${label}).`,

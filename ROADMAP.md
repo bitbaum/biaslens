@@ -11,7 +11,10 @@ milestone means the capability is implemented and verified, not merely proposed.
 See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisation and an investor each need before BiasLens is ready for them, and the order of work.
 
 - [x] A front door: the home page says what it is and takes a link; `/about`; `robots.txt` and `sitemap.xml`; anonymous usage counts on `/numbers`
+- [x] Share a simulation or a profile in one tap, with a preview image that carries the label; a nine-entry menu regrouped around what a reader does
 - [ ] The voice eval, then the strong model switched on
+- [ ] A voice answers a voice: the argument as one page people send each other
+- [ ] Follow a person, an outlet or a topic; a feed of what they published and what was written here
 - [ ] Accounts that keep a reader's work across devices; account deletion; limits per account
 - [ ] A paid pass (paykit) and a stated price
 - [ ] The first slice for a paying organisation

@@ -15,15 +15,20 @@ export function SiteFooter() {
       Link={Link}
       groups={[
         {
-          label: 'Tools',
+          label: 'BiasLens',
           links: [
+            { href: ROUTES.analyze, label: 'Examine an article' },
+            { href: ROUTES.who, label: 'Who is speaking' },
             { href: ROUTES.write, label: 'Write an article' },
             { href: ROUTES.articles, label: 'Articles' },
-            { href: ROUTES.who, label: 'Who is speaking' },
+          ],
+        },
+        {
+          label: 'More tools',
+          links: [
             { href: '/investigations', label: 'Investigations' },
-            { href: ROUTES.workspace, label: 'Workspace tools' },
-            { href: ROUTES.analyze, label: 'Examine text' },
             { href: ROUTES.explore, label: 'Research notebook' },
+            { href: ROUTES.workspace, label: 'Workspace tools' },
             { href: ROUTES.arena, label: 'Conversations' },
           ],
         },
@@ -36,7 +41,7 @@ export function SiteFooter() {
           ],
         },
         {
-          label: 'Resources',
+          label: 'About',
           links: [
             { href: '/about', label: 'What BiasLens is' },
             { href: ROUTES.methodology, label: 'Our method' },

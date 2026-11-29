@@ -1,0 +1,58 @@
+import { publicOrigin } from '@/lib/config/origin';
+import { db } from '@/lib/db/client';
+import { getProfile, getSimulation, QID } from '@/lib/entities/store';
+import { CARD_FORMATS, renderCard } from '@/lib/replies/card';
+import { PUBLIC_ID } from '@/lib/reports/store';
+
+export const alt =
+  'A labelled AI simulation on BiasLens: how a named person might answer an article';
+export const size = CARD_FORMATS.og;
+export const contentType = 'image/png';
+
+/** The opening of the text, cut at the end of a sentence: enough to want the rest. */
+function opening(text: string): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  if (flat.length <= 230) return flat;
+  const cut = flat.slice(0, 230);
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+  return end > 80 ? cut.slice(0, end + 1) : cut;
+}
+
+export default async function Image({ params }: { params: Promise<{ qid: string; id: string }> }) {
+  const { qid, id } = await params;
+  const origin = await publicOrigin();
+  const ok = process.env.DATABASE_URL && QID.test(qid) && PUBLIC_ID.test(id);
+  const [profile, simulation] = ok
+    ? await Promise.all([getProfile(db, qid), getSimulation(db, qid, id)])
+    : [null, null];
+  if (!profile || !simulation) {
+    return renderCard(
+      {
+        kicker: '',
+        title: 'BiasLens',
+        source: null,
+        finding: 'See how an article argues, and how the people it names might answer.',
+        passage: null,
+        more: [],
+        note: '',
+        url: origin,
+      },
+      'og',
+    );
+  }
+  // The label leads: nobody should take the card for the person's own words.
+  return renderCard(
+    {
+      kicker: `AI simulation · not written by ${profile.label}`,
+      title: simulation.title || `How ${profile.label} might answer`,
+      source: `Answering: ${simulation.reportTitle}`,
+      finding: opening(simulation.text),
+      passage: null,
+      more: [],
+      note: simulation.label,
+      // The card names the site; the link itself travels with the share.
+      url: origin,
+    },
+    'og',
+  );
+}

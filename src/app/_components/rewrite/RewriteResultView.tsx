@@ -7,6 +7,7 @@ import type { Voice } from '@/lib/config/rewrite-modes';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import type { RewriteResult, SuggestedVoice, VoiceNote } from '@/lib/rewrite/run';
 
+import { ShareBar } from '../share/ShareBar';
 import { AnnotatedText } from './AnnotatedText';
 import notesStyles from './annotated.module.css';
 
@@ -31,6 +32,7 @@ export function RewriteResultView({
   original,
   language,
   onCorrect,
+  articleTitle,
   onAsk,
   busy = false,
 }: {
@@ -40,6 +42,7 @@ export function RewriteResultView({
     profileQid?: string | null;
     revisesId?: string | null;
     voiceNotes?: StudioRewrite['voiceNotes'];
+    voice?: StudioRewrite['voice'];
     tier?: StudioRewrite['tier'];
     modelId?: string | null;
   };
@@ -47,6 +50,8 @@ export function RewriteResultView({
   language: OutputLanguage;
   /** Change an assumed position and write the text again. */
   onCorrect?: (note: VoiceNote, instead: string) => void;
+  /** The examined article's title, for the share text. */
+  articleTitle?: string;
   /** Ask for another voice's answer. */
   onAsk?: (other: SuggestedVoice) => void;
   busy?: boolean;
@@ -124,6 +129,19 @@ export function RewriteResultView({
             ))}
           </ul>
         </section>
+      )}
+      {rewrite.profileQid && rewrite.id && rewrite.voice?.kind === 'person' && (
+        <ShareBar
+          path={`/who/${rewrite.profileQid}/as/${rewrite.id}`}
+          imagePath={`/who/${rewrite.profileQid}/as/${rewrite.id}/opengraph-image`}
+          title={rewrite.title || rewrite.voice.name}
+          text={copy.shareText(
+            rewrite.title || rewrite.voice.name,
+            rewrite.voice.name,
+            articleTitle ?? '',
+          )}
+          language={language}
+        />
       )}
       {rewrite.profileQid && rewrite.id && (
         <a className={styles.textButton} href={`/who/${rewrite.profileQid}`}>
