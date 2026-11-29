@@ -18,6 +18,17 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## Sharing and the menu (29 Nov 2026)
+
+`src/app/_components/share/ShareBar.tsx` is the one share control (system
+sheet with the card image where the device takes files, else copy link;
+networks behind a disclosure, list in `share/networks.ts`, also used by the
+reply `SharePanel`). Simulation and profile pages have `opengraph-image.tsx`
+built with `renderCard`; a simulation's card leads with "AI simulation · not
+written by …" and its share text comes from `rewriteCopy().shareText`. The
+menu and tab bar are configuration in `Chrome.tsx` (sitekit renders them);
+specialist tools are linked from the footer only.
+
 ## Ready for users (29 Nov 2026)
 
 Plan and definition of ready: `docs/plans/2026-11-ready-for-users.md`. Built so

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import { AnnotatedText } from '@/app/_components/rewrite/AnnotatedText';
+import { ShareBar } from '@/app/_components/share/ShareBar';
 import { isOutputLanguage, writingLanguage } from '@/lib/config/languages';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { ROUTES } from '@/lib/config/routes';
@@ -36,6 +37,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `AI simulation: ${found.simulation.title || found.profile.label}`,
     description: found.simulation.label,
     robots: { index: false },
+    openGraph: {
+      title: `AI simulation: ${found.simulation.title || found.profile.label}`,
+      description: found.simulation.label,
+      type: 'article',
+    },
+    twitter: { card: 'summary_large_image' },
   };
 }
 
@@ -62,6 +69,17 @@ export default async function SimulationPage({ params }: Props) {
         {simulation.form === 'response' ? 'A response to' : 'A retelling of'} «
         {simulation.reportTitle}» · {zurichTime(simulation.createdAt.toISOString())}
       </p>
+      <ShareBar
+        path={`${ROUTES.who}/${profile.qid}/as/${simulation.id}`}
+        imagePath={`${ROUTES.who}/${profile.qid}/as/${simulation.id}/opengraph-image`}
+        title={simulation.title || profile.label}
+        text={rewriteCopy(language).shareText(
+          simulation.title || profile.label,
+          profile.label,
+          simulation.reportTitle,
+        )}
+        language={language}
+      />
       <article className={styles.text} lang={simulation.language}>
         {notes ? (
           <AnnotatedText text={simulation.text} notes={notes.notes} language={language} />

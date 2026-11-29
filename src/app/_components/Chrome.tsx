@@ -14,16 +14,23 @@ const chrome = {
   footerNote:
     'Explore questions, inspect evidence and challenge explanations. An open, revisable method.',
 };
-/** Frequent task shortcuts for the phone tab bar and flat-menu fallback. */
+/**
+ * The five places a reader goes, in the phone tab bar and the flat fallback:
+ * read, examine, see who speaks, write, come back to their own work.
+ */
 const navigation = [
   { path: ROUTES.home.slice(1), label: 'Today', icon: <SiteIcon name="home" /> },
-  { path: ROUTES.write.slice(1), label: 'Write', icon: <SiteIcon name="write" /> },
   { path: ROUTES.analyze.slice(1), label: 'Examine', icon: <SiteIcon name="search" /> },
-  { path: ROUTES.investigations.slice(1), label: 'Investigate', icon: <SiteIcon name="compass" /> },
+  { path: ROUTES.who.slice(1), label: 'Voices', icon: <SiteIcon name="user" /> },
+  { path: ROUTES.write.slice(1), label: 'Write', icon: <SiteIcon name="write" /> },
   { path: ROUTES.desk.slice(1), label: 'My desk', icon: <SiteIcon name="star" /> },
 ] as const;
 
-/** Destination descriptions describe the screens that exist today. */
+/**
+ * The menu names what a reader does here, not every tool that exists. The
+ * specialist tools (investigations, the notebook, conversation analysis)
+ * stay one step away in the footer under "More tools".
+ */
 const navigationGroups: SiteNavGroup[] = [
   {
     label: 'Read',
@@ -31,57 +38,57 @@ const navigationGroups: SiteNavGroup[] = [
       {
         path: ROUTES.home.slice(1),
         label: 'Today',
-        description: 'Headlines from the public news wire.',
-      },
-      {
-        path: ROUTES.articles.slice(1),
-        label: 'Articles',
-        description: 'Read articles and responses published here.',
+        description: 'Examine any article, and today’s headlines.',
       },
       {
         path: ROUTES.who.slice(1),
         label: 'Who is speaking',
-        description: 'Profiles of authors, outlets and simulated voices, with their work.',
+        description: 'Authors, outlets and simulated voices, with their real work.',
+      },
+      {
+        path: ROUTES.articles.slice(1),
+        label: 'Articles',
+        description: 'What readers wrote here, and the answers.',
       },
     ],
   },
   {
-    label: 'Work with an article',
+    label: 'Do',
     items: [
+      {
+        path: ROUTES.analyze.slice(1),
+        label: 'Examine an article',
+        description: 'A link, pasted text or a PDF.',
+      },
       {
         path: ROUTES.write.slice(1),
         label: 'Write',
-        description: 'Draft an article or respond to a source.',
+        description: 'Your own piece, or an answer to one.',
       },
       {
-        path: ROUTES.analyze.slice(1),
-        label: 'Examine text',
-        description: 'Paste a link or text to inspect its reasoning.',
-      },
-      {
-        path: ROUTES.investigations.slice(1),
-        label: 'Investigations',
-        description: 'Compare claims with cited findings and versioned drafts.',
-      },
-      {
-        path: ROUTES.explore.slice(1),
-        label: 'Research notebook',
-        description: 'Keep a question and sources in this browser.',
+        path: ROUTES.desk.slice(1),
+        label: 'My desk',
+        description: 'Your articles and saved work.',
       },
     ],
   },
   {
-    label: 'Your work and the method',
+    label: 'About',
     items: [
       {
-        path: ROUTES.desk.slice(1),
-        label: 'My desk',
-        description: 'Return to your articles and this device’s investigation links.',
+        path: 'about',
+        label: 'What BiasLens is',
+        description: 'What it does, what it is not, what it costs.',
       },
       {
         path: ROUTES.methodology.slice(1),
         label: 'Our method',
-        description: 'Read how evidence and open challenges are handled.',
+        description: 'How a reading is made, and how to challenge it.',
+      },
+      {
+        path: 'numbers',
+        label: 'Numbers',
+        description: 'How much BiasLens is used, without tracking anyone.',
       },
     ],
   },

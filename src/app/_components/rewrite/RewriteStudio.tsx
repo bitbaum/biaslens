@@ -323,6 +323,7 @@ function RewriteWorkspace({ reportId, result }: Props) {
           <RewriteResultView
             rewrite={rewrite}
             original={result.sourceText}
+            articleTitle={result.report.title}
             language={writingLanguage(result.language, result.origin.url)}
             busy={busy}
             onCorrect={
