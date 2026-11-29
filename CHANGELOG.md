@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — a simulated person speaks for themselves
+
+From a reader's run on a Republik column about Palantir (29 Nov 2026): the "Peter Thiel" response called for an investigation of Palantir and warned of tech barons, so it read as a milder copy of the column, not as Thiel.
+
+- **Stance.** A simulated person now writes from their own position: where the article criticises them, their organisations or allies, they answer the way they publicly do, and never adopt the article's thesis against themselves or close on generic both-sides phrases. The prompt asks for their known ideas and habits by name, never as quotations.
+- **What the article says about them.** The article's sentences that name the person (full name or surname) are given to the model, which must answer each one; a fact the person would dispute is named as disputed with what would settle it, never replaced by a counter-fact the article does not contain.
+- **Would they sign it?** A second pass reviews the draft as an expert on the person's public positions and returns concrete faults (argues against themselves, a charge left unanswered, sounds like the article's author); one revision fixes them. Prompt version `rewrite@1.5`.
+- **Swiss sources get Swiss spelling.** A German reading of a `.ch` source is written in Swiss Standard German, and Swiss text uses «guillemets» as well as "ss".
+
 ## Unreleased — a microphone in the last plain fields
 
 - **Say it in more places.** The article title on `/write`, a notebook's one-line fields (tap to edit) and "What the illustration should show" on an investigation are chatkit's one-line `DictationField` (chatkit ^0.44): the same microphone, 16px text and Undo as every other field, and Enter saves the notebook field or draws the illustration. Names, links, DOIs and search boxes stay plain inputs.

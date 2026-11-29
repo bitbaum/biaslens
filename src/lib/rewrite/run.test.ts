@@ -4,7 +4,9 @@ import { analyzeArticle, type ReportResult } from '@/lib/analysis/run';
 import { FIXTURE_ARTICLE, FIXTURE_ASSESSMENT, FIXTURE_READING } from '@/lib/analysis/test-fixture';
 import { parseRewriteRequest } from '@/lib/config/rewrite-modes';
 
-import { originalFacts, rewriteLabel, writeRewrite } from './run';
+import { writingLanguage, localizeSpelling } from '@/lib/config/languages';
+
+import { originalFacts, passagesAbout, rewriteLabel, writeRewrite } from './run';
 
 async function fixture(): Promise<ReportResult> {
   return analyzeArticle(
@@ -240,5 +242,82 @@ describe('writeRewrite with investigation evidence', () => {
       investigationId: 'abcdEFGH24',
     });
     expect(parsed.ok && parsed.data.investigationId).toBe('abcdEFGH24');
+  });
+
+  it('gives a simulated person what the article says about them', () => {
+    const text =
+      'Der Text beginnt. Einer der radikalsten Exponenten ist Peter Thiel, der sich auf Carl Schmitt beruft. Danach geht es um ICE. Die Theorien Thiels nehmen sich wie Delirien aus. Ein Satz über Karp.';
+    expect(passagesAbout(text, 'Peter Thiel')).toEqual([
+      'Einer der radikalsten Exponenten ist Peter Thiel, der sich auf Carl Schmitt beruft.',
+      'Die Theorien Thiels nehmen sich wie Delirien aus.',
+    ]);
+    expect(passagesAbout(text, 'Al')).toEqual([]);
+    expect(
+      passagesAbout(
+        'Peter Thiel beruft sich auf Spengler. Allen Ernstes behauptet er, Greta Thunberg sei der Antichrist. Das Wetter ist schön.',
+        'Peter Thiel',
+      ),
+    ).toEqual([
+      'Peter Thiel beruft sich auf Spengler.',
+      'Allen Ernstes behauptet er, Greta Thunberg sei der Antichrist.',
+    ]);
+    expect(passagesAbout(null, 'Peter Thiel')).toEqual([]);
+  });
+
+  it('sends a person who argues against themselves back once, with the reviewer’s reasons', async () => {
+    const result = await fixture();
+    const against =
+      'Ich fordere eine Untersuchung meiner eigenen Firma. Die Macht der Tech-Barone untergräbt den Rechtsstaat, und wir brauchen eine Balance zwischen Sicherheit und Freiheit.';
+    const own =
+      'Das Wort Faschismus ist hier kein Begriff, sondern ein Ritual. Wer zeigt, wem die Zahlen nützen, beendet keine Debatte, sondern beginnt sie. Die Fakten des Textes reichen dafür.';
+    const calls: string[] = [];
+    const complete = vi.fn(
+      async (messages: { role: string; content: string }[], pass: 'write' | 'facts' | 'stance') => {
+        calls.push(pass);
+        if (pass === 'stance') {
+          expect(messages[0]!.content).toContain('Erika Beispiel');
+          return {
+            text: JSON.stringify({
+              signs: false,
+              problems: ['It adopts the article’s thesis against her own party.'],
+            }),
+            modelId: 'm',
+          };
+        }
+        const system = messages[0]!.content;
+        expect(system).toContain('STANCE:');
+        expect(messages[1]!.content).toContain('What the article says about Erika Beispiel');
+        const revising = messages[1]!.content.includes('does not read as that voice');
+        if (revising) expect(messages[1]!.content).toContain('adopts the article’s thesis');
+        return {
+          text: JSON.stringify({ title: 'Titel', text: revising ? own : against }),
+          modelId: 'm',
+        };
+      },
+    );
+    const output = await writeRewrite(
+      {
+        result,
+        text: null,
+        form: 'response',
+        voice: { kind: 'person', name: 'Erika Beispiel', qid: 'Q100' },
+        length: 'short',
+      },
+      { complete },
+    );
+    expect(calls).toEqual(['write', 'stance', 'write']);
+    expect(output.text).toBe(own);
+    expect(output.simulated).toBe(true);
+  });
+
+  it('writes for Swiss readers when a German reading comes from a Swiss source', () => {
+    expect(writingLanguage('de', 'https://www.republik.ch/2025/12/06/x')).toBe('de-CH');
+    expect(writingLanguage('de', 'https://www.zeit.de/x')).toBe('de');
+    expect(writingLanguage('en', 'https://www.republik.ch/x')).toBe('en');
+    expect(writingLanguage('de', null)).toBe('de');
+    expect(localizeSpelling('Äußerungen, „Westen“ und „Immigration OS”', 'de-CH')).toBe(
+      'Äusserungen, «Westen» und «Immigration OS»',
+    );
+    expect(localizeSpelling('„Westen“', 'de')).toBe('„Westen“');
   });
 });
