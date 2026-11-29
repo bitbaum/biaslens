@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — a simulation says who made it
+
+- **Who made it.** A simulation is written in someone's voice by somebody. A signed-in reader's name is now stored with what they ask for or bring, and shown on the simulation ("Asked for by …. Written by AI in the voice of …" or "Brought by …: written outside BiasLens …"), in the profile's list, and in the studio ("Published with your name on it"). Not signed in: it says so, with a link to sign in. Migration `0012` (`Rewrite.authorId`).
+- **"AI Peter Thiel".** A simulated voice is named that way on its page and on the profile, so nobody takes it for the person.
+- **The next voice is one tap away.** On a simulation's page, each suggested voice has "Write AI …'s answer"; it is made from the same reading and opened. Suggestions are limited to living people and existing organisations.
+- `docs/architecture/voices-system.md`: the target data model (accounts, profiles, claims, positions, pieces, jobs), the rules it enforces, how it scales, which fleet packages carry what, and the missing languages package. `docs/plans/2026-11-29-asked.md`: everything asked that day and its state.
+
 ## Unreleased — a check that says what is wrong
 
 From the first pasted text on the live site (29 Nov 2026): the check refused "Curtis Yarvin: Ja, wir sind befreundet." as an invented event, although the article itself reports the friendship, and gave only the passage, no reason.

@@ -316,12 +316,19 @@ export const rewrites = pgTable(
     voiceNotes: jsonb('voiceNotes'),
     /** The rewrite this one corrects (a reader said a passage was not the person's view), or null. */
     revisesId: text('revisesId'),
+    /**
+     * The signed-in reader who asked for this text or brought it (accountkit
+     * user id; no FK, the account tables are the package's). Null: not signed in.
+     * A simulation is written in someone's voice by somebody: this is who.
+     */
+    authorId: text('authorId'),
     modelId: text('modelId'),
     promptVersion: text('promptVersion').notNull(),
     createdAt: createdAt(),
   },
   (table) => [
     index('Rewrite_reportId_idx').on(table.reportId),
+    index('Rewrite_authorId_idx').on(table.authorId),
     foreignKey({
       columns: [table.reportId],
       foreignColumns: [savedReports.id],

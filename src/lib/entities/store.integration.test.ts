@@ -196,6 +196,37 @@ describe('profiles', () => {
     expect(list.find((item) => item.qid === 'Q100')).toMatchObject({ simulations: 1 });
   });
 
+  it('says who asked for a simulation or brought it, and when nobody signed in', async () => {
+    const { id: reportId } = await report();
+    await pg.exec(
+      `insert into "users" (id, name, email) values ('user_g', 'G. Leser', 'g@example.org')`,
+    );
+    const asked = await saveRewrite(
+      db,
+      { reportId, form: 'response', voice, length: 'full', authorId: 'user_g' },
+      written,
+    );
+    const brought = await saveRewrite(
+      db,
+      { reportId, form: 'response', voice, length: 'full', authorId: 'user_g' },
+      { ...written, promptVersion: 'supplied@2' },
+    );
+    const nobody = await saveRewrite(
+      db,
+      { reportId, form: 'response', voice, length: 'full' },
+      written,
+    );
+    for (const rewriteId of [asked, brought, nobody])
+      await attachSimulation(db, { voice, personDescription: null, reportId, rewriteId });
+    const by = new Map(
+      (await profileMaterial(db, 'Q100')).simulations.map((item) => [item.rewriteId, item]),
+    );
+    expect(by.get(asked)).toMatchObject({ authorName: 'G. Leser', supplied: false });
+    expect(by.get(brought)).toMatchObject({ authorName: 'G. Leser', supplied: true });
+    expect(by.get(nobody)).toMatchObject({ authorName: null, supplied: false });
+    expect(await getSimulation(db, 'Q100', asked)).toMatchObject({ authorName: 'G. Leser' });
+  });
+
   it('ties simulations written before profiles existed, once', async () => {
     const { id: reportId } = await report();
     const old = { kind: 'person' as const, name: 'Dana Muster', qid: 'Q200' };

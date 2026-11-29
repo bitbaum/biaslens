@@ -20,6 +20,8 @@ export type StudioRewrite = RewriteResult & {
   voice?: Voice;
   /** Which kind of model wrote it: the reader's own, a paid one the server chose, or a free one. */
   tier?: 'own' | 'strong' | 'free' | 'supplied';
+  /** The signed-in reader it is published under; null when they were not signed in. */
+  authorName?: string | null;
 };
 
 /**
@@ -44,6 +46,7 @@ export function RewriteResultView({
     voiceNotes?: StudioRewrite['voiceNotes'];
     voice?: StudioRewrite['voice'];
     tier?: StudioRewrite['tier'];
+    authorName?: StudioRewrite['authorName'];
     modelId?: string | null;
   };
   original: string | null;
@@ -67,6 +70,17 @@ export function RewriteResultView({
       <p className={rewrite.simulated ? styles.simulationLabel : styles.label}>{rewrite.label}</p>
       {rewrite.title && <h4>{rewrite.title}</h4>}
       {rewrite.revisesId && <p className={styles.label}>{copy.notes.corrected}</p>}
+      {rewrite.simulated && rewrite.authorName !== undefined && (
+        <p className={styles.label}>
+          {rewrite.authorName ? (
+            copy.by.yours(rewrite.authorName)
+          ) : (
+            <>
+              {copy.by.signIn} <a href="/sign-in">{copy.by.signInLink}</a>
+            </>
+          )}
+        </p>
+      )}
       {rewrite.tier === 'supplied' && <p className={styles.label}>{copy.ownApp.supplied}</p>}
       {rewrite.simulated && rewrite.modelId && (
         <p className={styles.label}>

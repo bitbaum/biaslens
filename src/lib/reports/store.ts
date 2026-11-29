@@ -169,6 +169,7 @@ export async function saveRewrite(
     voice: Voice;
     length: RewriteLength;
     revisesId?: string | null;
+    authorId?: string | null;
   },
   result: RewriteResult,
 ): Promise<string> {
@@ -187,6 +188,7 @@ export async function saveRewrite(
     evidence: result.evidence,
     voiceNotes: result.voiceNotes,
     revisesId: input.revisesId ?? null,
+    authorId: input.authorId ?? null,
     modelId: result.modelId,
     promptVersion: result.promptVersion,
   });

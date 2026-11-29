@@ -5,6 +5,7 @@ import { cache } from 'react';
 
 import { AnnotatedText } from '@/app/_components/rewrite/AnnotatedText';
 import { ShareBar } from '@/app/_components/share/ShareBar';
+import { AskVoice } from '@/app/_components/voices/AskVoice';
 import { isOutputLanguage, writingLanguage } from '@/lib/config/languages';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { ROUTES } from '@/lib/config/routes';
@@ -58,16 +59,25 @@ export default async function SimulationPage({ params }: Props) {
     isOutputLanguage(simulation.language) ? simulation.language : 'en',
     simulation.reportUrl,
   );
+  const copy = rewriteCopy(language);
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
       <p className={styles.kicker}>
-        <Link href={`${ROUTES.who}/${profile.qid}`}>{profile.label}</Link> · AI simulation
+        <Link href={`${ROUTES.who}/${profile.qid}`}>{copy.by.aiName(profile.label)}</Link> · AI
+        simulation
       </p>
       <p className={styles.simulation}>{simulation.label}</p>
       <h1>{simulation.title}</h1>
       <p className={styles.meta}>
         {simulation.form === 'response' ? 'A response to' : 'A retelling of'} «
         {simulation.reportTitle}» · {zurichTime(simulation.createdAt.toISOString())}
+      </p>
+      <p className={styles.meta}>
+        {simulation.authorName?.trim()
+          ? simulation.promptVersion.startsWith('supplied')
+            ? copy.by.brought(simulation.authorName.trim(), profile.label)
+            : copy.by.wrote(simulation.authorName.trim(), profile.label)
+          : copy.by.anonymous}
       </p>
       <ShareBar
         path={`${ROUTES.who}/${profile.qid}/as/${simulation.id}`}
@@ -101,6 +111,7 @@ export default async function SimulationPage({ params }: Props) {
                     : rewriteCopy(language).others.outside}
                 </strong>
                 <p className={styles.meta}>{other.why}</p>
+                <AskVoice reportId={simulation.reportId} name={other.name} language={language} />
               </li>
             ))}
           </ul>

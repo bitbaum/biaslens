@@ -42,6 +42,19 @@ export interface RewriteCopy {
     corrected: string;
     none: string;
   };
+  /** Who made a simulation: it is written in someone's voice by somebody. */
+  by: {
+    /** "AI Peter Thiel": how a simulated voice is named everywhere. */
+    aiName: (name: string) => string;
+    wrote: (author: string, voice: string) => string;
+    brought: (author: string, voice: string) => string;
+    anonymous: string;
+    yours: (author: string) => string;
+    signIn: string;
+    signInLink: string;
+    ask: (name: string) => string;
+    asking: string;
+  };
   /** What goes with a shared simulation's link: it must carry the label by itself. */
   shareText: (title: string, name: string, article: string) => string;
   /** Writing a simulation in the reader's own AI app, or by hand. */
@@ -166,6 +179,18 @@ const en: RewriteCopy = {
     changeSubmit: 'Write it again with this change',
     corrected: 'Written again after a reader changed an assumed position.',
     none: 'No position in this text could be traced. Read it as assumed throughout.',
+  },
+  by: {
+    aiName: (name) => `AI ${name}`,
+    wrote: (author, voice) => `Asked for by ${author}. Written by AI in the voice of ${voice}.`,
+    brought: (author, voice) =>
+      `Brought by ${author}: written outside BiasLens, by them or their AI, in the voice of ${voice}.`,
+    anonymous: 'Asked for by a reader who was not signed in.',
+    yours: (author) => `Published with your name on it: ${author}.`,
+    signIn: 'You are not signed in, so this is published without your name.',
+    signInLink: 'Sign in to put your name on what you make',
+    ask: (name) => `Write AI ${name}’s answer`,
+    asking: 'Writing…',
   },
   shareText: (title, name, article) =>
     `“${title}”: how ${name} might answer “${article}”. An AI simulation, not written by ${name}.`,
@@ -299,6 +324,19 @@ const de: RewriteCopy = {
     corrected: 'Neu geschrieben, nachdem jemand eine angenommene Position geändert hat.',
     none: 'Keine Position in diesem Text ließ sich zuordnen. Lies ihn durchgehend als angenommen.',
   },
+  by: {
+    aiName: (name) => `KI-${name}`,
+    wrote: (author, voice) =>
+      `Angefragt von ${author}. Von KI in der Stimme von ${voice} geschrieben.`,
+    brought: (author, voice) =>
+      `Eingebracht von ${author}: außerhalb von BiasLens geschrieben, selbst oder mit eigener KI, in der Stimme von ${voice}.`,
+    anonymous: 'Angefragt von einer Leserin oder einem Leser ohne Anmeldung.',
+    yours: (author) => `Mit deinem Namen veröffentlicht: ${author}.`,
+    signIn: 'Du bist nicht angemeldet, darum erscheint das ohne deinen Namen.',
+    signInLink: 'Anmelden, damit dein Name dabeisteht',
+    ask: (name) => `Antwort von KI-${name} schreiben`,
+    asking: 'Wird geschrieben…',
+  },
   shareText: (title, name, article) =>
     `«${title}»: Wie ${name} auf «${article}» antworten könnte. Eine KI-Simulation, nicht von ${name} geschrieben.`,
   ownApp: {
@@ -426,6 +464,18 @@ const fr: RewriteCopy = {
     changeSubmit: 'Réécrire avec ce changement',
     corrected: 'Réécrit après qu’un lecteur a modifié une position supposée.',
     none: 'Aucune position de ce texte n’a pu être rattachée. À lire comme supposé d’un bout à l’autre.',
+  },
+  by: {
+    aiName: (name) => `${name} (IA)`,
+    wrote: (author, voice) => `Demandé par ${author}. Écrit par une IA dans la voix de ${voice}.`,
+    brought: (author, voice) =>
+      `Apporté par ${author} : écrit hors de BiasLens, par cette personne ou son IA, dans la voix de ${voice}.`,
+    anonymous: 'Demandé par une personne non connectée.',
+    yours: (author) => `Publié avec votre nom : ${author}.`,
+    signIn: 'Vous n’êtes pas connecté : ceci est publié sans votre nom.',
+    signInLink: 'Se connecter pour signer ce que vous faites',
+    ask: (name) => `Écrire la réponse de ${name} (IA)`,
+    asking: 'Rédaction…',
   },
   shareText: (title, name, article) =>
     `« ${title} » : comment ${name} pourrait répondre à « ${article} ». Une simulation par IA, non écrite par ${name}.`,

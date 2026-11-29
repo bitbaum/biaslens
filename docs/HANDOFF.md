@@ -18,6 +18,15 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## Who made a simulation (29 Nov 2026)
+
+`Rewrite.authorId` (migration 0012) is the accountkit user who asked for or
+brought the text, read with `getSession()` in `POST /api/rewrite`; null when
+not signed in. `profileMaterial` and `getSimulation` join `users` for the
+name. `AskVoice` (`src/app/_components/voices`) writes the next voice's answer
+from a simulation's page. The target model and the order of the remaining
+steps are in `docs/architecture/voices-system.md`.
+
 ## Sharing and the menu (29 Nov 2026)
 
 `src/app/_components/share/ShareBar.tsx` is the one share control (system
