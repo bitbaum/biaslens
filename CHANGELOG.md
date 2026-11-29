@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — write it in your own AI app, or yourself
+
+For a reader with no API key and no pass who already pays for an assistant elsewhere, or who would rather write the answer by hand.
+
+- **Take the prompt with you.** In the studio, under a person's answer: "Write it in your own AI app, or yourself". Copy the prompt (the same rules and the same article BiasLens would send, asking for plain text), open ChatGPT, Claude, Gemini or Le Chat, and bring the answer back.
+- **Paste it, or write it.** BiasLens formats the text (markdown marks and the assistant's opening and closing lines off, the title found, the words left alone), checks it, marks where each position comes from, and publishes it on the person's profile with a share button.
+- **Checked before it is shown.** Nothing goes out in a real person's name unchecked: a text that states an event in someone's life the article does not report, puts a quotation in a real mouth, insults, or is not an answer to the article comes back with the passages to change. If the check cannot run, nothing is published.
+- **It says so.** The label reads "Simulation · not written or approved by …. Written outside BiasLens, by a reader or their AI, and pasted here."
+
 ## Unreleased — made to be passed on
 
 - **Share in one tap.** A simulation, a profile and a fresh result in the studio each have Share: on a phone the system sheet opens with the link, a text and the preview image; elsewhere the link is copied, and the named networks sit one step back. A shared simulation's text and image both say it is an AI simulation not written by the person, so the label travels with it.

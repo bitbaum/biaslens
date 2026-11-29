@@ -44,6 +44,23 @@ export interface RewriteCopy {
   };
   /** What goes with a shared simulation's link: it must carry the label by itself. */
   shareText: (title: string, name: string, article: string) => string;
+  /** Writing a simulation in the reader's own AI app, or by hand. */
+  ownApp: {
+    summary: string;
+    intro: string;
+    step1: string;
+    copyPrompt: string;
+    copied: string;
+    openIn: (app: string) => string;
+    step2: string;
+    pasteLabel: string;
+    pastePlaceholder: string;
+    step3: string;
+    publish: string;
+    checking: string;
+    refused: string;
+    supplied: string;
+  };
   /** Which model writes a simulated voice. */
   model: {
     free: string;
@@ -82,6 +99,8 @@ export interface RewriteCopy {
     perspective: (premises: string) => string;
     outlet: (name: string) => string;
     person: (name: string) => string;
+    /** A simulation written outside BiasLens and pasted in. */
+    personSupplied: (name: string) => string;
     biaslens: string;
     letter: string;
     me: string;
@@ -150,6 +169,23 @@ const en: RewriteCopy = {
   },
   shareText: (title, name, article) =>
     `“${title}”: how ${name} might answer “${article}”. An AI simulation, not written by ${name}.`,
+  ownApp: {
+    summary: 'Write it in your own AI app, or yourself',
+    intro:
+      'Already pay for ChatGPT, Claude or another assistant? Take BiasLens’s prompt there and bring the answer back. Or write the answer by hand. BiasLens formats it, checks it, marks where each position comes from and publishes it under the simulation label.',
+    step1: '1. Copy the prompt',
+    copyPrompt: 'Copy the prompt',
+    copied: 'Copied. Paste it into your AI app.',
+    openIn: (app) => `Open ${app}`,
+    step2: '2. Paste the answer, or write it yourself',
+    pasteLabel: 'The answer',
+    pastePlaceholder: 'Paste what your AI app wrote, or write here',
+    step3: '3. Publish',
+    publish: 'Format, check and publish',
+    checking: 'Checking…',
+    refused: 'It cannot be published as it is. Change these passages and try again:',
+    supplied: 'Written outside BiasLens and pasted here; checked before it was published.',
+  },
   model: {
     free: 'Written by a free AI model. A stronger model sounds far more like the person.',
     own: (label) => `Written by your own model (${label}).`,
@@ -188,6 +224,8 @@ const en: RewriteCopy = {
       `Simulation · not written by ${name}. Written by AI from this article’s facts.`,
     person: (name) =>
       `Simulation · not written or approved by ${name}. Written by AI in the style of their public work, from this article’s facts.`,
+    personSupplied: (name) =>
+      `Simulation · not written or approved by ${name}. Written outside BiasLens, by a reader or their AI, and pasted here.`,
     biaslens: 'Response written by BiasLens AI',
     letter: 'Draft letter to the editor, written by AI',
     me: 'Draft reply written with BiasLens — edit it before you send it',
@@ -263,6 +301,24 @@ const de: RewriteCopy = {
   },
   shareText: (title, name, article) =>
     `«${title}»: Wie ${name} auf «${article}» antworten könnte. Eine KI-Simulation, nicht von ${name} geschrieben.`,
+  ownApp: {
+    summary: 'In deiner eigenen KI-App schreiben, oder selbst',
+    intro:
+      'Du zahlst schon für ChatGPT, Claude oder einen anderen Assistenten? Nimm den Prompt von BiasLens mit und bring die Antwort zurück. Oder schreib die Antwort von Hand. BiasLens formatiert sie, prüft sie, markiert, woher jede Position kommt, und veröffentlicht sie mit dem Simulations-Hinweis.',
+    step1: '1. Prompt kopieren',
+    copyPrompt: 'Prompt kopieren',
+    copied: 'Kopiert. Füge ihn in deine KI-App ein.',
+    openIn: (app) => `${app} öffnen`,
+    step2: '2. Antwort einfügen oder selbst schreiben',
+    pasteLabel: 'Die Antwort',
+    pastePlaceholder: 'Füge ein, was deine KI-App geschrieben hat, oder schreib hier',
+    step3: '3. Veröffentlichen',
+    publish: 'Formatieren, prüfen und veröffentlichen',
+    checking: 'Wird geprüft…',
+    refused: 'So kann es nicht veröffentlicht werden. Ändere diese Stellen und versuch es erneut:',
+    supplied:
+      'Außerhalb von BiasLens geschrieben und hier eingefügt; vor der Veröffentlichung geprüft.',
+  },
   model: {
     free: 'Von einem kostenlosen KI-Modell geschrieben. Ein stärkeres Modell klingt deutlich mehr nach der Person.',
     own: (label) => `Von deinem eigenen Modell geschrieben (${label}).`,
@@ -302,6 +358,8 @@ const de: RewriteCopy = {
       `Simulation · nicht von ${name} geschrieben. Von KI aus den Fakten dieses Artikels verfasst.`,
     person: (name) =>
       `Simulation · nicht von ${name} geschrieben oder freigegeben. Von KI im Stil des öffentlichen Werks verfasst, aus den Fakten dieses Artikels.`,
+    personSupplied: (name) =>
+      `Simulation · nicht von ${name} geschrieben oder freigegeben. Außerhalb von BiasLens verfasst, von einer Leserin, einem Leser oder deren KI, und hier eingefügt.`,
     biaslens: 'Antwort von BiasLens-KI',
     letter: 'Entwurf eines Leserbriefs, von KI geschrieben',
     me: 'Entwurf mit BiasLens geschrieben – vor dem Senden bearbeiten',
@@ -371,6 +429,23 @@ const fr: RewriteCopy = {
   },
   shareText: (title, name, article) =>
     `« ${title} » : comment ${name} pourrait répondre à « ${article} ». Une simulation par IA, non écrite par ${name}.`,
+  ownApp: {
+    summary: 'L’écrire dans votre propre app d’IA, ou vous-même',
+    intro:
+      'Vous payez déjà ChatGPT, Claude ou un autre assistant ? Emportez le prompt de BiasLens et rapportez la réponse. Ou écrivez-la à la main. BiasLens la met en forme, la vérifie, indique d’où vient chaque position et la publie sous l’étiquette de simulation.',
+    step1: '1. Copier le prompt',
+    copyPrompt: 'Copier le prompt',
+    copied: 'Copié. Collez-le dans votre app d’IA.',
+    openIn: (app) => `Ouvrir ${app}`,
+    step2: '2. Coller la réponse, ou l’écrire vous-même',
+    pasteLabel: 'La réponse',
+    pastePlaceholder: 'Collez ce que votre app d’IA a écrit, ou écrivez ici',
+    step3: '3. Publier',
+    publish: 'Mettre en forme, vérifier et publier',
+    checking: 'Vérification…',
+    refused: 'Impossible de le publier tel quel. Modifiez ces passages et réessayez :',
+    supplied: 'Écrit hors de BiasLens et collé ici ; vérifié avant publication.',
+  },
   model: {
     free: 'Écrit par un modèle d’IA gratuit. Un modèle plus fort ressemble bien plus à la personne.',
     own: (label) => `Écrit par votre propre modèle (${label}).`,
@@ -410,6 +485,8 @@ const fr: RewriteCopy = {
       `Simulation · non écrit par ${name}. Rédigé par une IA à partir des faits de cet article.`,
     person: (name) =>
       `Simulation · ni écrit ni approuvé par ${name}. Rédigé par une IA dans le style de son œuvre publique, à partir des faits de cet article.`,
+    personSupplied: (name) =>
+      `Simulation · ni écrit ni approuvé par ${name}. Rédigé hors de BiasLens, par un lecteur ou son IA, et collé ici.`,
     biaslens: 'Réponse rédigée par l’IA de BiasLens',
     letter: 'Projet de courrier des lecteurs, rédigé par une IA',
     me: 'Brouillon rédigé avec BiasLens — à relire avant envoi',

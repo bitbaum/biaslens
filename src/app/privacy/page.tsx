@@ -72,6 +72,12 @@ export default function PrivacyPage() {
           afterwards.
         </li>
         <li>
+          If you copy a prompt to use in another AI app, the article text in it goes to that app
+          when you paste it there, under that app’s terms; BiasLens sends nothing to it. A text you
+          paste back is checked by BiasLens’s AI providers like any other and published under the
+          simulation label.
+        </li>
+        <li>
           If you add your own AI key in Settings, it is kept in your browser only. It travels with
           each simulation request to BiasLens, which passes it to the vendor you chose and neither
           stores nor logs it; the article text of that request then goes to that vendor, on your

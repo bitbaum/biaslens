@@ -37,6 +37,19 @@ and `sitemap.ts`, and usage counts (`src/lib/usage/store.ts`, table `UsageDay`,
 migration 0011; `count()` never throws and is called in `after()` from the
 analyze and rewrite routes and inline from replies). `/numbers` shows 30 days.
 To count a new action, add it to `USAGE_EVENTS` and call `count`.
+## Written elsewhere, published here (29 Nov 2026)
+
+`POST /api/rewrite` takes two more shapes for a person's response.
+`exportPrompt: true` returns the write prompt as one plain text
+(`exportPrompt` in `src/lib/rewrite/run.ts`; no model call, nothing saved).
+`supplied: <text>` runs `acceptSupplied`: `formatSupplied` (pure, tested),
+a `supplied` check pass on the chain the reader is entitled to, then the
+`basis` notes; it saves with `promptVersion` `supplied@1`, no model id and the
+`personSupplied` label. A refusal is `SuppliedRefused` (422 with the
+passages); no verdict from the checker is a failure, never a pass. The check
+is a model's judgement and can miss things: the label, the opt-out list and
+the challenge link remain the backstop.
+
 ## Which model writes a voice (29 Nov 2026)
 
 `src/lib/ai/voice-chain.ts` picks the chain for `POST /api/rewrite`: the
