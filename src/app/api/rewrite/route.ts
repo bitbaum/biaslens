@@ -17,6 +17,7 @@ import { db } from '@/lib/db/client';
 import { attachSimulation } from '@/lib/entities/attach';
 import {
   checkPublicFigure,
+  yearOfDeath,
   getEntities,
   normalizeName,
   PUBLIC_VOICE_OCCUPATIONS,
@@ -113,6 +114,7 @@ export async function POST(request: Request) {
         (entity.claims.P106 ?? []).some((occupation) => occupation in PUBLIC_VOICE_OCCUPATIONS);
       if (!ok) return fail('not_public_voice', 422, headers, { reason: 'not_public_voice' });
       personDescription = entity.description;
+      voice.died = yearOfDeath(entity);
     } else {
       const check = await checkPublicFigure(voice.name, result.language);
       if (!check.ok) {
@@ -127,6 +129,7 @@ export async function POST(request: Request) {
       voice.qid = check.qid;
       voice.name = check.label;
       personDescription = check.description;
+      voice.died = check.died;
     }
   }
 

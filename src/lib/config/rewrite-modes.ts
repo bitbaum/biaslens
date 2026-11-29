@@ -18,7 +18,13 @@ export type Voice =
   | { kind: 'neutral' }
   | { kind: 'perspective'; axes: PerspectiveId[] }
   | { kind: 'outlet'; outlet: StylePresetId }
-  | { kind: 'person'; name: string; qid: string | null }
+  | {
+      kind: 'person';
+      name: string;
+      qid: string | null;
+      /** Year of death, set by the server from Wikidata; never taken from a request. */
+      died?: string | null;
+    }
   | { kind: 'biaslens' }
   | { kind: 'letter' }
   | { kind: 'me' };

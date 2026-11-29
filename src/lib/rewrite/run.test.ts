@@ -365,7 +365,7 @@ describe('writeRewrite with investigation evidence', () => {
           others: [
             { name: 'Erika Beispiel', why: 'Sie selbst.' },
             { name: 'Petra Demoskop', why: 'Im Artikel genannt.' },
-            { name: 'Nora Aussen', why: 'Würde widersprechen.' },
+            { name: 'Nora Aussen', why: 'Würde widersprechen.', historic: true },
           ],
         }),
         modelId: 'm',
@@ -399,6 +399,7 @@ describe('writeRewrite with investigation evidence', () => {
       ['Petra Demoskop', true],
       ['Nora Aussen', false],
     ]);
+    expect(notes?.others.map((other) => other.historic)).toEqual([false, true]);
     expect(segments(text.split('\n\n')[0]!, notes!.notes)).toEqual([
       { text: 'Das Wort ist hier ein Ritual. ', note: null },
       { text: 'Ich halte den Weltstaat für die grössere Gefahr.', note: 0 },
@@ -571,5 +572,44 @@ describe('writeRewrite with investigation evidence', () => {
         supplied: body,
       }).ok,
     ).toBe(false);
+  });
+
+  it('lets someone from history answer, as a thought experiment that says when they died', async () => {
+    const result = await fixture();
+    const historic = { kind: 'person' as const, name: 'Hanna Beispiel', qid: 'Q200', died: '1975' };
+    expect(rewriteLabel(historic, 'de-CH')).toBe(
+      'Simulation · Hanna Beispiel starb 1975 und hat nichts davon geschrieben. Ein Gedankenexperiment, von KI aus dem Werk und den Fakten dieses Artikels verfasst.',
+    );
+    // Brought from elsewhere keeps the label that says so.
+    expect(rewriteLabel(historic, 'en', true)).toContain('Written outside BiasLens');
+    const prompt = exportPrompt({
+      result,
+      text: 'Text.',
+      form: 'response',
+      voice: historic,
+      length: 'full',
+    });
+    expect(prompt).toContain('HISTORIC: Hanna Beispiel died in 1975.');
+    expect(
+      exportPrompt({
+        result,
+        text: 'Text.',
+        form: 'response',
+        voice: { kind: 'person', name: 'Erika Beispiel', qid: 'Q100' },
+        length: 'full',
+      }),
+    ).not.toContain('HISTORIC:');
+    // The year of death is the server's to set: a request cannot claim it.
+    const parsed = parseRewriteRequest({
+      reportId: 'abcdEFGH23',
+      form: 'response',
+      voice: { kind: 'person', name: 'Erika Beispiel', qid: 'Q100', died: '1900' },
+      length: 'full',
+    });
+    expect(parsed.ok && parsed.data.voice).toEqual({
+      kind: 'person',
+      name: 'Erika Beispiel',
+      qid: 'Q100',
+    });
   });
 });

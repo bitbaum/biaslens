@@ -106,9 +106,11 @@ export default async function SimulationPage({ params }: Props) {
               <li key={other.name} className={styles.item}>
                 <strong>
                   {other.name} ·{' '}
-                  {other.mentioned
-                    ? rewriteCopy(language).others.mentioned
-                    : rewriteCopy(language).others.outside}
+                  {other.historic
+                    ? copy.others.historic
+                    : other.mentioned
+                      ? copy.others.mentioned
+                      : copy.others.outside}
                 </strong>
                 <p className={styles.meta}>{other.why}</p>
                 <AskVoice reportId={simulation.reportId} name={other.name} language={language} />

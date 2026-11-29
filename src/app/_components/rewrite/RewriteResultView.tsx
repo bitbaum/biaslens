@@ -129,7 +129,12 @@ export function RewriteResultView({
             {rewrite.voiceNotes.others.map((other) => (
               <li key={other.name} className={notesStyles.other}>
                 <strong>
-                  {other.name} · {other.mentioned ? copy.others.mentioned : copy.others.outside}
+                  {other.name} ·{' '}
+                  {other.historic
+                    ? copy.others.historic
+                    : other.mentioned
+                      ? copy.others.mentioned
+                      : copy.others.outside}
                 </strong>
                 <p>{other.why}</p>
                 <button

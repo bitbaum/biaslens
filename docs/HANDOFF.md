@@ -18,6 +18,15 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## Voices from history; journal cross-post (29 Nov 2026)
+
+`Voice.died` (person voices) is set in `POST /api/rewrite` from Wikidata's date
+of death (`yearOfDeath`, also returned by `checkPublicFigure`); the request
+parser never reads it. It adds the `HISTORIC` line to the person prompt and
+selects the `personHistoric` label. A profile of someone who has died must not
+be claimable. `GET /api/blog/[slug]` serves bip-kit's `sharedArticle`; the
+post page links to OrangeCat's composer with `crossPostUrl`.
+
 ## Who made a simulation (29 Nov 2026)
 
 `Rewrite.authorId` (migration 0012) is the accountkit user who asked for or

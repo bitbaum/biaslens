@@ -1,12 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { crossPostUrl } from '@bitbaum/bip-kit';
 import { ArticleBody, ReadingProgress } from '@bitbaum/bip-kit/react';
 
 import { BRAND } from '@/lib/config/brand';
+import { publicOrigin } from '@/lib/config/origin';
 import { getPublishedPost, listPublishedPosts } from '@/lib/content/blog';
 
 import styles from '../blog.module.css';
+
+/** OrangeCat's article composer; it imports a post from its cross-post JSON. */
+const ORANGECAT_COMPOSER = 'https://orangecat.ch/articles/new';
 
 export function generateStaticParams() {
   return listPublishedPosts().map(({ slug }) => ({ slug }));
@@ -37,6 +42,7 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const post = getPublishedPost(slug);
   if (!post) notFound();
+  const origin = await publicOrigin();
 
   return (
     <>
@@ -62,6 +68,9 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
           </div>
         </article>
         <footer className={styles.articleFooter}>
+          <a href={crossPostUrl(ORANGECAT_COMPOSER, `${origin}/api/blog/${slug}`)} rel="noreferrer">
+            Post this on OrangeCat →
+          </a>
           <Link href="/methodology">Read and challenge our method →</Link>
           <Link href="/blog">Back to the journal →</Link>
         </footer>

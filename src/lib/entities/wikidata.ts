@@ -169,6 +169,11 @@ export async function getEntities(
     });
 }
 
+/** The year a person died, by Wikidata's date of death, or null. */
+export function yearOfDeath(entity: Pick<WikidataEntity, 'times'>): string | null {
+  return entity.times.P570?.[0]?.match(/^[+-]?0*(\d{1,4})/)?.[1] ?? null;
+}
+
 export function normalizeName(name: string): string {
   return name
     .normalize('NFD')
@@ -187,6 +192,8 @@ export type PublicFigureCheck =
       description: string | null;
       url: string;
       occupations: string[];
+      /** Year of death from Wikidata (P570), or null for the living. */
+      died: string | null;
     }
   | {
       ok: false;
@@ -241,6 +248,7 @@ export async function checkPublicFigure(
       label: entity.label,
       description: entity.description,
       url: entity.url,
+      died: yearOfDeath(entity),
       occupations: (entity.claims.P106 ?? [])
         .map((occupation) => PUBLIC_VOICE_OCCUPATIONS[occupation])
         .filter((occupation): occupation is string => !!occupation),
