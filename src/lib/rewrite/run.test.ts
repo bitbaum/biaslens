@@ -329,6 +329,10 @@ describe('writeRewrite with investigation evidence', () => {
       'Das Wort ist hier ein Ritual. Ich halte den Weltstaat für die grössere Gefahr.\n\nWettbewerb schützt die Freiheit besser als jede Kommission.';
     const complete = vi.fn(async (_messages: unknown, pass: string) => {
       expect(pass).toBe('basis');
+      // The notes are judged against the article itself, not a summary of it.
+      expect((_messages as { content: string }[])[1]!.content).toContain(
+        '<<<ARTICLE\nDas Institut Demoskop hat befragt.',
+      );
       return {
         text: JSON.stringify({
           notes: [
