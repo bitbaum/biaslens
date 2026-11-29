@@ -17,6 +17,7 @@ import {
   ensureProfile,
   getProfile,
   linkProfile,
+  reportHasProfiles,
   saveProfileData,
   type Relation,
   type StoredProfile,
@@ -73,6 +74,8 @@ export async function attachReportProfiles(
 ): Promise<string[]> {
   const { authors, publication } = result.report.byline;
   const attached: string[] = [];
+  // Tied before (a reading served from the cache): nothing to look up again.
+  if (await reportHasProfiles(db, reportId)) return attached;
   const add = (qid: string | null) => {
     if (qid) attached.push(qid);
   };

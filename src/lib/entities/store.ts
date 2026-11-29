@@ -71,6 +71,21 @@ export async function linkProfile(
     .onConflictDoNothing();
 }
 
+/** Has this reading already been tied to its author or outlet? */
+export async function reportHasProfiles(db: Db, reportId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: profileLinks.id })
+    .from(profileLinks)
+    .where(
+      and(
+        eq(profileLinks.reportId, reportId),
+        inArray(profileLinks.relation, ['author', 'outlet']),
+      ),
+    )
+    .limit(1);
+  return !!row;
+}
+
 export async function getProfile(db: Db, qid: string): Promise<StoredProfile | null> {
   if (!QID.test(qid)) return null;
   const [row] = await db.select().from(profiles).where(eq(profiles.qid, qid)).limit(1);

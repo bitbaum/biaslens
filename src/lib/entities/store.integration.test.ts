@@ -169,6 +169,11 @@ describe('profiles', () => {
       world,
     );
     expect(attached).toEqual(['Q300', 'Q200']);
+    // A second pass (the same reading from the cache) looks nothing up again.
+    const never: Fetch = (() => {
+      throw new Error('no lookup expected');
+    }) as Fetch;
+    expect(await attachReportProfiles(db, reportId, result, never)).toEqual([]);
     expect(await getProfile(db, 'Q200')).toMatchObject({ kind: 'person', label: 'Dana Muster' });
     expect(await getProfile(db, 'Q300')).toMatchObject({ kind: 'outlet', label: 'Der Bote' });
     expect(await getProfile(db, 'Q301')).toBeNull();

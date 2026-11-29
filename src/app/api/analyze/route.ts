@@ -83,6 +83,9 @@ export async function POST(request: Request) {
       ? {
           find: async (key) => {
             const saved = await findCachedReport(db, key);
+            // A reading saved before profiles existed gets its author and outlet now.
+            if (saved)
+              after(() => attachReportProfiles(db, saved.id, saved.result).catch(() => []));
             return saved && { id: saved.id, result: saved.result };
           },
           save: async (result) => {
