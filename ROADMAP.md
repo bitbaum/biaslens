@@ -92,6 +92,8 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] "How would this public figure answer it", only for people with a public body of work, always marked as a simulation
 - [x] A check that a rewrite kept the original facts and added none
 - [x] Rewrites that cite findings from a linked investigation, each marked, and list what the original left out
+- [x] Simulated people answer from their own stance: what the article says about them is passed in, and a second pass asks whether they would sign it
+- [ ] A stance eval: a set of articles that target the simulated person, scored by a judge pass, run before prompt changes
 
 ### Investigations you can return to
 
