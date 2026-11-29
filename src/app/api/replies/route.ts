@@ -3,6 +3,7 @@ import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { db } from '@/lib/db/client';
 import { createReply, getReply, getReport, getRewrite } from '@/lib/reports/store';
+import { count } from '@/lib/usage/store';
 import { parseReplyInput } from '@/lib/replies/input';
 
 export const runtime = 'nodejs';
@@ -46,6 +47,7 @@ export async function POST(request: Request) {
         return fail('Unknown rewrite.', 404, headers);
     }
     const id = await createReply(db, input.data);
+    await count(db, 'reply');
     return Response.json({ ok: true, id, path: '/a/' + id }, { status: 201, headers });
   } catch (error) {
     console.error('BiasLens reply could not be saved', error instanceof Error ? error.name : '');

@@ -101,7 +101,8 @@ test('choices and buttons share anatomy, while editorial character stays local',
   assert.match(analyze, /bb-control/);
   assert.match(analyzeCss, /min-height:\s*52px/);
   assert.match(home, /<HeroSection/);
-  assert.match(home, /Today on BiasLens/);
+  assert.match(home, /See how an article argues\./);
+  assert.match(home, /action="\/analyze"/);
   assert.match(home, /Examine an article/);
   assert.match(homeCss, /@media \(max-width: 420px\)/);
   assert.match(homeCss, /grid-template-columns:\s*1fr/);

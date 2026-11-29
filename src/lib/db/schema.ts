@@ -506,3 +506,18 @@ export const profileLinks = pgTable(
 
 export type ProfileRow = typeof profiles.$inferSelect;
 export type ProfileLinkRow = typeof profileLinks.$inferSelect;
+
+/// How much BiasLens is used, per day and kind of event, and nothing else: no
+/// person, no address, no article. Enough to say "412 articles examined this
+/// month" truthfully; not enough to say anything about anyone.
+export const usageDays = pgTable(
+  'UsageDay',
+  {
+    /** UTC day, `YYYY-MM-DD`. */
+    day: text('day').notNull(),
+    /** SSOT in `lib/usage/store.ts`. */
+    event: text('event').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (table) => [uniqueIndex('UsageDay_day_event_key').on(table.day, table.event)],
+);

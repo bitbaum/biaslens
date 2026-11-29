@@ -6,6 +6,17 @@ reply worth reading. The build plan behind these items is
 `docs/plans/2026-10-report-v2.md`. It carries no delivery dates; a checked
 milestone means the capability is implemented and verified, not merely proposed.
 
+## Ready for users (Nov 2026)
+
+See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisation and an investor each need before BiasLens is ready for them, and the order of work.
+
+- [x] A front door: the home page says what it is and takes a link; `/about`; `robots.txt` and `sitemap.xml`; anonymous usage counts on `/numbers`
+- [ ] The voice eval, then the strong model switched on
+- [ ] Accounts that keep a reader's work across devices; account deletion; limits per account
+- [ ] A paid pass (paykit) and a stated price
+- [ ] The first slice for a paying organisation
+- [ ] Memo and deck from four weeks of numbers and customer conversations
+
 ## Direction (Nov 2026): one loop
 
 See `docs/plans/2026-11-one-loop.md`. BiasLens becomes one simple loop: a feed from followed sources, one paste box, one article page with Read · Talk · Check · Rewrite, chosen lenses always labelled, and outlet track records under the Open Epistemic Method (no per-article bias score). Earlier items below are absorbed into this.

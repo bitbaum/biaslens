@@ -38,7 +38,9 @@ export function SiteFooter() {
         {
           label: 'Resources',
           links: [
+            { href: '/about', label: 'What BiasLens is' },
             { href: ROUTES.methodology, label: 'Our method' },
+            { href: '/numbers', label: 'Numbers' },
             { href: ROUTES.whitepaper, label: 'White paper' },
             { href: ROUTES.blog, label: 'Journal' },
             { href: ROUTES.development, label: 'Development' },
