@@ -14,6 +14,8 @@ export const USAGE_EVENTS = {
   rewrite: 'A rewrite or BiasLens response written',
   simulation: 'A labelled simulation of a person or outlet written',
   simulation_own_model: 'A simulation written on a reader’s own model',
+  simulation_supplied: 'A simulation written elsewhere and pasted in',
+  prompt_copied: 'A prompt taken to another AI app',
   correction: 'A simulation changed by a reader',
   reply: 'A reply made to send',
   article: 'An article published by a writer',

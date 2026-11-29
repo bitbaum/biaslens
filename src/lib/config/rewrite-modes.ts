@@ -52,6 +52,12 @@ export type ParsedRewriteRequest = {
    * they say is not the person's view, and what the person would hold instead.
    */
   correction: { rewriteId: string; quote: string; instead: string } | null;
+  /** The reader's own vendor key and model, unvalidated here (see `parseOwnModel`). */
+  ownModel: unknown;
+  /** Only build the prompt, for a reader to take to their own AI app. */
+  exportPrompt: boolean;
+  /** A text written elsewhere (another AI app, or by hand) to format, check and publish. */
+  supplied: string | null;
 };
 
 /** Validate a studio request at the boundary. */
@@ -130,10 +136,21 @@ export function parseRewriteRequest(
     }
     correction = { rewriteId: c.rewriteId, quote, instead };
   }
+  let supplied: string | null = null;
+  if (raw.supplied !== undefined && raw.supplied !== null) {
+    if (voice.kind !== 'person' || form !== 'response')
+      return { ok: false, error: 'A pasted text is published as a person’s answer.' };
+    if (typeof raw.supplied !== 'string' || raw.supplied.length > 14_000)
+      return { ok: false, error: 'The pasted text is too long.' };
+    supplied = raw.supplied;
+  }
   return {
     ok: true,
     data: {
+      exportPrompt: raw.exportPrompt === true,
+      supplied,
       correction,
+      ownModel: raw.ownModel ?? null,
       reportId: raw.reportId,
       form,
       voice,

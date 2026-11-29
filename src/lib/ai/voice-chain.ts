@@ -1,0 +1,98 @@
+/**
+ * Which model writes a simulated voice. A voice lives or dies by the model:
+ * the free chain's small models answer the charges but do not sound like
+ * anyone. So a simulation takes the best model it is allowed, in this order:
+ *
+ *  1. `own`: the reader's own key and model (ai-kit `byok`). Their account,
+ *     their cost; the key travels with the request and is never stored or
+ *     logged here.
+ *  2. `strong`: a paid model the server names in `BIASLENS_VOICE_MODEL`
+ *     (`vendor:model`, e.g. `anthropic:claude-…`). Used only when ai-kit's
+ *     spend rules allow it (kill switch off, BiasLens opted in) and while the
+ *     day's caps have room; ai-kit then steps down to the free chain by itself.
+ *  3. `free`: the fleet's free chain, as before.
+ *
+ * Nothing here decides to spend: that is ai-kit's `spend` module and the
+ * server's environment. This only puts the paid link first when one is named.
+ */
+import {
+  freeChain,
+  paidAllowed,
+  usableChain,
+  type Env,
+  type Link,
+  type Provider,
+} from '@bitbaum/ai-kit';
+import { byokChain, byokVendor, isByokConfig, type ByokConfig } from '@bitbaum/ai-kit/byok';
+
+export const APP = 'BIASLENS';
+
+export type VoiceTier = 'own' | 'strong' | 'free';
+
+export interface VoiceChain {
+  tier: VoiceTier;
+  chain: Link[];
+  env: Env;
+  extraHeaders?: Record<string, string>;
+}
+
+/** The env var each vendor's key conventionally lives in on the box. */
+const KEY_ENV: Record<string, string> = {
+  anthropic: 'ANTHROPIC_API_KEY',
+  openai: 'OPENAI_API_KEY',
+  openrouter: 'OPENROUTER_API_KEY',
+  google: 'GEMINI_API_KEY',
+  groq: 'GROQ_API_KEY',
+  mistral: 'MISTRAL_API_KEY',
+  deepseek: 'DEEPSEEK_API_KEY',
+  xai: 'XAI_API_KEY',
+  together: 'TOGETHER_API_KEY',
+  cerebras: 'CEREBRAS_API_KEY',
+};
+
+/** `BIASLENS_VOICE_MODEL=vendor:model` as a paid provider row, or null when unset or malformed. */
+export function strongProvider(env: Env): Provider | null {
+  const spec = env.BIASLENS_VOICE_MODEL?.trim();
+  if (!spec) return null;
+  const at = spec.indexOf(':');
+  if (at < 1) return null;
+  const vendor = byokVendor(spec.slice(0, at));
+  const model = spec.slice(at + 1).trim();
+  const keyEnv = vendor && KEY_ENV[vendor.id];
+  if (!vendor || !keyEnv || !/^[\w./:@-]{2,120}$/.test(model)) return null;
+  return {
+    id: vendor.id,
+    baseUrl: vendor.baseUrl,
+    keyEnv,
+    models: [model],
+    dailyTokens: 0,
+    // Named for a simulation on purpose, so it is paid whatever the id looks like.
+    paid: true,
+    routed: vendor.routed,
+    envPrefix: APP,
+  };
+}
+
+export function parseOwnModel(input: unknown): ByokConfig | null {
+  return isByokConfig(input) ? input : null;
+}
+
+export function voiceChain(
+  env: Env,
+  options: { own?: ByokConfig | null; simulated: boolean; siteUrl?: string | null },
+): VoiceChain {
+  if (options.own) {
+    const own = byokChain(
+      options.own,
+      options.siteUrl ? { url: options.siteUrl, title: 'BiasLens' } : undefined,
+    );
+    return { tier: 'own', chain: own.chain, env: own.env, extraHeaders: own.extraHeaders };
+  }
+  const free = freeChain(APP);
+  const strong = options.simulated && paidAllowed(APP, env) ? strongProvider(env) : null;
+  if (strong) {
+    const chain = usableChain([strong, ...free], env);
+    if (chain[0]?.provider === strong) return { tier: 'strong', chain, env };
+  }
+  return { tier: 'free', chain: usableChain(free, env), env };
+}

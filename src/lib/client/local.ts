@@ -73,3 +73,23 @@ export function recordVisit(now = new Date()): {
     { previous: null, streak: 0, days: 0 },
   );
 }
+
+/** The reader's own AI vendor key and model, kept in this browser only. */
+export const OWN_MODEL = 'biaslens:own-model';
+export type OwnModel = { vendor: string; apiKey: string; model: string };
+export const readOwnModel = (): OwnModel | null => {
+  try {
+    const value = JSON.parse(localStorage.getItem(OWN_MODEL) ?? 'null') as OwnModel | null;
+    return value && value.vendor && value.apiKey && value.model ? value : null;
+  } catch {
+    return null;
+  }
+};
+export const saveOwnModel = (value: OwnModel | null) => {
+  try {
+    if (value) localStorage.setItem(OWN_MODEL, JSON.stringify(value));
+    else localStorage.removeItem(OWN_MODEL);
+  } catch {
+    /* storage blocked */
+  }
+};

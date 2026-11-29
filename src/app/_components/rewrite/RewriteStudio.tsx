@@ -1,12 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { DictationField } from '@bitbaum/chatkit/react';
+import { useEffect, useState } from 'react';
 
 import { useWritingOperation } from '@/app/_components/writing/useWritingOperation';
 import { ReplyComposer } from '@/app/_components/replies/ReplyComposer';
 import type { ReportResult } from '@/lib/analysis/run';
 import { localized, PERSPECTIVES, type PerspectiveId } from '@/lib/config/perspectives';
 import { writingLanguage } from '@/lib/config/languages';
+import { readOwnModel } from '@/lib/client/local';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import {
   REWRITE_LENGTHS,
@@ -22,6 +24,14 @@ import { RewriteResultView, type StudioRewrite } from './RewriteResultView';
 import styles from './rewrite.module.css';
 
 type Candidate = { qid: string; label: string; description: string | null };
+
+/** Where a reader may already have an assistant. Links only: nothing is sent there by BiasLens. */
+const OWN_APPS = [
+  { name: 'ChatGPT', url: 'https://chatgpt.com/' },
+  { name: 'Claude', url: 'https://claude.ai/new' },
+  { name: 'Gemini', url: 'https://gemini.google.com/app' },
+  { name: 'Le Chat', url: 'https://chat.mistral.ai/' },
+];
 
 /**
  * The same facts, told another way — or an answer to the article. Every result
@@ -47,6 +57,14 @@ function RewriteWorkspace({ reportId, result }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [rewrite, setRewrite] = useState<StudioRewrite | null>(null);
   const [sending, setSending] = useState(false);
+  // Which model will write a simulated voice here: the reader's own, if this browser holds one.
+  const [ownLabel, setOwnLabel] = useState<string | null>(null);
+  useEffect(() => {
+    queueMicrotask(() => {
+      const own = readOwnModel();
+      setOwnLabel(own ? `${own.vendor} · ${own.model}` : null);
+    });
+  }, []);
   const [investigation, setInvestigation] = useState('');
   const investigationId =
     investigation.match(/investigations\/([a-zA-Z0-9]{8,16})/)?.[1] ??
@@ -85,9 +103,57 @@ function RewriteWorkspace({ reportId, result }: Props) {
 
   // A correction, or another voice's answer, goes out with the options as they
   // are: changing them first would make the answer look like a late one.
+  // Written elsewhere: the prompt goes out to the reader's own AI app, the answer comes back.
+  const [pasted, setPasted] = useState('');
+  const [promptCopied, setPromptCopied] = useState(false);
+  const [problems, setProblems] = useState<string[]>([]);
+  const copyPrompt = async () => {
+    const chosen = voice();
+    if (!chosen) return;
+    setError(null);
+    try {
+      const response = await fetch('/api/rewrite', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          reportId,
+          form: 'response',
+          voice: chosen,
+          length,
+          text: result.sourceText,
+          exportPrompt: true,
+        }),
+      });
+      const payload = (await response.json()) as {
+        ok?: boolean;
+        prompt?: string;
+        error?: {
+          message?: string;
+          reason?: keyof typeof copy.personErrors;
+          candidates?: Candidate[];
+        };
+      };
+      if (!payload.ok || !payload.prompt) {
+        if (payload.error?.reason === 'ambiguous') setCandidates(payload.error.candidates ?? []);
+        const reason = payload.error?.reason;
+        setError(
+          reason && reason in copy.personErrors
+            ? copy.personErrors[reason]
+            : (payload.error?.message ?? copy.requestFailed),
+        );
+        return;
+      }
+      await navigator.clipboard.writeText(payload.prompt);
+      setPromptCopied(true);
+    } catch {
+      setError(copy.requestFailed);
+    }
+  };
+
   const write = async (
     correction: { rewriteId: string; quote: string; instead: string } | null = null,
     other: Voice | null = null,
+    supplied: string | null = null,
   ) => {
     const chosen = other ?? voice();
     if (!chosen || writing.isBusy()) return;
@@ -107,6 +173,9 @@ function RewriteWorkspace({ reportId, result }: Props) {
             text: result.sourceText,
             investigationId,
             correction,
+            supplied,
+            // Read at send time: the key lives in this browser and nowhere in the page's state.
+            ownModel: readOwnModel(),
           }),
         })
           .then((response) => response.json())
@@ -117,8 +186,9 @@ function RewriteWorkspace({ reportId, result }: Props) {
           rewrite?: StudioRewrite;
           error?: {
             message?: string;
-            reason?: keyof typeof copy.personErrors;
+            reason?: keyof typeof copy.personErrors | 'refused';
             candidates?: Candidate[];
+            problems?: string[];
           };
         };
         return payload;
@@ -126,15 +196,21 @@ function RewriteWorkspace({ reportId, result }: Props) {
       (payload) => {
         if (!payload.ok || !payload.rewrite) {
           const reason = payload.error?.reason;
+          if (reason === 'refused') {
+            // Not a failure: the reader's text needs changes, and these are the passages.
+            setProblems(payload.error?.problems ?? []);
+            return;
+          }
           if (reason === 'ambiguous') setCandidates(payload.error?.candidates ?? []);
           setError(
-            reason
+            reason && reason in copy.personErrors
               ? copy.personErrors[reason]
               : (payload.error?.message ?? copy.personErrors.lookup_failed),
           );
           return;
         }
         setRewrite(payload.rewrite);
+        setProblems([]);
         setSending(false);
       },
       copy.optionsChanged,
@@ -238,6 +314,10 @@ function RewriteWorkspace({ reportId, result }: Props) {
                 }}
               />
               <p className={styles.hint}>{copy.personHint}</p>
+              <p className={styles.hint}>
+                {ownLabel ? copy.model.own(ownLabel) : copy.model.free}{' '}
+                <a href="/settings#own-model">{ownLabel ? copy.model.change : copy.model.add}</a>
+              </p>
               {candidates.length > 0 && (
                 <div className={styles.candidates} role="group" aria-label={copy.pickPerson}>
                   <p>{copy.pickPerson}</p>
@@ -315,6 +395,63 @@ function RewriteWorkspace({ reportId, result }: Props) {
           >
             {busy ? copy.writing : copy.write}
           </button>
+          {kind === 'person' && form === 'response' && (
+            <details className={styles.ownApp}>
+              <summary>{copy.ownApp.summary}</summary>
+              <p className={styles.hint}>{copy.ownApp.intro}</p>
+              <p className={styles.step}>{copy.ownApp.step1}</p>
+              <div className={styles.ownAppRow}>
+                <button
+                  type="button"
+                  className="bb-button bb-button--secondary"
+                  disabled={!voice()}
+                  onClick={() => void copyPrompt()}
+                >
+                  {copy.ownApp.copyPrompt}
+                </button>
+                {OWN_APPS.map((app) => (
+                  <a key={app.name} href={app.url} target="_blank" rel="noreferrer">
+                    {copy.ownApp.openIn(app.name)}
+                  </a>
+                ))}
+              </div>
+              <p role="status" className={styles.hint}>
+                {promptCopied ? copy.ownApp.copied : ''}
+              </p>
+              <p className={styles.step}>{copy.ownApp.step2}</p>
+              <DictationField
+                label={copy.ownApp.pasteLabel}
+                value={pasted}
+                onValueChange={(value) => {
+                  setPasted(value);
+                  setProblems([]);
+                }}
+                maxLength={14000}
+                rows={8}
+                placeholder={copy.ownApp.pastePlaceholder}
+                voice={{ transcribeUrl: '/api/transcribe', rememberKey: 'biaslens:dictation' }}
+              />
+              {problems.length > 0 && (
+                <div role="alert" className={styles.error}>
+                  <p>{copy.ownApp.refused}</p>
+                  <ul>
+                    {problems.map((problem) => (
+                      <li key={problem}>{problem}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <p className={styles.step}>{copy.ownApp.step3}</p>
+              <button
+                type="button"
+                className="bb-button bb-button--secondary"
+                disabled={busy || !voice() || pasted.trim().length < 200}
+                onClick={() => void write(null, null, pasted)}
+              >
+                {busy ? copy.ownApp.checking : copy.ownApp.publish}
+              </button>
+            </details>
+          )}
         </>
       )}
 
