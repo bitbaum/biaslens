@@ -240,15 +240,28 @@ export function passagesAbout(text: string | null, name: string): string[] {
   const surname = parts[parts.length - 1] ?? '';
   if (surname.length < 3) return [];
   const escaped = surname.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const pattern = new RegExp(`(^|[^\\p{L}])${escaped}(s|'s|’s)?($|[^\\p{L}])`, 'u');
+  const named = new RegExp(`(^|[^\\p{L}])${escaped}(s|'s|’s)?($|[^\\p{L}])`, 'u');
+  // "Allen Ernstes behauptet er, …" right after a sentence that names them is
+  // still about them: a charge must not slip through on a pronoun.
+  const refersBack = /(^|[^\p{L}])(er|ihm|ihn|seine?[mnrs]?|he|him|his|il|lui)($|[^\p{L}])/iu;
   const sentences = text
     .replace(/\s+/g, ' ')
     .split(/(?<=[.!?»”])\s+(?=[«„"A-ZÄÖÜ])/u)
-    .map((sentence) => sentence.trim())
-    .filter((sentence) => pattern.test(sentence));
-  return [...new Set(sentences)]
-    .map((s) => (s.length > 400 ? s.slice(0, 397) + '…' : s))
-    .slice(0, 8);
+    .map((sentence) => sentence.trim());
+  const picked: string[] = [];
+  let follow = 0;
+  for (const sentence of sentences) {
+    if (named.test(sentence)) {
+      picked.push(sentence);
+      follow = 2;
+    } else if (follow > 0 && refersBack.test(sentence)) {
+      picked.push(sentence);
+      follow--;
+    } else {
+      follow = 0;
+    }
+  }
+  return [...new Set(picked)].map((s) => (s.length > 600 ? s.slice(0, 597) + '…' : s)).slice(0, 8);
 }
 
 /**

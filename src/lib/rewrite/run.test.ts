@@ -252,6 +252,15 @@ describe('writeRewrite with investigation evidence', () => {
       'Die Theorien Thiels nehmen sich wie Delirien aus.',
     ]);
     expect(passagesAbout(text, 'Al')).toEqual([]);
+    expect(
+      passagesAbout(
+        'Peter Thiel beruft sich auf Spengler. Allen Ernstes behauptet er, Greta Thunberg sei der Antichrist. Das Wetter ist schön.',
+        'Peter Thiel',
+      ),
+    ).toEqual([
+      'Peter Thiel beruft sich auf Spengler.',
+      'Allen Ernstes behauptet er, Greta Thunberg sei der Antichrist.',
+    ]);
     expect(passagesAbout(null, 'Peter Thiel')).toEqual([]);
   });
 
