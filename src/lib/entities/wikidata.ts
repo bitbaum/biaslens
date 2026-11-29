@@ -46,6 +46,8 @@ export interface WikidataEntity {
   claims: Record<string, string[]>;
   /** Time values per property (P569 born, P571 founded), as ISO-like strings. */
   times: Record<string, string[]>;
+  /** Plain values per property: external ids and addresses (P856 website, P2002 X name). */
+  ids: Record<string, string[]>;
   wikipedia: { language: string; title: string; url: string } | null;
   sitelinkCount: number;
   url: string;
@@ -129,6 +131,7 @@ export async function getEntities(
         languages.map((code) => map?.[code]?.value).find(Boolean) ?? null;
       const claims: Record<string, string[]> = {};
       const times: Record<string, string[]> = {};
+      const ids: Record<string, string[]> = {};
       for (const [property, list] of Object.entries(entity.claims ?? {})) {
         for (const claim of list) {
           if (claim.rank === 'deprecated') continue;
@@ -137,6 +140,7 @@ export async function getEntities(
             (claims[property] ??= []).push(value.id);
           if (value && typeof value === 'object' && value.time)
             (times[property] ??= []).push(value.time);
+          if (typeof value === 'string' && value.length <= 300) (ids[property] ??= []).push(value);
         }
       }
       const sitelinks = entity.sitelinks ?? {};
@@ -149,6 +153,7 @@ export async function getEntities(
         description: pick(entity.descriptions),
         claims,
         times,
+        ids,
         wikipedia: wiki
           ? {
               language: wiki.code,

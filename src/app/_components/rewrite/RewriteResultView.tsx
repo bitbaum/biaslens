@@ -8,7 +8,7 @@ import type { RewriteResult } from '@/lib/rewrite/run';
 
 import styles from './rewrite.module.css';
 
-export type StudioRewrite = RewriteResult & { id: string };
+export type StudioRewrite = RewriteResult & { id: string; profileQid?: string | null };
 
 /**
  * A rewrite with its label on top and, for a rewrite of the article, which
@@ -22,6 +22,8 @@ export function RewriteResultView({
 }: {
   rewrite: Pick<StudioRewrite, 'title' | 'text' | 'label' | 'simulated' | 'factDiff'> & {
     evidence?: StudioRewrite['evidence'];
+    id?: string;
+    profileQid?: string | null;
   };
   original: string | null;
   language: OutputLanguage;
@@ -56,6 +58,11 @@ export function RewriteResultView({
       >
         {copied ? copy.copied : copy.copy}
       </button>
+      {rewrite.profileQid && rewrite.id && (
+        <a className={styles.textButton} href={`/who/${rewrite.profileQid}`}>
+          {copy.onProfile} →
+        </a>
+      )}
     </div>
   );
 

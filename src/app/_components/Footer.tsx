@@ -19,6 +19,7 @@ export function SiteFooter() {
           links: [
             { href: ROUTES.write, label: 'Write an article' },
             { href: ROUTES.articles, label: 'Articles' },
+            { href: ROUTES.who, label: 'Who is speaking' },
             { href: '/investigations', label: 'Investigations' },
             { href: ROUTES.workspace, label: 'Workspace tools' },
             { href: ROUTES.analyze, label: 'Examine text' },

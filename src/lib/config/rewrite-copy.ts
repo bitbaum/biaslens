@@ -26,6 +26,8 @@ export interface RewriteCopy {
   result: string;
   copy: string;
   copied: string;
+  /** Link under a simulation: it is kept on that person's or outlet's profile. */
+  onProfile: string;
   send: string;
   again: string;
   facts: (kept: number, total: number) => string;
@@ -94,6 +96,7 @@ const en: RewriteCopy = {
   result: 'Rewrite',
   copy: 'Copy the text',
   copied: 'Copied',
+  onProfile: 'Kept on their profile, next to their own work',
   send: 'Send this with a reply',
   again: 'Write another',
   facts: (kept, total) => `${kept} of ${total} facts from the original kept.`,
@@ -167,6 +170,7 @@ const de: RewriteCopy = {
   result: 'Umschrieben',
   copy: 'Text kopieren',
   copied: 'Kopiert',
+  onProfile: 'Steht im Profil, neben den eigenen Werken',
   send: 'Mit einer Antwort senden',
   again: 'Noch eine Version',
   facts: (kept, total) => `${kept} von ${total} Fakten aus dem Original übernommen.`,
@@ -239,6 +243,7 @@ const fr: RewriteCopy = {
   result: 'Réécriture',
   copy: 'Copier le texte',
   copied: 'Copié',
+  onProfile: 'Conservé sur le profil, à côté des œuvres réelles',
   send: 'Envoyer avec une réponse',
   again: 'Une autre version',
   facts: (kept, total) => `${kept} faits sur ${total} de l’original conservés.`,

@@ -38,6 +38,11 @@ const navigationGroups: SiteNavGroup[] = [
         label: 'Articles',
         description: 'Read articles and responses published here.',
       },
+      {
+        path: ROUTES.who.slice(1),
+        label: 'Who is speaking',
+        description: 'Profiles of authors, outlets and simulated voices, with their work.',
+      },
     ],
   },
   {

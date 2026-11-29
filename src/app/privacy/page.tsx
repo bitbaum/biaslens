@@ -67,8 +67,14 @@ export default function PrivacyPage() {
         </li>
         <li>
           A link you give is fetched by the BiasLens server from its publisher. Photo searches go to
-          Wikimedia Commons, people and outlets are looked up on Wikidata and Wikipedia, and studies
+          Wikimedia Commons, people and outlets are looked up on Wikidata and Wikipedia, their works
+          on Wikidata, Open Library, the Internet Archive and their own YouTube channel, and studies
           on Crossref.
+        </li>
+        <li>
+          The author and outlet of an article you examine, and a public figure you ask BiasLens to
+          simulate, get a public profile page. A simulation you ask for is listed there under its
+          label; a reading made from text you pasted is not.
         </li>
       </ul>
 

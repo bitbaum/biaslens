@@ -1,0 +1,257 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
+
+import { profileCopy } from '@/lib/config/profile-copy';
+import { PROJECT_LINKS, ROUTES } from '@/lib/config/routes';
+import { db } from '@/lib/db/client';
+import { loadFreshProfile } from '@/lib/entities/attach';
+import { profileMaterial, QID } from '@/lib/entities/store';
+import type { Work } from '@/lib/entities/works';
+import { zurichTime } from '@/lib/format-time';
+
+import styles from '../who.module.css';
+
+export const dynamic = 'force-dynamic';
+
+type Props = { params: Promise<{ qid: string }> };
+
+const load = cache(async (qid: string) =>
+  process.env.DATABASE_URL && QID.test(qid) ? loadFreshProfile(db, qid) : null,
+);
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const profile = await load((await params).qid);
+  if (!profile) return { title: 'Profile not found' };
+  return {
+    title: profile.label,
+    description: `${profile.label}${profile.description ? ', ' + profile.description : ''}: public record, own work, and what BiasLens holds.`,
+    // People are named here next to AI text in their voice; kept out of search until reviewed.
+    robots: { index: false },
+  };
+}
+
+const KIND: Record<Work['kind'], string> = {
+  book: 'Book',
+  lecture: 'Lecture',
+  article: 'Article',
+  video: 'Video',
+  audio: 'Audio',
+  work: 'Work',
+};
+
+function WorkList({ works }: { works: Work[] }) {
+  return (
+    <ul className={styles.list}>
+      {works.map((work) => (
+        <li key={work.url + work.title} className={styles.item}>
+          <a href={work.url} target="_blank" rel="noreferrer">
+            {work.title}
+          </a>
+          <p className={styles.meta}>
+            {[KIND[work.kind], work.year, work.by ? 'published by ' + work.by : null]
+              .filter(Boolean)
+              .join(' · ')}{' '}
+            ·{' '}
+            <a href={work.source.url} target="_blank" rel="noreferrer">
+              source: {work.source.name}
+            </a>
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default async function ProfilePage({ params }: Props) {
+  const { qid } = await params;
+  const profile = await load(qid);
+  if (!profile) notFound();
+  const { readings, simulations } = await profileMaterial(db, qid);
+  const copy = profileCopy('en');
+  const { record, works } = profile;
+  const person = profile.kind === 'person';
+  const report =
+    PROJECT_LINKS.challenge +
+    '&title=' +
+    encodeURIComponent(`Profile: ${profile.label} (${profile.qid})`);
+
+  return (
+    <main id="main-content" className={`bb-frame ${styles.page}`}>
+      <p className={styles.kicker}>
+        <Link href={ROUTES.who}>Who is speaking</Link> · {person ? 'Person' : 'Outlet'}
+      </p>
+      <h1>{profile.label}</h1>
+      {profile.description && <p className={styles.dek}>{profile.description}</p>}
+
+      <section className={styles.section}>
+        <h2>Public record</h2>
+        <p className={styles.note}>{copy.intro}</p>
+        {record ? (
+          <>
+            <dl className={styles.facts}>
+              {record.facts.map((fact) => (
+                <div key={fact.property}>
+                  <dt>{copy.properties[fact.property]}</dt>
+                  <dd>
+                    {fact.values.map((value) => value.label).join(', ')}{' '}
+                    <a href={fact.source} target="_blank" rel="noreferrer">
+                      ({copy.source})
+                    </a>
+                  </dd>
+                </div>
+              ))}
+              {record.ownershipChain.length > 0 && (
+                <div>
+                  <dt>{copy.ownedVia}</dt>
+                  <dd>{record.ownershipChain.map((owner) => owner.label).join(' → ')}</dd>
+                </div>
+              )}
+            </dl>
+            {record.wikipedia?.extract && (
+              <blockquote className={styles.wikipedia}>
+                <p>{record.wikipedia.extract}</p>
+                <a href={record.wikipedia.url} target="_blank" rel="noreferrer">
+                  {copy.fromWikipedia}
+                </a>
+              </blockquote>
+            )}
+            <a href={record.wikidataUrl} target="_blank" rel="noreferrer">
+              {copy.wikidata} →
+            </a>
+          </>
+        ) : (
+          <p>{copy.failed}</p>
+        )}
+      </section>
+
+      <section className={styles.section}>
+        <h2>{person ? 'In their own words' : 'What it publishes'}</h2>
+        <p className={styles.note}>
+          Works that a public catalogue lists under {person ? 'their' : 'its'} name, each with the
+          record that says so. No catalogue is complete: interviews, columns and podcasts that no
+          open catalogue attributes to {person ? 'them' : 'it'} are not here yet.
+        </p>
+        {works?.written.length ? (
+          <WorkList works={works.written} />
+        ) : (
+          <p className={styles.meta}>
+            {works
+              ? 'No open catalogue lists a work under this name yet.'
+              : 'The catalogues could not be reached right now.'}
+          </p>
+        )}
+        {works && works.channels.length > 0 && (
+          <>
+            <p className={styles.note}>
+              Where {person ? 'they publish and are recorded' : 'it publishes'}, from{' '}
+              {person ? 'their' : 'its'} Wikidata record:
+            </p>
+            <ul className={styles.channels}>
+              {works.channels.map((channel) => (
+                <li key={channel.url}>
+                  <a href={channel.url} target="_blank" rel="noreferrer">
+                    {channel.name}
+                  </a>{' '}
+                  <a className={styles.meta} href={channel.source} target="_blank" rel="noreferrer">
+                    ({copy.source})
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {works && works.failed.length > 0 && (
+          <p className={styles.meta}>Not reached this time: {works.failed.join(', ')}.</p>
+        )}
+      </section>
+
+      {works && works.recordings.length > 0 && (
+        <section className={styles.section}>
+          <h2>Talks and interviews, found by title</h2>
+          <p className={styles.note}>
+            Videos and audio on the Internet Archive whose title names {profile.label} as the
+            speaker. Found by title and not checked by a person; each publisher speaks for itself.
+          </p>
+          <WorkList works={works.recordings} />
+        </section>
+      )}
+
+      <section className={styles.section}>
+        <h2>
+          {person ? 'Articles by them, examined here' : 'Articles it published, examined here'}
+        </h2>
+        {readings.length ? (
+          <ul className={styles.list}>
+            {readings.map((reading) => (
+              <li key={reading.relation + reading.reportId} className={styles.item}>
+                <Link href={`/r/${reading.reportId}`}>{reading.title}</Link>
+                <p className={styles.meta}>
+                  BiasLens reading · {zurichTime(reading.createdAt.toISOString())}
+                  {reading.url && (
+                    <>
+                      {' · '}
+                      <a href={reading.url} target="_blank" rel="noreferrer">
+                        original
+                      </a>
+                    </>
+                  )}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.meta}>
+            None yet. Examine one of {person ? 'their' : 'its'} articles from its link and it
+            appears here.
+          </p>
+        )}
+        <Link className="bb-button bb-button--secondary" href={ROUTES.analyze}>
+          Examine an article
+        </Link>
+      </section>
+
+      <section className={styles.section}>
+        <h2>Written by AI in {person ? 'their' : 'its'} voice</h2>
+        {simulations.length > 0 && (
+          <p className={styles.simulation}>
+            Simulations · not written or approved by {profile.label}. A reader asked BiasLens how{' '}
+            {profile.label} might answer or tell a story; AI wrote these from the facts of one
+            article.
+          </p>
+        )}
+        {simulations.length ? (
+          <ul className={styles.list}>
+            {simulations.map((simulation) => (
+              <li key={simulation.rewriteId} className={styles.item}>
+                <span className={styles.tag}>AI simulation</span>
+                <Link href={`${ROUTES.who}/${profile.qid}/as/${simulation.rewriteId}`}>
+                  {simulation.title || 'Untitled'}
+                </Link>
+                <p className={styles.meta}>
+                  {simulation.form === 'response' ? 'A response to' : 'A retelling of'} «
+                  {simulation.about.title}» · {zurichTime(simulation.createdAt.toISOString())}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.meta}>
+            None yet. Examine an article, then ask in its rewrite studio how {profile.label} would
+            answer it; the labelled text is kept here, apart from {person ? 'their' : 'its'} own
+            work.
+          </p>
+        )}
+      </section>
+
+      <p className={styles.meta}>
+        <a href={report} target="_blank" rel="noreferrer">
+          {copy.wrong}
+        </a>
+        {profile.fetchedAt &&
+          ` · Public sources read ${zurichTime(profile.fetchedAt.toISOString())}`}
+      </p>
+    </main>
+  );
+}

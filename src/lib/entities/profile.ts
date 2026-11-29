@@ -233,7 +233,10 @@ export async function resolveProfile(
         continue;
       }
       const ids = [...new Set(entity.claims[property] ?? [])].slice(0, 6);
-      const values = ids.map((qid) => ({ label: labels.get(qid) ?? qid, qid }));
+      // An item with no label in our languages would show as "Q6421870": left out.
+      const values = ids
+        .map((qid) => ({ label: labels.get(qid) ?? qid, qid }))
+        .filter((value) => !/^Q\d+$/.test(value.label));
       if (values.length) facts.push({ property, values, source });
     }
 
