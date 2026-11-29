@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — notes judged against the article
+
+From the first live run of `rewrite@1.6` on the Republik column (29 Nov 2026): the notes pass saw only a summary, so it called the article's own figure (a market value of over 400 billion dollars) invented; it cited a book the person did not write as their record; and the text read like a fact-check that ended by demanding Palantir's contracts.
+
+- The notes pass now reads the full article. "From their record" is used only when the work can be named with certainty; otherwise the position is marked assumed.
+- A simulated person argues and does not audit: no lists of requested documents, no demand for disclosure from their own companies, at most one disputed fact with what would settle it. The stance check names these as faults, and also a denial of something the article reports and the person has said in public.
+- Prompt version `rewrite@1.7`.
+
 ## Unreleased — a simulation that explains itself
 
 Direction: `docs/plans/2026-11-voices.md`.
