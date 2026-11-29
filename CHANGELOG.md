@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — a front door
+
+From a first-visitor walk of the live site on a phone and a desktop (29 Nov 2026); the plan it starts is `docs/plans/2026-11-ready-for-users.md`.
+
+- **The home page says what BiasLens is and takes a link.** "See how an article argues", a link field and Examine on the first screen (a plain form, so it works before scripts load). The headlines follow under "Today".
+- **`/about`**: what you can do, what BiasLens is not, what it costs, and a way for newsrooms, schools and teams to write in.
+- **`robots.txt` and `sitemap.xml`** exist. Readings, replies, profiles and simulations stay out of search.
+- **Usage numbers, without tracking.** One count per day and kind of action (an article examined, a simulation written, a reply made), nothing about who or which article; shown on `/numbers` and described on `/privacy`. Counting starts today.
+
 ## Unreleased — notes judged against the article
 
 From the first live run of `rewrite@1.6` on the Republik column (29 Nov 2026): the notes pass saw only a summary, so it called the article's own figure (a market value of over 400 billion dollars) invented; it cited a book the person did not write as their record; and the text read like a fact-check that ended by demanding Palantir's contracts.

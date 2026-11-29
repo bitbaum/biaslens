@@ -9,6 +9,7 @@ import { readSource } from '@/lib/analysis/source';
 import { db } from '@/lib/db/client';
 import { attachReportProfiles } from '@/lib/entities/attach';
 import { findCachedReport, saveReport } from '@/lib/reports/store';
+import { count } from '@/lib/usage/store';
 
 export const runtime = 'nodejs';
 export const maxDuration = 150;
@@ -84,14 +85,17 @@ export async function POST(request: Request) {
           find: async (key) => {
             const saved = await findCachedReport(db, key);
             // A reading saved before profiles existed gets its author and outlet now.
-            if (saved)
+            if (saved) {
               after(() => attachReportProfiles(db, saved.id, saved.result).catch(() => []));
+              after(() => count(db, 'reading_again'));
+            }
             return saved && { id: saved.id, result: saved.result };
           },
           save: async (result) => {
             const id = await saveReport(db, result);
             // Who wrote and published it get a profile, once the reader has the report.
             after(() => attachReportProfiles(db, id, result).catch(() => []));
+            after(() => count(db, 'reading'));
             return id;
           },
         }

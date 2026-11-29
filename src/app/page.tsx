@@ -81,20 +81,45 @@ export default async function Today() {
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
       <header className={styles.masthead}>
-        <p className={styles.date}>{today}</p>
         <HeroSection
           appearance="application"
           section={{
             kind: 'hero',
-            statement: 'Today on BiasLens',
-            lead: ['The latest headlines first. Below them, stories taken apart claim by claim.'],
+            statement: 'See how an article argues.',
+            lead: [
+              'Give BiasLens any article. It shows who speaks, what each claim rests on and what is missing. Then the people it names can answer, as clearly labelled AI simulations.',
+            ],
           }}
         />
+        {/* A plain GET form: it works before the page's scripts load, and on a share from any app. */}
+        <form className={styles.paste} action="/analyze" method="get" role="search">
+          <label htmlFor="home-link">Link to an article</label>
+          <div className={styles.pasteRow}>
+            <input
+              id="home-link"
+              className="bb-control"
+              type="url"
+              name="u"
+              required
+              inputMode="url"
+              autoComplete="off"
+              placeholder="https://…"
+            />
+            <button type="submit" className="bb-button bb-button--primary">
+              Examine
+            </button>
+          </div>
+          <p className={styles.meta}>
+            Free, no account needed. Behind a paywall or on paper?{' '}
+            <Link href="/analyze">Paste the text or upload a PDF</Link>. New here?{' '}
+            <Link href="/about">What BiasLens is</Link>.
+          </p>
+        </form>
       </header>
 
       <section className={styles.wireSection} aria-labelledby="wire-heading">
         <div className={styles.sectionHead}>
-          <h2 id="wire-heading">The latest</h2>
+          <h2 id="wire-heading">Today · {today}</h2>
           <p className={styles.meta}>
             Headlines from public wires, newest first. Examine opens the article here; Write starts
             your own piece about it. The original stays at the publisher.
