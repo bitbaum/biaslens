@@ -13,6 +13,7 @@ export const META_NAME = 'profile-claim';
 
 /** Why a check did not verify. The page has a sentence and a next step for each. */
 export const CHECK_NOTES = [
+  'deceased',
   'no_address',
   'address_gone',
   'address_too_new',

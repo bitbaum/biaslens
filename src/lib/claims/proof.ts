@@ -21,7 +21,7 @@ import { randomBytes } from 'node:crypto';
 
 import { validateFetchTarget } from '@bitbaum/ai-kit/web';
 
-import type { Fetch, WikidataEntity } from '@/lib/entities/wikidata';
+import { yearOfDeath, type Fetch, type WikidataEntity } from '@/lib/entities/wikidata';
 
 import {
   META_NAME,
@@ -148,6 +148,11 @@ export async function listedAt(
   } catch {
     return 'unknown';
   }
+}
+
+/** A profile of someone who has died has no one who can hold it (Wikidata P570, read by `yearOfDeath`). */
+export function isDeceased(entity: Pick<WikidataEntity, 'times'>): boolean {
+  return yearOfDeath(entity) !== null;
 }
 
 export type CheckResult = { ok: true; proofUrl: string } | { ok: false; note: CheckNote };
@@ -296,11 +301,12 @@ export async function checkClaim(
     code: string;
     postLink?: string | null;
     /** The item as Wikidata gives it now; null when it could not be read. */
-    entity: Pick<WikidataEntity, 'ids' | 'url'> | null;
+    entity: Pick<WikidataEntity, 'ids' | 'url' | 'times'> | null;
   },
   deps: ProofDeps = {},
 ): Promise<CheckResult> {
   if (!input.entity) return { ok: false, note: 'record_unreachable' };
+  if (isDeceased(input.entity)) return { ok: false, note: 'deceased' };
   if (input.method === 'none' || !input.address) return { ok: false, note: 'no_address' };
   const wanted = sameAddress(input.address);
   const address = claimAddresses(input.entity).find(

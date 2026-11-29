@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { getSession } from '@/lib/auth';
-import { claimAddresses, type ClaimAddress } from '@/lib/claims/proof';
+import { claimAddresses, isDeceased, type ClaimAddress } from '@/lib/claims/proof';
 import { claimOf, verifiedClaim } from '@/lib/claims/store';
 import { claimCopy } from '@/lib/config/claim-copy';
 import { PROJECT_LINKS, ROUTES } from '@/lib/config/routes';
@@ -35,10 +35,12 @@ export default async function ClaimPage({ params }: Props) {
 
   // The addresses as the public record gives them now, not a cached copy.
   let addresses: ClaimAddress[] | null = null;
+  let deceased = false;
   if (user && !taken && mine?.state !== 'verified') {
     try {
       const [entity] = await getEntities([qid], 'en');
       addresses = entity ? claimAddresses(entity) : null;
+      deceased = !!entity && isDeceased(entity);
     } catch {
       addresses = null;
     }
@@ -50,7 +52,7 @@ export default async function ClaimPage({ params }: Props) {
         <Link href={`${ROUTES.who}/${qid}`}>{profile.label}</Link> · Claim
       </p>
       <h1>{copy.title(profile.label)}</h1>
-      {!mine && !taken && <p className={styles.dek}>{copy.what(profile.label)}</p>}
+      {!mine && !taken && !deceased && <p className={styles.dek}>{copy.what(profile.label)}</p>}
 
       <section className={styles.section}>
         {taken ? (
@@ -69,6 +71,13 @@ export default async function ClaimPage({ params }: Props) {
                 {copy.takenWrong}
               </a>
             </p>
+            <Link className="bb-button bb-button--secondary" href={`${ROUTES.who}/${qid}`}>
+              {copy.toProfile}
+            </Link>
+          </>
+        ) : deceased && !mine ? (
+          <>
+            <p>{copy.deceased(profile.label)}</p>
             <Link className="bb-button bb-button--secondary" href={`${ROUTES.who}/${qid}`}>
               {copy.toProfile}
             </Link>

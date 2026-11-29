@@ -2,7 +2,7 @@ import { slidingWindow, toHeaders } from '@bitbaum/limitkit';
 
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { getSession } from '@/lib/auth';
-import { checkClaim, claimAddresses, sameAddress } from '@/lib/claims/proof';
+import { checkClaim, claimAddresses, isDeceased, sameAddress } from '@/lib/claims/proof';
 import {
   claimOf,
   getClaim,
@@ -85,6 +85,15 @@ export async function POST(request: Request) {
     const entity = await record(qid);
     if (!entity)
       return fail('Wikidata could not be read just now. Try again in a few minutes.', 502, headers);
+    if (isDeceased(entity))
+      return fail(
+        'The public record gives a date of death; this profile cannot be claimed.',
+        409,
+        headers,
+        {
+          reason: 'deceased',
+        },
+      );
     const addresses = claimAddresses(entity);
     const wanted = text(body.address, 400);
     const address = wanted

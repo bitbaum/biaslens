@@ -18,6 +18,7 @@ const CODE = 'profile-claim-abcdefgh23456789';
 const entity = {
   url: 'https://www.wikidata.org/wiki/Q100',
   ids: { P2002: ['ErikaB'], P856: ['https://erika.example/', 'http://old.example'] },
+  times: {} as Record<string, string[]>,
 };
 
 /** A small web: Wikidata history, X's embed endpoint and one website. */
@@ -203,7 +204,7 @@ describe('the whole check', () => {
   it('stays pending when the record dropped the address or cannot be read', async () => {
     expect(
       await checkClaim(
-        { ...base, entity: { url: entity.url, ids: {} } },
+        { ...base, entity: { url: entity.url, ids: {}, times: {} } },
         { fetch: world({ file: CODE }), validate: open },
       ),
     ).toEqual({ ok: false, note: 'address_gone' });
@@ -217,6 +218,14 @@ describe('the whole check', () => {
         validate: open,
       }),
     ).toEqual({ ok: false, note: 'record_unreachable' });
+  });
+  it('never verifies a profile whose record gives a date of death', async () => {
+    expect(
+      await checkClaim(
+        { ...base, entity: { ...entity, times: { P570: ['+2001-05-11T00:00:00Z'] } } },
+        { fetch: world({ file: CODE }), validate: open },
+      ),
+    ).toEqual({ ok: false, note: 'deceased' });
   });
   it('has no proof to run without an address', async () => {
     expect(await checkClaim({ ...base, method: 'none', address: null })).toEqual({

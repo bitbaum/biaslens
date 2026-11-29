@@ -39,6 +39,7 @@ export interface ClaimCopy {
   taken: (name: string) => string;
   takenWrong: string;
   failed: string;
+  deceased: (name: string) => string;
   notes: Record<CheckNote, string>;
   /** The line on the public profile. */
   publicVerified: (name: string, address: string, date: string) => string;
@@ -99,7 +100,11 @@ const en: ClaimCopy = {
     `The profile of ${name} is already held by someone who proved it through an address on the public record.`,
   takenWrong: 'If that is wrong, tell us',
   failed: 'That did not go through. Try again.',
+  deceased: (name) =>
+    `The public record gives a date of death for ${name}, so nobody can hold this profile. What is written here in this voice stays labelled as AI.`,
   notes: {
+    deceased:
+      'Not verified: the public record now gives a date of death, so this profile cannot be held. You can withdraw the claim.',
     no_address:
       'Still pending: the public record lists no X account or website to read a code back from.',
     address_gone:
