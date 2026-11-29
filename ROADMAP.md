@@ -98,7 +98,14 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] A check that a rewrite kept the original facts and added none
 - [x] Rewrites that cite findings from a linked investigation, each marked, and list what the original left out
 - [x] Simulated people answer from their own stance: what the article says about them is passed in, and a second pass asks whether they would sign it
+- [x] A simulated person may go beyond their public record; every position is marked as from the article, from their record or assumed, with the reason one tap away
+- [x] A reader can change an assumed position and have the text written again, marked as changed by a reader
+- [x] Suggested other voices to answer an article, named in it or not
 - [ ] A stance eval: a set of articles that target the simulated person, scored by a judge pass, run before prompt changes
+- [ ] "From their record" notes checked against the profile's catalogue, with the work attached
+- [ ] A voice answers a voice: chains of labelled responses on one page
+- [ ] Claiming a profile with proof through an address on the person's public record; approving, correcting or publishing under their own name
+- [ ] Position memory per profile: stated by the owner, cited from a work, or changed by a reader
 
 ### Investigations you can return to
 

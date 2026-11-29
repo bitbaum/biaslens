@@ -47,6 +47,11 @@ export type ParsedRewriteRequest = {
   language: string | null;
   /** A saved investigation whose linked findings the rewrite may cite. */
   investigationId: string | null;
+  /**
+   * A reader's correction of an earlier simulation: which rewrite, the passage
+   * they say is not the person's view, and what the person would hold instead.
+   */
+  correction: { rewriteId: string; quote: string; instead: string } | null;
 };
 
 /** Validate a studio request at the boundary. */
@@ -107,9 +112,28 @@ export function parseRewriteRequest(
       return { ok: false, error: 'The article text is too long.' };
     text = raw.text;
   }
+  let correction: ParsedRewriteRequest['correction'] = null;
+  if (raw.correction !== undefined && raw.correction !== null) {
+    const c = raw.correction as Record<string, unknown>;
+    const quote = typeof c?.quote === 'string' ? c.quote.trim() : '';
+    const instead = typeof c?.instead === 'string' ? c.instead.trim().replace(/\s+/g, ' ') : '';
+    if (
+      voice.kind !== 'person' ||
+      typeof c?.rewriteId !== 'string' ||
+      !/^[a-zA-Z0-9]{8,16}$/.test(c.rewriteId) ||
+      quote.length < 12 ||
+      quote.length > 400 ||
+      instead.length < 3 ||
+      instead.length > 400
+    ) {
+      return { ok: false, error: 'Say which passage to change and what they would hold instead.' };
+    }
+    correction = { rewriteId: c.rewriteId, quote, instead };
+  }
   return {
     ok: true,
     data: {
+      correction,
       reportId: raw.reportId,
       form,
       voice,

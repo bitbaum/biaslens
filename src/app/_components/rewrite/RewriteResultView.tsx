@@ -3,12 +3,21 @@
 import { useState } from 'react';
 
 import type { OutputLanguage } from '@/lib/config/languages';
+import type { Voice } from '@/lib/config/rewrite-modes';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
-import type { RewriteResult } from '@/lib/rewrite/run';
+import type { RewriteResult, SuggestedVoice, VoiceNote } from '@/lib/rewrite/run';
+
+import { AnnotatedText } from './AnnotatedText';
+import notesStyles from './annotated.module.css';
 
 import styles from './rewrite.module.css';
 
-export type StudioRewrite = RewriteResult & { id: string; profileQid?: string | null };
+export type StudioRewrite = RewriteResult & {
+  id: string;
+  profileQid?: string | null;
+  revisesId?: string | null;
+  voice?: Voice;
+};
 
 /**
  * A rewrite with its label on top and, for a rewrite of the article, which
@@ -19,14 +28,24 @@ export function RewriteResultView({
   rewrite,
   original,
   language,
+  onCorrect,
+  onAsk,
+  busy = false,
 }: {
   rewrite: Pick<StudioRewrite, 'title' | 'text' | 'label' | 'simulated' | 'factDiff'> & {
     evidence?: StudioRewrite['evidence'];
     id?: string;
     profileQid?: string | null;
+    revisesId?: string | null;
+    voiceNotes?: StudioRewrite['voiceNotes'];
   };
   original: string | null;
   language: OutputLanguage;
+  /** Change an assumed position and write the text again. */
+  onCorrect?: (note: VoiceNote, instead: string) => void;
+  /** Ask for another voice's answer. */
+  onAsk?: (other: SuggestedVoice) => void;
+  busy?: boolean;
 }) {
   const copy = rewriteCopy(language);
   const [view, setView] = useState<'result' | 'original'>('result');
@@ -38,9 +57,18 @@ export function RewriteResultView({
     <div className={styles.result}>
       <p className={rewrite.simulated ? styles.simulationLabel : styles.label}>{rewrite.label}</p>
       {rewrite.title && <h4>{rewrite.title}</h4>}
-      {rewrite.text.split(/\n{2,}/).map((paragraph, index) => (
-        <p key={index}>{paragraph}</p>
-      ))}
+      {rewrite.revisesId && <p className={styles.label}>{copy.notes.corrected}</p>}
+      {rewrite.voiceNotes ? (
+        <AnnotatedText
+          text={rewrite.text}
+          notes={rewrite.voiceNotes.notes}
+          language={language}
+          onCorrect={onCorrect}
+          busy={busy}
+        />
+      ) : (
+        rewrite.text.split(/\n{2,}/).map((paragraph, index) => <p key={index}>{paragraph}</p>)
+      )}
       <button
         type="button"
         className={styles.textButton}
@@ -58,6 +86,30 @@ export function RewriteResultView({
       >
         {copied ? copy.copied : copy.copy}
       </button>
+      {onAsk && rewrite.voiceNotes && rewrite.voiceNotes.others.length > 0 && (
+        <section className={notesStyles.others}>
+          <h4>{copy.others.title}</h4>
+          <p className={notesStyles.hint}>{copy.others.hint}</p>
+          <ul className={notesStyles.otherList}>
+            {rewrite.voiceNotes.others.map((other) => (
+              <li key={other.name} className={notesStyles.other}>
+                <strong>
+                  {other.name} · {other.mentioned ? copy.others.mentioned : copy.others.outside}
+                </strong>
+                <p>{other.why}</p>
+                <button
+                  type="button"
+                  className={notesStyles.link}
+                  disabled={busy}
+                  onClick={() => onAsk(other)}
+                >
+                  {copy.others.ask(other.name)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {rewrite.profileQid && rewrite.id && (
         <a className={styles.textButton} href={`/who/${rewrite.profileQid}`}>
           {copy.onProfile} →

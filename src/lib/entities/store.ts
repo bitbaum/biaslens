@@ -243,6 +243,8 @@ export async function getSimulation(db: Db, qid: string, rewriteId: string) {
       reportUrl: savedReports.url,
       visibility: savedReports.visibility,
       language: savedReports.language,
+      voiceNotes: rewrites.voiceNotes,
+      revisesId: rewrites.revisesId,
     })
     .from(profileLinks)
     .innerJoin(rewrites, eq(rewrites.id, profileLinks.rewriteId))

@@ -6,6 +6,7 @@ import { useWritingOperation } from '@/app/_components/writing/useWritingOperati
 import { ReplyComposer } from '@/app/_components/replies/ReplyComposer';
 import type { ReportResult } from '@/lib/analysis/run';
 import { localized, PERSPECTIVES, type PerspectiveId } from '@/lib/config/perspectives';
+import { writingLanguage } from '@/lib/config/languages';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import {
   REWRITE_LENGTHS,
@@ -82,8 +83,13 @@ function RewriteWorkspace({ reportId, result }: Props) {
     if (!VOICES_FOR[next].includes(kind)) setKind(VOICES_FOR[next][0]!);
   };
 
-  const write = async () => {
-    const chosen = voice();
+  // A correction, or another voice's answer, goes out with the options as they
+  // are: changing them first would make the answer look like a late one.
+  const write = async (
+    correction: { rewriteId: string; quote: string; instead: string } | null = null,
+    other: Voice | null = null,
+  ) => {
+    const chosen = other ?? voice();
     if (!chosen || writing.isBusy()) return;
     setError(null);
     setCandidates([]);
@@ -95,11 +101,12 @@ function RewriteWorkspace({ reportId, result }: Props) {
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
             reportId,
-            form,
+            form: other && !correction ? 'response' : form,
             voice: chosen,
-            length,
+            length: other && !correction ? 'full' : length,
             text: result.sourceText,
             investigationId,
+            correction,
           }),
         })
           .then((response) => response.json())
@@ -304,7 +311,7 @@ function RewriteWorkspace({ reportId, result }: Props) {
             type="button"
             className="bb-button bb-button--secondary"
             disabled={busy || !voice()}
-            onClick={write}
+            onClick={() => void write()}
           >
             {busy ? copy.writing : copy.write}
           </button>
@@ -316,8 +323,22 @@ function RewriteWorkspace({ reportId, result }: Props) {
           <RewriteResultView
             rewrite={rewrite}
             original={result.sourceText}
-            language={result.language}
+            language={writingLanguage(result.language, result.origin.url)}
+            busy={busy}
+            onCorrect={
+              rewrite.voice?.kind === 'person'
+                ? (note, instead) =>
+                    void write({ rewriteId: rewrite.id, quote: note.quote, instead }, rewrite.voice)
+                : undefined
+            }
+            onAsk={(other) => void write(null, { kind: 'person', name: other.name, qid: null })}
           />
+          {busy && <p className={styles.hint}>{copy.writing}</p>}
+          {(error || writing.error) && (
+            <p role="alert" className={styles.error}>
+              {error || writing.error}
+            </p>
+          )}
           <div className={styles.twoCells}>
             <button
               type="button"

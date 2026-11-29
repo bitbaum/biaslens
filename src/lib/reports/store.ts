@@ -163,7 +163,13 @@ export interface SavedRewrite extends RewriteResult {
 
 export async function saveRewrite(
   db: Db,
-  input: { reportId: string; form: RewriteForm; voice: Voice; length: RewriteLength },
+  input: {
+    reportId: string;
+    form: RewriteForm;
+    voice: Voice;
+    length: RewriteLength;
+    revisesId?: string | null;
+  },
   result: RewriteResult,
 ): Promise<string> {
   const id = newPublicId();
@@ -179,6 +185,8 @@ export async function saveRewrite(
     simulated: result.simulated,
     factDiff: result.factDiff,
     evidence: result.evidence,
+    voiceNotes: result.voiceNotes,
+    revisesId: input.revisesId ?? null,
     modelId: result.modelId,
     promptVersion: result.promptVersion,
   });
@@ -196,5 +204,6 @@ export async function getRewrite(db: Db, id: string): Promise<SavedRewrite | nul
     length: row.length as RewriteLength,
     factDiff: row.factDiff as RewriteResult['factDiff'],
     evidence: (row.evidence ?? null) as RewriteResult['evidence'],
+    voiceNotes: (row.voiceNotes ?? null) as RewriteResult['voiceNotes'],
   };
 }

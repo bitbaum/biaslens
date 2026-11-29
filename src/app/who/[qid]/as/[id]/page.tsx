@@ -3,11 +3,15 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
+import { AnnotatedText } from '@/app/_components/rewrite/AnnotatedText';
+import { isOutputLanguage, writingLanguage } from '@/lib/config/languages';
+import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
 import { getProfile, getSimulation, QID } from '@/lib/entities/store';
 import { PUBLIC_ID } from '@/lib/reports/store';
 import { zurichTime } from '@/lib/format-time';
+import type { VoiceNotes } from '@/lib/rewrite/run';
 
 import styles from '../../../who.module.css';
 
@@ -41,6 +45,12 @@ export default async function SimulationPage({ params }: Props) {
   if (!found) notFound();
   const { profile, simulation } = found;
   const listed = simulation.visibility === 'public';
+  const notes = (simulation.voiceNotes ?? null) as VoiceNotes | null;
+  // The text was written for the source's readers (Swiss spelling for a .ch source); so are its notes.
+  const language = writingLanguage(
+    isOutputLanguage(simulation.language) ? simulation.language : 'en',
+    simulation.reportUrl,
+  );
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
       <p className={styles.kicker}>
@@ -53,10 +63,31 @@ export default async function SimulationPage({ params }: Props) {
         {simulation.reportTitle}» · {zurichTime(simulation.createdAt.toISOString())}
       </p>
       <article className={styles.text} lang={simulation.language}>
-        {simulation.text.split(/\n{2,}/).map((paragraph, index) => (
-          <p key={index}>{paragraph}</p>
-        ))}
+        {notes ? (
+          <AnnotatedText text={simulation.text} notes={notes.notes} language={language} />
+        ) : (
+          simulation.text.split(/\n{2,}/).map((paragraph, index) => <p key={index}>{paragraph}</p>)
+        )}
       </article>
+      {notes && notes.others.length > 0 && (
+        <section className={styles.section}>
+          <h2>{rewriteCopy(language).others.title}</h2>
+          <p className={styles.note}>{rewriteCopy(language).others.hint}</p>
+          <ul className={styles.list}>
+            {notes.others.map((other) => (
+              <li key={other.name} className={styles.item}>
+                <strong>
+                  {other.name} ·{' '}
+                  {other.mentioned
+                    ? rewriteCopy(language).others.mentioned
+                    : rewriteCopy(language).others.outside}
+                </strong>
+                <p className={styles.meta}>{other.why}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className={styles.section}>
         <p className={styles.simulation}>{simulation.label}</p>
         <div className={styles.channels}>

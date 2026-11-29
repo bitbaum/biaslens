@@ -1,0 +1,179 @@
+.annotated {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.annotated > p {
+  margin: 0;
+  max-width: 68ch;
+  font: var(--type-body);
+  line-height: 1.65;
+}
+.bar {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+}
+.title {
+  margin: 0;
+  font: var(--type-label);
+}
+.hint,
+.explain {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--type-meta);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: var(--type-label);
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] {
+  border-color: var(--color-text);
+  color: var(--color-text);
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--color-text);
+}
+.chip[data-basis='assumed'] .dot {
+  border-style: dotted;
+}
+.chip[data-basis='article'] .dot {
+  background: var(--color-text);
+}
+/* A marked passage is still a sentence in the text: it wraps, and reads as text. */
+.mark {
+  display: inline;
+  min-height: 0;
+  margin: 0;
+  padding: 1px 0;
+  border: 0;
+  border-radius: 2px;
+  background: var(--color-surface-muted);
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.mark[data-basis='assumed'] {
+  text-decoration-style: dotted;
+}
+.mark[data-basis='known'] {
+  text-decoration-style: dashed;
+}
+.mark[data-basis='article'] {
+  text-decoration-style: solid;
+  text-decoration-thickness: 1px;
+}
+.mark:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.mark[aria-expanded='true'] {
+  background: var(--color-text);
+  color: var(--color-surface);
+}
+.note {
+  display: grid;
+  gap: 8px;
+  max-width: 68ch;
+  padding: 12px 14px;
+  border-left: 3px solid var(--color-text);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  background: var(--color-surface);
+}
+.note[data-basis='assumed'] {
+  border-left-style: dotted;
+}
+.note[data-basis='known'] {
+  border-left-style: dashed;
+}
+.noteHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+}
+.tag {
+  padding: 2px 8px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  font-weight: 700;
+}
+.why {
+  margin: 0;
+  font: var(--type-body);
+}
+.link {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand);
+  font: var(--type-label);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.change {
+  display: grid;
+  gap: 10px;
+}
+.others {
+  display: grid;
+  gap: 10px;
+  padding-top: 8px;
+}
+.others h4 {
+  margin: 0;
+  font: var(--type-card-title);
+}
+.otherList {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.other {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+}
+.other strong {
+  font: var(--type-label);
+}
+.other p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--type-meta);
+}

@@ -28,6 +28,28 @@ export interface RewriteCopy {
   copied: string;
   /** Link under a simulation: it is kept on that person's or outlet's profile. */
   onProfile: string;
+  /** Why a simulated person's text says what it says. */
+  notes: {
+    title: string;
+    hint: string;
+    basis: Record<'assumed' | 'known' | 'article', string>;
+    explain: Record<'assumed' | 'known' | 'article', string>;
+    close: string;
+    change: string;
+    changeLabel: string;
+    changePlaceholder: string;
+    changeSubmit: string;
+    corrected: string;
+    none: string;
+  };
+  /** Who else could answer the article. */
+  others: {
+    title: string;
+    hint: string;
+    mentioned: string;
+    outside: string;
+    ask: (name: string) => string;
+  };
   send: string;
   again: string;
   facts: (kept: number, total: number) => string;
@@ -97,6 +119,31 @@ const en: RewriteCopy = {
   copy: 'Copy the text',
   copied: 'Copied',
   onProfile: 'Kept on their profile, next to their own work',
+  notes: {
+    title: 'Why it reads this way',
+    hint: 'Tap a marked passage to see where the position comes from.',
+    basis: { assumed: 'Assumed', known: 'From their record', article: 'From the article' },
+    explain: {
+      assumed:
+        'Assumed by AI. They have not said this, as far as BiasLens knows. Why it was written:',
+      known: 'The AI says this is on their public record. BiasLens has not checked the reference:',
+      article: 'The article itself reports this of them:',
+    },
+    close: 'Close',
+    change: 'Not their view? Change it',
+    changeLabel: 'What would they hold instead?',
+    changePlaceholder: 'In a sentence: the position they would take here',
+    changeSubmit: 'Write it again with this change',
+    corrected: 'Written again after a reader changed an assumed position.',
+    none: 'No position in this text could be traced. Read it as assumed throughout.',
+  },
+  others: {
+    title: 'Who else could answer?',
+    hint: 'Suggested by AI from the article. Each answer is a labelled simulation.',
+    mentioned: 'named in the article',
+    outside: 'not in the article',
+    ask: (name) => `Write ${name}’s answer`,
+  },
   send: 'Send this with a reply',
   again: 'Write another',
   facts: (kept, total) => `${kept} of ${total} facts from the original kept.`,
@@ -171,6 +218,35 @@ const de: RewriteCopy = {
   copy: 'Text kopieren',
   copied: 'Kopiert',
   onProfile: 'Steht im Profil, neben den eigenen Werken',
+  notes: {
+    title: 'Warum es so geschrieben ist',
+    hint: 'Tippe auf eine markierte Stelle, um zu sehen, woher die Position kommt.',
+    basis: {
+      assumed: 'Angenommen',
+      known: 'Aus dem öffentlichen Werk',
+      article: 'Aus dem Artikel',
+    },
+    explain: {
+      assumed:
+        'Von der KI angenommen. Soweit BiasLens weiß, hat die Person das nicht gesagt. Darum steht es hier:',
+      known: 'Laut KI öffentlich belegt. BiasLens hat die Angabe nicht geprüft:',
+      article: 'Der Artikel selbst schreibt ihr das zu:',
+    },
+    close: 'Schließen',
+    change: 'Nicht ihre Sicht? Ändern',
+    changeLabel: 'Was würde sie stattdessen vertreten?',
+    changePlaceholder: 'In einem Satz: die Position, die sie hier einnähme',
+    changeSubmit: 'Mit dieser Änderung neu schreiben',
+    corrected: 'Neu geschrieben, nachdem jemand eine angenommene Position geändert hat.',
+    none: 'Keine Position in diesem Text ließ sich zuordnen. Lies ihn durchgehend als angenommen.',
+  },
+  others: {
+    title: 'Wer könnte noch antworten?',
+    hint: 'Von der KI aus dem Artikel vorgeschlagen. Jede Antwort ist eine gekennzeichnete Simulation.',
+    mentioned: 'im Artikel genannt',
+    outside: 'nicht im Artikel',
+    ask: (name) => `Antwort von ${name} schreiben`,
+  },
   send: 'Mit einer Antwort senden',
   again: 'Noch eine Version',
   facts: (kept, total) => `${kept} von ${total} Fakten aus dem Original übernommen.`,
@@ -244,6 +320,31 @@ const fr: RewriteCopy = {
   copy: 'Copier le texte',
   copied: 'Copié',
   onProfile: 'Conservé sur le profil, à côté des œuvres réelles',
+  notes: {
+    title: 'Pourquoi c’est écrit ainsi',
+    hint: 'Touchez un passage marqué pour voir d’où vient la position.',
+    basis: { assumed: 'Supposé', known: 'De ses prises de position', article: 'De l’article' },
+    explain: {
+      assumed:
+        'Supposé par l’IA. À la connaissance de BiasLens, la personne ne l’a pas dit. Pourquoi c’est écrit :',
+      known: 'Selon l’IA, c’est une position publique. BiasLens n’a pas vérifié la référence :',
+      article: 'L’article lui-même le lui attribue :',
+    },
+    close: 'Fermer',
+    change: 'Pas son avis ? Modifier',
+    changeLabel: 'Que défendrait-elle à la place ?',
+    changePlaceholder: 'En une phrase : la position qu’elle prendrait ici',
+    changeSubmit: 'Réécrire avec ce changement',
+    corrected: 'Réécrit après qu’un lecteur a modifié une position supposée.',
+    none: 'Aucune position de ce texte n’a pu être rattachée. À lire comme supposé d’un bout à l’autre.',
+  },
+  others: {
+    title: 'Qui d’autre pourrait répondre ?',
+    hint: 'Suggéré par l’IA à partir de l’article. Chaque réponse est une simulation étiquetée.',
+    mentioned: 'cité dans l’article',
+    outside: 'absent de l’article',
+    ask: (name) => `Écrire la réponse de ${name}`,
+  },
   send: 'Envoyer avec une réponse',
   again: 'Une autre version',
   facts: (kept, total) => `${kept} faits sur ${total} de l’original conservés.`,
