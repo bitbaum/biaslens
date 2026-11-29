@@ -110,3 +110,31 @@
 .empty h2 {
   margin: 0 0 8px;
 }
+
+.claims {
+  margin-block: 18px;
+}
+.claims h2 {
+  font-size: 18px;
+  margin: 0 0 4px;
+}
+.claims ul {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.claims li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+}
+.claims a {
+  color: inherit;
+  font-weight: 600;
+}
+.claims span {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}

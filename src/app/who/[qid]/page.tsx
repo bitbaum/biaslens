@@ -4,6 +4,9 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import { ShareBar } from '@/app/_components/share/ShareBar';
+import { getSession } from '@/lib/auth';
+import { claimOf, verifiedClaim } from '@/lib/claims/store';
+import { claimCopy } from '@/lib/config/claim-copy';
 import { profileCopy } from '@/lib/config/profile-copy';
 import { PROJECT_LINKS, ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
@@ -73,6 +76,13 @@ export default async function ProfilePage({ params }: Props) {
   if (!profile) notFound();
   const { readings, simulations } = await profileMaterial(db, qid);
   const copy = profileCopy('en');
+  const claims = claimCopy('en');
+  const user = (await getSession().catch(() => null))?.user ?? null;
+  const [holder, mine] = await Promise.all([
+    verifiedClaim(db, qid),
+    user ? claimOf(db, qid, user.id) : null,
+  ]);
+  const claimHref = `${ROUTES.who}/${profile.qid}/claim`;
   const { record, works } = profile;
   const person = profile.kind === 'person';
   const report =
@@ -94,6 +104,33 @@ export default async function ProfilePage({ params }: Props) {
         text={`${profile.label} on BiasLens: public record, own work with sources, and AI text in ${person ? 'their' : 'its'} voice kept apart.`}
         language="en"
       />
+
+      {/* Who holds the profile. Written by code from the stored proof, never by a model. */}
+      <p className={styles.claim}>
+        {holder ? (
+          <>
+            <span className={styles.held}>
+              {claims.publicVerified(
+                profile.label,
+                holder.address,
+                zurichTime(holder.verifiedAt.toISOString()),
+              )}
+            </span>{' '}
+            {holder.proofUrl && (
+              <a href={holder.proofUrl} target="_blank" rel="noreferrer">
+                ({claims.publicProof})
+              </a>
+            )}{' '}
+            {holder.accountId === user?.id && <Link href={claimHref}>{claims.publicYours}</Link>}
+          </>
+        ) : mine ? (
+          <Link href={claimHref}>{claims.publicPending}</Link>
+        ) : (
+          <>
+            {claims.publicUnclaimed(profile.label)} <Link href={claimHref}>{claims.claimLink}</Link>
+          </>
+        )}
+      </p>
 
       <section className={styles.section}>
         <h2>Public record</h2>

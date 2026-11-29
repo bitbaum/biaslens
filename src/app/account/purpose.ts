@@ -24,6 +24,11 @@ export function authPurpose(next: string): AuthPurpose {
       signIn: 'Sign in to join the conversation on this article.',
       signUp: `${SIGN_UP} Then join the conversation on this article.`,
     };
+  if (/^\/who\/Q\d+\/claim$/.test(path))
+    return {
+      signIn: 'Sign in to claim this profile. The claim is kept on your account.',
+      signUp: `${SIGN_UP} Then claim the profile.`,
+    };
   if (path === '/desk')
     return {
       signIn: 'Sign in to see the articles and drafts on your account.',
