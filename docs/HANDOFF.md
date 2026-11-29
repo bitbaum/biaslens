@@ -18,6 +18,14 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## Ready for users (29 Nov 2026)
+
+Plan and definition of ready: `docs/plans/2026-11-ready-for-users.md`. Built so
+far: the home hero with a GET form to `/analyze?u=`, `/about`, `src/app/robots.ts`
+and `sitemap.ts`, and usage counts (`src/lib/usage/store.ts`, table `UsageDay`,
+migration 0011; `count()` never throws and is called in `after()` from the
+analyze and rewrite routes and inline from replies). `/numbers` shows 30 days.
+To count a new action, add it to `USAGE_EVENTS` and call `count`.
 ## Which model writes a voice (29 Nov 2026)
 
 `src/lib/ai/voice-chain.ts` picks the chain for `POST /api/rewrite`: the

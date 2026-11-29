@@ -41,6 +41,12 @@ export default function PrivacyPage() {
           Sign-in links and password resets are sent by email through Resend, which sees the address
           and the message.
         </li>
+        <li>
+          BiasLens counts how often things are done here (an article examined, a simulation
+          written): one number per day and kind of action, shown on the Numbers page. The count
+          holds nothing about you, your device or the article. There is no analytics service and no
+          tracking cookie.
+        </li>
       </ul>
 
       <h2>What you write and save</h2>

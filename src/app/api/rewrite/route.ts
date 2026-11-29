@@ -24,6 +24,7 @@ import { citableFindings } from '@/lib/domain/investigation';
 import { getInvestigation } from '@/lib/investigations/store';
 import { getReport, getRewrite, saveRewrite } from '@/lib/reports/store';
 import { RewriteFailure, writeRewrite } from '@/lib/rewrite/run';
+import { count } from '@/lib/usage/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -211,6 +212,19 @@ export async function POST(request: Request) {
         revisesId: input.correction?.rewriteId ?? null,
       },
       rewrite,
+    );
+    const simulatedVoice = input.voice.kind === 'person' || input.voice.kind === 'outlet';
+    after(() =>
+      count(
+        db,
+        input.correction
+          ? 'correction'
+          : !simulatedVoice
+            ? 'rewrite'
+            : voice.tier === 'own'
+              ? 'simulation_own_model'
+              : 'simulation',
+      ),
     );
     // A simulated person or outlet has a profile; the text goes on it under its label.
     let profileQid: string | null = null;

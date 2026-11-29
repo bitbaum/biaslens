@@ -36,6 +36,7 @@ not currently an independent fact-check.
 | `POST /api/rewrite` | The rewrite studio: the article retold (neutral, from stated values, as an outlet, as a public figure) or answered (BiasLens, letter, own reply); labels written in code; fact diff of a rewrite against the original |
 | `GET /api/profile` | Profiles of authors, quoted people and outlets from Wikidata/Wikipedia, every fact with its source; ambiguous names are offered to the reader, never guessed |
 | `/who`, `/who/[qid]`, `/who/[qid]/as/[id]` | Profile pages, keyed by Wikidata item: the public record, works from open catalogues (each with its source), readings of their articles, and labelled AI simulations in their voice, each on its own page. Created when an article is examined (author, outlet) or a voice is simulated |
+| `/about`, `/numbers`, `/robots.txt`, `/sitemap.xml` | What BiasLens is and costs; daily usage counts per kind of action (no person, address or article stored); what search engines may read |
 | `POST /api/ai/own-model`, `/settings#own-model` | A reader's own AI key for simulated voices: checked with its vendor, kept in the browser, never stored on the server |
 | `/https://…`, `/analyze?u=` | Put the address in front of any article link, or pass one; the web manifest's share target uses the same path |
 | `/methodology` | Public Open Epistemic Method with a worked causal-hypothesis example and a GitHub challenge path |
