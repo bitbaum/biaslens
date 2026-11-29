@@ -3,6 +3,7 @@
  * reading or was asked to simulate, and what ties them to its own material.
  * Every function takes the database, as in `lib/reports/store.ts`.
  */
+import { user as users } from '@bitbaum/accountkit/auth/schema';
 import { and, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 
 import type { Voice } from '@/lib/config/rewrite-modes';
@@ -156,6 +157,10 @@ export interface ProfileSimulation {
   label: string;
   form: string;
   createdAt: Date;
+  /** The signed-in reader who asked for it or brought it; null when they were not signed in. */
+  authorName: string | null;
+  /** Written outside BiasLens and pasted in. */
+  supplied: boolean;
   /** The article it answers or retells. */
   about: { title: string; url: string | null; reportId: string | null };
 }
@@ -196,6 +201,8 @@ export async function profileMaterial(
       label: rewrites.label,
       form: rewrites.form,
       createdAt: rewrites.createdAt,
+      authorName: users.name,
+      promptVersion: rewrites.promptVersion,
       reportId: savedReports.id,
       reportTitle: savedReports.title,
       reportUrl: savedReports.url,
@@ -204,6 +211,7 @@ export async function profileMaterial(
     .from(profileLinks)
     .innerJoin(rewrites, eq(rewrites.id, profileLinks.rewriteId))
     .innerJoin(savedReports, eq(savedReports.id, profileLinks.reportId))
+    .leftJoin(users, eq(users.id, rewrites.authorId))
     .where(and(eq(profileLinks.qid, qid), eq(profileLinks.relation, 'simulated')))
     .orderBy(desc(rewrites.createdAt))
     .limit(100);
@@ -218,6 +226,8 @@ export async function profileMaterial(
       label: row.label,
       form: row.form,
       createdAt: row.createdAt,
+      authorName: row.authorName?.trim() || null,
+      supplied: row.promptVersion.startsWith('supplied'),
       about: {
         title: row.reportTitle,
         url: row.reportUrl,
@@ -245,10 +255,13 @@ export async function getSimulation(db: Db, qid: string, rewriteId: string) {
       language: savedReports.language,
       voiceNotes: rewrites.voiceNotes,
       revisesId: rewrites.revisesId,
+      authorName: users.name,
+      promptVersion: rewrites.promptVersion,
     })
     .from(profileLinks)
     .innerJoin(rewrites, eq(rewrites.id, profileLinks.rewriteId))
     .innerJoin(savedReports, eq(savedReports.id, profileLinks.reportId))
+    .leftJoin(users, eq(users.id, rewrites.authorId))
     .where(
       and(
         eq(profileLinks.qid, qid),

@@ -223,12 +223,14 @@ export default async function ProfilePage({ params }: Props) {
       </section>
 
       <section className={styles.section}>
-        <h2>Written by AI in {person ? 'their' : 'its'} voice</h2>
+        <h2>
+          AI {profile.label}: written in {person ? 'their' : 'its'} voice
+        </h2>
         {simulations.length > 0 && (
           <p className={styles.simulation}>
-            Simulations · not written or approved by {profile.label}. A reader asked BiasLens how{' '}
-            {profile.label} might answer or tell a story; AI wrote these from the facts of one
-            article.
+            Simulations · not written or approved by {profile.label}. Each was asked for or brought
+            by a reader, named on it, who wanted to see how {profile.label} might answer or tell a
+            story.
           </p>
         )}
         {simulations.length ? (
@@ -241,7 +243,9 @@ export default async function ProfilePage({ params }: Props) {
                 </Link>
                 <p className={styles.meta}>
                   {simulation.form === 'response' ? 'A response to' : 'A retelling of'} «
-                  {simulation.about.title}» · {zurichTime(simulation.createdAt.toISOString())}
+                  {simulation.about.title}» · {simulation.supplied ? 'brought by' : 'asked for by'}{' '}
+                  {simulation.authorName ?? 'a reader who was not signed in'} ·{' '}
+                  {zurichTime(simulation.createdAt.toISOString())}
                 </p>
               </li>
             ))}

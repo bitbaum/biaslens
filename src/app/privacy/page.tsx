@@ -90,6 +90,11 @@ export default function PrivacyPage() {
           on Crossref.
         </li>
         <li>
+          If you are signed in when you ask for a simulation or bring one, your display name is
+          shown on it and on that person’s profile. Not signed in, it is shown as made by a reader
+          who was not signed in.
+        </li>
+        <li>
           The author and outlet of an article you examine, and a public figure you ask BiasLens to
           simulate, get a public profile page. A simulation you ask for is listed there under its
           label; a reading made from text you pasted is not.

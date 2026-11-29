@@ -6,6 +6,7 @@ import { complete } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 
 import { APP, parseOwnModel, voiceChain } from '@/lib/ai/voice-chain';
+import { getSession } from '@/lib/auth';
 import { MAX_MODEL_CHARS } from '@/lib/analysis/run';
 import { cleanSourceText } from '@/lib/analysis/quote-locate';
 import { readSource } from '@/lib/analysis/source';
@@ -174,6 +175,8 @@ export async function POST(request: Request) {
     return fail('The rewrite studio is not configured on this server yet.', 503, headers);
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(110_000)]);
   try {
+    // Who is asking: a simulation is written in someone's voice by somebody, and says so.
+    const author = (await getSession().catch(() => null))?.user ?? null;
     const rewriteInput = {
       result,
       text,
@@ -223,6 +226,7 @@ export async function POST(request: Request) {
         voice: input.voice,
         length: input.length,
         revisesId: input.correction?.rewriteId ?? null,
+        authorId: author?.id ?? null,
       },
       rewrite,
     );
@@ -271,6 +275,7 @@ export async function POST(request: Request) {
           voice: input.voice,
           profileQid,
           tier: input.supplied ? ('supplied' as const) : voice.tier,
+          authorName: author?.name?.trim() || null,
           revisesId: input.correction?.rewriteId ?? null,
         },
       },
