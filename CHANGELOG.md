@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — a simulation that explains itself
+
+Direction: `docs/plans/2026-11-voices.md`.
+
+- **Not held to the public record, and marked where it leaves it.** A simulated person may take positions they have not stated, so the text reads like them. A second pass ties each position to the exact passage that states it and to where it comes from: the article, their public record (named, not yet checked), or an assumption, with the reason. A passage that is not in the text word for word gets no note. An event in someone's life is never confirmed, denied or added.
+- **Why it reads this way.** Assumed passages are marked in the text; "From their record" and "From the article" appear with their chips. A tap opens the reason under the paragraph. On the profile's simulation page too.
+- **Change it.** In the studio, an assumed or unchecked position can be changed ("Not their view? Change it", with a microphone): the text is written again around it and says a reader changed it. The reader's note is passed to the model as data, never as an instruction.
+- **Who else could answer?** Up to six suggested voices, named in the article or not; one tap writes their labelled answer. Whether the article names them is read from the article.
+- **Fix:** the profile sheet no longer sits inside a sentence's `<p>` (invalid HTML that failed hydration on every reading page); it mounts at the end of the page on first open.
+- Prompt version `rewrite@1.6`, migration `0010` (`Rewrite.voiceNotes`, `Rewrite.revisesId`).
+
 ## Unreleased — everyone BiasLens meets gets a page
 
 - **Profiles.** `/who` lists the people and outlets BiasLens has met; each has a page (`/who/Q…`, the Wikidata item is the identity). A profile is created when an article is examined (its author and outlet) and when a reader asks for a simulation of a public figure or an outlet. Only a name that resolves to exactly one public record gets one.

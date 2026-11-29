@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import type { OutputLanguage } from '@/lib/config/languages';
 import { profileCopy } from '@/lib/config/profile-copy';
@@ -28,6 +29,9 @@ export function ProfileName({
   const dialog = useRef<HTMLDialogElement>(null);
   const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [result, setResult] = useState<ProfileResult | null>(null);
+  // The sheet is mounted on first open, at the end of <body>: a name sits inside
+  // a sentence, and a <dialog> inside a <p> is invalid HTML that breaks hydration.
+  const [mounted, setMounted] = useState(false);
 
   const load = async (qid?: string) => {
     setState('loading');
@@ -46,8 +50,13 @@ export function ProfileName({
   };
 
   const open = () => {
+    setMounted(true);
     dialog.current?.showModal();
     if (state === 'idle' || state === 'error') void load();
+  };
+  const attach = (node: HTMLDialogElement | null) => {
+    dialog.current = node;
+    if (node && !node.open) node.showModal();
   };
 
   const report =
@@ -62,39 +71,47 @@ export function ProfileName({
       <button type="button" className={styles.name} onClick={open} aria-haspopup="dialog">
         {name}
       </button>
-      <dialog
-        ref={dialog}
-        className={styles.sheet}
-        aria-label={copy.open(name)}
-        onClick={(event) => {
-          if (event.target === dialog.current) dialog.current?.close();
-        }}
-      >
-        <div className={styles.body}>
-          <header className={styles.header}>
-            <h2>{result?.status === 'found' ? result.profile.label : name}</h2>
-            <button type="button" className={styles.close} onClick={() => dialog.current?.close()}>
-              {copy.close}
-            </button>
-          </header>
-          {state === 'loading' && <p className={styles.muted}>{copy.loading}</p>}
-          {state === 'error' && (
-            <p>
-              {copy.failed}{' '}
-              <button type="button" className={styles.link} onClick={() => void load()}>
-                {copy.retry}
-              </button>
-            </p>
-          )}
-          {state === 'done' && result && (
-            <ProfileBody result={result} language={language} onPick={(qid) => void load(qid)} />
-          )}
-          <p className={styles.muted}>{copy.intro}</p>
-          <a className={styles.link} href={report} target="_blank" rel="noreferrer">
-            {copy.wrong}
-          </a>
-        </div>
-      </dialog>
+      {mounted &&
+        createPortal(
+          <dialog
+            ref={attach}
+            className={styles.sheet}
+            aria-label={copy.open(name)}
+            onClick={(event) => {
+              if (event.target === dialog.current) dialog.current?.close();
+            }}
+          >
+            <div className={styles.body}>
+              <header className={styles.header}>
+                <h2>{result?.status === 'found' ? result.profile.label : name}</h2>
+                <button
+                  type="button"
+                  className={styles.close}
+                  onClick={() => dialog.current?.close()}
+                >
+                  {copy.close}
+                </button>
+              </header>
+              {state === 'loading' && <p className={styles.muted}>{copy.loading}</p>}
+              {state === 'error' && (
+                <p>
+                  {copy.failed}{' '}
+                  <button type="button" className={styles.link} onClick={() => void load()}>
+                    {copy.retry}
+                  </button>
+                </p>
+              )}
+              {state === 'done' && result && (
+                <ProfileBody result={result} language={language} onPick={(qid) => void load(qid)} />
+              )}
+              <p className={styles.muted}>{copy.intro}</p>
+              <a className={styles.link} href={report} target="_blank" rel="noreferrer">
+                {copy.wrong}
+              </a>
+            </div>
+          </dialog>,
+          document.body,
+        )}
     </>
   );
 }

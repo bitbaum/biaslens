@@ -312,6 +312,10 @@ export const rewrites = pgTable(
     factDiff: jsonb('factDiff'),
     /** RewriteEvidence: findings it could cite from an investigation, and what the original omitted. */
     evidence: jsonb('evidence'),
+    /** VoiceNotes: why a simulated person's text says what it says, and who else could answer. */
+    voiceNotes: jsonb('voiceNotes'),
+    /** The rewrite this one corrects (a reader said a passage was not the person's view), or null. */
+    revisesId: text('revisesId'),
     modelId: text('modelId'),
     promptVersion: text('promptVersion').notNull(),
     createdAt: createdAt(),

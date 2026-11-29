@@ -21,7 +21,7 @@ import {
 } from '@/lib/entities/wikidata';
 import { citableFindings } from '@/lib/domain/investigation';
 import { getInvestigation } from '@/lib/investigations/store';
-import { getReport, saveRewrite } from '@/lib/reports/store';
+import { getReport, getRewrite, saveRewrite } from '@/lib/reports/store';
 import { RewriteFailure, writeRewrite } from '@/lib/rewrite/run';
 
 export const runtime = 'nodejs';
@@ -131,6 +131,25 @@ export async function POST(request: Request) {
     };
   }
 
+  // A correction changes one earlier simulation of the same person on the same reading.
+  let correction: { draft: string; quote: string; instead: string } | null = null;
+  if (input.correction) {
+    const earlier = await getRewrite(db, input.correction.rewriteId);
+    const same =
+      earlier &&
+      earlier.reportId === saved.id &&
+      earlier.voice.kind === 'person' &&
+      input.voice.kind === 'person' &&
+      earlier.voice.qid === input.voice.qid &&
+      earlier.text.replace(/\s+/g, ' ').includes(input.correction.quote.replace(/\s+/g, ' '));
+    if (!same) return fail('That passage is not in the text to change.', 422, headers);
+    correction = {
+      draft: earlier.text,
+      quote: input.correction.quote,
+      instead: input.correction.instead,
+    };
+  }
+
   const chain = usableChain(freeChain('BIASLENS'), process.env);
   if (chain.length === 0)
     return fail('The rewrite studio is not configured on this server yet.', 503, headers);
@@ -145,6 +164,7 @@ export async function POST(request: Request) {
         length: input.length,
         personDescription,
         evidence,
+        correction,
       },
       {
         complete: async (messages, pass) => {
@@ -164,7 +184,13 @@ export async function POST(request: Request) {
     );
     const id = await saveRewrite(
       db,
-      { reportId: saved.id, form: input.form, voice: input.voice, length: input.length },
+      {
+        reportId: saved.id,
+        form: input.form,
+        voice: input.voice,
+        length: input.length,
+        revisesId: input.correction?.rewriteId ?? null,
+      },
       rewrite,
     );
     // A simulated person or outlet has a profile; the text goes on it under its label.
@@ -190,7 +216,14 @@ export async function POST(request: Request) {
     return Response.json(
       {
         ok: true,
-        rewrite: { id, ...rewrite, form: input.form, voice: input.voice, profileQid },
+        rewrite: {
+          id,
+          ...rewrite,
+          form: input.form,
+          voice: input.voice,
+          profileQid,
+          revisesId: input.correction?.rewriteId ?? null,
+        },
       },
       { headers },
     );

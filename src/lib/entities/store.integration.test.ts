@@ -121,6 +121,7 @@ const written: RewriteResult = {
   simulated: true,
   factDiff: null,
   evidence: null,
+  voiceNotes: null,
   modelId: null,
   promptVersion: 'rewrite@test',
 };

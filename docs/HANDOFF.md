@@ -18,6 +18,18 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## Simulations that explain themselves (29 Nov 2026)
+
+Plan and rules: `docs/plans/2026-11-voices.md`. A person simulation runs up to
+four passes (`src/lib/rewrite/run.ts`): `write`, `stance` (would they sign
+it; one revision), `write` again if needed, `basis` (`voiceNotes`: positions
+with origin and reason, and suggested other voices). Notes are kept only when
+their quote is in the text word for word, so the UI (`AnnotatedText`) can mark
+the passage. A reader's correction arrives as `correction` on
+`POST /api/rewrite`; the route checks the passage is in the earlier text of the
+same person on the same reading. Not built: checking "from their record"
+notes, response chains, claiming a profile, position memory.
+
 ## Profiles with a page (29 Nov 2026)
 
 `/who` lists every profile; `/who/[qid]` is one. Identity is the Wikidata item
