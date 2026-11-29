@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — made to be passed on
+
+- **Share in one tap.** A simulation, a profile and a fresh result in the studio each have Share: on a phone the system sheet opens with the link, a text and the preview image; elsewhere the link is copied, and the named networks sit one step back. A shared simulation's text and image both say it is an AI simulation not written by the person, so the label travels with it.
+- **Preview images** for simulations and profiles (the same card renderer as readings), so a link shows what it is in a chat or a feed.
+- **A menu that names what a reader does.** Read (Today, Who is speaking, Articles), Do (Examine, Write, My desk), About (What BiasLens is, Our method, Numbers). The phone tab bar is Today, Examine, Voices, Write, My desk. Investigations, the notebook, workspace tools and conversations move to the footer under "More tools"; nothing was removed.
+- One list of share networks for every share surface (`src/app/_components/share`).
+
 ## Unreleased — a front door
 
 From a first-visitor walk of the live site on a phone and a desktop (29 Nov 2026); the plan it starts is `docs/plans/2026-11-ready-for-users.md`.
