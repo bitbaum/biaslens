@@ -80,6 +80,11 @@ person who opens it sees something they had not noticed within ten seconds.
 ### Who is speaking
 
 - [x] Profiles of authors, quoted people and outlets from sourced public records, with a source on every line
+- [x] A page for every author, outlet and simulated voice: public record, works from open catalogues with their sources, readings of their articles, and labelled AI simulations kept apart from their own work
+- [ ] A journalist's articles on their profile, from outlet feeds and sitemaps by byline
+- [ ] Interviews, podcasts and videos beyond the Internet Archive (podcast indexes, broadcaster archives), each attributed by a record, not a title
+- [ ] Profiles for quoted people, and for people without a Wikidata item
+- [ ] A reader can add a missing work with its link; shown as added by a reader until checked
 - [ ] What BiasLens reports on an author's or outlet's articles show, with the number of articles and its limits stated
 
 ### Rewrite studio

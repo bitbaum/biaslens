@@ -1,0 +1,123 @@
+.page {
+  padding-block: 24px 64px;
+  max-width: 860px;
+}
+.page h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  margin: 4px 0;
+}
+.page h2 {
+  font-size: clamp(20px, 2.6vw, 26px);
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+.kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-brand);
+  margin: 0;
+}
+.dek {
+  font-size: 18px;
+  color: var(--color-text-muted);
+  max-width: 62ch;
+}
+.note,
+.meta {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  max-width: 70ch;
+  margin: 0;
+}
+.section {
+  display: grid;
+  gap: 10px;
+  padding-block: 26px;
+  border-top: 1px solid var(--color-border);
+}
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 0;
+}
+.item + .item {
+  border-top: 1px solid var(--color-border);
+}
+.item a {
+  color: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.facts div {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) 1fr;
+  gap: 12px;
+}
+.facts dt {
+  color: var(--color-text-muted);
+}
+.facts dd {
+  margin: 0;
+}
+.channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wikipedia {
+  margin: 0;
+  padding-left: 14px;
+  border-left: 3px solid var(--color-border);
+  max-width: 70ch;
+}
+.simulation {
+  padding: 10px 12px;
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius-control);
+  font: var(--type-label);
+  margin: 0;
+}
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  font-weight: 700;
+  width: fit-content;
+}
+.text {
+  margin-block: 18px 28px;
+}
+.text p {
+  margin: 0 0 1em;
+  max-width: 68ch;
+  line-height: 1.65;
+  font-size: 18px;
+}
+.groups {
+  display: grid;
+  gap: 8px;
+}
+@media (max-width: 560px) {
+  .facts div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

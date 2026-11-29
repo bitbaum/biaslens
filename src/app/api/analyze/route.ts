@@ -1,11 +1,13 @@
 import { complete, freeChain, usableChain } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
+import { after } from 'next/server';
 
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { analyzeArticle, AnalysisFailure, type AnalysisDeps, type Stage } from '@/lib/analysis/run';
 import { parseAnalyzeInput, type AnalyzeInput } from '@/lib/analysis/input';
 import { readSource } from '@/lib/analysis/source';
 import { db } from '@/lib/db/client';
+import { attachReportProfiles } from '@/lib/entities/attach';
 import { findCachedReport, saveReport } from '@/lib/reports/store';
 
 export const runtime = 'nodejs';
@@ -81,9 +83,17 @@ export async function POST(request: Request) {
       ? {
           find: async (key) => {
             const saved = await findCachedReport(db, key);
+            // A reading saved before profiles existed gets its author and outlet now.
+            if (saved)
+              after(() => attachReportProfiles(db, saved.id, saved.result).catch(() => []));
             return saved && { id: saved.id, result: saved.result };
           },
-          save: (result) => saveReport(db, result),
+          save: async (result) => {
+            const id = await saveReport(db, result);
+            // Who wrote and published it get a profile, once the reader has the report.
+            after(() => attachReportProfiles(db, id, result).catch(() => []));
+            return id;
+          },
         }
       : undefined,
     complete: async (messages, pass) => {

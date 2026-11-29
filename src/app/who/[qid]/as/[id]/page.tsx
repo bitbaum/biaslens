@@ -1,0 +1,85 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { cache } from 'react';
+
+import { ROUTES } from '@/lib/config/routes';
+import { db } from '@/lib/db/client';
+import { getProfile, getSimulation, QID } from '@/lib/entities/store';
+import { PUBLIC_ID } from '@/lib/reports/store';
+import { zurichTime } from '@/lib/format-time';
+
+import styles from '../../../who.module.css';
+
+export const dynamic = 'force-dynamic';
+
+type Props = { params: Promise<{ qid: string; id: string }> };
+
+const load = cache(async (qid: string, id: string) => {
+  if (!process.env.DATABASE_URL || !QID.test(qid) || !PUBLIC_ID.test(id)) return null;
+  const [profile, simulation] = await Promise.all([
+    getProfile(db, qid),
+    getSimulation(db, qid, id),
+  ]);
+  return profile && simulation ? { profile, simulation } : null;
+});
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { qid, id } = await params;
+  const found = await load(qid, id);
+  if (!found) return { title: 'Simulation not found' };
+  return {
+    title: `AI simulation: ${found.simulation.title || found.profile.label}`,
+    description: found.simulation.label,
+    robots: { index: false },
+  };
+}
+
+export default async function SimulationPage({ params }: Props) {
+  const { qid, id } = await params;
+  const found = await load(qid, id);
+  if (!found) notFound();
+  const { profile, simulation } = found;
+  const listed = simulation.visibility === 'public';
+  return (
+    <main id="main-content" className={`bb-frame ${styles.page}`}>
+      <p className={styles.kicker}>
+        <Link href={`${ROUTES.who}/${profile.qid}`}>{profile.label}</Link> · AI simulation
+      </p>
+      <p className={styles.simulation}>{simulation.label}</p>
+      <h1>{simulation.title}</h1>
+      <p className={styles.meta}>
+        {simulation.form === 'response' ? 'A response to' : 'A retelling of'} «
+        {simulation.reportTitle}» · {zurichTime(simulation.createdAt.toISOString())}
+      </p>
+      <article className={styles.text} lang={simulation.language}>
+        {simulation.text.split(/\n{2,}/).map((paragraph, index) => (
+          <p key={index}>{paragraph}</p>
+        ))}
+      </article>
+      <section className={styles.section}>
+        <p className={styles.simulation}>{simulation.label}</p>
+        <div className={styles.channels}>
+          {listed && (
+            <Link className="bb-button bb-button--primary" href={`/r/${simulation.reportId}`}>
+              See the reading of the article
+            </Link>
+          )}
+          {simulation.reportUrl && (
+            <a
+              className="bb-button bb-button--secondary"
+              href={simulation.reportUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Read the original
+            </a>
+          )}
+          <Link className="bb-button bb-button--secondary" href={`${ROUTES.who}/${profile.qid}`}>
+            What {profile.label} really wrote
+          </Link>
+        </div>
+      </section>
+    </main>
+  );
+}

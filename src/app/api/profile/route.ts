@@ -1,7 +1,9 @@
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 
 import { isOutputLanguage } from '@/lib/config/languages';
+import { db } from '@/lib/db/client';
 import { resolveProfile, type ProfileResult, type ProfileRole } from '@/lib/entities/profile';
+import { ensureProfile } from '@/lib/entities/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -46,6 +48,11 @@ export async function GET(request: Request) {
     if (value.status !== 'lookup_failed') {
       if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);
       cache.set(key, { at: Date.now(), value });
+    }
+    // A record a reader opened has a page from then on.
+    if (value.status === 'found' && process.env.DATABASE_URL) {
+      const { qid: found, kind, label, description } = value.profile;
+      await ensureProfile(db, { qid: found, kind, label, description }).catch(() => undefined);
     }
   }
   return Response.json(

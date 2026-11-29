@@ -3,6 +3,7 @@ export const ROUTES = {
   home: '/',
   write: '/write',
   articles: '/articles',
+  who: '/who',
   workspace: '/workspace',
   explore: '/explore',
   investigations: '/investigations',

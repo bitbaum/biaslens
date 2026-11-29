@@ -1,0 +1,74 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+
+import { ROUTES } from '@/lib/config/routes';
+import { db } from '@/lib/db/client';
+import { backfillSimulations, listProfiles, type ProfileListItem } from '@/lib/entities/store';
+
+import styles from './who.module.css';
+
+export const dynamic = 'force-dynamic';
+export const metadata: Metadata = {
+  title: 'Who is speaking',
+  description:
+    'The authors, outlets and public voices BiasLens has met: their public record, their own work, and what was written here about or as them.',
+};
+
+function holds(item: ProfileListItem): string {
+  const parts = [
+    item.readings ? `${item.readings} reading${item.readings === 1 ? '' : 's'}` : '',
+    item.simulations ? `${item.simulations} AI simulation${item.simulations === 1 ? '' : 's'}` : '',
+  ].filter(Boolean);
+  return parts.join(' · ');
+}
+
+function Group({ title, items }: { title: string; items: ProfileListItem[] }) {
+  if (!items.length) return null;
+  return (
+    <section className={styles.section}>
+      <h2>{title}</h2>
+      <ul className={styles.list}>
+        {items.map((item) => (
+          <li key={item.qid} className={styles.item}>
+            <Link href={`${ROUTES.who}/${item.qid}`}>{item.label}</Link>
+            {item.description && <p className={styles.meta}>{item.description}</p>}
+            {holds(item) && <p className={styles.meta}>{holds(item)}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export default async function WhoIndex() {
+  let items: ProfileListItem[] = [];
+  if (process.env.DATABASE_URL) {
+    // Simulations written before profiles existed are tied to theirs here, once.
+    await backfillSimulations(db).catch(() => 0);
+    items = await listProfiles(db);
+  }
+  return (
+    <main id="main-content" className={`bb-frame ${styles.page}`}>
+      <p className={styles.kicker}>Who is speaking</p>
+      <h1>Profiles</h1>
+      <p className={styles.dek}>
+        Everyone BiasLens has met gets a page: the author and outlet of each article examined here,
+        and each public figure a reader asked it to simulate. A page shows their public record,
+        their own work, and, kept apart and labelled, what AI wrote in their voice.
+      </p>
+      {items.length === 0 ? (
+        <section className={styles.section}>
+          <p>No profiles yet. Examine an article and its author and outlet appear here.</p>
+          <Link className="bb-button bb-button--secondary" href={ROUTES.analyze}>
+            Examine an article
+          </Link>
+        </section>
+      ) : (
+        <div className={styles.groups}>
+          <Group title="People" items={items.filter((item) => item.kind === 'person')} />
+          <Group title="Outlets" items={items.filter((item) => item.kind === 'outlet')} />
+        </div>
+      )}
+    </main>
+  );
+}

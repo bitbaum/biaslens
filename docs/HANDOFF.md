@@ -18,6 +18,33 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## Profiles with a page (29 Nov 2026)
+
+`/who` lists every profile; `/who/[qid]` is one. Identity is the Wikidata item
+(`Profile.qid`, migration 0009), so only a name that resolved to exactly one
+public record gets a page. Profiles are created in three places, all through
+`src/lib/entities/attach.ts`: the analyze route after a report is saved
+(author and outlet, in `after()`), the rewrite route (the simulated person,
+whose item the route already checked; a simulated outlet in `after()`), and
+`GET /api/profile` when a reader opens a found record. `ProfileLink` ties a
+profile to a reading (`author`, `outlet`) or a rewrite (`simulated`).
+
+`src/lib/entities/works.ts` gathers works on three shelves that must stay
+apart: authored works (Wikidata `P50`, Open Library by `P648`, own YouTube
+channel by `P2397`), addresses from Wikidata identifiers, and Internet Archive
+recordings whose title names the person as speaker (`likelySpeaker`; found by
+title, said so on the page). Record and works are cached on the row for a week
+(an hour if a catalogue was down). Readings from pasted text are unlisted and
+not shown on a profile; a simulation is shown, without a link to such a
+reading. Profile and simulation pages are `noindex` until someone decides
+otherwise. `/who` ties simulations written before profiles existed
+(`backfillSimulations`), so no script has to run.
+
+Known gaps, on the roadmap: journalists' articles (no open catalogue lists
+them; outlet feeds and sitemaps by byline are the next source), interviews and
+podcasts beyond the Internet Archive, people without a Wikidata item, quoted
+people (only authors, outlets and simulated voices get a page so far).
+
 ## First-time writer path (12 Nov 2026)
 
 A signed-out dogfood found: no Save draft on `/write`, sign-in copy about the

@@ -435,3 +435,70 @@ export const comments = pgTable(
 );
 
 export type CommentRow = typeof comments.$inferSelect;
+
+/// A person or outlet with a page of its own. Identity is the Wikidata item:
+/// a profile exists only for a name that resolved to exactly one public
+/// record, so two people never share a page and nobody gets one by guess.
+/// `record` and `works` are caches of public sources (each line keeps its
+/// source); they are refreshed, never edited by hand.
+export const profiles = pgTable(
+  'Profile',
+  {
+    qid: text('qid').primaryKey(),
+    /** person | outlet */
+    kind: text('kind').notNull(),
+    label: text('label').notNull(),
+    description: text('description'),
+    /** `Profile` from `lib/entities/profile.ts` (facts with sources). */
+    record: jsonb('record'),
+    /** `Works` from `lib/entities/works.ts` (what they published, with sources). */
+    works: jsonb('works'),
+    fetchedAt: timestamp('fetchedAt', { precision: 3, mode: 'date' }),
+    createdAt: createdAt(),
+  },
+  (table) => [index('Profile_kind_label_idx').on(table.kind, table.label)],
+);
+
+/// What ties a profile to BiasLens's own material: a reading of an article
+/// they wrote (`author`) or published (`outlet`), or a labelled AI text
+/// written in their voice (`simulated`). The id is the tuple itself, so the
+/// same tie is stored once.
+export const profileLinks = pgTable(
+  'ProfileLink',
+  {
+    id: text('id').primaryKey(),
+    qid: text('qid').notNull(),
+    /** author | outlet | simulated — SSOT in `lib/entities/store.ts`. */
+    relation: text('relation').notNull(),
+    reportId: text('reportId').notNull(),
+    rewriteId: text('rewriteId'),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index('ProfileLink_qid_relation_idx').on(table.qid, table.relation, table.createdAt),
+    foreignKey({
+      columns: [table.qid],
+      foreignColumns: [profiles.qid],
+      name: 'ProfileLink_qid_fkey',
+    })
+      .onDelete('cascade')
+      .onUpdate('cascade'),
+    foreignKey({
+      columns: [table.reportId],
+      foreignColumns: [savedReports.id],
+      name: 'ProfileLink_reportId_fkey',
+    })
+      .onDelete('cascade')
+      .onUpdate('cascade'),
+    foreignKey({
+      columns: [table.rewriteId],
+      foreignColumns: [rewrites.id],
+      name: 'ProfileLink_rewriteId_fkey',
+    })
+      .onDelete('cascade')
+      .onUpdate('cascade'),
+  ],
+);
+
+export type ProfileRow = typeof profiles.$inferSelect;
+export type ProfileLinkRow = typeof profileLinks.$inferSelect;

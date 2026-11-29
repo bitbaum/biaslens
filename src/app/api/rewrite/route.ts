@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
 
+import { after } from 'next/server';
+
 import { complete, freeChain, usableChain } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 
@@ -10,6 +12,7 @@ import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { parseRewriteRequest } from '@/lib/config/rewrite-modes';
 import { SIMULATION_OPT_OUTS } from '@/lib/config/style-presets';
 import { db } from '@/lib/db/client';
+import { attachSimulation } from '@/lib/entities/attach';
 import {
   checkPublicFigure,
   getEntities,
@@ -164,8 +167,31 @@ export async function POST(request: Request) {
       { reportId: saved.id, form: input.form, voice: input.voice, length: input.length },
       rewrite,
     );
+    // A simulated person or outlet has a profile; the text goes on it under its label.
+    let profileQid: string | null = null;
+    if (input.voice.kind === 'person') {
+      profileQid = await attachSimulation(db, {
+        voice: input.voice,
+        personDescription,
+        reportId: saved.id,
+        rewriteId: id,
+      }).catch(() => null);
+    } else if (input.voice.kind === 'outlet') {
+      const voice = input.voice;
+      after(() =>
+        attachSimulation(db, {
+          voice,
+          personDescription: null,
+          reportId: saved.id,
+          rewriteId: id,
+        }).catch(() => null),
+      );
+    }
     return Response.json(
-      { ok: true, rewrite: { id, ...rewrite, form: input.form, voice: input.voice } },
+      {
+        ok: true,
+        rewrite: { id, ...rewrite, form: input.form, voice: input.voice, profileQid },
+      },
       { headers },
     );
   } catch (error) {

@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 
 import type { OutputLanguage } from '@/lib/config/languages';
 import { profileCopy } from '@/lib/config/profile-copy';
-import { PROJECT_LINKS } from '@/lib/config/routes';
+import { PROJECT_LINKS, ROUTES } from '@/lib/config/routes';
 import type { ProfileResult, ProfileRole } from '@/lib/entities/profile';
 
 import styles from './profile.module.css';
@@ -168,6 +168,9 @@ function ProfileBody({
           </a>
         </blockquote>
       )}
+      <a className={styles.link} href={`${ROUTES.who}/${profile.qid}`}>
+        {copy.fullProfile} →
+      </a>
       <a className={styles.link} href={profile.wikidataUrl} target="_blank" rel="noreferrer">
         {copy.wikidata} →
       </a>

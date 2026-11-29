@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — everyone BiasLens meets gets a page
+
+- **Profiles.** `/who` lists the people and outlets BiasLens has met; each has a page (`/who/Q…`, the Wikidata item is the identity). A profile is created when an article is examined (its author and outlet) and when a reader asks for a simulation of a public figure or an outlet. Only a name that resolves to exactly one public record gets one.
+- **Their own work, with sources.** The page lists works that open catalogues attribute to them (Wikidata, Open Library, their own YouTube channel), the addresses on their Wikidata record (website, X, C-SPAN, IMDb, TED), and talks and interviews on the Internet Archive whose title names them as speaker, marked as found by title. It says plainly that no catalogue is complete.
+- **AI in their voice, kept apart.** Labelled simulations are listed in their own section under the simulation label, each on its own page (`/who/Q…/as/…`) with the label above and below the text and a way back to what the person really wrote. The rewrite studio links a new simulation to the profile it is kept on. Simulations written before profiles existed are tied to theirs.
+- **Readings.** Articles by an author or from an outlet that were examined from their link are listed on the profile; readings of pasted text stay unlisted.
+- The profile sheet links to the full profile, facts without a readable label are left out, and `/privacy` names the new look-ups and what becomes public.
 ## Unreleased — a simulated person speaks for themselves
 
 From a reader's run on a Republik column about Palantir (29 Nov 2026): the "Peter Thiel" response called for an investigation of Palantir and warned of tech barons, so it read as a milder copy of the column, not as Thiel.

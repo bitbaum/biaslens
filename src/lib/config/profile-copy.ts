@@ -12,6 +12,7 @@ export interface ProfileCopy {
   fromWikipedia: string;
   source: string;
   wikidata: string;
+  fullProfile: string;
   notFound: string;
   ambiguous: string;
   failed: string;
@@ -44,6 +45,7 @@ const en: ProfileCopy = {
   fromWikipedia: 'From Wikipedia',
   source: 'source',
   wikidata: 'All facts on Wikidata',
+  fullProfile: 'Full profile: their work and what BiasLens holds',
   notFound:
     'No public record matching this name and description was found. BiasLens shows only facts it can source.',
   ambiguous: 'Several people or organisations match. Which one is meant?',
@@ -77,6 +79,7 @@ const de: ProfileCopy = {
   fromWikipedia: 'Aus Wikipedia',
   source: 'Quelle',
   wikidata: 'Alle Fakten auf Wikidata',
+  fullProfile: 'Ganzes Profil: ihre Arbeit und was BiasLens dazu hat',
   notFound:
     'Kein öffentlicher Eintrag passt zu diesem Namen und dieser Beschreibung. BiasLens zeigt nur Fakten mit Quelle.',
   ambiguous: 'Mehrere Personen oder Organisationen passen. Welche ist gemeint?',
@@ -110,6 +113,7 @@ const fr: ProfileCopy = {
   fromWikipedia: 'Selon Wikipédia',
   source: 'source',
   wikidata: 'Tous les faits sur Wikidata',
+  fullProfile: 'Profil complet : son travail et ce que BiasLens en a',
   notFound:
     'Aucun registre public ne correspond à ce nom et à cette description. BiasLens ne montre que des faits sourcés.',
   ambiguous: 'Plusieurs personnes ou organisations correspondent. Laquelle ?',
