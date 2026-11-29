@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — voices from history, and the journal on OrangeCat
+
+- **Voices from history can answer.** Limiting suggestions to living people was the wrong call for the product: a philosopher answering today's column is what a thought experiment is for. A person Wikidata records as dead is simulated with a prompt that says when they died (they never speak as a witness to anything later) and a label that says so: "Simulation · … died in 1975 and wrote none of this. A thought experiment written by AI …". Suggested voices are tagged "a voice from history". The year of death is set by the server from Wikidata, never taken from a request.
+- **Journal: "An article is the start of an argument"**, on what changed on 29 November, what went wrong and what is not built.
+- **Post a journal piece on OrangeCat.** `GET /api/blog/<slug>` serves a post as bip-kit's cross-post JSON, and each post links to OrangeCat's composer with it filled in. Whoever opens the link posts it; nothing is posted from here.
+
 ## Unreleased — a simulation says who made it
 
 - **Who made it.** A simulation is written in someone's voice by somebody. A signed-in reader's name is now stored with what they ask for or bring, and shown on the simulation ("Asked for by …. Written by AI in the voice of …" or "Brought by …: written outside BiasLens …"), in the profile's list, and in the studio ("Published with your name on it"). Not signed in: it says so, with a link to sign in. Migration `0012` (`Rewrite.authorId`).

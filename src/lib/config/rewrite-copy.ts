@@ -89,6 +89,7 @@ export interface RewriteCopy {
     hint: string;
     mentioned: string;
     outside: string;
+    historic: string;
     ask: (name: string) => string;
   };
   send: string;
@@ -112,6 +113,8 @@ export interface RewriteCopy {
     perspective: (premises: string) => string;
     outlet: (name: string) => string;
     person: (name: string) => string;
+    /** A simulation of someone who has died: a thought experiment, and it says so. */
+    personHistoric: (name: string, died: string) => string;
     /** A simulation written outside BiasLens and pasted in. */
     personSupplied: (name: string) => string;
     biaslens: string;
@@ -224,6 +227,7 @@ const en: RewriteCopy = {
     hint: 'Suggested by AI from the article. Each answer is a labelled simulation.',
     mentioned: 'named in the article',
     outside: 'not in the article',
+    historic: 'a voice from history',
     ask: (name) => `Write ${name}’s answer`,
   },
   send: 'Send this with a reply',
@@ -249,6 +253,8 @@ const en: RewriteCopy = {
       `Simulation · not written by ${name}. Written by AI from this article’s facts.`,
     person: (name) =>
       `Simulation · not written or approved by ${name}. Written by AI in the style of their public work, from this article’s facts.`,
+    personHistoric: (name, died) =>
+      `Simulation · ${name} died in ${died} and wrote none of this. A thought experiment written by AI from their work and this article’s facts.`,
     personSupplied: (name) =>
       `Simulation · not written or approved by ${name}. Written outside BiasLens, by a reader or their AI, and pasted here.`,
     biaslens: 'Response written by BiasLens AI',
@@ -370,6 +376,7 @@ const de: RewriteCopy = {
     hint: 'Von der KI aus dem Artikel vorgeschlagen. Jede Antwort ist eine gekennzeichnete Simulation.',
     mentioned: 'im Artikel genannt',
     outside: 'nicht im Artikel',
+    historic: 'eine Stimme aus der Geschichte',
     ask: (name) => `Antwort von ${name} schreiben`,
   },
   send: 'Mit einer Antwort senden',
@@ -396,6 +403,8 @@ const de: RewriteCopy = {
       `Simulation · nicht von ${name} geschrieben. Von KI aus den Fakten dieses Artikels verfasst.`,
     person: (name) =>
       `Simulation · nicht von ${name} geschrieben oder freigegeben. Von KI im Stil des öffentlichen Werks verfasst, aus den Fakten dieses Artikels.`,
+    personHistoric: (name, died) =>
+      `Simulation · ${name} starb ${died} und hat nichts davon geschrieben. Ein Gedankenexperiment, von KI aus dem Werk und den Fakten dieses Artikels verfasst.`,
     personSupplied: (name) =>
       `Simulation · nicht von ${name} geschrieben oder freigegeben. Außerhalb von BiasLens verfasst, von einer Leserin, einem Leser oder deren KI, und hier eingefügt.`,
     biaslens: 'Antwort von BiasLens-KI',
@@ -509,6 +518,7 @@ const fr: RewriteCopy = {
     hint: 'Suggéré par l’IA à partir de l’article. Chaque réponse est une simulation étiquetée.',
     mentioned: 'cité dans l’article',
     outside: 'absent de l’article',
+    historic: 'une voix de l’histoire',
     ask: (name) => `Écrire la réponse de ${name}`,
   },
   send: 'Envoyer avec une réponse',
@@ -535,6 +545,8 @@ const fr: RewriteCopy = {
       `Simulation · non écrit par ${name}. Rédigé par une IA à partir des faits de cet article.`,
     person: (name) =>
       `Simulation · ni écrit ni approuvé par ${name}. Rédigé par une IA dans le style de son œuvre publique, à partir des faits de cet article.`,
+    personHistoric: (name, died) =>
+      `Simulation · ${name} est mort·e en ${died} et n’a rien écrit de ceci. Une expérience de pensée rédigée par une IA à partir de son œuvre et des faits de cet article.`,
     personSupplied: (name) =>
       `Simulation · ni écrit ni approuvé par ${name}. Rédigé hors de BiasLens, par un lecteur ou son IA, et collé ici.`,
     biaslens: 'Réponse rédigée par l’IA de BiasLens',
