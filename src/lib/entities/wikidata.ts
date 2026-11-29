@@ -62,6 +62,13 @@ async function getJson(url: string, fetchImpl: Fetch): Promise<unknown> {
   return response.json();
 }
 
+/**
+ * Wikidata's code for a label that is the same in every language. A name
+ * like "Douglas Adams" is kept there alone, with no English, German or French
+ * label; without it the item reads as "Q42" and never matches its own name.
+ */
+const MULTILINGUAL = 'mul';
+
 function wikiLanguages(language: string): string[] {
   const base = language.slice(0, 2);
   return [...new Set([base, 'en', 'de', 'fr'])];
@@ -109,7 +116,7 @@ export async function getEntities(
     API +
     '?action=wbgetentities&format=json&origin=*&props=labels|descriptions|claims|sitelinks/urls' +
     '&languages=' +
-    languages.join('|') +
+    [...languages, MULTILINGUAL].join('|') +
     '&ids=' +
     ids.join('|');
   const data = (await getJson(url, fetchImpl)) as {
@@ -128,7 +135,7 @@ export async function getEntities(
     .filter((entity) => entity.id)
     .map((entity) => {
       const pick = (map?: Record<string, { value: string }>) =>
-        languages.map((code) => map?.[code]?.value).find(Boolean) ?? null;
+        [...languages, MULTILINGUAL].map((code) => map?.[code]?.value).find(Boolean) ?? null;
       const claims: Record<string, string[]> = {};
       const times: Record<string, string[]> = {};
       const ids: Record<string, string[]> = {};

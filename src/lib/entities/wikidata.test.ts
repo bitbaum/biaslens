@@ -101,3 +101,44 @@ describe('getEntities', () => {
     });
   });
 });
+
+describe('getEntities', () => {
+  it('reads a name Wikidata keeps only under its shared "mul" label', async () => {
+    let asked = '';
+    const [entity] = await getEntities(
+      ['Q42'],
+      'en',
+      fakeFetch({
+        wbgetentities: (url: string) => {
+          asked = new URL(url).searchParams.get('languages') ?? '';
+          return {
+            entities: {
+              Q42: { id: 'Q42', labels: { mul: { value: 'Douglas Adams' } }, claims: {} },
+            },
+          };
+        },
+      }),
+    );
+    expect(asked.split('|')).toContain('mul');
+    expect(entity?.label).toBe('Douglas Adams');
+  });
+
+  it('prefers a label in the reader’s language over the shared one', async () => {
+    const [entity] = await getEntities(
+      ['Q1'],
+      'de',
+      fakeFetch({
+        wbgetentities: {
+          entities: {
+            Q1: {
+              id: 'Q1',
+              labels: { mul: { value: 'Geneva' }, de: { value: 'Genf' } },
+              claims: {},
+            },
+          },
+        },
+      }),
+    );
+    expect(entity?.label).toBe('Genf');
+  });
+});

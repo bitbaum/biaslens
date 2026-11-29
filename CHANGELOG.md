@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — names Wikidata keeps in every language at once
+
+- Wikidata stores some names only under its shared `mul` label, with no English, German or French one (checked 29 Nov 2026: Douglas Adams, Q42). Such a person showed as "Q42" on a profile, and a name could fail to match its own record. `getEntities` now asks for `mul` and falls back to it after the reader's languages.
+
 ## Unreleased — voices from history, and the journal on OrangeCat
 
 - **Voices from history can answer.** Limiting suggestions to living people was the wrong call for the product: a philosopher answering today's column is what a thought experiment is for. A person Wikidata records as dead is simulated with a prompt that says when they died (they never speak as a witness to anything later) and a label that says so: "Simulation · … died in 1975 and wrote none of this. A thought experiment written by AI …". Suggested voices are tagged "a voice from history". The year of death is set by the server from Wikidata, never taken from a request.
