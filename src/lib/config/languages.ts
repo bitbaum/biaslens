@@ -35,7 +35,22 @@ export function languageFromLocales(locales: readonly string[]): OutputLanguage 
   return 'en';
 }
 
-/** Swiss orthography for generated (never quoted) text. */
+/** Swiss orthography for generated (never quoted) text: "ss" and «guillemets». */
 export function localizeSpelling(text: string, language: OutputLanguage): string {
-  return language === 'de-CH' ? text.replace(/ß/g, 'ss') : text;
+  if (language !== 'de-CH') return text;
+  return text.replace(/ß/g, 'ss').replace(/„([^„“”\n]*)[“”]/g, '«$1»');
+}
+
+/**
+ * The language to write in for a text about this source. A German reading of a
+ * Swiss source (a .ch address) is written for Swiss readers: a reply to a
+ * Republik piece in German with "ß" reads as foreign at once.
+ */
+export function writingLanguage(language: OutputLanguage, url: string | null): OutputLanguage {
+  if (language !== 'de' || !url) return language;
+  try {
+    return new URL(url).hostname.toLowerCase().endsWith('.ch') ? 'de-CH' : language;
+  } catch {
+    return language;
+  }
 }

@@ -7,6 +7,14 @@
 - **AI in their voice, kept apart.** Labelled simulations are listed in their own section under the simulation label, each on its own page (`/who/Q…/as/…`) with the label above and below the text and a way back to what the person really wrote. The rewrite studio links a new simulation to the profile it is kept on. Simulations written before profiles existed are tied to theirs.
 - **Readings.** Articles by an author or from an outlet that were examined from their link are listed on the profile; readings of pasted text stay unlisted.
 - The profile sheet links to the full profile, facts without a readable label are left out, and `/privacy` names the new look-ups and what becomes public.
+## Unreleased — a simulated person speaks for themselves
+
+From a reader's run on a Republik column about Palantir (29 Nov 2026): the "Peter Thiel" response called for an investigation of Palantir and warned of tech barons, so it read as a milder copy of the column, not as Thiel.
+
+- **Stance.** A simulated person now writes from their own position: where the article criticises them, their organisations or allies, they answer the way they publicly do, and never adopt the article's thesis against themselves or close on generic both-sides phrases. The prompt asks for their known ideas and habits by name, never as quotations.
+- **What the article says about them.** The article's sentences that name the person (full name or surname) are given to the model, which must answer each one; a fact the person would dispute is named as disputed with what would settle it, never replaced by a counter-fact the article does not contain.
+- **Would they sign it?** A second pass reviews the draft as an expert on the person's public positions and returns concrete faults (argues against themselves, a charge left unanswered, sounds like the article's author); one revision fixes them. Prompt version `rewrite@1.5`.
+- **Swiss sources get Swiss spelling.** A German reading of a `.ch` source is written in Swiss Standard German, and Swiss text uses «guillemets» as well as "ss".
 
 ## Unreleased — a microphone in the last plain fields
 
