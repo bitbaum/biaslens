@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — a check that says what is wrong
+
+From the first pasted text on the live site (29 Nov 2026): the check refused "Curtis Yarvin: Ja, wir sind befreundet." as an invented event, although the article itself reports the friendship, and gave only the passage, no reason.
+
+- The check now reads the article before calling something an invented event: what the article reports about the person is never that fault. When in doubt, it is not a fault.
+- A fault must name its kind, quote a passage that is in the text word for word, and say what is wrong and what would fix it; anything else is dropped in code. The reader sees "«passage»: reason".
+
 ## Unreleased — write it in your own AI app, or yourself
 
 For a reader with no API key and no pass who already pays for an assistant elsewhere, or who would rather write the answer by hand.

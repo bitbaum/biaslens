@@ -520,15 +520,41 @@ describe('writeRewrite with investigation evidence', () => {
     expect(accepted.title).toBe('Eine Antwort in ihrer Stimme');
     expect(accepted.label).toBe(rewriteLabel(input.voice, 'de-CH', true));
     expect(accepted.label).toContain('Ausserhalb von BiasLens verfasst');
-    expect(accepted).toMatchObject({ simulated: true, modelId: null, promptVersion: 'supplied@1' });
+    expect(accepted).toMatchObject({ simulated: true, modelId: null, promptVersion: 'supplied@2' });
     expect(verdicts).toEqual(['supplied', 'basis']);
 
+    const fault = (quote: string, kind: string, why: string) =>
+      JSON.stringify({ problems: [{ quote, kind, why }] });
     await expect(
-      acceptSupplied(input, body, deps('{"problems": ["«…» erfindet ein Treffen."]}')),
-    ).rejects.toMatchObject({ problems: ['«…» erfindet ein Treffen.'] });
-    await expect(acceptSupplied(input, body, deps('{"problems": ["x"]}'))).rejects.toBeInstanceOf(
-      SuppliedRefused,
-    );
+      acceptSupplied(
+        input,
+        body,
+        deps(
+          fault(
+            'Das Wort ist hier ein Ritual',
+            'insult',
+            'Beleidigt den Autor; sachlich formulieren.',
+          ),
+        ),
+      ),
+    ).rejects.toMatchObject({
+      problems: ['«Das Wort ist hier ein Ritual»: Beleidigt den Autor; sachlich formulieren.'],
+    });
+    await expect(
+      acceptSupplied(
+        input,
+        body,
+        deps(fault('Das Wort ist hier ein Ritual', 'event', 'Erfindet ein Ereignis im Leben.')),
+      ),
+    ).rejects.toBeInstanceOf(SuppliedRefused);
+    // A fault that points at nothing in the text, gives no reason, or is of no known kind is not one.
+    for (const verdict of [
+      fault('Ein Satz, der nicht im Text steht', 'event', 'Erfindet ein Ereignis im Leben.'),
+      fault('Das Wort ist hier ein Ritual', 'event', ''),
+      fault('Das Wort ist hier ein Ritual', 'style', 'Gefällt dem Prüfer nicht besonders.'),
+      '{"problems": ["Das Wort ist hier ein Ritual"]}',
+    ])
+      expect((await acceptSupplied(input, body, deps(verdict))).promptVersion).toBe('supplied@2');
     // No verdict is not a pass.
     await expect(acceptSupplied(input, body, deps('not json'))).rejects.toThrow(
       /could not be checked/,
