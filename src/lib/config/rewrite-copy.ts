@@ -42,6 +42,15 @@ export interface RewriteCopy {
     corrected: string;
     none: string;
   };
+  /** Which model writes a simulated voice. */
+  model: {
+    free: string;
+    own: (label: string) => string;
+    add: string;
+    change: string;
+    wrote: (model: string) => string;
+    weak: string;
+  };
   /** Who else could answer the article. */
   others: {
     title: string;
@@ -136,6 +145,14 @@ const en: RewriteCopy = {
     changeSubmit: 'Write it again with this change',
     corrected: 'Written again after a reader changed an assumed position.',
     none: 'No position in this text could be traced. Read it as assumed throughout.',
+  },
+  model: {
+    free: 'Written by a free AI model. A stronger model sounds far more like the person.',
+    own: (label) => `Written by your own model (${label}).`,
+    add: 'Use your own model',
+    change: 'Change',
+    wrote: (model) => `Model: ${model}.`,
+    weak: 'A free model: it answers the points but rarely sounds like the person.',
   },
   others: {
     title: 'Who else could answer?',
@@ -240,6 +257,14 @@ const de: RewriteCopy = {
     corrected: 'Neu geschrieben, nachdem jemand eine angenommene Position geändert hat.',
     none: 'Keine Position in diesem Text ließ sich zuordnen. Lies ihn durchgehend als angenommen.',
   },
+  model: {
+    free: 'Von einem kostenlosen KI-Modell geschrieben. Ein stärkeres Modell klingt deutlich mehr nach der Person.',
+    own: (label) => `Von deinem eigenen Modell geschrieben (${label}).`,
+    add: 'Eigenes Modell verwenden',
+    change: 'Ändern',
+    wrote: (model) => `Modell: ${model}.`,
+    weak: 'Ein kostenloses Modell: Es beantwortet die Punkte, klingt aber selten nach der Person.',
+  },
   others: {
     title: 'Wer könnte noch antworten?',
     hint: 'Von der KI aus dem Artikel vorgeschlagen. Jede Antwort ist eine gekennzeichnete Simulation.',
@@ -337,6 +362,14 @@ const fr: RewriteCopy = {
     changeSubmit: 'Réécrire avec ce changement',
     corrected: 'Réécrit après qu’un lecteur a modifié une position supposée.',
     none: 'Aucune position de ce texte n’a pu être rattachée. À lire comme supposé d’un bout à l’autre.',
+  },
+  model: {
+    free: 'Écrit par un modèle d’IA gratuit. Un modèle plus fort ressemble bien plus à la personne.',
+    own: (label) => `Écrit par votre propre modèle (${label}).`,
+    add: 'Utiliser votre propre modèle',
+    change: 'Modifier',
+    wrote: (model) => `Modèle : ${model}.`,
+    weak: 'Un modèle gratuit : il répond aux points, mais ressemble rarement à la personne.',
   },
   others: {
     title: 'Qui d’autre pourrait répondre ?',

@@ -66,6 +66,12 @@ export default function PrivacyPage() {
           afterwards.
         </li>
         <li>
+          If you add your own AI key in Settings, it is kept in your browser only. It travels with
+          each simulation request to BiasLens, which passes it to the vendor you chose and neither
+          stores nor logs it; the article text of that request then goes to that vendor, on your
+          account.
+        </li>
+        <li>
           A link you give is fetched by the BiasLens server from its publisher. Photo searches go to
           Wikimedia Commons, people and outlets are looked up on Wikidata and Wikipedia, their works
           on Wikidata, Open Library, the Internet Archive and their own YouTube channel, and studies

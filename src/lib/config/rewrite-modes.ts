@@ -52,6 +52,8 @@ export type ParsedRewriteRequest = {
    * they say is not the person's view, and what the person would hold instead.
    */
   correction: { rewriteId: string; quote: string; instead: string } | null;
+  /** The reader's own vendor key and model, unvalidated here (see `parseOwnModel`). */
+  ownModel: unknown;
 };
 
 /** Validate a studio request at the boundary. */
@@ -134,6 +136,7 @@ export function parseRewriteRequest(
     ok: true,
     data: {
       correction,
+      ownModel: raw.ownModel ?? null,
       reportId: raw.reportId,
       form,
       voice,

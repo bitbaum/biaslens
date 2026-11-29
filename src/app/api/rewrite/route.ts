@@ -2,9 +2,10 @@ import { createHash } from 'node:crypto';
 
 import { after } from 'next/server';
 
-import { complete, freeChain, usableChain } from '@bitbaum/ai-kit';
+import { complete } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 
+import { APP, parseOwnModel, voiceChain } from '@/lib/ai/voice-chain';
 import { MAX_MODEL_CHARS } from '@/lib/analysis/run';
 import { cleanSourceText } from '@/lib/analysis/quote-locate';
 import { readSource } from '@/lib/analysis/source';
@@ -150,7 +151,17 @@ export async function POST(request: Request) {
     };
   }
 
-  const chain = usableChain(freeChain('BIASLENS'), process.env);
+  // A simulated voice takes the best model it may: the reader's own, then a
+  // paid one the server names (within ai-kit's caps), then the free chain.
+  const own = parseOwnModel(input.ownModel);
+  if (input.ownModel && !own) return fail('Your own model’s settings are not valid.', 400, headers);
+  const simulated = input.voice.kind === 'person' || input.voice.kind === 'outlet';
+  const voice = voiceChain(process.env, {
+    own,
+    simulated,
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? null,
+  });
+  const chain = voice.chain;
   if (chain.length === 0)
     return fail('The rewrite studio is not configured on this server yet.', 503, headers);
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(110_000)]);
@@ -170,13 +181,21 @@ export async function POST(request: Request) {
         complete: async (messages, pass) => {
           const response = await complete({
             chain,
+            env: voice.env,
+            extraHeaders: voice.extraHeaders,
+            app: APP,
+            feature: simulated ? 'simulation' : 'rewrite',
             messages,
             signal,
-            timeoutMs: 45_000,
+            timeoutMs: voice.tier === 'free' ? 45_000 : 90_000,
             maxTokens: pass === 'write' ? (input.length === 'full' ? 2_400 : 900) : 1_000,
             temperature: pass === 'write' ? 0.6 : 0.1,
             reasoning: 'light',
-            extraBody: { response_format: { type: 'json_object' } },
+            // Not every vendor's OpenAI surface takes response_format; the prompt
+            // asks for JSON and the parser is tolerant, so only the free chain sends it.
+            ...(voice.tier === 'free'
+              ? { extraBody: { response_format: { type: 'json_object' } } }
+              : {}),
           });
           return { text: response.text, modelId: response.id };
         },
@@ -222,6 +241,7 @@ export async function POST(request: Request) {
           form: input.form,
           voice: input.voice,
           profileQid,
+          tier: voice.tier,
           revisesId: input.correction?.rewriteId ?? null,
         },
       },
@@ -229,6 +249,15 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     if (error instanceof RewriteFailure) return fail(error.message, 502, headers);
+    if (voice.tier === 'own') {
+      // Their key, their vendor: say so, and never fall back to spend ours in their name.
+      return fail(
+        'Your own model did not answer. Check the key and model in Settings, or remove them to use the free models.',
+        502,
+        headers,
+        { reason: 'own_model_failed' },
+      );
+    }
     console.error('BiasLens rewrite failed', error instanceof Error ? error.name : '');
     return fail('The rewrite could not be written. Please try again.', 503, headers);
   }

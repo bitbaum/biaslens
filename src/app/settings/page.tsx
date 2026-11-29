@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import { AccountTabs } from '../_components/AccountTabs';
+import { OwnModelSettings } from './OwnModel';
 import { SettingsForm } from './SettingsForm';
 import styles from './settings.module.css';
 
@@ -16,6 +17,9 @@ export default function SettingsPage() {
       <h1>Settings</h1>
       <AccountTabs current="/settings" />
       <SettingsForm />
+      <div id="own-model" className={styles.groups}>
+        <OwnModelSettings />
+      </div>
       <p className={styles.meta}>
         Sign-in, passkeys and two-factor live under{' '}
         <Link href="/account">Profile &amp; security</Link>.

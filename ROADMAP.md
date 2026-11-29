@@ -101,6 +101,7 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] A simulated person may go beyond their public record; every position is marked as from the article, from their record or assumed, with the reason one tap away
 - [x] A reader can change an assumed position and have the text written again, marked as changed by a reader
 - [x] Suggested other voices to answer an article, named in it or not
+- [x] Simulated voices written by the best model allowed: the reader's own key, a capped paid model the server names, or the free chain; the text says which
 - [ ] A stance eval: a set of articles that target the simulated person, scored by a judge pass, run before prompt changes
 - [ ] "From their record" notes checked against the profile's catalogue, with the work attached
 - [ ] A voice answers a voice: chains of labelled responses on one page

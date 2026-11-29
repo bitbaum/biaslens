@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — a stronger model for simulated voices
+
+Two live runs on the Republik column (29 Nov 2026) were served by two different small free models and read like nobody; the same task on a strong model reads like the person. A simulation now takes the best model it is allowed.
+
+- **Your own model.** Settings has "Your own AI model": choose a vendor, paste a key, BiasLens checks it with the vendor and lists the models it can use. The key is kept in the browser only, sent with each simulation request, passed to the vendor and neither stored nor logged. If your model does not answer, BiasLens says so and does not fall back to another model in your name.
+- **A paid model the server names.** With `BIASLENS_VOICE_MODEL=vendor:model` set, simulated people and outlets are written by that model while ai-kit's spend rules allow it (paid switch off-by-default, BiasLens opted in, daily caps); when the day's allowance is used, ai-kit steps down to the free chain. BiasLens's own neutral rewrite and responses never spend.
+- **It says which.** A simulation shows the model that wrote it; on a free model it says what that means and links to Settings.
+
 ## Unreleased — notes judged against the article
 
 From the first live run of `rewrite@1.6` on the Republik column (29 Nov 2026): the notes pass saw only a summary, so it called the article's own figure (a market value of over 400 billion dollars) invented; it cited a book the person did not write as their record; and the text read like a fact-check that ended by demanding Palantir's contracts.

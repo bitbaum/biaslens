@@ -17,6 +17,8 @@ export type StudioRewrite = RewriteResult & {
   profileQid?: string | null;
   revisesId?: string | null;
   voice?: Voice;
+  /** Which kind of model wrote it: the reader's own, a paid one the server chose, or a free one. */
+  tier?: 'own' | 'strong' | 'free';
 };
 
 /**
@@ -38,6 +40,8 @@ export function RewriteResultView({
     profileQid?: string | null;
     revisesId?: string | null;
     voiceNotes?: StudioRewrite['voiceNotes'];
+    tier?: StudioRewrite['tier'];
+    modelId?: string | null;
   };
   original: string | null;
   language: OutputLanguage;
@@ -58,6 +62,17 @@ export function RewriteResultView({
       <p className={rewrite.simulated ? styles.simulationLabel : styles.label}>{rewrite.label}</p>
       {rewrite.title && <h4>{rewrite.title}</h4>}
       {rewrite.revisesId && <p className={styles.label}>{copy.notes.corrected}</p>}
+      {rewrite.simulated && rewrite.modelId && (
+        <p className={styles.label}>
+          {copy.model.wrote(rewrite.modelId)}
+          {rewrite.tier === 'free' && (
+            <>
+              {' '}
+              {copy.model.weak} <a href="/settings#own-model">{copy.model.add}</a>
+            </>
+          )}
+        </p>
+      )}
       {rewrite.voiceNotes ? (
         <AnnotatedText
           text={rewrite.text}

@@ -1,12 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { useWritingOperation } from '@/app/_components/writing/useWritingOperation';
 import { ReplyComposer } from '@/app/_components/replies/ReplyComposer';
 import type { ReportResult } from '@/lib/analysis/run';
 import { localized, PERSPECTIVES, type PerspectiveId } from '@/lib/config/perspectives';
 import { writingLanguage } from '@/lib/config/languages';
+import { readOwnModel } from '@/lib/client/local';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import {
   REWRITE_LENGTHS,
@@ -47,6 +48,14 @@ function RewriteWorkspace({ reportId, result }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [rewrite, setRewrite] = useState<StudioRewrite | null>(null);
   const [sending, setSending] = useState(false);
+  // Which model will write a simulated voice here: the reader's own, if this browser holds one.
+  const [ownLabel, setOwnLabel] = useState<string | null>(null);
+  useEffect(() => {
+    queueMicrotask(() => {
+      const own = readOwnModel();
+      setOwnLabel(own ? `${own.vendor} · ${own.model}` : null);
+    });
+  }, []);
   const [investigation, setInvestigation] = useState('');
   const investigationId =
     investigation.match(/investigations\/([a-zA-Z0-9]{8,16})/)?.[1] ??
@@ -107,6 +116,8 @@ function RewriteWorkspace({ reportId, result }: Props) {
             text: result.sourceText,
             investigationId,
             correction,
+            // Read at send time: the key lives in this browser and nowhere in the page's state.
+            ownModel: readOwnModel(),
           }),
         })
           .then((response) => response.json())
@@ -238,6 +249,10 @@ function RewriteWorkspace({ reportId, result }: Props) {
                 }}
               />
               <p className={styles.hint}>{copy.personHint}</p>
+              <p className={styles.hint}>
+                {ownLabel ? copy.model.own(ownLabel) : copy.model.free}{' '}
+                <a href="/settings#own-model">{ownLabel ? copy.model.change : copy.model.add}</a>
+              </p>
               {candidates.length > 0 && (
                 <div className={styles.candidates} role="group" aria-label={copy.pickPerson}>
                   <p>{copy.pickPerson}</p>
