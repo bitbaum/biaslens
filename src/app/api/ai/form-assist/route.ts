@@ -1,6 +1,7 @@
 import { complete, freeChain, usableChain } from '@bitbaum/ai-kit';
 import { createFormAssistHandler } from '@fleet/ai-forms/server';
 import { clientIp, slidingWindow } from '@bitbaum/limitkit';
+import { cooled } from '@/lib/ai/capacity';
 
 import { originAllowed } from '@/lib/api/guard';
 import { AI_FORMS } from '@/lib/config/ai-forms';
@@ -33,7 +34,7 @@ export const POST = createFormAssistHandler({
   },
   complete: async ({ system, prompt, maxTokens, temperature }) => {
     const response = await complete({
-      chain: usableChain(freeChain('BIASLENS'), process.env),
+      ...cooled(usableChain(freeChain('BIASLENS'), process.env)),
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: prompt },

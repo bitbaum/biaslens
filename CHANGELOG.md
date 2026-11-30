@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — when the free AI runs out
+
+The free Groq key was found at 198,305 of its 200,000 daily tokens on the main model (30 Nov 2026); it is shared by every app that uses it.
+
+- **The next free model answers at once.** Every model call (readings, simulations, the article chat, writing help, revising an investigation, the form assistant) now shares one cooldown. A model that refused with a rate limit, Groq's rolling daily pool included, is skipped until the time it named. The next free provider in ai-kit's free chain is asked straight away, instead of after a round of refusals.
+- **When every free model is at its limit, the reader is told so.** The message says when capacity comes back ("Today's free AI capacity is used up for the moment. It comes back in about 12 minutes; your text is still here.") instead of "Please retry later".
+- **Headroom is visible.** `/api/health` gains `freeAi`: the free providers that have a key, by name, and the models at a limit with the time each comes back. `/numbers` shows the same as "Free AI capacity, now". Both are what this server process has seen since it started.
+
 ## Unreleased — the product's name in one place
 
 - **A rename is a one-file change.** The name, its mark, the public address, the tagline, the description and the contact address are written out once, in `DEFAULTS` in `src/lib/config/brand.ts` (or set with `NEXT_PUBLIC_PRODUCT_NAME` and friends on the box). Every page, page title, social preview image, the install manifest, the sign-in screens, the AI prompts and copy tables in every language, and the identity sent to the sites BiasLens fetches from now read it from there: 121 places in 39 files, plus 9 fetch identities through `userAgent()`.

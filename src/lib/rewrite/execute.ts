@@ -5,6 +5,7 @@
  * (everything else), so both paths save, label and count alike.
  */
 import { complete } from '@bitbaum/ai-kit';
+import { cooled, minutesUntilCapacity } from '@/lib/ai/capacity';
 
 import { APP, voiceChain } from '@/lib/ai/voice-chain';
 import type { ReportResult } from '@/lib/analysis/run';
@@ -95,7 +96,7 @@ export async function executeRewrite(
   const deps: RewriteDeps = {
     complete: async (messages, pass) => {
       const response = await complete({
-        chain: voice.chain,
+        ...cooled(voice.chain),
         env: voice.env,
         extraHeaders: voice.extraHeaders,
         app: APP,
@@ -212,6 +213,13 @@ export function rewriteError(
       extra: { reason: 'own_model_failed' },
     };
   }
+  const minutes = minutesUntilCapacity(error);
+  if (minutes !== null)
+    return {
+      status: 503,
+      message: `Today’s free AI capacity is used up for the moment. It comes back in about ${minutes} minute${minutes === 1 ? '' : 's'}.`,
+      extra: { reason: 'capacity' },
+    };
   console.error('BiasLens rewrite failed', error instanceof Error ? error.name : '');
   return { status: 503, message: 'The rewrite could not be written. Please try again.' };
 }
