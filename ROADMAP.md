@@ -22,10 +22,11 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [x] Claim a profile with a code read back from the X account or website its public record lists; pending, verified, revoked
 - [x] "My voice" for a verified owner: approve a simulation, correct one by voice, publish an own answer; stated positions feed later simulations
 - [ ] One-tap tone and length on a simulation: sharper, calmer, shorter, longer, another take
-- [ ] The rest of the data model in `docs/architecture/voices-system.md`: one table for every published piece, jobs with a worker
+- [ ] The rest of the data model in `docs/architecture/voices-system.md`: one table for every published piece (jobs with a worker: done)
 - [ ] One languages package for the fleet, with BiasLens as its first user
 - [ ] Follow a person, an outlet or a topic; a feed of what they published and what was written here
-- [ ] Accounts that keep a reader's work across devices; account deletion; limits per account
+- [x] Simulations and rewrites run as queued jobs, off the web request, with a daily allowance per account (per address when not signed in)
+- [ ] Accounts that keep a reader's work across devices; account deletion; readings as jobs too
 - [ ] A paid pass (paykit) and a stated price
 - [ ] The first slice for a paying organisation
 - [ ] Memo and deck from four weeks of numbers and customer conversations

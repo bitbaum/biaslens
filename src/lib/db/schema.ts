@@ -621,6 +621,40 @@ export const positions = pgTable(
 export type ProfileClaimRow = typeof profileClaims.$inferSelect;
 export type PositionRow = typeof positions.$inferSelect;
 
+/// One unit of model work, run by the worker (`lib/jobs/worker.ts`) instead
+/// of inside a web request: the request returns at once and the page follows
+/// the job. Also the shared record that limits per account are counted from.
+export const jobs = pgTable(
+  'Job',
+  {
+    id: text('id').primaryKey(),
+    /** rewrite — SSOT in `lib/jobs/store.ts`. */
+    kind: text('kind').notNull(),
+    /** queued | running | done | failed */
+    state: text('state').notNull(),
+    /** `account:<id>` when signed in, else `address:<sha256 of the address and the day>`. */
+    requester: text('requester').notNull(),
+    /** What the job needs, plain data. Never a key or a secret. */
+    input: jsonb('input').notNull(),
+    /** The finished work, as the request would have answered it. */
+    result: jsonb('result'),
+    /** { status, message, extra } as the request would have failed. */
+    error: jsonb('error'),
+    attempts: integer('attempts').notNull().default(0),
+    /** A running job whose worker stopped is taken up again after this. */
+    lockedUntil: timestamp('lockedUntil', { precision: 3, mode: 'date' }),
+    startedAt: timestamp('startedAt', { precision: 3, mode: 'date' }),
+    finishedAt: timestamp('finishedAt', { precision: 3, mode: 'date' }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index('Job_state_createdAt_idx').on(table.state, table.createdAt),
+    index('Job_requester_createdAt_idx').on(table.requester, table.createdAt),
+  ],
+);
+
+export type JobRow = typeof jobs.$inferSelect;
+
 /// How much BiasLens is used, per day and kind of event, and nothing else: no
 /// person, no address, no article. Enough to say "412 articles examined this
 /// month" truthfully; not enough to say anything about anyone.

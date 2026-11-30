@@ -27,7 +27,14 @@ function getDb(): Db {
     if (!url) {
       throw new Error('DATABASE_URL is not set. Required for database operations.');
     }
-    globalForDb.db = drizzle(new Pool({ connectionString: url }), { schema });
+    const pool = new Pool({ connectionString: url });
+    // An idle connection that the database drops (a restart, a network blip)
+    // is reported here; without a listener Node treats it as uncaught and the
+    // whole server stops. The pool replaces the connection on next use.
+    pool.on('error', (error) => {
+      console.error('BiasLens database connection lost', error.message);
+    });
+    globalForDb.db = drizzle(pool, { schema });
   }
   return globalForDb.db;
 }

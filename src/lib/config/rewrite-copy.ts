@@ -54,6 +54,9 @@ export interface RewriteCopy {
     signInLink: string;
     ask: (name: string) => string;
     asking: string;
+    /** While queued work waits: how many are ahead, then that it is being written. */
+    queued: (ahead: number) => string;
+    running: string;
   };
   /** What goes with a shared simulation's link: it must carry the label by itself. */
   shareText: (title: string, name: string, article: string) => string;
@@ -200,6 +203,8 @@ const en: RewriteCopy = {
     signInLink: 'Sign in to put your name on what you make',
     ask: (name) => `Write AI ${name}’s answer`,
     asking: 'Writing…',
+    queued: (ahead) => (ahead > 0 ? `In the queue, ${ahead} ahead of you…` : 'Next in the queue…'),
+    running: 'Writing it now. This takes up to a minute…',
   },
   shareText: (title, name, article) =>
     `“${title}”: how ${name} might answer “${article}”. An AI simulation, not written by ${name}.`,
@@ -353,6 +358,9 @@ const de: RewriteCopy = {
     signInLink: 'Anmelden, damit dein Name dabeisteht',
     ask: (name) => `Antwort von KI-${name} schreiben`,
     asking: 'Wird geschrieben…',
+    queued: (ahead) =>
+      ahead > 0 ? `In der Warteschlange, ${ahead} vor dir…` : 'Als Nächstes an der Reihe…',
+    running: 'Wird jetzt geschrieben. Das dauert bis zu einer Minute…',
   },
   shareText: (title, name, article) =>
     `«${title}»: Wie ${name} auf «${article}» antworten könnte. Eine KI-Simulation, nicht von ${name} geschrieben.`,
@@ -502,6 +510,9 @@ const fr: RewriteCopy = {
     signInLink: 'Se connecter pour signer ce que vous faites',
     ask: (name) => `Écrire la réponse de ${name} (IA)`,
     asking: 'Rédaction…',
+    queued: (ahead) =>
+      ahead > 0 ? `Dans la file, ${ahead} avant vous…` : 'Prochain dans la file…',
+    running: 'En cours de rédaction. Cela prend jusqu’à une minute…',
   },
   shareText: (title, name, article) =>
     `« ${title} » : comment ${name} pourrait répondre à « ${article} ». Une simulation par IA, non écrite par ${name}.`,

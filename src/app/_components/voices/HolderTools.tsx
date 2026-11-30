@@ -6,6 +6,8 @@ import { useState } from 'react';
 
 import { AnnotatedText } from '@/app/_components/rewrite/AnnotatedText';
 import type { OutputLanguage } from '@/lib/config/languages';
+import { requestRewrite } from '@/lib/client/rewrite-request';
+import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { voiceCopy } from '@/lib/config/voice-copy';
 import type { VoiceNote } from '@/lib/rewrite/run';
 
@@ -51,17 +53,33 @@ export function HolderTools({
   const [answer, setAnswer] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState<string | null>(null);
 
   const call = async (url: string, body: object, what: string) => {
     setBusy(what);
     setError(null);
     try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const payload = (await response.json()) as {
+      // A rewrite is queued work; the helper waits for it and answers like the request would.
+      const payload = (
+        url === '/api/rewrite'
+          ? (
+              await requestRewrite(body, {
+                onWait: (state) =>
+                  setWaiting(
+                    state.state === 'queued'
+                      ? rewriteCopy(language).by.queued(state.ahead)
+                      : rewriteCopy(language).by.running,
+                  ),
+              })
+            ).payload
+          : await (
+              await fetch(url, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json' },
+                body: JSON.stringify(body),
+              })
+            ).json()
+      ) as {
         ok?: boolean;
         path?: string;
         rewrite?: { id: string; profileQid?: string | null };
@@ -218,7 +236,11 @@ export function HolderTools({
           </form>
         )}
 
-        {busy === 'change' && <p className={styles.hint}>{copy.changingHint}</p>}
+        {busy === 'change' && (
+          <p className={styles.hint} aria-live="polite">
+            {waiting ?? copy.changingHint}
+          </p>
+        )}
         {error && (
           <p role="alert" className={styles.error}>
             {error}

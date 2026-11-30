@@ -9,6 +9,7 @@ import type { ReportResult } from '@/lib/analysis/run';
 import { localized, PERSPECTIVES, type PerspectiveId } from '@/lib/config/perspectives';
 import { writingLanguage } from '@/lib/config/languages';
 import { readOwnModel } from '@/lib/client/local';
+import { requestRewrite } from '@/lib/client/rewrite-request';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import {
   REWRITE_LENGTHS,
@@ -104,6 +105,7 @@ function RewriteWorkspace({ reportId, result }: Props) {
   // A correction, or another voice's answer, goes out with the options as they
   // are: changing them first would make the answer look like a late one.
   // Written elsewhere: the prompt goes out to the reader's own AI app, the answer comes back.
+  const [waiting, setWaiting] = useState<string | null>(null);
   const [pasted, setPasted] = useState('');
   const [promptCopied, setPromptCopied] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
@@ -161,11 +163,8 @@ function RewriteWorkspace({ reportId, result }: Props) {
     setCandidates([]);
     await writing.run(
       async ({ signal }) => {
-        const payload = (await fetch('/api/rewrite', {
-          signal,
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
+        const payload = (await requestRewrite(
+          {
             reportId,
             form: other && !correction ? 'response' : form,
             voice: chosen,
@@ -176,12 +175,19 @@ function RewriteWorkspace({ reportId, result }: Props) {
             supplied,
             // Read at send time: the key lives in this browser and nowhere in the page's state.
             ownModel: readOwnModel(),
-          }),
-        })
-          .then((response) => response.json())
-          .catch(() => {
+          },
+          {
+            signal,
+            onWait: (state) =>
+              setWaiting(state.state === 'queued' ? copy.by.queued(state.ahead) : copy.by.running),
+          },
+        )
+          .then(({ payload }) => payload)
+          .catch((error: unknown) => {
+            if (error instanceof DOMException && error.name === 'AbortError') throw error;
             throw new Error(copy.requestFailed);
-          })) as {
+          })
+          .finally(() => setWaiting(null))) as {
           ok?: boolean;
           rewrite?: StudioRewrite;
           error?: {
@@ -471,7 +477,11 @@ function RewriteWorkspace({ reportId, result }: Props) {
             }
             onAsk={(other) => void write(null, { kind: 'person', name: other.name, qid: null })}
           />
-          {busy && <p className={styles.hint}>{copy.writing}</p>}
+          {busy && (
+            <p className={styles.hint} aria-live="polite">
+              {waiting ?? copy.writing}
+            </p>
+          )}
           {(error || writing.error) && (
             <p role="alert" className={styles.error}>
               {error || writing.error}

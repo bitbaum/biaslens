@@ -28,11 +28,16 @@ flowchart LR
 | `Profile`, `ProfileLink` | A person or outlet (Wikidata item) and its ties to readings and simulations | No memory yet |
 | `ProfileClaim` | An account's claim on a profile: the listed address, the code, where it was read, the state (migration 0013) | Proof by X post or website only |
 | `Position` | What a profile holds, by origin (migration 0013), and the claim a stated one was made under (0014) | `cited` is not written by any path yet |
-| `UsageDay` | Counts per day and action | No per-account limits |
+| `UsageDay` | Counts per day and action | Counts only; allowances are read from `Job` |
+| `Job` | A unit of model work, its state, result or error, and who asked (migration 0015) | One kind so far: `rewrite` |
 | accountkit tables | Accounts, sessions, passkeys | Used as given |
 
-Model calls run inside the web request (up to four for one simulation). Limits
-are per address, per hour, in one process's memory.
+Simulations and rewrites are queued as `Job` rows and run by a worker inside
+the app's own process; a request answers at once and the page follows the
+job. A reader's own key is still used inside the request, because it is never
+stored. Readings (`/api/analyze`) still run in the request. Allowances are per
+account (per address, under a daily hash, when not signed in), counted from
+`Job`, so they hold across processes.
 
 ## Target
 
@@ -85,8 +90,10 @@ are per address, per hour, in one process's memory.
   (Postgres `FOR UPDATE SKIP LOCKED`; no new infrastructure). The page polls
   or streams the job. This removes request timeouts, lets a voice answer many
   articles in a queue, and gives one place to enforce spend caps.
-- **Limits** move from addresses to accounts (limitkit with a shared store),
-  with the plan deciding the allowance.
+- **Limits** move from addresses to accounts. Done for simulations by
+  counting `Job` rows: limitkit's store is synchronous, so it cannot be backed
+  by Postgres without a change to that package; its in-memory window stays as
+  a burst guard. A plan will decide the allowance.
 - **Reads** are plain indexed queries; profile pages cache public-source data
   on the row already. Postgres on one box carries this far beyond the first
   thousand paying users; the first thing to split off would be the worker.
@@ -102,7 +109,7 @@ are per address, per hour, in one process's memory.
 | Threads of answers | `threadkit` | To evaluate for piece-to-piece replies |
 | Articles and journal rendering | `@bitbaum/bip-kit` | In use |
 | Model calls, own keys, spend caps | `@bitbaum/ai-kit` | In use |
-| Limits | `@bitbaum/limitkit` | In use per address; needs a shared store per account |
+| Limits | `@bitbaum/limitkit` | Burst guard per account or address; the daily allowance is counted from `Job` because the package's store is synchronous |
 | Payments | `paykit` | Not yet used |
 | Mail and notifications | `@bitbaum/mail-kit` | In use for sign-in only |
 | **Languages** | **none exists** | See below |
@@ -135,6 +142,7 @@ of two or three candidates against the fleet's server-rendered apps.
    0013; the table is `ProfileClaim` because `Claim` is an article's claim).
 3. `Piece`: new table, simulations and written articles written to both for a
    release, then read from `Piece`, then the old tables kept read-only.
-4. `Job` and the worker; limits per account.
+4. `Job` and the worker; limits per account (done for simulations and
+   rewrites, migration 0015; readings still run in the request).
 5. `inReplyTo` between pieces; the argument as one page.
 6. `langkit` in the kits repository; BiasLens as its first user.

@@ -113,6 +113,13 @@ export default function PrivacyPage() {
           What a reader changes in a simulation is kept too, marked as a reader&apos;s change, and
           never given to a model.
         </li>
+        <li>
+          When you ask for a simulation or a rewrite, the request is kept as a job while it is
+          written: what was asked, the result, and who asked, which is your account when you are
+          signed in. When you are not, it is a fingerprint made from your network address and the
+          date, which changes every day, so it cannot connect your visits from one day to the next.
+          It is used only to count the day&apos;s allowance.
+        </li>
       </ul>
 
       <h2>Kept only in your browser</h2>

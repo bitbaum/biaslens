@@ -1,0 +1,215 @@
+/**
+ * The part of a rewrite or simulation that calls models and saves the text:
+ * everything after the request was checked. The same function runs inside a
+ * request (a reader's own key, which is never stored) or in the job worker
+ * (everything else), so both paths save, label and count alike.
+ */
+import { complete } from '@bitbaum/ai-kit';
+
+import { APP, voiceChain } from '@/lib/ai/voice-chain';
+import type { ReportResult } from '@/lib/analysis/run';
+import { labelFor, recordPosition } from '@/lib/claims/voice';
+import { writingLanguage } from '@/lib/config/languages';
+import type { RewriteForm, RewriteLength, Voice } from '@/lib/config/rewrite-modes';
+import { attachSimulation } from '@/lib/entities/attach';
+import { saveRewrite, type Db } from '@/lib/reports/store';
+import { count } from '@/lib/usage/store';
+
+import {
+  acceptSupplied,
+  RewriteFailure,
+  SuppliedRefused,
+  writeRewrite,
+  type RewriteDeps,
+  type RewriteInput,
+} from './run';
+
+/** Everything a rewrite needs once the request was checked. Plain data: it is stored on a job. */
+export interface RewriteContext {
+  reportId: string;
+  form: RewriteForm;
+  voice: Voice;
+  length: RewriteLength;
+  /** The article text the request established (re-read or the reader's matching copy). */
+  text: string | null;
+  personDescription: string | null;
+  evidence: RewriteInput['evidence'];
+  correction: RewriteInput['correction'];
+  correctionByHolder: boolean;
+  positions: NonNullable<RewriteInput['positions']>;
+  /** The earlier text a correction changes. */
+  revisesId: string | null;
+  /** What the reader said, kept as a position (stated for the holder, changed otherwise). */
+  said: { quote: string; instead: string } | null;
+  supplied: string | null;
+  authorId: string | null;
+  authorName: string | null;
+  holderClaimId: string | null;
+}
+
+export type VoiceChoice = ReturnType<typeof voiceChain>;
+
+export type RewriteOutcome = {
+  id: string;
+  form: RewriteForm;
+  voice: Voice;
+  profileQid: string | null;
+  tier: VoiceChoice['tier'] | 'supplied';
+  authorName: string | null;
+  revisesId: string | null;
+} & Awaited<ReturnType<typeof writeRewrite>>;
+
+/** The chain a queued job runs on: never a reader's own key, which is not stored. */
+export function serverVoice(context: Pick<RewriteContext, 'voice'>): VoiceChoice {
+  return voiceChain(process.env, {
+    own: null,
+    simulated: context.voice.kind === 'person' || context.voice.kind === 'outlet',
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? null,
+  });
+}
+
+export async function executeRewrite(
+  db: Db,
+  result: ReportResult,
+  context: RewriteContext,
+  voice: VoiceChoice,
+  signal: AbortSignal,
+): Promise<RewriteOutcome> {
+  const simulated = context.voice.kind === 'person' || context.voice.kind === 'outlet';
+  if (voice.chain.length === 0)
+    throw new RewriteFailure('The rewrite studio is not configured on this server yet.');
+  const rewriteInput: RewriteInput = {
+    result,
+    text: context.text,
+    form: context.form,
+    voice: context.voice,
+    length: context.length,
+    personDescription: context.personDescription,
+    evidence: context.evidence,
+    correction: context.correction,
+    correctionByHolder: context.correctionByHolder,
+    positions: context.positions,
+  };
+  const deps: RewriteDeps = {
+    complete: async (messages, pass) => {
+      const response = await complete({
+        chain: voice.chain,
+        env: voice.env,
+        extraHeaders: voice.extraHeaders,
+        app: APP,
+        feature: simulated ? 'simulation' : 'rewrite',
+        messages,
+        signal,
+        timeoutMs: voice.tier === 'free' ? 45_000 : 90_000,
+        maxTokens: pass === 'write' ? (context.length === 'full' ? 2_400 : 900) : 1_000,
+        temperature: pass === 'write' ? 0.6 : 0.1,
+        reasoning: 'light',
+        // Not every vendor's OpenAI surface takes response_format; the prompt
+        // asks for JSON and the parser is tolerant, so only the free chain sends it.
+        ...(voice.tier === 'free'
+          ? { extraBody: { response_format: { type: 'json_object' } } }
+          : {}),
+      });
+      return { text: response.text, modelId: response.id };
+    },
+  };
+  const rewrite = context.supplied
+    ? await acceptSupplied(rewriteInput, context.supplied, deps)
+    : await writeRewrite(rewriteInput, deps);
+  // Changed by the holder: their claim goes with it, and the label says so.
+  const claimId = context.correction && context.holderClaimId ? context.holderClaimId : null;
+  if (claimId) {
+    rewrite.label = labelFor(
+      {
+        voice: context.voice,
+        promptVersion: rewrite.promptVersion,
+        approvedAt: null,
+        claimId,
+        revisesId: context.revisesId,
+      },
+      writingLanguage(result.language, result.origin.url),
+    );
+  }
+  const id = await saveRewrite(
+    db,
+    {
+      reportId: context.reportId,
+      form: context.form,
+      voice: context.voice,
+      length: context.length,
+      revisesId: context.revisesId,
+      authorId: context.authorId,
+      claimId,
+    },
+    rewrite,
+  );
+  // What was said to change is kept: as the person's position when the holder
+  // said it, as a reader's change otherwise (which never reaches a prompt).
+  if (context.said && context.voice.kind === 'person' && context.voice.qid) {
+    await recordPosition(db, {
+      qid: context.voice.qid,
+      accountId: context.authorId,
+      text: context.said.instead,
+      passage: context.said.quote || null,
+      rewriteId: context.revisesId,
+    }).catch(() => undefined);
+  }
+  await count(
+    db,
+    context.correction
+      ? 'correction'
+      : context.supplied
+        ? 'simulation_supplied'
+        : !simulated
+          ? 'rewrite'
+          : voice.tier === 'own'
+            ? 'simulation_own_model'
+            : 'simulation',
+  );
+  // A simulated person or outlet has a profile; the text goes on it under its label.
+  let profileQid: string | null = null;
+  if (context.voice.kind === 'person' || context.voice.kind === 'outlet') {
+    profileQid = await attachSimulation(db, {
+      voice: context.voice,
+      personDescription: context.voice.kind === 'person' ? context.personDescription : null,
+      reportId: context.reportId,
+      rewriteId: id,
+    }).catch(() => null);
+    if (context.voice.kind === 'outlet') profileQid = null;
+  }
+  return {
+    id,
+    ...rewrite,
+    form: context.form,
+    voice: context.voice,
+    profileQid,
+    tier: context.supplied ? 'supplied' : voice.tier,
+    authorName: context.authorName,
+    revisesId: context.revisesId,
+  };
+}
+
+/** How a failure reads to the person who asked, whether the request waited or a job ran. */
+export function rewriteError(
+  error: unknown,
+  tier: VoiceChoice['tier'],
+): { status: number; message: string; extra?: Record<string, unknown> } {
+  if (error instanceof SuppliedRefused)
+    return {
+      status: 422,
+      message: error.message,
+      extra: { reason: 'refused', problems: error.problems },
+    };
+  if (error instanceof RewriteFailure) return { status: 502, message: error.message };
+  if (tier === 'own') {
+    // Their key, their vendor: say so, and never fall back to spend ours in their name.
+    return {
+      status: 502,
+      message:
+        'Your own model did not answer. Check the key and model in Settings, or remove them to use the free models.',
+      extra: { reason: 'own_model_failed' },
+    };
+  }
+  console.error('BiasLens rewrite failed', error instanceof Error ? error.name : '');
+  return { status: 503, message: 'The rewrite could not be written. Please try again.' };
+}
