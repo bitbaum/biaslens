@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import type { OutputLanguage } from '@/lib/config/languages';
 import { readOwnModel } from '@/lib/client/local';
+import { requestRewrite } from '@/lib/client/rewrite-request';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 
 import styles from './voices.module.css';
@@ -27,32 +28,30 @@ export function AskVoice({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState<string | null>(null);
 
   const ask = async () => {
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch('/api/rewrite', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
+      const { payload } = await requestRewrite(
+        {
           reportId,
           form: 'response',
           voice: { kind: 'person', name, qid: null },
           length: 'full',
           ownModel: readOwnModel(),
-        }),
-      });
-      const payload = (await response.json()) as {
-        ok?: boolean;
-        rewrite?: { id: string; profileQid?: string | null };
-        error?: { message?: string; reason?: keyof typeof copy.personErrors };
-      };
+        },
+        {
+          onWait: (state) =>
+            setWaiting(state.state === 'queued' ? copy.by.queued(state.ahead) : copy.by.running),
+        },
+      );
       if (payload.ok && payload.rewrite?.profileQid) {
         router.push(`/who/${payload.rewrite.profileQid}/as/${payload.rewrite.id}`);
         return;
       }
-      const reason = payload.error?.reason;
+      const reason = payload.error?.reason as keyof typeof copy.personErrors | undefined;
       setError(
         reason && reason in copy.personErrors
           ? copy.personErrors[reason]
@@ -62,6 +61,7 @@ export function AskVoice({
       setError(copy.requestFailed);
     }
     setBusy(false);
+    setWaiting(null);
   };
 
   return (
@@ -74,6 +74,11 @@ export function AskVoice({
       >
         {busy ? copy.by.asking : copy.by.ask(name)}
       </button>
+      {busy && waiting && (
+        <p className={styles.error} aria-live="polite">
+          {waiting}
+        </p>
+      )}
       {error && (
         <p role="alert" className={styles.error}>
           {error}

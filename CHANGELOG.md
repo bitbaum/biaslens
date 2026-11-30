@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — simulations wait in a queue, not in the request
+
+- **A simulation no longer holds the page.** Asking for a simulation or a rewrite answers at once. The work is a `Job`, a worker takes it, and the page says where it stands ("In the queue, 2 ahead of you…", then "Writing it now…") until the text opens. A slow model can no longer time a request out. Model calls for many answers in a row now line up instead of piling into the web server.
+- **Allowances per person.** Each account has its own day's allowance (40 simulations and rewrites), counted from the jobs table, so it holds across restarts and processes. A class behind one router no longer shares one hourly limit: when signed in, the hourly burst guard is per account too. Not signed in, the allowance is per address (10 a day), stored only as a fingerprint that changes daily. Failed work does not count. A refusal says when the allowance opens again, and suggests signing in.
+- **A reader's own key** is used inside the request as before: it is never written to the queue.
+- **A dropped database connection no longer stops the server.** The pool now reports it and reconnects. The always-on worker made this more likely to matter.
+- The worker runs inside the app's own process and starts on first use, so the server needs no new service. Readings (`/api/analyze`) still run in the request.
+- Migration `0015` (`Job`).
+
 ## Unreleased — a reading starts with what matters
 
 - **Three things to know, first.** A reading opens with its three main findings, ranked in code the same way as a reply card (an opinion presented as the article's finding, figures that disagree, polls without a sample, a party not heard …). Where the text is on the page, each has "Show the passage".

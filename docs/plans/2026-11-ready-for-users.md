@@ -24,7 +24,7 @@ What stood between a stranger and using it:
 5. No `/about`, no price, no way for a team to ask. `robots.txt` and
    `sitemap.xml` answered 404.
 6. No usage numbers at all, so no answer to "how many people use it".
-7. Limits are per address and per hour in one process's memory (8 readings,
+7. (Simulations: now per account, counted from the `Job` table.) Limits are per address and per hour in one process's memory (8 readings,
    6 rewrites): fine for a beta, wrong for a class of thirty behind one router.
 8. Paywalled sources refuse the reader (Republik, 403); pasted text works but
    stays unlisted.

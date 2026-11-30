@@ -18,6 +18,27 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## Jobs and allowances (30 Nov 2026)
+
+`POST /api/rewrite` does every check in the request (reading, person,
+correction, opt-outs), builds a `RewriteContext` (plain data, no keys) and
+queues it: `enqueueJob` then `ensureWorker`, answering 202 `{ job }`. The
+worker (`src/lib/jobs/worker.ts`) runs in the app's process, two loops,
+started on first use by that route and by `GET /api/jobs/<id>` (so a waiting
+page restarts it after a deploy); `BIASLENS_WORKER=0` turns it off.
+`claimNextJob` uses `FOR UPDATE SKIP LOCKED` with a three-minute lease; a job
+is tried at most twice. The model work itself is `executeRewrite`
+(`src/lib/rewrite/execute.ts`), shared with the inline path for a reader's own
+key. Clients use `requestRewrite` (`src/lib/client/rewrite-request.ts`), which
+follows the job and returns the old response shape. Allowances:
+`lib/jobs/allowance.ts` (`ALLOWANCE`), counted from `Job`, failed jobs not
+counted. Why not limitkit for this: its `Store` is synchronous, so it cannot
+read Postgres without changing the package. Started from `instrumentation.ts`
+first, the worker sent the dev server into a reload loop; starting on first
+use avoids that. Walked locally: 202, the worker took the job, the model call
+failed (placeholder key) and the page and `/api/jobs` reported it plainly.
+A successful run on a real model has not been seen.
+
 ## A reading's first screen (30 Nov 2026)
 
 `FirstScreen` (`src/app/analyze/report`) sits right under the masthead of

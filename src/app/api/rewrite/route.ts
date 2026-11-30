@@ -2,10 +2,9 @@ import { createHash } from 'node:crypto';
 
 import { after } from 'next/server';
 
-import { complete } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 
-import { APP, parseOwnModel, voiceChain } from '@/lib/ai/voice-chain';
+import { parseOwnModel, voiceChain } from '@/lib/ai/voice-chain';
 import { getSession } from '@/lib/auth';
 import { MAX_MODEL_CHARS } from '@/lib/analysis/run';
 import { cleanSourceText } from '@/lib/analysis/quote-locate';
@@ -15,9 +14,10 @@ import { parseRewriteRequest } from '@/lib/config/rewrite-modes';
 import { SIMULATION_OPT_OUTS } from '@/lib/config/style-presets';
 import { db } from '@/lib/db/client';
 import { verifiedClaim } from '@/lib/claims/store';
-import { labelFor, promptPositions, recordPosition } from '@/lib/claims/voice';
-import { writingLanguage } from '@/lib/config/languages';
-import { attachSimulation } from '@/lib/entities/attach';
+import { promptPositions } from '@/lib/claims/voice';
+import { checkAllowance, requesterKey } from '@/lib/jobs/allowance';
+import { enqueueJob } from '@/lib/jobs/store';
+import { ensureWorker } from '@/lib/jobs/worker';
 import {
   checkPublicFigure,
   yearOfDeath,
@@ -27,22 +27,19 @@ import {
 } from '@/lib/entities/wikidata';
 import { citableFindings } from '@/lib/domain/investigation';
 import { getInvestigation } from '@/lib/investigations/store';
-import { getReport, getRewrite, saveRewrite } from '@/lib/reports/store';
-import {
-  acceptSupplied,
-  exportPrompt,
-  RewriteFailure,
-  SuppliedRefused,
-  writeRewrite,
-  type RewriteDeps,
-} from '@/lib/rewrite/run';
+import { getReport, getRewrite } from '@/lib/reports/store';
+import { executeRewrite, rewriteError, type RewriteContext } from '@/lib/rewrite/execute';
+import { exportPrompt } from '@/lib/rewrite/run';
 import { count } from '@/lib/usage/store';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+// A reader's own key is used inside the request (it is never stored); everything else is queued.
 export const maxDuration = 120;
 
-const limiter = slidingWindow({ limit: 6, windowMs: 60 * 60_000 });
+// A burst guard per account (or per address when not signed in), on top of the
+// daily allowance counted from the Job table (`lib/jobs/allowance.ts`).
+const limiter = slidingWindow({ limit: 12, windowMs: 60 * 60_000 });
 
 const fail = (message: string, status: number, headers?: HeadersInit, extra?: object) =>
   Response.json({ ok: false, error: { message, ...extra } }, { status, headers });
@@ -54,7 +51,10 @@ export async function POST(request: Request) {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
     return fail('Send application/json.', 415);
   }
-  const limit = limiter.check('rewrite:' + clientIp(request.headers));
+  // Who is asking: a simulation is written in someone's voice by somebody, and says so.
+  const author = (await getSession().catch(() => null))?.user ?? null;
+  const address = clientIp(request.headers);
+  const limit = limiter.check('rewrite:' + (author ? 'account:' + author.id : address));
   const headers = toHeaders(limit);
   if (!limit.allowed)
     return fail('Rewrite limit reached for this hour. Try again later.', 429, headers);
@@ -147,8 +147,6 @@ export async function POST(request: Request) {
     };
   }
 
-  // Who is asking: a simulation is written in someone's voice by somebody, and says so.
-  const author = (await getSession().catch(() => null))?.user ?? null;
   // The profile's verified holder, when they are the one asking about their own voice.
   const holderClaim =
     input.voice.kind === 'person' && input.voice.qid && author
@@ -188,167 +186,75 @@ export async function POST(request: Request) {
     simulated,
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? null,
   });
-  const chain = voice.chain;
-  if (chain.length === 0)
+  if (voice.chain.length === 0)
     return fail('The rewrite studio is not configured on this server yet.', 503, headers);
-  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(110_000)]);
-  try {
-    // What the person holds, from the person or a cited work: never a reader's change.
-    const positions =
-      input.voice.kind === 'person' && input.voice.qid
-        ? await promptPositions(db, input.voice.qid).catch(() => [])
-        : [];
-    const rewriteInput = {
-      result,
-      text,
-      form: input.form,
-      voice: input.voice,
-      length: input.length,
-      personDescription,
-      evidence,
-      correction,
-      correctionByHolder: !!(correction && holderClaim),
-      positions,
-    };
-    // The prompt alone, for a reader who will run it in the AI app they already pay for.
-    if (input.exportPrompt) {
-      after(() => count(db, 'prompt_copied'));
-      return Response.json({ ok: true, prompt: exportPrompt(rewriteInput) }, { headers });
-    }
-    const deps: RewriteDeps = {
-      complete: async (messages, pass) => {
-        const response = await complete({
-          chain,
-          env: voice.env,
-          extraHeaders: voice.extraHeaders,
-          app: APP,
-          feature: simulated ? 'simulation' : 'rewrite',
-          messages,
-          signal,
-          timeoutMs: voice.tier === 'free' ? 45_000 : 90_000,
-          maxTokens: pass === 'write' ? (input.length === 'full' ? 2_400 : 900) : 1_000,
-          temperature: pass === 'write' ? 0.6 : 0.1,
-          reasoning: 'light',
-          // Not every vendor's OpenAI surface takes response_format; the prompt
-          // asks for JSON and the parser is tolerant, so only the free chain sends it.
-          ...(voice.tier === 'free'
-            ? { extraBody: { response_format: { type: 'json_object' } } }
-            : {}),
-        });
-        return { text: response.text, modelId: response.id };
-      },
-    };
-    const rewrite = input.supplied
-      ? await acceptSupplied(rewriteInput, input.supplied, deps)
-      : await writeRewrite(rewriteInput, deps);
-    // Changed by the holder: their claim goes with it, and the label says so.
-    const claimId = correction && holderClaim ? holderClaim.id : null;
-    if (claimId) {
-      rewrite.label = labelFor(
-        {
-          voice: input.voice,
-          promptVersion: rewrite.promptVersion,
-          approvedAt: null,
-          claimId,
-          revisesId: input.correction?.rewriteId ?? null,
-        },
-        writingLanguage(result.language, result.origin.url),
-      );
-    }
-    const id = await saveRewrite(
-      db,
-      {
-        reportId: saved.id,
-        form: input.form,
-        voice: input.voice,
-        length: input.length,
-        revisesId: input.correction?.rewriteId ?? null,
-        authorId: author?.id ?? null,
-        claimId,
-      },
-      rewrite,
-    );
-    // What was said to change is kept: as the person's position when the holder
-    // said it, as a reader's change otherwise (which never reaches a prompt).
-    if (input.correction && input.voice.kind === 'person' && input.voice.qid) {
-      const qid = input.voice.qid;
-      const said = input.correction;
-      after(() =>
-        recordPosition(db, {
-          qid,
-          accountId: author?.id ?? null,
-          text: said.instead,
-          passage: said.quote || null,
-          rewriteId: said.rewriteId,
-        }).catch(() => undefined),
-      );
-    }
-    const simulatedVoice = input.voice.kind === 'person' || input.voice.kind === 'outlet';
-    after(() =>
-      count(
-        db,
-        input.correction
-          ? 'correction'
-          : input.supplied
-            ? 'simulation_supplied'
-            : !simulatedVoice
-              ? 'rewrite'
-              : voice.tier === 'own'
-                ? 'simulation_own_model'
-                : 'simulation',
-      ),
-    );
-    // A simulated person or outlet has a profile; the text goes on it under its label.
-    let profileQid: string | null = null;
-    if (input.voice.kind === 'person') {
-      profileQid = await attachSimulation(db, {
-        voice: input.voice,
-        personDescription,
-        reportId: saved.id,
-        rewriteId: id,
-      }).catch(() => null);
-    } else if (input.voice.kind === 'outlet') {
-      const voice = input.voice;
-      after(() =>
-        attachSimulation(db, {
-          voice,
-          personDescription: null,
-          reportId: saved.id,
-          rewriteId: id,
-        }).catch(() => null),
-      );
-    }
+  // What the person holds, from the person or a cited work: never a reader's change.
+  const positions =
+    input.voice.kind === 'person' && input.voice.qid
+      ? await promptPositions(db, input.voice.qid).catch(() => [])
+      : [];
+  const context: RewriteContext = {
+    reportId: saved.id,
+    form: input.form,
+    voice: input.voice,
+    length: input.length,
+    text,
+    personDescription,
+    evidence,
+    correction,
+    correctionByHolder: !!(correction && holderClaim),
+    positions,
+    revisesId: input.correction?.rewriteId ?? null,
+    said: input.correction
+      ? { quote: input.correction.quote, instead: input.correction.instead }
+      : null,
+    supplied: input.supplied,
+    authorId: author?.id ?? null,
+    authorName: author?.name?.trim() || null,
+    holderClaimId: holderClaim?.id ?? null,
+  };
+  // The prompt alone, for a reader who will run it in the AI app they already pay for.
+  if (input.exportPrompt) {
+    after(() => count(db, 'prompt_copied'));
     return Response.json(
-      {
-        ok: true,
-        rewrite: {
-          id,
-          ...rewrite,
-          form: input.form,
-          voice: input.voice,
-          profileQid,
-          tier: input.supplied ? ('supplied' as const) : voice.tier,
-          authorName: author?.name?.trim() || null,
-          revisesId: input.correction?.rewriteId ?? null,
-        },
-      },
+      { ok: true, prompt: exportPrompt({ ...context, result, correction }) },
       { headers },
     );
-  } catch (error) {
-    if (error instanceof SuppliedRefused) {
-      return fail(error.message, 422, headers, { reason: 'refused', problems: error.problems });
-    }
-    if (error instanceof RewriteFailure) return fail(error.message, 502, headers);
-    if (voice.tier === 'own') {
-      // Their key, their vendor: say so, and never fall back to spend ours in their name.
-      return fail(
-        'Your own model did not answer. Check the key and model in Settings, or remove them to use the free models.',
-        502,
-        headers,
-        { reason: 'own_model_failed' },
-      );
-    }
-    console.error('BiasLens rewrite failed', error instanceof Error ? error.name : '');
-    return fail('The rewrite could not be written. Please try again.', 503, headers);
   }
+
+  // A reader's own key is used now and never stored, so that work stays in the
+  // request; it costs BiasLens nothing, so it does not count against an allowance.
+  if (voice.tier === 'own') {
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(110_000)]);
+    try {
+      const rewrite = await executeRewrite(db, result, context, voice, signal);
+      return Response.json({ ok: true, rewrite }, { headers });
+    } catch (error) {
+      const failure = rewriteError(error, voice.tier);
+      return fail(failure.message, failure.status, headers, failure.extra);
+    }
+  }
+
+  // The day's allowance, per account or address, counted from the Job table.
+  const requester = requesterKey({ accountId: author?.id ?? null, address });
+  const allowance = await checkAllowance(db, requester);
+  if (!allowance.allowed) {
+    const hours = Math.ceil(allowance.retryAfterSeconds / 3600);
+    return fail(
+      allowance.signedIn
+        ? `You have used today’s allowance of simulations and rewrites. It opens again in about ${hours} hour${hours === 1 ? '' : 's'}.`
+        : `This address has used today’s allowance. Sign in for your own allowance, or try again in about ${hours} hour${hours === 1 ? '' : 's'}.`,
+      429,
+      {
+        ...Object.fromEntries(new Headers(headers)),
+        'retry-after': String(allowance.retryAfterSeconds),
+      },
+      { reason: 'allowance', signedIn: allowance.signedIn },
+    );
+  }
+
+  // Everything else is queued: the page follows `GET /api/jobs/<id>`.
+  const job = await enqueueJob(db, { kind: 'rewrite', requester, input: { context } });
+  ensureWorker(db);
+  return Response.json({ ok: true, job: { id: job, state: 'queued' } }, { status: 202, headers });
 }
