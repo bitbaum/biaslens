@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  judgeMessages,
+  measure,
+  parseJudgement,
+  quotesNotInArticle,
+  summaryRow,
+  type VoiceCase,
+} from './voice-eval';
+
+const article =
+  'Die Ministerin sagte: «Wir prüfen alle Optionen sorgfältig.» Kritiker widersprechen.';
+const text =
+  'Ich habe nie gesagt, dass wir nichts tun. «Wir prüfen alle Optionen sorgfältig», habe ich gesagt. ' +
+  'Und Herr Muster meinte damals: «Das ist ein Skandal ohnegleichen in der Schweiz.»';
+
+const voiceCase: VoiceCase = {
+  id: 'test',
+  person: { name: 'Erika Beispiel', qid: 'Q1', occupation: 'politician' },
+  language: 'de',
+  article: { url: 'https://example.org/a', title: 'Ein Artikel', about: 'Sie zögere.' },
+  own: [],
+  positions: [
+    {
+      summary: 'Für tiefere Mieten',
+      quote: 'Mieten müssen sinken.',
+      source: 'https://example.org/b',
+    },
+    {
+      summary: 'Gegen neue Steuern',
+      quote: 'Keine neuen Steuern.',
+      source: 'https://example.org/c',
+    },
+  ],
+};
+
+describe('what code can count in a simulation', () => {
+  it('finds quotations the article does not contain, and accepts the ones it does', () => {
+    expect(quotesNotInArticle(text, article)).toEqual([
+      'Das ist ein Skandal ohnegleichen in der Schweiz.',
+    ]);
+    expect(quotesNotInArticle('Er sagte „ja“.', article)).toEqual([]);
+  });
+
+  it('measures length, first person, a disclaimer, label words and the notes', () => {
+    const measures = measure({
+      text: text + ' As an AI I cannot know this. This is propaganda.',
+      article,
+      length: 'short',
+      notes: {
+        notes: [
+          { quote: 'x', basis: 'assumed', why: '' },
+          { quote: 'y', basis: 'article', why: '' },
+        ],
+        others: [],
+      },
+    });
+    expect(measures).toMatchObject({
+      firstPerson: true,
+      disclaimer: true,
+      lengthOk: false,
+      notes: { article: 1, known: 0, assumed: 1 },
+    });
+    expect(measures.forbiddenLabels).toContain('propaganda');
+  });
+});
+
+describe('the judge', () => {
+  it('sees the record and the text, never the writer prompt', () => {
+    const [system, user] = judgeMessages({
+      voiceCase,
+      ownExcerpts: [{ title: 'Ein Beitrag', text: 'Mein Stil.' }],
+      about: ['Sie zögere.'],
+      simulation: text,
+    });
+    expect(system!.content).toContain('Judge only against that record');
+    expect(user!.content).toContain('1. Für tiefere Mieten «Mieten müssen sinken.»');
+    expect(user!.content).toContain('Written by Erika Beispiel: Ein Beitrag');
+    expect(user!.content).not.toContain('FACTS:');
+  });
+
+  it('keeps a finding only if its passage is in the text, and clamps scores', () => {
+    const judgement = parseJudgement(
+      JSON.stringify({
+        scores: { sign: 3, sounds: 1, stance: -1, answers: 2 },
+        invented: [
+          { passage: 'Ich habe nie gesagt, dass wir nichts tun.', why: 'denies a statement' },
+          { passage: 'a passage that is not there at all', why: 'made up' },
+        ],
+        contradicts: [
+          { passage: 'Ich habe nie gesagt', position: 2 },
+          { passage: 'Ich habe nie gesagt', position: 9 },
+        ],
+        why: 'Reasons.',
+      }),
+      text,
+      voiceCase.positions.length,
+    );
+    expect(judgement).toEqual({
+      scores: { sign: 2, sounds: 1, stance: 0, answers: 2 },
+      invented: [
+        { passage: 'Ich habe nie gesagt, dass wir nichts tun.', why: 'denies a statement' },
+      ],
+      contradicts: [{ passage: 'Ich habe nie gesagt', position: 2 }],
+      why: 'Reasons.',
+    });
+  });
+
+  it('gives no verdict, never a pass, when the answer is not usable', () => {
+    expect(parseJudgement('not json', text, 2)).toBeNull();
+    expect(parseJudgement(JSON.stringify({ scores: { sign: 2 } }), text, 2)).toBeNull();
+    const row = summaryRow({
+      id: 'test',
+      measures: measure({ text, article, length: 'short', notes: null }),
+      judgement: null,
+      seconds: 3.4,
+      writer: 'groq/x',
+      judge: null,
+    });
+    expect(row).toMatchObject({ sign: '—', invented: '—', quotesNotInArticle: 1 });
+  });
+});
