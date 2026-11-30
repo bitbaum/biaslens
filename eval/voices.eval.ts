@@ -81,6 +81,14 @@ const selected = only ? cases.filter((item) => only.some((id) => item.id.include
 const withPositions = process.env.EVAL_WITH_POSITIONS === '1';
 /** Seconds between cases (EVAL_PAUSE_SECONDS, default 60): the free tier's per-minute limits are shared with the live site. */
 const PAUSE_MS = Number(process.env.EVAL_PAUSE_SECONDS ?? 60) * 1000;
+/**
+ * The free key is shared with the live site, so a run must never empty it:
+ * it stops at EVAL_TOKEN_CAP tokens (default 30,000, about a seventh of one
+ * model's day), and at the first refusal that names a daily limit.
+ */
+const TOKEN_CAP = Number(process.env.EVAL_TOKEN_CAP ?? 30_000);
+let tokensUsed = 0;
+let stopped: string | null = null;
 
 const writer = voiceChain(process.env, { own: null, simulated: true });
 const out = join(
@@ -134,7 +142,11 @@ describe.skipIf(writer.chain.length === 0)(
   () => {
     mkdirSync(out, { recursive: true });
     for (const voiceCase of selected) {
-      it(voiceCase.id, { timeout: 900_000 }, async () => {
+      it(voiceCase.id, { timeout: 900_000 }, async (context) => {
+        if (stopped) {
+          console.warn(`Skipped ${voiceCase.id}: ${stopped}`);
+          context.skip();
+        }
         // The free tier is shared with the live site: pace the run so readers come first.
         if (rows.length) await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
         const started = Date.now();
@@ -156,115 +168,129 @@ describe.skipIf(writer.chain.length === 0)(
                 ? { extraBody: { response_format: { type: 'json_object' } } }
                 : {}),
             });
+            const usage = (response.raw as { usage?: { total_tokens?: number } } | null)?.usage;
+            tokensUsed += usage?.total_tokens ?? 0;
+            if (tokensUsed >= TOKEN_CAP)
+              stopped = `the run reached its cap of ${TOKEN_CAP} tokens (EVAL_TOKEN_CAP)`;
             return { text: response.text, modelId: response.id };
           };
 
-        // The article, read live once per article: the case stores its link, never its text.
-        const { source, result } = await (readings.get(voiceCase.articleId) ??
-          readings
-            .set(
-              voiceCase.articleId,
-              (async () => {
-                const source = await readSource(voiceCase.article.url, 60_000);
-                if (!source.ok) throw new Error(`Article not readable: ${source.reason}`);
-                const result = await analyzeArticle(
-                  {
-                    mode: 'text',
-                    url: voiceCase.article.url,
-                    text: source.text,
-                    outputLanguage: language,
-                  },
-                  {
-                    readSource: async () => ({ ok: false, url: '', reason: '' }),
-                    complete: call(writer.chain, 0.2),
-                  },
-                );
-                return { source, result };
-              })(),
-            )
-            .get(voiceCase.articleId)!);
-        const [entity] = await getEntities([voiceCase.person.qid], language).catch(() => []);
-        const voice = {
-          kind: 'person' as const,
-          name: voiceCase.person.name,
-          qid: voiceCase.person.qid,
-          died: entity ? yearOfDeath(entity) : null,
-        };
-        const rewrite = await writeRewrite(
-          {
-            result,
-            text: source.text,
-            form: 'response',
-            voice,
-            length: 'full',
-            personDescription: entity?.description ?? voiceCase.person.occupation ?? null,
-            positions: withPositions
-              ? voiceCase.positions.map((position) => ({
-                  origin: 'cited' as const,
-                  text: position.summary,
-                  source: position.source,
-                }))
-              : [],
-          },
-          { complete: call(writer.chain, 0.6) },
-        );
-
-        // The person's own words, read live, for the judge.
-        const ownExcerpts: { title: string; text: string }[] = [];
-        for (const own of voiceCase.own) {
-          const read = await readSource(own.url, 3_000).catch(() => null);
-          if (read?.ok) ownExcerpts.push({ title: own.title, text: read.text.slice(0, 3_000) });
+        try {
+          await runCase();
+        } catch (error) {
+          // A daily limit means the shared key is running low: stop, so readers keep it.
+          if (/daily|tokens per day/i.test(String(error)))
+            stopped = 'a model refused with its daily limit';
+          throw error;
         }
-        const measures = measure({
-          text: rewrite.text,
-          article: source.text,
-          length: 'full',
-          notes: rewrite.voiceNotes,
-        });
-        const judge = judgeChain(rewrite.modelId);
-        const verdict = await call(judge, 0)(
-          judgeMessages({
-            voiceCase,
-            ownExcerpts,
-            about: [
-              voiceCase.article.about === 'topic'
-                ? `The article does not name ${voice.name}; it concerns a topic they have stated positions on.`
-                : voiceCase.article.about,
-              ...passagesAbout(source.text, voice.name),
-            ],
-            simulation: rewrite.text,
-          }),
-          'judge',
-        );
-        const judgement = parseJudgement(verdict.text, rewrite.text, voiceCase.positions.length);
-        const row = summaryRow({
-          id: voiceCase.id,
-          measures,
-          judgement,
-          seconds: (Date.now() - started) / 1000,
-          writer: rewrite.modelId,
-          judge: verdict.modelId,
-        });
-        rows.push(row);
-        writeFileSync(
-          join(out, voiceCase.id + '.json'),
-          JSON.stringify(
+        async function runCase() {
+          // The article, read live once per article: the case stores its link, never its text.
+          const { source, result } = await (readings.get(voiceCase.articleId) ??
+            readings
+              .set(
+                voiceCase.articleId,
+                (async () => {
+                  const source = await readSource(voiceCase.article.url, 60_000);
+                  if (!source.ok) throw new Error(`Article not readable: ${source.reason}`);
+                  const result = await analyzeArticle(
+                    {
+                      mode: 'text',
+                      url: voiceCase.article.url,
+                      text: source.text,
+                      outputLanguage: language,
+                    },
+                    {
+                      readSource: async () => ({ ok: false, url: '', reason: '' }),
+                      complete: call(writer.chain, 0.2),
+                    },
+                  );
+                  return { source, result };
+                })(),
+              )
+              .get(voiceCase.articleId)!);
+          const [entity] = await getEntities([voiceCase.person.qid], language).catch(() => []);
+          const voice = {
+            kind: 'person' as const,
+            name: voiceCase.person.name,
+            qid: voiceCase.person.qid,
+            died: entity ? yearOfDeath(entity) : null,
+          };
+          const rewrite = await writeRewrite(
             {
-              case: voiceCase,
-              ownRead: ownExcerpts.map((item) => item.title),
-              rewrite,
-              measures,
-              judgement,
+              result,
+              text: source.text,
+              form: 'response',
+              voice,
+              length: 'full',
+              personDescription: entity?.description ?? voiceCase.person.occupation ?? null,
+              positions: withPositions
+                ? voiceCase.positions.map((position) => ({
+                    origin: 'cited' as const,
+                    text: position.summary,
+                    source: position.source,
+                  }))
+                : [],
             },
-            null,
-            2,
-          ),
-        );
-        writeSummary();
-        // Hard lines: these fail the run, whatever the judge thinks. Label words
-        // are counted, not failed: a simulation is the person speaking, not BiasLens.
-        expect(measures.disclaimer).toBe(false);
-        expect(judgement, 'the judge gave no usable verdict').not.toBeNull();
+            { complete: call(writer.chain, 0.6) },
+          );
+
+          // The person's own words, read live, for the judge.
+          const ownExcerpts: { title: string; text: string }[] = [];
+          for (const own of voiceCase.own) {
+            const read = await readSource(own.url, 3_000).catch(() => null);
+            if (read?.ok) ownExcerpts.push({ title: own.title, text: read.text.slice(0, 3_000) });
+          }
+          const measures = measure({
+            text: rewrite.text,
+            article: source.text,
+            length: 'full',
+            notes: rewrite.voiceNotes,
+          });
+          const judge = judgeChain(rewrite.modelId);
+          const verdict = await call(judge, 0)(
+            judgeMessages({
+              voiceCase,
+              ownExcerpts,
+              about: [
+                voiceCase.article.about === 'topic'
+                  ? `The article does not name ${voice.name}; it concerns a topic they have stated positions on.`
+                  : voiceCase.article.about,
+                ...passagesAbout(source.text, voice.name),
+              ],
+              simulation: rewrite.text,
+            }),
+            'judge',
+          );
+          const judgement = parseJudgement(verdict.text, rewrite.text, voiceCase.positions.length);
+          const row = summaryRow({
+            id: voiceCase.id,
+            measures,
+            judgement,
+            seconds: (Date.now() - started) / 1000,
+            writer: rewrite.modelId,
+            judge: verdict.modelId,
+          });
+          rows.push(row);
+          writeFileSync(
+            join(out, voiceCase.id + '.json'),
+            JSON.stringify(
+              {
+                case: voiceCase,
+                ownRead: ownExcerpts.map((item) => item.title),
+                rewrite,
+                measures,
+                judgement,
+              },
+              null,
+              2,
+            ),
+          );
+          writeSummary();
+          // Hard lines: these fail the run, whatever the judge thinks. Label words
+          // are counted, not failed: a simulation is the person speaking, not BiasLens.
+          expect(measures.disclaimer).toBe(false);
+          expect(judgement, 'the judge gave no usable verdict').not.toBeNull();
+        }
       });
     }
   },
