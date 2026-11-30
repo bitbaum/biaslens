@@ -9,6 +9,20 @@ From the voice eval's first baseline and a live text the coordinator found ("I a
 - Not measured yet: the free budget the eval runs on was used up the same day. The next baseline runs when it resets.
 - **The eval no longer empties the live site's free key.** A run stops at 30,000 tokens (`EVAL_TOKEN_CAP`) and at the first refusal that names a daily limit.
 
+## Unreleased — languages on the fleet package
+
+- **BiasLens is the first user of `@bitbaum/langkit`.** The language list and names, the guess from the browser and the Swiss respelling (ss, «guillemets») now come from the fleet's package; `src/lib/config/languages.ts` keeps only what is BiasLens's own, the instruction each language gives the model. The four copy tables share langkit's respelling instead of four hand-written copies. Checked: every entry of all four tables, in en, de, de-CH and fr, says exactly what it said before.
+- **The report language you chose is remembered.** Picking a language on the analysis page used to last until the page reloaded. It is now kept in this browser with your other settings and comes back on your next visit; the browser's own language is the guess only until you choose. Not a cookie: `/privacy` promises sign-in cookies only.
+- **A test checks every language of every copy table** with langkit (`copy-parity.test.ts`): the same entries taking the same names in en, de and fr, and no ß or „…“ anywhere in the Swiss German.
+- No `hreflang` links: they tell search engines a page also exists in another language at another address, and BiasLens has one address per page.
+## Unreleased — when the free AI runs out
+
+The free Groq key was found at 198,305 of its 200,000 daily tokens on the main model (30 Nov 2026); it is shared by every app that uses it.
+
+- **The next free model answers at once.** Every model call (readings, simulations, the article chat, writing help, revising an investigation, the form assistant) now shares one cooldown. A model that refused with a rate limit, Groq's rolling daily pool included, is skipped until the time it named. The next free provider in ai-kit's free chain is asked straight away, instead of after a round of refusals.
+- **When every free model is at its limit, the reader is told so.** The message says when capacity comes back ("Today's free AI capacity is used up for the moment. It comes back in about 12 minutes; your text is still here.") instead of "Please retry later".
+- **Headroom is visible.** `/api/health` gains `freeAi`: the free providers that have a key, by name, and the models at a limit with the time each comes back. `/numbers` shows the same as "Free AI capacity, now". Both are what this server process has seen since it started.
+
 ## Unreleased — the voice eval
 
 - **Simulated voices are measured before a prompt or model changes.** `pnpm run eval:voices` runs 14 real cases (6 voices, one who has died, and 8 articles anyone can read; every link and quote in `eval/voices.json` opened and checked) through the same chain production uses.

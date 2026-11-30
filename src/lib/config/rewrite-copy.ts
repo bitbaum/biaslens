@@ -1,4 +1,5 @@
 /** Words of the rewrite studio and the labels every rewrite carries. */
+import { spellTree } from '@bitbaum/langkit';
 import { localizeSpelling, type OutputLanguage } from './languages';
 import type { RewriteForm, RewriteLength, VoiceKind } from './rewrite-modes';
 import { BRAND } from '@/lib/config/brand';
@@ -630,19 +631,9 @@ const fr: RewriteCopy = {
   },
 };
 
+/** Swiss Standard German: the German table respelled (ss, «»), never a second translation. */
 function swiss(copy: RewriteCopy): RewriteCopy {
-  const walk = (value: unknown): unknown => {
-    if (typeof value === 'string') return localizeSpelling(value, 'de-CH');
-    if (typeof value === 'function') {
-      const fn = value as (...args: unknown[]) => unknown;
-      return (...args: unknown[]) => walk(fn(...args));
-    }
-    if (value && typeof value === 'object') {
-      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, walk(item)]));
-    }
-    return value;
-  };
-  return walk(copy) as RewriteCopy;
+  return spellTree(copy, (text) => localizeSpelling(text, 'de-CH'));
 }
 
 const COPY: Record<OutputLanguage, RewriteCopy> = { en, de, 'de-CH': swiss(de), fr };
