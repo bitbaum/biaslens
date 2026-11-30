@@ -20,7 +20,8 @@
     "format:check": "prettier --check .",
     "design:check": "node --test scripts/design-check.mjs",
     "browser:smoke": "bash scripts/browser-smoke.sh",
-    "eval:reports": "vitest run --config vitest.eval.config.ts",
+    "eval:reports": "vitest run --config vitest.eval.config.ts eval/reports.eval.ts",
+    "eval:voices": "vitest run --config vitest.eval.config.ts eval/voices.eval.ts",
     "test:writing-browser": "node scripts/writingkit-browser-check.mjs"
   },
   "dependencies": {
