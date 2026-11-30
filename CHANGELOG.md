@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — large news pages can be read
+
+- **swissinfo.ch and other heavy pages no longer refuse.** A page larger than the reader's limit was refused as "too large to read"; swissinfo.ch article pages are about 2 MB of scripts around a short article (measured 30 Nov 2026), so none of them could be examined. The limit is now 4 MB, and a larger page is read from its first 4 MB instead of being refused. PDFs keep their own limit.
+
 ## Unreleased — languages on the fleet package
 
 - **BiasLens is the first user of `@bitbaum/langkit`.** The language list and names, the guess from the browser and the Swiss respelling (ss, «guillemets») now come from the fleet's package; `src/lib/config/languages.ts` keeps only what is BiasLens's own, the instruction each language gives the model. The four copy tables share langkit's respelling instead of four hand-written copies. Checked: every entry of all four tables, in en, de, de-CH and fr, says exactly what it said before.
