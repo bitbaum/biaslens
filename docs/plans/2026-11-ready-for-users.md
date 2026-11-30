@@ -36,7 +36,8 @@ What stood between a stranger and using it:
 - [x] The first screen says what it is and takes a link (step 1).
 - [x] `/about` says what it is, what it is not and what it costs (step 1).
 - [ ] One article page: Read · Check · Voices · Reply; the studio one tap from
-      the top; a report's first screen is its three main findings.
+      the top. (Done: a report's first screen is its three main findings, with
+      "How would X answer?" for the people it names.)
 - [ ] The menu has five destinations; the other doors redirect.
 - [ ] A signed-in reader keeps their readings, simulations and replies across
       devices (the desk is per browser today).

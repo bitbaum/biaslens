@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — a reading starts with what matters
+
+- **Three things to know, first.** A reading opens with its three main findings, ranked in code the same way as a reply card (an opinion presented as the article's finding, figures that disagree, polls without a sample, a party not heard …). Where the text is on the page, each has "Show the passage".
+- **How would they answer?** Directly under them, each named person the article quotes (up to four; not organisations, documents or anonymous sources) has "Write AI …'s answer", one tap to a labelled simulation on their profile. Before, suggestions appeared only after a first simulation, at the bottom of the studio.
+- Then Send a reply, then "The full reading": the long report is unchanged below it. Measured locally on a 390px screen: the findings start on the first screen and the answer buttons end by the second; the whole reading is still about nine screens, now behind its summary instead of in front of it.
+
 ## Unreleased — my voice: approve it, change it by voice, or answer yourself
 
 - **My voice.** Whoever holds a profile with proof gets `/who/<id>/voice`: every text written in their voice, newest first, each marked written by you, approved by you, changed by you, or not reviewed; and what they stated, each one they can take back. The profile, the desk and the claim's last step lead there.

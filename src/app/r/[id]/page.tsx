@@ -41,6 +41,7 @@ export default async function SavedReportPage({ params, searchParams }: Props) {
     <main id="main-content" className={`${styles.page} bb-frame`}>
       <ReportView
         result={saved.result}
+        reportId={saved.id}
         actions={
           <ReplyLauncher
             reportId={saved.id}

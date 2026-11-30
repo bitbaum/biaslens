@@ -18,6 +18,16 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## A reading's first screen (30 Nov 2026)
+
+`FirstScreen` (`src/app/analyze/report`) sits right under the masthead of
+`ReportView`: the top three of `rankFindings` (the reply card's ranker, so
+both agree), then `AskVoice` for `answerers(report)` (named people among the
+voices, deduplicated, at most four) when `reportId` is passed (saved readings
+and fresh ones once saved), then the reply action and "The full reading".
+"Show the passage" appears only where the passage is marked in the text,
+which a saved reading does not keep; it was not walked on a fresh analysis.
+
 ## My voice (30 Nov 2026)
 
 `/who/[qid]/voice` (holder only; others go to the claim page) lists
