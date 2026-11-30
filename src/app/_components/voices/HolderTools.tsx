@@ -86,7 +86,14 @@ export function HolderTools({
         error?: { message?: string };
       };
       if (!payload.ok) {
-        setError(payload.error?.message ?? copy.failed);
+        // A refusal with a reason has a sentence of its own; never show the code.
+        const errors = rewriteCopy(language).personErrors;
+        const reason = (payload.error as { reason?: string } | undefined)?.reason;
+        setError(
+          reason && reason in errors
+            ? errors[reason as keyof typeof errors]
+            : (payload.error?.message ?? copy.failed),
+        );
         setBusy(null);
         return;
       }
