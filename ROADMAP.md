@@ -15,6 +15,7 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [x] The voice eval (`pnpm run eval:voices`, 14 sourced cases, code checks and a judge); first baseline on the free chain
 - [x] First fixes from the baseline: no figures from the speaker's own record unless the article reports them; missing marks retried and shown
 - [ ] A full baseline on all 14 cases, with a judge on a different model; then the strong model switched on
+- [ ] Fix what the baseline shows in the prompt; then the strong model switched on
 - [x] A simulation says which signed-in reader asked for it or brought it; suggested voices are tappable from a simulation
 - [x] Voices from history answer as labelled thought experiments
 - [x] Journal posts can be posted on OrangeCat in one tap (bip-kit cross-post)
