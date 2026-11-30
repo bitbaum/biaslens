@@ -6,6 +6,7 @@ import {
   parseJudgement,
   quotesNotInArticle,
   summaryRow,
+  unmarkedOwnPast,
   type VoiceCase,
 } from './voice-eval';
 
@@ -63,6 +64,28 @@ describe('what code can count in a simulation', () => {
       notes: { article: 1, known: 0, assumed: 1 },
     });
     expect(measures.forbiddenLabels).toContain('propaganda');
+  });
+});
+
+describe("the speaker's own past", () => {
+  const art = 'Karp traf sich 2016 mit Trump. Palantir arbeitet für Behörden.';
+  it('flags a first-person past the article does not report and no note marks', () => {
+    const sim =
+      'Der Vorwurf, ich habe 2015 Donald Trump gemieden, ist korrekt. Ich traf mich 2016 mit Trump. Wir bauen Software.';
+    expect(unmarkedOwnPast(sim, art, null)).toEqual([
+      'Der Vorwurf, ich habe 2015 Donald Trump gemieden, ist korrekt.',
+    ]);
+  });
+  it('accepts it when a note marks the passage', () => {
+    const sim = 'Der Vorwurf, ich habe 2015 Donald Trump gemieden, ist korrekt.';
+    expect(
+      unmarkedOwnPast(sim, art, {
+        notes: [
+          { quote: 'ich habe 2015 Donald Trump gemieden', basis: 'assumed', why: 'Inferred.' },
+        ],
+        others: [],
+      }),
+    ).toEqual([]);
   });
 });
 

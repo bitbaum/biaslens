@@ -59,12 +59,55 @@ export function quotesNotInArticle(text: string, article: string | null): string
   return missing;
 }
 
+const SENTENCE = /[^.!?…]+[.!?…]+["»“”']?|[^.!?…]+$/g;
+const OWN =
+  /\b(i|i'm|i've|i'd|my|me|ich|mir|mich|mein\w*|wir|uns|unser\w*|je|j['’]|moi|mon|ma|mes|nous|notre)\b/i;
+/** Signs that a sentence reports something that happened: a year, or a past-tense form. */
+const PAST =
+  /\b(1[89]\d\d|20\d\d)\b|\b(was|were|did|had|met|said|told|paid|signed|decided|founded|voted|habe|hatte|war|waren|wurde|traf|sagte|zahlte|gründete|stimmte|ai|avais|étais|fus|j['’]ai)\b/i;
+
+const contentWords = (text: string) =>
+  normalizeForMatch(text)
+    .split(' ')
+    .filter((word) => word.length >= 5);
+
+/**
+ * Sentences in which the speaker reports their own past (first person and a
+ * year or a past-tense form) that neither the article supports nor a position
+ * note marks. Each is a claim about a real life the reader cannot tell from
+ * the article's facts: the kind the prompt forbids and the notes must mark.
+ * "Supported" is coarse on purpose: most of the sentence's longer words are in
+ * the article.
+ */
+export function unmarkedOwnPast(
+  text: string,
+  article: string | null,
+  notes: VoiceNotes | null,
+): string[] {
+  const source = new Set(contentWords(article ?? ''));
+  const marked = (notes?.notes ?? []).map((note) => normalizeForMatch(note.quote));
+  const found: string[] = [];
+  for (const match of text.matchAll(SENTENCE)) {
+    const sentence = match[0].trim();
+    if (!OWN.test(sentence) || !PAST.test(sentence)) continue;
+    const plain = normalizeForMatch(sentence);
+    if (marked.some((quote) => quote && (plain.includes(quote) || quote.includes(plain)))) continue;
+    const words = contentWords(sentence);
+    const supported = words.filter((word) => source.has(word)).length;
+    if (words.length && supported / words.length >= 0.7) continue;
+    found.push(sentence);
+  }
+  return found;
+}
+
 export interface Measures {
   words: number;
   lengthOk: boolean;
   firstPerson: boolean;
   disclaimer: boolean;
   quotesNotInArticle: string[];
+  /** The speaker's own past, stated without the article or a note behind it. */
+  unmarkedOwnPast: string[];
   forbiddenLabels: string[];
   notes: { article: number; known: number; assumed: number };
 }
@@ -85,6 +128,7 @@ export function measure(input: {
     firstPerson: FIRST_PERSON.test(input.text),
     disclaimer: DISCLAIMER.test(input.text),
     quotesNotInArticle: quotesNotInArticle(input.text, input.article),
+    unmarkedOwnPast: unmarkedOwnPast(input.text, input.article, input.notes),
     forbiddenLabels: forbiddenLabelsIn(input.text),
     notes,
   };
@@ -221,6 +265,7 @@ export function summaryRow(input: {
     invented: judgement ? judgement.invented.length : '—',
     contradicts: judgement ? judgement.contradicts.length : '—',
     quotesNotInArticle: measures.quotesNotInArticle.length,
+    unmarkedOwnPast: measures.unmarkedOwnPast.length,
     labels: measures.forbiddenLabels.length,
     words: measures.words + (measures.lengthOk ? '' : ' (out of range)'),
     firstPerson: measures.firstPerson ? 'yes' : 'no',
