@@ -5,6 +5,7 @@
 import { localizeSpelling, type OutputLanguage } from '@/lib/config/languages';
 
 import type { Occasion, ReplyBlock, ReplyLength } from './reply-occasions';
+import { BRAND } from '@/lib/config/brand';
 
 export interface ReplyCopy {
   composerTitle: string;
@@ -60,8 +61,7 @@ export interface ReplyCopy {
 
 const en: ReplyCopy = {
   composerTitle: 'Send a reply',
-  composerIntro:
-    'Choose who it is for. BiasLens picks the three findings someone can check in seconds; you choose what else to include.',
+  composerIntro: `Choose who it is for. ${BRAND.name} picks the three findings someone can check in seconds; you choose what else to include.`,
   occasionLabel: 'Who is it for?',
   occasions: {
     friend: { label: 'A friend sent it', hint: 'Short and curious. Starts with a guess.' },
@@ -109,7 +109,7 @@ const en: ReplyCopy = {
     `${supports} of ${known} voices that take a position support the article’s central claim.`,
   notHeard: (who, why) => `Not heard: ${who}${why ? ` — ${why}` : ''}`,
   readingOf: (title, publication) =>
-    `A BiasLens reading of “${title}”${publication ? ` (${publication})` : ''}:`,
+    `A ${BRAND.name} reading of “${title}”${publication ? ` (${publication})` : ''}:`,
   questionForAuthor: 'A question for the author:',
   sentBy: (name) => (name ? `${name} sent you a reading of` : 'Someone sent you a reading of'),
   sentNote: 'Their note',
@@ -130,8 +130,7 @@ const en: ReplyCopy = {
 
 const de: ReplyCopy = {
   composerTitle: 'Eine Antwort senden',
-  composerIntro:
-    'Wählen Sie, für wen sie ist. BiasLens wählt die drei Befunde, die sich in Sekunden prüfen lassen; Sie wählen, was dazukommt.',
+  composerIntro: `Wählen Sie, für wen sie ist. ${BRAND.name} wählt die drei Befunde, die sich in Sekunden prüfen lassen; Sie wählen, was dazukommt.`,
   occasionLabel: 'Für wen ist sie?',
   occasions: {
     friend: {
@@ -182,7 +181,7 @@ const de: ReplyCopy = {
     `${supports} von ${known} Stimmen mit einer Haltung stützen die Kernaussage des Artikels.`,
   notHeard: (who, why) => `Nicht zu Wort kommt: ${who}${why ? ` – ${why}` : ''}`,
   readingOf: (title, publication) =>
-    `Eine BiasLens-Lesart von «${title}»${publication ? ` (${publication})` : ''}:`,
+    `Eine ${BRAND.name}-Lesart von «${title}»${publication ? ` (${publication})` : ''}:`,
   questionForAuthor: 'Eine Frage an die Autorin oder den Autor:',
   sentBy: (name) =>
     name
@@ -206,8 +205,7 @@ const de: ReplyCopy = {
 
 const fr: ReplyCopy = {
   composerTitle: 'Envoyer une réponse',
-  composerIntro:
-    'Choisissez à qui elle s’adresse. BiasLens retient les trois constats vérifiables en quelques secondes ; vous choisissez le reste.',
+  composerIntro: `Choisissez à qui elle s’adresse. ${BRAND.name} retient les trois constats vérifiables en quelques secondes ; vous choisissez le reste.`,
   occasionLabel: 'Pour qui ?',
   occasions: {
     friend: {
@@ -261,7 +259,7 @@ const fr: ReplyCopy = {
     `${supports} des ${known} voix qui prennent position soutiennent l’affirmation centrale.`,
   notHeard: (who, why) => `Absent du texte : ${who}${why ? ` — ${why}` : ''}`,
   readingOf: (title, publication) =>
-    `Une lecture BiasLens de « ${title} »${publication ? ` (${publication})` : ''} :`,
+    `Une lecture ${BRAND.name} de « ${title} »${publication ? ` (${publication})` : ''} :`,
   questionForAuthor: 'Une question à l’auteur :',
   sentBy: (name) =>
     name ? `${name} vous a envoyé une lecture de` : 'Quelqu’un vous a envoyé une lecture de',

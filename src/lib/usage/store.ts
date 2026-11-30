@@ -7,11 +7,12 @@ import { desc, gte, sql } from 'drizzle-orm';
 
 import { usageDays } from '@/lib/db/schema';
 import type { Db } from '@/lib/reports/store';
+import { BRAND } from '@/lib/config/brand';
 
 export const USAGE_EVENTS = {
   reading: 'An article examined',
   reading_again: 'A saved reading opened again from its link',
-  rewrite: 'A rewrite or BiasLens response written',
+  rewrite: `A rewrite or ${BRAND.name} response written`,
   simulation: 'A labelled simulation of a person or outlet written',
   simulation_own_model: 'A simulation written on a reader’s own model',
   simulation_supplied: 'A simulation written elsewhere and pasted in',

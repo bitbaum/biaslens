@@ -8,6 +8,18 @@
   - Rubric: `eval/VOICE-RUBRIC.md`. It runs on the free chain unless `BIASLENS_VOICE_MODEL` names a stronger model, and it is paced so the free tier stays usable for readers.
 - **First baseline:** `eval/baselines/2026-11-30-rewrite@1.8-free.md`. 2 of 14 cases finished before the shared free budget ran out. They show an invented fact about the speaker's own record, and a text published with no marks at all when the notes pass failed.
 
+## Unreleased — the product's name in one place
+
+- **A rename is a one-file change.** The name, its mark, the public address, the tagline, the description and the contact address are written out once, in `DEFAULTS` in `src/lib/config/brand.ts` (or set with `NEXT_PUBLIC_PRODUCT_NAME` and friends on the box). Every page, page title, social preview image, the install manifest, the sign-in screens, the AI prompts and copy tables in every language, and the identity sent to the sites BiasLens fetches from now read it from there: 121 places in 39 files, plus 9 fetch identities through `userAgent()`.
+- **Fixed: a renamed product kept its old name in the browser.** `BRAND` was built from `process.env` as a whole, and Next.js writes a `NEXT_PUBLIC_*` value into client code only where it is named. The header (a client component) would have kept "BiasLens" after a rename. Checked with a build under another name.
+- **A test keeps it that way** (`brand.test.ts`): outside `brand.ts`, the name may appear in `src` only in comments and server log lines. Technical identifiers (repository, database, cookie, sign-in slug, hostnames in infrastructure) are unchanged on purpose.
+
+## Unreleased — write it again: sharper, calmer, shorter, longer, another take
+
+- **One tap under any simulation.** "Write it again" offers Sharper, Calmer, Shorter, Longer and Another take. The text is written again with the same positions, in the same voice and on the same reading, then opens on its own page under the same label, with a link back to the version it came from.
+- **What the model is told is BiasLens's own wording** (`RESTYLE_INSTRUCTIONS`), never the reader's. The facts, quotation and respect rules still hold, and the request checks the person again, opt-outs included.
+- **A refusal reads as a sentence.** Some refusals showed their code ("not_public_voice") instead of the sentence for it; they now show the sentence, on the holder's tools as well.
+
 ## Unreleased — simulations wait in a queue, not in the request
 
 - **A simulation no longer holds the page.** Asking for a simulation or a rewrite answers at once. The work is a `Job`, a worker takes it, and the page says where it stands ("In the queue, 2 ahead of you…", then "Writing it now…") until the text opens. A slow model can no longer time a request out. Model calls for many answers in a row now line up instead of piling into the web server.

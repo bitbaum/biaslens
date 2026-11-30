@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { readOwnModel, saveOwnModel, type OwnModel } from '@/lib/client/local';
 
 import styles from './settings.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 type Probe = { ok: boolean; message: string; models: string[]; suggested: string | null };
 
@@ -64,8 +65,8 @@ export function OwnModelSettings() {
           ending {byokKeyHint(saved.apiKey)}.
         </p>
         <p className={styles.meta}>
-          The key is kept in this browser only. BiasLens passes it to the vendor with each request
-          and stores nothing; the vendor bills your account.
+          The key is kept in this browser only. {BRAND.name} passes it to the vendor with each
+          request and stores nothing; the vendor bills your account.
         </p>
         <button
           type="button"
@@ -91,8 +92,8 @@ export function OwnModelSettings() {
     <section className={styles.group} aria-labelledby="own-model-heading">
       <h2 id="own-model-heading">Your own AI model</h2>
       <p>
-        A simulated voice is only as good as the model that writes it. BiasLens uses free models by
-        default; with your own key, simulations are written by the model you choose.
+        A simulated voice is only as good as the model that writes it. {BRAND.name} uses free models
+        by default; with your own key, simulations are written by the model you choose.
       </p>
       <label className={styles.stack}>
         <span>Vendor</span>
@@ -132,8 +133,8 @@ export function OwnModelSettings() {
           <a href={info.keyUrl} target="_blank" rel="noreferrer">
             Get a key from {info.label}
           </a>
-          . It is kept in this browser only and sent to {info.label} through BiasLens, which stores
-          nothing.
+          . It is kept in this browser only and sent to {info.label} through {BRAND.name}, which
+          stores nothing.
         </p>
       )}
       {!probe?.ok && (

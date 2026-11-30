@@ -15,7 +15,7 @@ export function SiteFooter() {
       Link={Link}
       groups={[
         {
-          label: 'BiasLens',
+          label: `${BRAND.name}`,
           links: [
             { href: ROUTES.analyze, label: 'Examine an article' },
             { href: ROUTES.who, label: 'Who is speaking' },
@@ -43,7 +43,7 @@ export function SiteFooter() {
         {
           label: 'About',
           links: [
-            { href: '/about', label: 'What BiasLens is' },
+            { href: '/about', label: `What ${BRAND.name} is` },
             { href: ROUTES.methodology, label: 'Our method' },
             { href: '/numbers', label: 'Numbers' },
             { href: ROUTES.whitepaper, label: 'White paper' },

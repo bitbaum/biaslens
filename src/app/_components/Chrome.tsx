@@ -77,7 +77,7 @@ const navigationGroups: SiteNavGroup[] = [
     items: [
       {
         path: 'about',
-        label: 'What BiasLens is',
+        label: `What ${BRAND.name} is`,
         description: 'What it does, what it is not, what it costs.',
       },
       {
@@ -88,7 +88,7 @@ const navigationGroups: SiteNavGroup[] = [
       {
         path: 'numbers',
         label: 'Numbers',
-        description: 'How much BiasLens is used, without tracking anyone.',
+        description: `How much ${BRAND.name} is used, without tracking anyone.`,
       },
     ],
   },

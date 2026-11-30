@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: BRAND.name,
     short_name: BRAND.name,
-    description: 'See who speaks and which passages carry the argument in any article.',
+    description: BRAND.tagline,
     start_url: '/analyze',
     display: 'standalone',
     background_color: CARD_THEME.paper,
