@@ -2,6 +2,7 @@
  * Words for replies: the composer, the page the receiver opens, and the text
  * that travels in a message. In the report's language, like the report.
  */
+import { spellTree } from '@bitbaum/langkit';
 import { localizeSpelling, type OutputLanguage } from '@/lib/config/languages';
 
 import type { Occasion, ReplyBlock, ReplyLength } from './reply-occasions';
@@ -279,19 +280,9 @@ const fr: ReplyCopy = {
   aiNote: 'Lecture du texte par IA · pas une vérification des faits',
 };
 
+/** Swiss Standard German: the German table respelled (ss, «»), never a second translation. */
 function swiss(copy: ReplyCopy): ReplyCopy {
-  const walk = (value: unknown): unknown => {
-    if (typeof value === 'string') return localizeSpelling(value, 'de-CH');
-    if (typeof value === 'function') {
-      const fn = value as (...args: unknown[]) => unknown;
-      return (...args: unknown[]) => walk(fn(...args));
-    }
-    if (value && typeof value === 'object') {
-      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, walk(item)]));
-    }
-    return value;
-  };
-  return walk(copy) as ReplyCopy;
+  return spellTree(copy, (text) => localizeSpelling(text, 'de-CH'));
 }
 
 const COPY: Record<OutputLanguage, ReplyCopy> = { en, de, 'de-CH': swiss(de), fr };
