@@ -5,6 +5,7 @@
  * German copy with Swiss spelling applied.
  */
 import type { ClaimSupport, ClaimType, Genre, Stance } from '@/lib/analysis/report';
+import { spellTree } from '@bitbaum/langkit';
 import { localizeSpelling, type OutputLanguage } from '@/lib/config/languages';
 
 export interface ReportCopy {
@@ -481,19 +482,9 @@ const fr: ReportCopy = {
   },
 };
 
+/** Swiss Standard German: the German table respelled (ss, «»), never a second translation. */
 function swiss(copy: ReportCopy): ReportCopy {
-  const walk = (value: unknown): unknown => {
-    if (typeof value === 'string') return localizeSpelling(value, 'de-CH');
-    if (typeof value === 'function') {
-      const fn = value as (...args: unknown[]) => unknown;
-      return (...args: unknown[]) => walk(fn(...args));
-    }
-    if (value && typeof value === 'object') {
-      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, walk(item)]));
-    }
-    return value;
-  };
-  return walk(copy) as ReportCopy;
+  return spellTree(copy, (text) => localizeSpelling(text, 'de-CH'));
 }
 
 const COPY: Record<OutputLanguage, ReportCopy> = { en, de, 'de-CH': swiss(de), fr };

@@ -3,42 +3,66 @@
  * prompts and the report copy. `de-CH` is Swiss Standard German: the model is
  * told to write "ss", and generated text is post-processed so a stray "ß"
  * cannot reach a Swiss reader.
+ *
+ * The list, the names, the choice of a language from the browser and the
+ * Swiss respelling are the fleet's (`@bitbaum/langkit`); what BiasLens adds is
+ * the instruction each language gives the model.
  */
-export const OUTPUT_LANGUAGES = {
-  en: { label: 'English', model: 'English', html: 'en' },
-  de: { label: 'Deutsch', model: 'German', html: 'de' },
-  'de-CH': {
-    label: 'Deutsch (Schweiz)',
-    model: 'Swiss Standard German (Schweizer Hochdeutsch): never use the letter ß, always write ss',
-    html: 'de-CH',
-  },
-  fr: { label: 'Français', model: 'French', html: 'fr' },
-} as const;
+import { defineLanguages, pickLocale } from '@bitbaum/langkit';
 
-export type OutputLanguage = keyof typeof OUTPUT_LANGUAGES;
+export const LANGUAGES = defineLanguages({
+  locales: ['en', 'de', 'de-CH', 'fr'],
+  defaultLocale: 'en',
+});
 
-export const OUTPUT_LANGUAGE_CODES = Object.keys(OUTPUT_LANGUAGES) as OutputLanguage[];
+export type OutputLanguage = (typeof LANGUAGES.locales)[number];
+
+/** What the model is told to write in. BiasLens's own wording. */
+const MODEL: Record<OutputLanguage, string> = {
+  en: 'English',
+  de: 'German',
+  'de-CH': 'Swiss Standard German (Schweizer Hochdeutsch): never use the letter ß, always write ss',
+  fr: 'French',
+};
+
+export const OUTPUT_LANGUAGES: Record<
+  OutputLanguage,
+  { label: string; model: string; html: string }
+> = Object.fromEntries(
+  LANGUAGES.locales.map((code) => [
+    code,
+    { label: LANGUAGES.name(code), model: MODEL[code], html: LANGUAGES.html(code).lang },
+  ]),
+) as Record<OutputLanguage, { label: string; model: string; html: string }>;
+
+export const OUTPUT_LANGUAGE_CODES: OutputLanguage[] = [...LANGUAGES.locales];
 
 export function isOutputLanguage(value: unknown): value is OutputLanguage {
-  return typeof value === 'string' && Object.hasOwn(OUTPUT_LANGUAGES, value);
+  return LANGUAGES.isLocale(value);
 }
 
 /** Best guess from a browser locale list; Swiss German readers get Swiss spelling. */
 export function languageFromLocales(locales: readonly string[]): OutputLanguage {
-  for (const locale of locales) {
-    const lower = locale.toLowerCase();
-    if (lower === 'de-ch' || lower === 'gsw' || lower.startsWith('gsw-')) return 'de-CH';
-    if (lower.startsWith('de')) return 'de';
-    if (lower.startsWith('fr')) return 'fr';
-    if (lower.startsWith('en')) return 'en';
-  }
-  return 'en';
+  return pickLocale(LANGUAGES, { browser: locales }).locale;
+}
+
+/**
+ * The report language a reader last chose, kept in this browser with their
+ * other settings (not a cookie: `/privacy` promises sign-in cookies only).
+ */
+export const CHOSEN_LANGUAGE_KEY = 'biaslens:report-language';
+
+/** The reader's choice first, then the browser's languages, then English. */
+export function readerLanguage(
+  chosen: string | null | undefined,
+  browser: readonly string[],
+): OutputLanguage {
+  return pickLocale(LANGUAGES, { chosen, browser }).locale;
 }
 
 /** Swiss orthography for generated (never quoted) text: "ss" and «guillemets». */
 export function localizeSpelling(text: string, language: OutputLanguage): string {
-  if (language !== 'de-CH') return text;
-  return text.replace(/ß/g, 'ss').replace(/„([^„“”\n]*)[“”]/g, '«$1»');
+  return LANGUAGES.spell(language, text);
 }
 
 /**

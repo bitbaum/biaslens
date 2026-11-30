@@ -18,6 +18,17 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## Languages on langkit (30 Nov 2026)
+
+`src/lib/config/languages.ts` builds the language list with
+`@bitbaum/langkit` (`defineLanguages`, `pickLocale`); `localizeSpelling` and
+the copy tables' `swiss()` are langkit's respelling. The reader's chosen
+report language is `localStorage['biaslens:report-language']`
+(`AnalyzeWorkspace`). Next step, not done: moving the copy tables to ICU
+messages (`toIcu`, langkit README "Migrating"); it changes two things on
+purpose (a name inside a Swiss sentence is no longer respelled; French zero
+is singular), so it wants its own PR.
+
 ## The name in one place (30 Nov 2026)
 
 `src/lib/config/brand.ts` holds the name, mark, domain, tagline, description
@@ -128,6 +139,17 @@ parser never reads it. It adds the `HISTORIC` line to the person prompt and
 selects the `personHistoric` label. A profile of someone who has died must not
 be claimable. `GET /api/blog/[slug]` serves bip-kit's `sharedArticle`; the
 post page links to OrangeCat's composer with `crossPostUrl`.
+
+## Free AI capacity (30 Nov 2026)
+
+`src/lib/ai/capacity.ts`: one ai-kit `createLinkCooldown` per process (on
+`globalThis`). Every `complete()` call spreads `...cooled(chain)` (the chain
+without cooling links, plus `onLinkFailure`). `minutesUntilCapacity(error)`
+turns an all-rate-limit `ChainExhaustedError` into the reader's message
+(analyze route, `rewriteError`). `freeCapacity()` feeds `/api/health`
+(`freeAi`) and `/numbers`. Whether the box has an OpenRouter key (the second
+free provider) shows in `freeAi.providers` once this is deployed; without it,
+Groq's limit is the whole free capacity. A new model call must use `cooled()`.
 
 ## Who made a simulation (29 Nov 2026)
 
