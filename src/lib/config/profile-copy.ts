@@ -1,6 +1,7 @@
 /** Words of the profile sheet, in the report's language. */
 import type { ProfileProperty } from '@/lib/entities/profile';
 
+import { spellTree } from '@bitbaum/langkit';
 import { localizeSpelling, type OutputLanguage } from './languages';
 import { BRAND } from '@/lib/config/brand';
 
@@ -118,22 +119,9 @@ const fr: ProfileCopy = {
   retry: 'Réessayer',
 };
 
+/** Swiss Standard German: the German table respelled (ss, «»), never a second translation. */
 function swiss(copy: ProfileCopy): ProfileCopy {
-  return {
-    ...copy,
-    open: (name) => localizeSpelling(copy.open(name), 'de-CH'),
-    properties: Object.fromEntries(
-      Object.entries(copy.properties).map(([key, value]) => [
-        key,
-        localizeSpelling(value, 'de-CH'),
-      ]),
-    ) as ProfileCopy['properties'],
-    ...Object.fromEntries(
-      Object.entries(copy)
-        .filter(([, value]) => typeof value === 'string')
-        .map(([key, value]) => [key, localizeSpelling(value as string, 'de-CH')]),
-    ),
-  };
+  return spellTree(copy, (text) => localizeSpelling(text, 'de-CH'));
 }
 
 const COPY: Record<OutputLanguage, ProfileCopy> = { en, de, 'de-CH': swiss(de), fr };

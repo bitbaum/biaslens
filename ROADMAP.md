@@ -24,7 +24,7 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [x] "My voice" for a verified owner: approve a simulation, correct one by voice, publish an own answer; stated positions feed later simulations
 - [x] One-tap tone and length on a simulation: sharper, calmer, shorter, longer, another take
 - [ ] The rest of the data model in `docs/architecture/voices-system.md`: one table for every published piece (jobs with a worker: done)
-- [ ] One languages package for the fleet, with BiasLens as its first user
+- [x] One languages package for the fleet (`@bitbaum/langkit`), with BiasLens as its first user; the report language a reader chose is remembered
 - [ ] Follow a person, an outlet or a topic; a feed of what they published and what was written here
 - [x] Simulations and rewrites run as queued jobs, off the web request, with a daily allowance per account (per address when not signed in)
 - [ ] Accounts that keep a reader's work across devices; account deletion; readings as jobs too

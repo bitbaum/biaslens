@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — languages on the fleet package
+
+- **BiasLens is the first user of `@bitbaum/langkit`.** The language list and names, the guess from the browser and the Swiss respelling (ss, «guillemets») now come from the fleet's package; `src/lib/config/languages.ts` keeps only what is BiasLens's own, the instruction each language gives the model. The four copy tables share langkit's respelling instead of four hand-written copies. Checked: every entry of all four tables, in en, de, de-CH and fr, says exactly what it said before.
+- **The report language you chose is remembered.** Picking a language on the analysis page used to last until the page reloaded. It is now kept in this browser with your other settings and comes back on your next visit; the browser's own language is the guess only until you choose. Not a cookie: `/privacy` promises sign-in cookies only.
+- **A test checks every language of every copy table** with langkit (`copy-parity.test.ts`): the same entries taking the same names in en, de and fr, and no ß or „…“ anywhere in the Swiss German.
+- No `hreflang` links: they tell search engines a page also exists in another language at another address, and BiasLens has one address per page.
 ## Unreleased — when the free AI runs out
 
 The free Groq key was found at 198,305 of its 200,000 daily tokens on the main model (30 Nov 2026); it is shared by every app that uses it.

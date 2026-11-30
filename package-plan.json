@@ -188,6 +188,23 @@
         }
       ],
       "notes": "WritingKit owns operation reservation, cancellation and identity/revision safety for the existing composer assistance and source rewrite workspace. BiasLens owns editor fields, safe Undo, device/account drafts, transport, publishing and evidence/simulation labels. Versioned investigation writes retain their server capability and optimistic revision checks."
+    },
+    "languages": {
+      "package": "@bitbaum/langkit",
+      "bindings": [
+        {
+          "file": "src/lib/config/languages.ts",
+          "symbols": ["defineLanguages", "pickLocale"]
+        },
+        {
+          "file": "src/lib/config/rewrite-copy.ts",
+          "symbols": ["spellTree"]
+        },
+        {
+          "file": "src/lib/config/copy-parity.test.ts",
+          "symbols": ["checkMessages", "toIcu"]
+        }
+      ]
     }
   },
   "productOwned": {
