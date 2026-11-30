@@ -510,10 +510,13 @@ export async function voiceNotes(
       });
       if (others.length === 6) break;
     }
-    return notes.length || others.length ? { notes, others } : null;
+    if (notes.length || others.length) return { notes, others };
   } catch {
-    return null;
+    // Cut-off or malformed JSON: a failure, so the caller tries again.
   }
+  // Nothing usable is a failed pass too, never an empty success: a person
+  // simulation without notes shows every claim unmarked.
+  throw new Error('The notes pass returned nothing usable.');
 }
 
 export function normalizeForMatch(text: string): string {
@@ -869,6 +872,7 @@ export async function writeRewrite(input: RewriteInput, deps: RewriteDeps): Prom
   }
   // Without its notes a simulation shows every claim beyond the article unmarked:
   // the pass is tried twice, and a page says so when it still fails.
+  // (A cut-off or empty answer counts as failed, not as "no notes".)
   const tryNotes = () =>
     voiceNotes(input, text, language, deps).then(
       (value) => ({ ok: true as const, value }),

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — a simulation keeps its notes
+
+From a live Alex Karp simulation (30 Nov 2026) with no notes at all, so claims such as "Wir bedienen keine Diktaturen" stood unmarked.
+
+- **The notes pass had too little room.** It could answer with only 1,000 tokens. Ten notes with reasons plus six other voices, in German, need more, so the JSON was cut off and the notes were dropped. It now has 2,400.
+- **A cut-off, malformed or empty notes answer counts as failed and is tried once more.** Before, only a thrown error was retried, and these came back as "no notes". The page already says when the notes still could not be made; that line is live since #257.
+- The cause is inferred from the code and the token budget. The Karp case was not run again on a real model.
+
 ## Unreleased — readings run as queued jobs too
 
 - **Examining an article no longer holds a web request for up to two minutes.** The request checks the input and answers at once. The reading runs as a `Job` in the same worker as simulations, and the page follows it with the same progress line as before ("Reading the source…", "Listing who speaks…"), plus "Waiting for a free reader…" while it is queued.

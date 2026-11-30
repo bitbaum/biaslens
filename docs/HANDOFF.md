@@ -101,8 +101,10 @@ the article does not report. The prompt says so (`OWN RECORD` in
 `src/lib/rewrite/run.ts`). Then `ownRecordFigures` in
 `src/lib/rewrite/own-record.ts` checks the draft: a first-person sentence with
 a number the article lacks, or "tripled"/"doubled", sends it back once with
-those sentences named. The notes pass is retried once only when it threw; a
-person text with no notes says so (`notes.missing` in rewrite-copy). Not yet
+those sentences named. The notes pass (`voiceNotes`) throws when its answer
+is cut off, malformed or holds nothing usable, and is then tried once more;
+it has 2,400 output tokens (1,000 cut German notes off). A person text with
+no notes says so (`notes.missing` in rewrite-copy). Not yet
 measured on a real model: the free budget was spent. The eval stops at
 `EVAL_TOKEN_CAP` (default 30,000 tokens) or at the first daily refusal, so it
 never drains the key the live site uses.

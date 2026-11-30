@@ -104,7 +104,16 @@ export async function executeRewrite(
         messages,
         signal,
         timeoutMs: voice.tier === 'free' ? 45_000 : 90_000,
-        maxTokens: pass === 'write' ? (context.length === 'full' ? 2_400 : 900) : 1_000,
+        // Up to ten notes and six others, with reasons, in German too, need more than
+        // 1,000 tokens; at 1,000 the JSON was cut off and the notes were lost.
+        maxTokens:
+          pass === 'write'
+            ? context.length === 'full'
+              ? 2_400
+              : 900
+            : pass === 'basis'
+              ? 2_400
+              : 1_000,
         temperature: pass === 'write' ? 0.6 : 0.1,
         reasoning: 'light',
         // Not every vendor's OpenAI surface takes response_format; the prompt
