@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 
 import type { Stage } from '@/lib/analysis/run';
+import { followJob } from '@/lib/client/jobs';
 import type { OutputLanguage } from '@/lib/config/languages';
 
 import type { ReportResult } from './report/ReportView';
@@ -22,7 +23,7 @@ type ApiError = { code?: string; message?: string };
  */
 export function useAnalysis() {
   const [busy, setBusy] = useState(false);
-  const [stage, setStage] = useState<Stage | null>(null);
+  const [stage, setStage] = useState<Stage | 'queued' | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const [result, setResult] = useState<ReportResult | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -69,10 +70,28 @@ export function useAnalysis() {
         const payload = (await response.json()) as {
           ok?: boolean;
           result?: ReportResult;
+          job?: { id: string };
           error?: ApiError;
         };
-        final =
-          payload.ok && payload.result ? { result: payload.result } : { error: payload.error };
+        if (response.status === 202 && payload.job) {
+          // Queued: follow the job, showing its stage, until the reading is done.
+          const outcome = await followJob<{ result?: ReportResult }>(payload.job.id, {
+            signal: controller.signal,
+            maxMs: 5 * 60_000,
+            onUpdate: (update) =>
+              setStage(
+                update.state === 'running'
+                  ? ((update.stage as Stage | null) ?? 'reading')
+                  : 'queued',
+              ),
+          });
+          final = outcome.ok
+            ? { result: outcome.value.result }
+            : { error: { code: String(outcome.error.code ?? ''), message: outcome.error.message } };
+        } else {
+          final =
+            payload.ok && payload.result ? { result: payload.result } : { error: payload.error };
+        }
       }
       if (!final.result) {
         setError(final.error ?? { message: 'The text could not be examined.' });

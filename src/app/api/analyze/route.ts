@@ -1,21 +1,22 @@
-import { complete, freeChain, usableChain } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 import { after } from 'next/server';
 
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
-import { analyzeArticle, AnalysisFailure, type AnalysisDeps, type Stage } from '@/lib/analysis/run';
+import { getSession } from '@/lib/auth';
+import { analysisDeps, describeFailure, readingChain } from '@/lib/analysis/execute';
+import { analyzeArticle, type AnalysisDeps, type Stage } from '@/lib/analysis/run';
 import { parseAnalyzeInput, type AnalyzeInput } from '@/lib/analysis/input';
-import { readSource } from '@/lib/analysis/source';
 import { db } from '@/lib/db/client';
-import { attachReportProfiles } from '@/lib/entities/attach';
-import { findCachedReport, saveReport } from '@/lib/reports/store';
-import { count } from '@/lib/usage/store';
+import { checkAllowance, requesterKey } from '@/lib/jobs/allowance';
+import { enqueueJob } from '@/lib/jobs/store';
+import { ensureWorker } from '@/lib/jobs/worker';
 
 export const runtime = 'nodejs';
 export const maxDuration = 150;
 export const dynamic = 'force-dynamic';
 
 const MAX_BODY_BYTES = 120_000;
+// A burst guard per account (or address); the day's allowance is counted from Job.
 const REQUESTS_PER_HOUR = 8;
 const limiter = slidingWindow({ limit: REQUESTS_PER_HOUR, windowMs: 60 * 60_000 });
 
@@ -25,9 +26,10 @@ const errorBody = (code: string, message: string) => ({
 });
 
 /**
- * Public beta analysis route. Each request is capped before any external
- * fetch/model spend; the limiter is bounded and keyed by the fleet's proxy-safe
- * client-IP parser. For horizontal deployments a shared store is needed.
+ * Public beta analysis route. Each request is checked and capped before any
+ * external fetch or model spend. With a database the reading is queued as a
+ * job (202 `{ job }`; the page follows `GET /api/jobs/<id>`, which reports the
+ * stage); without one it runs in the request as before.
  */
 export async function POST(request: Request) {
   if (!originAllowed(request)) {
@@ -39,7 +41,11 @@ export async function POST(request: Request) {
     return Response.json(errorBody('BAD_MEDIA_TYPE', 'Send application/json.'), { status: 415 });
   }
 
-  const limit = limiter.check('analyze:' + clientIp(request.headers));
+  const user = process.env.DATABASE_URL
+    ? ((await getSession().catch(() => null))?.user ?? null)
+    : null;
+  const address = clientIp(request.headers);
+  const limit = limiter.check('analyze:' + (user ? 'account:' + user.id : address));
   const headers = toHeaders(limit);
   if (!limit.allowed) {
     return Response.json(
@@ -67,53 +73,44 @@ export async function POST(request: Request) {
     return Response.json(errorBody('INVALID_INPUT', input.error), { status: 400, headers });
   }
 
-  const chain = usableChain(freeChain('BIASLENS'), process.env);
-  if (chain.length === 0) {
+  if (readingChain().length === 0) {
     return Response.json(
       errorBody('MODEL_UNAVAILABLE', 'Analysis is not configured on this server yet.'),
       { status: 503, headers },
     );
   }
 
+  if (process.env.DATABASE_URL) {
+    // The day's allowance, per account or address, counted from the Job table.
+    const requester = requesterKey({ accountId: user?.id ?? null, address });
+    const allowance = await checkAllowance(db, requester, new Date(), 'analyze');
+    if (!allowance.allowed) {
+      const hours = Math.ceil(allowance.retryAfterSeconds / 3600);
+      return Response.json(
+        errorBody(
+          'ALLOWANCE',
+          allowance.signedIn
+            ? `You have used today’s allowance of readings. It opens again in about ${hours} hour${hours === 1 ? '' : 's'}.`
+            : `This address has used today’s allowance of readings. Sign in for your own, or try again in about ${hours} hour${hours === 1 ? '' : 's'}.`,
+        ),
+        {
+          status: 429,
+          headers: {
+            ...Object.fromEntries(new Headers(headers)),
+            'retry-after': String(allowance.retryAfterSeconds),
+          },
+        },
+      );
+    }
+    // The text goes into the job only until it is read; then it is cleared.
+    const job = await enqueueJob(db, { kind: 'analyze', requester, input: { input: input.data } });
+    ensureWorker(db);
+    return Response.json({ ok: true, job: { id: job, state: 'queued' } }, { status: 202, headers });
+  }
+
   const modelSignal = AbortSignal.any([request.signal, AbortSignal.timeout(140_000)]);
-  const deps = (onStage?: (stage: Stage) => void): AnalysisDeps => ({
-    readSource: (url, maxChars) => readSource(url, maxChars),
-    onStage,
-    // Without a database the analysis still runs; it just gets no link.
-    cache: process.env.DATABASE_URL
-      ? {
-          find: async (key) => {
-            const saved = await findCachedReport(db, key);
-            // A reading saved before profiles existed gets its author and outlet now.
-            if (saved) {
-              after(() => attachReportProfiles(db, saved.id, saved.result).catch(() => []));
-              after(() => count(db, 'reading_again'));
-            }
-            return saved && { id: saved.id, result: saved.result };
-          },
-          save: async (result) => {
-            const id = await saveReport(db, result);
-            // Who wrote and published it get a profile, once the reader has the report.
-            after(() => attachReportProfiles(db, id, result).catch(() => []));
-            after(() => count(db, 'reading'));
-            return id;
-          },
-        }
-      : undefined,
-    complete: async (messages, pass) => {
-      const response = await complete({
-        chain,
-        messages,
-        signal: modelSignal,
-        timeoutMs: 40_000,
-        maxTokens: pass === 'reading' ? 3_600 : 3_200,
-        temperature: 0.2,
-        reasoning: 'light',
-        extraBody: { response_format: { type: 'json_object' } },
-      });
-      return { text: response.text, modelId: response.id };
-    },
-  });
+  const deps = (onStage?: (stage: Stage) => void): AnalysisDeps =>
+    analysisDeps(null, { signal: modelSignal, onStage, later: (work) => after(work) });
 
   // A client that asks for NDJSON gets progress events while the two model
   // passes run (they take 20–90 s). Everyone else gets one JSON response.
@@ -130,22 +127,6 @@ export async function POST(request: Request) {
       headers,
     });
   }
-}
-
-function describeFailure(error: unknown, aborted: boolean) {
-  if (error instanceof AnalysisFailure) {
-    return { code: error.code, message: error.message, status: error.status };
-  }
-  if (aborted) return { code: 'CANCELLED', message: 'The request was cancelled.', status: 499 };
-  console.error(
-    'BiasLens analysis provider error',
-    error instanceof Error ? error.name : 'unknown',
-  );
-  return {
-    code: 'MODEL_UNAVAILABLE',
-    message: 'The analysis service could not produce a report. Please retry later.',
-    status: 503,
-  };
 }
 
 function streamAnalysis(

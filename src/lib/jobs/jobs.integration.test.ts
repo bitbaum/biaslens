@@ -8,8 +8,18 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import * as schema from '@/lib/db/schema';
 import type { Db } from '@/lib/reports/store';
 
-import { ALLOWANCE, checkAllowance, requesterKey } from './allowance';
-import { aheadOf, claimNextJob, enqueueJob, getJob, LEASE_MS, MAX_ATTEMPTS } from './store';
+import { ALLOWANCE, ALLOWANCES, checkAllowance, requesterKey } from './allowance';
+import {
+  aheadOf,
+  claimNextJob,
+  enqueueJob,
+  finishJob,
+  getJob,
+  LEASE_MS,
+  MAX_ATTEMPTS,
+  scrubReadings,
+  setStage,
+} from './store';
 import { JobFailure, runOne } from './worker';
 
 const pg = new PGlite();
@@ -129,6 +139,37 @@ describe('allowances', () => {
     expect(await checkAllowance(db, 'account:someone')).toMatchObject({
       allowed: true,
       remaining: ALLOWANCE.account.limit - 1,
+    });
+  });
+});
+
+describe('readings as jobs', () => {
+  it('keeps the article text only until the reading is done, and the result until the page has it', async () => {
+    const id = await enqueueJob(db, {
+      kind: 'analyze',
+      requester: 'account:a',
+      input: { input: { mode: 'text', text: 'Der ganze Artikel.' } },
+    });
+    await claimNextJob(db);
+    await setStage(db, id, 'assessing');
+    expect((await getJob(db, id))?.stage).toBe('assessing');
+    await finishJob(db, id, { result: { sourceText: 'Der ganze Artikel.', saved: { id: 'r1' } } });
+    const done = await getJob(db, id);
+    expect(done).toMatchObject({ state: 'done', input: {}, stage: null });
+    expect(JSON.stringify(done?.result)).toContain('Der ganze Artikel.');
+    await scrubReadings(db, { id });
+    expect((await getJob(db, id))?.result).toEqual({ savedId: 'r1' });
+  });
+
+  it('counts readings and simulations against separate allowances', async () => {
+    const requester = 'address:kinds';
+    for (let index = 0; index < ALLOWANCES.analyze.address.limit; index++)
+      await enqueueJob(db, { kind: 'analyze', requester, input: {} });
+    expect(await checkAllowance(db, requester, new Date(), 'analyze')).toMatchObject({
+      allowed: false,
+    });
+    expect(await checkAllowance(db, requester, new Date(), 'rewrite')).toMatchObject({
+      allowed: true,
     });
   });
 });

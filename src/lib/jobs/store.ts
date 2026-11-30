@@ -10,7 +10,7 @@ import { and, count, eq, gte, lt, min, ne, sql } from 'drizzle-orm';
 import { jobs, type JobRow } from '@/lib/db/schema';
 import type { Db } from '@/lib/reports/store';
 
-export const JOB_KINDS = ['rewrite'] as const;
+export const JOB_KINDS = ['rewrite', 'analyze'] as const;
 export type JobKind = (typeof JOB_KINDS)[number];
 export type JobState = 'queued' | 'running' | 'done' | 'failed';
 
@@ -72,18 +72,72 @@ export async function getJob(db: Db, id: string): Promise<JobRow | null> {
   return row ?? null;
 }
 
+// A finished job keeps no input: for a reading that is the article text, which
+// BiasLens does not store. The input is replaced by an empty object.
 export async function finishJob(db: Db, id: string, result: unknown): Promise<void> {
   await db
     .update(jobs)
-    .set({ state: 'done', result, error: null, finishedAt: new Date(), lockedUntil: null })
+    .set({
+      state: 'done',
+      result,
+      error: null,
+      input: {},
+      stage: null,
+      finishedAt: new Date(),
+      lockedUntil: null,
+    })
     .where(eq(jobs.id, id));
 }
 
 export async function failJob(db: Db, id: string, error: JobError): Promise<void> {
   await db
     .update(jobs)
-    .set({ state: 'failed', error, finishedAt: new Date(), lockedUntil: null })
+    .set({
+      state: 'failed',
+      error,
+      input: {},
+      stage: null,
+      finishedAt: new Date(),
+      lockedUntil: null,
+    })
     .where(eq(jobs.id, id));
+}
+
+/** Where running work stands, for the page that follows it. */
+export async function setStage(db: Db, id: string, stage: string): Promise<void> {
+  await db
+    .update(jobs)
+    .set({ stage })
+    .where(and(eq(jobs.id, id), eq(jobs.state, 'running')));
+}
+
+/**
+ * A finished reading keeps only its link: the report carries the article
+ * text for the page that asked, and once that page has it (or an hour has
+ * passed) the text goes.
+ */
+export async function scrubReadings(
+  db: Db,
+  input: { id?: string; olderThan?: Date } = {},
+): Promise<void> {
+  const done = and(eq(jobs.kind, 'analyze'), eq(jobs.state, 'done'));
+  const rows = await db
+    .select({ id: jobs.id, result: jobs.result })
+    .from(jobs)
+    .where(
+      input.id
+        ? and(done, eq(jobs.id, input.id))
+        : and(done, lt(jobs.finishedAt, input.olderThan ?? new Date(Date.now() - 60 * 60_000))),
+    )
+    .limit(200);
+  for (const row of rows) {
+    const result = row.result as { result?: { saved?: { id: string } } } | null;
+    if (!result?.result) continue;
+    await db
+      .update(jobs)
+      .set({ result: { savedId: result.result.saved?.id ?? null } })
+      .where(eq(jobs.id, row.id));
+  }
 }
 
 /** Jobs whose worker stopped too often: failed, so the page stops waiting. */
@@ -122,13 +176,19 @@ export async function usage(
   requester: string,
   windowMs: number,
   now = new Date(),
+  kind: JobKind = 'rewrite',
 ): Promise<{ used: number; oldest: Date | null }> {
   const since = new Date(now.getTime() - windowMs);
   const [row] = await db
     .select({ used: count(), oldest: min(jobs.createdAt) })
     .from(jobs)
     .where(
-      and(eq(jobs.requester, requester), gte(jobs.createdAt, since), ne(jobs.state, 'failed')),
+      and(
+        eq(jobs.requester, requester),
+        eq(jobs.kind, kind),
+        gte(jobs.createdAt, since),
+        ne(jobs.state, 'failed'),
+      ),
     );
   return { used: row?.used ?? 0, oldest: row?.oldest ?? null };
 }

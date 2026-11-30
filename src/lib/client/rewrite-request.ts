@@ -4,6 +4,8 @@
  * until it is done and returns the same payload a waiting request would have,
  * so every caller reads one shape. `onWait` hears where the job stands.
  */
+import { followJob } from './jobs';
+
 export type RewritePayload = {
   ok?: boolean;
   rewrite?: { id: string; profileQid?: string | null } & Record<string, unknown>;
@@ -12,8 +14,6 @@ export type RewritePayload = {
 };
 
 export type WaitState = { state: 'queued'; ahead: number } | { state: 'running' };
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function requestRewrite(
   body: unknown,
@@ -27,38 +27,14 @@ export async function requestRewrite(
   });
   const first = (await response.json()) as RewritePayload & { job?: { id: string } };
   if (response.status !== 202 || !first.job) return { status: response.status, payload: first };
-  // Follow the job: quickly at first, then every few seconds, for up to four minutes.
-  const started = Date.now();
-  for (let attempt = 0; Date.now() - started < 4 * 60_000; attempt++) {
-    await sleep(attempt < 5 ? 1_500 : 3_000);
-    options.signal?.throwIfAborted();
-    const poll = await fetch('/api/jobs/' + first.job.id, {
-      signal: options.signal,
-      cache: 'no-store',
-    });
-    const state = (await poll.json()) as RewritePayload & {
-      state?: 'queued' | 'running' | 'done' | 'failed';
-      ahead?: number;
-      status?: number;
-    };
-    if (state.state === 'done')
-      return { status: 200, payload: { ok: true, rewrite: state.rewrite } };
-    if (state.state === 'failed' || !poll.ok)
-      return { status: state.status ?? poll.status, payload: { ok: false, error: state.error } };
-    options.onWait?.(
-      state.state === 'queued'
-        ? { state: 'queued', ahead: state.ahead ?? 0 }
-        : { state: 'running' },
-    );
-  }
-  return {
-    status: 504,
-    payload: {
-      ok: false,
-      error: {
-        message:
-          'This is taking longer than it should. It may still appear on the profile; try again in a minute.',
-      },
-    },
-  };
+  const outcome = await followJob<{ rewrite?: RewritePayload['rewrite'] }>(first.job.id, {
+    signal: options.signal,
+    onUpdate: (update) =>
+      options.onWait?.(
+        update.state === 'queued' ? { state: 'queued', ahead: update.ahead } : { state: 'running' },
+      ),
+  });
+  return outcome.ok
+    ? { status: 200, payload: { ok: true, rewrite: outcome.value.rewrite } }
+    : { status: outcome.status, payload: { ok: false, error: outcome.error } };
 }

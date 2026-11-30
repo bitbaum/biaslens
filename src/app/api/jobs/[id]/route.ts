@@ -1,5 +1,5 @@
 import { db } from '@/lib/db/client';
-import { aheadOf, getJob } from '@/lib/jobs/store';
+import { aheadOf, getJob, scrubReadings } from '@/lib/jobs/store';
 import { ensureWorker } from '@/lib/jobs/worker';
 
 export const runtime = 'nodejs';
@@ -20,8 +20,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   if (!job)
     return Response.json({ ok: false, error: { message: 'Unknown job.' } }, { status: 404 });
   const headers = { 'cache-control': 'no-store' };
-  if (job.state === 'done')
+  if (job.state === 'done') {
+    // A reading's text goes once the page that asked has it: the report is saved, the article is not.
+    if (job.kind === 'analyze') await scrubReadings(db, { id: job.id });
     return Response.json({ ok: true, state: 'done', ...(job.result as object) }, { headers });
+  }
   if (job.state === 'failed') {
     const error = (job.error ?? { status: 503, message: 'The work could not be finished.' }) as {
       status: number;
@@ -39,7 +42,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     );
   }
   return Response.json(
-    { ok: true, state: job.state, ahead: job.state === 'queued' ? await aheadOf(db, job) : 0 },
+    {
+      ok: true,
+      state: job.state,
+      stage: job.stage,
+      ahead: job.state === 'queued' ? await aheadOf(db, job) : 0,
+    },
     { headers },
   );
 }
