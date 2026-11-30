@@ -7,6 +7,7 @@ import { AnnotatedText } from '@/app/_components/rewrite/AnnotatedText';
 import { ShareBar } from '@/app/_components/share/ShareBar';
 import { AskVoice } from '@/app/_components/voices/AskVoice';
 import { HolderTools } from '@/app/_components/voices/HolderTools';
+import { RestyleBar } from '@/app/_components/voices/RestyleBar';
 import { getSession } from '@/lib/auth';
 import { isVerifiedOwner } from '@/lib/claims/store';
 import { voiceCopy } from '@/lib/config/voice-copy';
@@ -130,6 +131,21 @@ export default async function SimulationPage({ params }: Props) {
               .map((paragraph, index) => <p key={index}>{paragraph}</p>)
           )}
         </article>
+      )}
+      {!own && (
+        <RestyleBar
+          qid={profile.qid}
+          rewriteId={simulation.id}
+          reportId={simulation.reportId}
+          language={language}
+        />
+      )}
+      {simulation.revisesId && (
+        <p className={styles.meta}>
+          <Link href={`${ROUTES.who}/${profile.qid}/as/${simulation.revisesId}`}>
+            {copy.restyle.from}
+          </Link>
+        </p>
       )}
       {notes && notes.others.length > 0 && (
         <section className={styles.section}>

@@ -111,6 +111,13 @@ export interface RewriteCopy {
     'not_found' | 'not_public_voice' | 'ambiguous' | 'lookup_failed' | 'opted_out',
     string
   >;
+  /** One-tap ways to write a text again. */
+  restyle: {
+    title: string;
+    options: Record<'sharper' | 'calmer' | 'shorter' | 'longer' | 'another', string>;
+    hint: string;
+    from: string;
+  };
   labels: {
     neutral: string;
     perspective: (premises: string) => string;
@@ -256,6 +263,18 @@ const en: RewriteCopy = {
     ambiguous: 'Several public figures share that name.',
     lookup_failed: 'Wikidata could not be reached to check the name. Try again shortly.',
     opted_out: 'This person asked not to be simulated.',
+  },
+  restyle: {
+    title: 'Write it again',
+    options: {
+      sharper: 'Sharper',
+      calmer: 'Calmer',
+      shorter: 'Shorter',
+      longer: 'Longer',
+      another: 'Another take',
+    },
+    hint: 'Same positions, another tone or length. The new text gets its own page and the same label.',
+    from: 'Written again from an earlier version',
   },
   labels: {
     neutral: 'Neutral version, written by AI from the same facts',
@@ -415,6 +434,18 @@ const de: RewriteCopy = {
       'Wikidata war nicht erreichbar, um den Namen zu prüfen. Bitte gleich nochmals versuchen.',
     opted_out: 'Diese Person hat gebeten, nicht simuliert zu werden.',
   },
+  restyle: {
+    title: 'Neu schreiben',
+    options: {
+      sharper: 'Schärfer',
+      calmer: 'Ruhiger',
+      shorter: 'Kürzer',
+      longer: 'Länger',
+      another: 'Andere Fassung',
+    },
+    hint: 'Dieselben Positionen, ein anderer Ton oder eine andere Länge. Der neue Text bekommt eine eigene Seite und dieselbe Kennzeichnung.',
+    from: 'Neu geschrieben aus einer früheren Fassung',
+  },
   labels: {
     neutral: 'Neutrale Fassung, von KI aus denselben Fakten geschrieben',
     perspective: (premises) => `Von KI aus diesen Wertehaltungen geschrieben: ${premises}`,
@@ -565,6 +596,18 @@ const fr: RewriteCopy = {
     lookup_failed:
       'Wikidata n’a pas pu être joint pour vérifier le nom. Réessayez dans un instant.',
     opted_out: 'Cette personne a demandé à ne pas être simulée.',
+  },
+  restyle: {
+    title: 'Réécrire',
+    options: {
+      sharper: 'Plus incisif',
+      calmer: 'Plus posé',
+      shorter: 'Plus court',
+      longer: 'Plus long',
+      another: 'Autre version',
+    },
+    hint: 'Les mêmes positions, un autre ton ou une autre longueur. Le nouveau texte a sa propre page et la même étiquette.',
+    from: 'Réécrit à partir d’une version antérieure',
   },
   labels: {
     neutral: 'Version neutre, écrite par une IA à partir des mêmes faits',

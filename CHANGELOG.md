@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — write it again: sharper, calmer, shorter, longer, another take
+
+- **One tap under any simulation.** "Write it again" offers Sharper, Calmer, Shorter, Longer and Another take. The text is written again with the same positions, in the same voice and on the same reading, then opens on its own page under the same label, with a link back to the version it came from.
+- **What the model is told is BiasLens's own wording** (`RESTYLE_INSTRUCTIONS`), never the reader's. The facts, quotation and respect rules still hold, and the request checks the person again, opt-outs included.
+- **A refusal reads as a sentence.** Some refusals showed their code ("not_public_voice") instead of the sentence for it; they now show the sentence, on the holder's tools as well.
+
 ## Unreleased — simulations wait in a queue, not in the request
 
 - **A simulation no longer holds the page.** Asking for a simulation or a rewrite answers at once. The work is a `Job`, a worker takes it, and the page says where it stands ("In the queue, 2 ahead of you…", then "Writing it now…") until the text opens. A slow model can no longer time a request out. Model calls for many answers in a row now line up instead of piling into the web server.

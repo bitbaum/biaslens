@@ -37,8 +37,9 @@ export interface RewriteContext {
   correction: RewriteInput['correction'];
   correctionByHolder: boolean;
   positions: NonNullable<RewriteInput['positions']>;
-  /** The earlier text a correction changes. */
+  /** The earlier text a correction changes or a restyle writes again. */
   revisesId: string | null;
+  restyle?: RewriteInput['restyle'];
   /** What the reader said, kept as a position (stated for the holder, changed otherwise). */
   said: { quote: string; instead: string } | null;
   supplied: string | null;
@@ -89,6 +90,7 @@ export async function executeRewrite(
     correction: context.correction,
     correctionByHolder: context.correctionByHolder,
     positions: context.positions,
+    restyle: context.restyle ?? null,
   };
   const deps: RewriteDeps = {
     complete: async (messages, pass) => {

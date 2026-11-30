@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { analyzeArticle, type ReportResult } from '@/lib/analysis/run';
 import { FIXTURE_ARTICLE, FIXTURE_ASSESSMENT, FIXTURE_READING } from '@/lib/analysis/test-fixture';
-import { parseRewriteRequest } from '@/lib/config/rewrite-modes';
+import { parseRewriteRequest, RESTYLE_INSTRUCTIONS } from '@/lib/config/rewrite-modes';
 
 import { writingLanguage, localizeSpelling } from '@/lib/config/languages';
 
@@ -497,6 +497,41 @@ describe('writeRewrite with investigation evidence', () => {
     expect(held).toContain('Erika Beispiel themself');
     expect(held).toContain('(the whole text)');
     expect(held).not.toContain('A reader says');
+  });
+
+  it("writes an earlier text again in another tone, with BiasLens's own instruction and the same rules", async () => {
+    const result = await fixture();
+    const prompt = exportPrompt({
+      result,
+      text: 'Der Artikel.',
+      form: 'response',
+      voice: { kind: 'person', name: 'Erika Beispiel', qid: 'Q100' },
+      length: 'short',
+      restyle: { draft: 'Der frühere Text.', instruction: RESTYLE_INSTRUCTIONS.sharper },
+    });
+    expect(prompt).toContain('<<<DRAFT\nDer frühere Text.\nDRAFT>>>');
+    expect(prompt).toContain('Write it again sharper');
+    expect(prompt).toContain('Keep every position it takes.');
+  });
+
+  it('takes a restyle only as one of the five, for one earlier text, and not with a correction', () => {
+    const base = {
+      reportId: 'abcdEFGH23',
+      form: 'response',
+      voice: { kind: 'biaslens' },
+      length: 'full',
+    };
+    const ok = parseRewriteRequest({
+      ...base,
+      restyle: { rewriteId: 'abcdEFGH24', how: 'calmer' },
+    });
+    expect(ok.ok && ok.data.restyle).toEqual({ rewriteId: 'abcdEFGH24', how: 'calmer' });
+    expect(
+      parseRewriteRequest({ ...base, restyle: { rewriteId: 'abcdEFGH24', how: 'ruder' } }).ok,
+    ).toBe(false);
+    expect(parseRewriteRequest({ ...base, restyle: { rewriteId: '../x', how: 'calmer' } }).ok).toBe(
+      false,
+    );
   });
 
   it('formats a pasted answer: chat wrapping and markdown off, the title found, the words kept', () => {

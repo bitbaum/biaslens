@@ -10,7 +10,7 @@ import { MAX_MODEL_CHARS } from '@/lib/analysis/run';
 import { cleanSourceText } from '@/lib/analysis/quote-locate';
 import { readSource } from '@/lib/analysis/source';
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
-import { parseRewriteRequest } from '@/lib/config/rewrite-modes';
+import { parseRewriteRequest, RESTYLE_INSTRUCTIONS } from '@/lib/config/rewrite-modes';
 import { SIMULATION_OPT_OUTS } from '@/lib/config/style-presets';
 import { db } from '@/lib/db/client';
 import { verifiedClaim } from '@/lib/claims/store';
@@ -75,6 +75,25 @@ export async function POST(request: Request) {
 
   const saved = await getReport(db, input.reportId);
   if (!saved) return fail('Unknown reading.', 404, headers);
+
+  // Written again in another tone or length: the same voice and form as the
+  // earlier text on the same reading, whatever the request said.
+  let restyle: { draft: string; instruction: string } | null = null;
+  if (input.restyle) {
+    const earlier = await getRewrite(db, input.restyle.rewriteId);
+    if (!earlier || earlier.reportId !== saved.id)
+      return fail('That text is not on this reading.', 422, headers);
+    // The year of death is set again below from Wikidata, as for any request.
+    input.voice = earlier.voice;
+    input.form = earlier.form;
+    input.length =
+      input.restyle.how === 'shorter'
+        ? 'short'
+        : input.restyle.how === 'longer'
+          ? 'full'
+          : earlier.length;
+    restyle = { draft: earlier.text, instruction: RESTYLE_INSTRUCTIONS[input.restyle.how] };
+  }
   const result = saved.result;
 
   // The article text: the reader's copy if it is the examined text, else re-read
@@ -204,7 +223,8 @@ export async function POST(request: Request) {
     correction,
     correctionByHolder: !!(correction && holderClaim),
     positions,
-    revisesId: input.correction?.rewriteId ?? null,
+    revisesId: input.correction?.rewriteId ?? input.restyle?.rewriteId ?? null,
+    restyle,
     said: input.correction
       ? { quote: input.correction.quote, instead: input.correction.instead }
       : null,

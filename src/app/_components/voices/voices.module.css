@@ -43,3 +43,26 @@
   color: var(--color-text-muted);
   font-size: 14px;
 }
+.restyle {
+  display: grid;
+  gap: 8px;
+  margin-top: 24px;
+}
+.restyle h2 {
+  margin: 0;
+  font-size: 18px;
+}
+/* Five actions: one line that scrolls sideways on a phone, never a wrapping box. */
+.restyleRow {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -4px;
+  padding: 4px;
+}
+.restyleRow :global(.bb-button) {
+  flex: 0 0 auto;
+  min-height: 44px;
+  white-space: nowrap;
+}

@@ -44,6 +44,25 @@ export const WORDS: Record<RewriteLength, string> = {
   full: '450 to 600 words',
 };
 
+/**
+ * One-tap ways to write a text again: tone and length, never positions.
+ * The instruction to the model is written here, not by the reader.
+ */
+export const RESTYLES = ['sharper', 'calmer', 'shorter', 'longer', 'another'] as const;
+export type Restyle = (typeof RESTYLES)[number];
+
+export const RESTYLE_INSTRUCTIONS: Record<Restyle, string> = {
+  sharper:
+    'Write it again sharper: shorter sentences, the strongest point first, more direct about what is wrong. Never insulting, never personal.',
+  calmer:
+    'Write it again calmer: measured, generous to the other side where the article allows it, without giving up any position.',
+  shorter: 'Write it again shorter: keep only the strongest points, about half the length.',
+  longer:
+    'Write it again longer: develop each point with what the article itself says, about half again as long. Add no facts the article does not contain.',
+  another:
+    'Write another take: a different opening, a different order and different wording, the same positions.',
+};
+
 export type ParsedRewriteRequest = {
   reportId: string;
   form: RewriteForm;
@@ -64,6 +83,8 @@ export type ParsedRewriteRequest = {
   exportPrompt: boolean;
   /** A text written elsewhere (another AI app, or by hand) to format, check and publish. */
   supplied: string | null;
+  /** Write an earlier text again in another tone or length: which text, and how. */
+  restyle: { rewriteId: string; how: Restyle } | null;
 };
 
 /** Validate a studio request at the boundary. */
@@ -152,11 +173,25 @@ export function parseRewriteRequest(
       return { ok: false, error: 'The pasted text is too long.' };
     supplied = raw.supplied;
   }
+  let restyle: ParsedRewriteRequest['restyle'] = null;
+  if (raw.restyle !== undefined && raw.restyle !== null) {
+    const r = raw.restyle as Record<string, unknown>;
+    if (
+      typeof r?.rewriteId !== 'string' ||
+      !/^[a-zA-Z0-9]{8,16}$/.test(r.rewriteId) ||
+      !RESTYLES.includes(r.how as Restyle) ||
+      correction ||
+      supplied !== null
+    )
+      return { ok: false, error: 'Say which text to write again, and how.' };
+    restyle = { rewriteId: r.rewriteId, how: r.how as Restyle };
+  }
   return {
     ok: true,
     data: {
       exportPrompt: raw.exportPrompt === true,
       supplied,
+      restyle,
       correction,
       ownModel: raw.ownModel ?? null,
       reportId: raw.reportId,

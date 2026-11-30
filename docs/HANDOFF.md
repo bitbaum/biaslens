@@ -18,6 +18,16 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## Write it again (30 Nov 2026)
+
+`RestyleBar` (`src/app/_components/voices`) sends `restyle: { rewriteId, how }`
+to `POST /api/rewrite`. The route takes the voice, form and length from the
+earlier text (`shorter` → short, `longer` → full), checks the person again,
+and queues it like any simulation; `RESTYLE_INSTRUCTIONS`
+(`src/lib/config/rewrite-modes.ts`) is the only wording the model gets, and
+the draft goes in as `restyle` on `RewriteInput`. The new text keeps
+`revisesId`; the simulation page links back to it.
+
 ## Jobs and allowances (30 Nov 2026)
 
 `POST /api/rewrite` does every check in the request (reading, person,
