@@ -1,7 +1,8 @@
 # System design: readings, voices and pieces
 
 Status: design, 29 Nov 2026. Steps 1 (an author on every simulation) and 2
-(claims with proof; the `Position` table) are built. Everything under "Target" is a plan, applied in additive steps.
+(claims with proof; positions; approving, changing and answering by the
+holder) are built. Everything under "Target" is a plan, applied in additive steps.
 
 ## What the product stores, in one picture
 
@@ -26,7 +27,7 @@ flowchart LR
 | `WrittenArticle`, `Comment` | What signed-in people write and say | Not connected to profiles or simulations |
 | `Profile`, `ProfileLink` | A person or outlet (Wikidata item) and its ties to readings and simulations | No memory yet |
 | `ProfileClaim` | An account's claim on a profile: the listed address, the code, where it was read, the state (migration 0013) | Proof by X post or website only |
-| `Position` | What a profile holds, by origin (migration 0013) | Empty until owners can correct simulations |
+| `Position` | What a profile holds, by origin (migration 0013), and the claim a stated one was made under (0014) | `cited` is not written by any path yet |
 | `UsageDay` | Counts per day and action | No per-account limits |
 | accountkit tables | Accounts, sessions, passkeys | Used as given |
 

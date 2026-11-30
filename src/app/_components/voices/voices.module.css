@@ -12,3 +12,34 @@
   color: var(--color-text);
   font: var(--type-meta);
 }
+.holder {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+}
+.holder h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.holder :global(.bb-button) {
+  min-height: 48px;
+  width: 100%;
+  justify-content: center;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.compose {
+  display: grid;
+  gap: 10px;
+}
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}

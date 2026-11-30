@@ -75,7 +75,7 @@ export default async function DeskPage() {
             {claims.map((claim) => (
               <li key={claim.qid}>
                 <Link
-                  href={`${ROUTES.who}/${claim.qid}${claim.state === 'pending' ? '/claim' : ''}`}
+                  href={`${ROUTES.who}/${claim.qid}/${claim.state === 'pending' ? 'claim' : 'voice'}`}
                 >
                   {claim.label}
                 </Link>

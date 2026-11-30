@@ -138,3 +138,26 @@
   color: var(--color-text);
   font-weight: 600;
 }
+.tagDone {
+  composes: tag;
+  background: var(--color-action);
+  border-color: var(--color-action);
+  color: var(--color-on-action);
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+}
+.row + .row {
+  border-top: 1px solid var(--color-border);
+}
+.row :global(.bb-button) {
+  min-height: 44px;
+}
+.position {
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}

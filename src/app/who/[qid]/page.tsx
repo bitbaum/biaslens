@@ -74,7 +74,7 @@ export default async function ProfilePage({ params }: Props) {
   const { qid } = await params;
   const profile = await load(qid);
   if (!profile) notFound();
-  const { readings, simulations } = await profileMaterial(db, qid);
+  const { readings, simulations, answers } = await profileMaterial(db, qid);
   const copy = profileCopy('en');
   const claims = claimCopy('en');
   const user = (await getSession().catch(() => null))?.user ?? null;
@@ -121,7 +121,9 @@ export default async function ProfilePage({ params }: Props) {
                 ({claims.publicProof})
               </a>
             )}{' '}
-            {holder.accountId === user?.id && <Link href={claimHref}>{claims.publicYours}</Link>}
+            {holder.accountId === user?.id && (
+              <Link href={`${ROUTES.who}/${profile.qid}/voice`}>{claims.publicYours}</Link>
+            )}
           </>
         ) : mine ? (
           <Link href={claimHref}>{claims.publicPending}</Link>
@@ -172,6 +174,28 @@ export default async function ProfilePage({ params }: Props) {
           <p>{copy.failed}</p>
         )}
       </section>
+
+      {answers.length > 0 && (
+        <section className={styles.section}>
+          <h2>Answers {profile.label} wrote here</h2>
+          <p className={styles.note}>
+            Written by {profile.label} on BiasLens, from the account that holds this profile with
+            proof. Not written by AI.
+          </p>
+          <ul className={styles.list}>
+            {answers.map((answer) => (
+              <li key={answer.rewriteId} className={styles.item}>
+                <Link href={`${ROUTES.who}/${profile.qid}/as/${answer.rewriteId}`}>
+                  {answer.title || 'Untitled'}
+                </Link>
+                <p className={styles.meta}>
+                  Answering «{answer.about.title}» · {zurichTime(answer.createdAt.toISOString())}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className={styles.section}>
         <h2>{person ? 'In their own words' : 'What it publishes'}</h2>
@@ -265,16 +289,19 @@ export default async function ProfilePage({ params }: Props) {
         </h2>
         {simulations.length > 0 && (
           <p className={styles.simulation}>
-            Simulations · not written or approved by {profile.label}. Each was asked for or brought
-            by a reader, named on it, who wanted to see how {profile.label} might answer or tell a
-            story.
+            Simulations · written by AI, not by {profile.label}. Each was asked for or brought by a
+            reader, named on it, who wanted to see how {profile.label} might answer or tell a story.
           </p>
         )}
         {simulations.length ? (
           <ul className={styles.list}>
             {simulations.map((simulation) => (
               <li key={simulation.rewriteId} className={styles.item}>
-                <span className={styles.tag}>AI simulation</span>
+                <span className={simulation.approved ? styles.tagDone : styles.tag}>
+                  {simulation.approved
+                    ? `AI simulation · approved by ${profile.label}`
+                    : 'AI simulation'}
+                </span>
                 <Link href={`${ROUTES.who}/${profile.qid}/as/${simulation.rewriteId}`}>
                   {simulation.title || 'Untitled'}
                 </Link>

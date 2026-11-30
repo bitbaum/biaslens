@@ -106,6 +106,13 @@ export default function PrivacyPage() {
           read to everyone; it does not show your account. A claim you withdraw or a profile you
           give up is kept as revoked.
         </li>
+        <li>
+          If you hold a profile, what you approve, change or answer there is stored with your
+          account and the claim you hold. What you say to change a simulation is kept as a position
+          you stated and given to later simulations of you; you can take each one back on My voice.
+          What a reader changes in a simulation is kept too, marked as a reader&apos;s change, and
+          never given to a model.
+        </li>
       </ul>
 
       <h2>Kept only in your browser</h2>

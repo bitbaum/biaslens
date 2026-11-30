@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — my voice: approve it, change it by voice, or answer yourself
+
+- **My voice.** Whoever holds a profile with proof gets `/who/<id>/voice`: every text written in their voice, newest first, each marked written by you, approved by you, changed by you, or not reviewed; and what they stated, each one they can take back. The profile, the desk and the claim's last step lead there.
+- **Approve.** On a simulation of themselves the holder sees "Approve it as it stands". The label then reads "Simulation · approved by … on 30 November 2026. Written by AI, not by …", on the page, in the profile list and on the preview card. The approval can be taken back.
+- **Change what it says, by voice.** The holder says or types what they would say instead (chatkit's `DictationField`), for the whole text or for one marked passage. The text is written again around it and labelled "changed by …; not approved yet", and their words are kept as a position they stated.
+- **The AI learns from the real person, and only from them.** Every later simulation of that person is given their stated positions (and positions cited from a work) as their own; the text must not contradict them. What a reader changes is kept apart and never given to a model.
+- **Answer it yourself.** The holder writes or dictates their own answer; it is published on their profile as written by them, apart from everything AI wrote. No model touches it, and no other path can label a text as written by the person.
+- **A claim found to be wrong is undone everywhere.** Each approval, change, answer and stated position records the claim it was made under. A claim revoked as wrong takes approvals back, takes the holder's answers down and stops their stated positions reaching any prompt; giving a profile up keeps all of it. There is no screen for revoking a claim as wrong yet: it is run by the operator (`revokeClaimAsWrong`).
+- Migration `0014`: `Rewrite.claimId`, `approvedAt`, `withdrawnAt`; `Position.claimId`. Prompt `rewrite@1.8`.
+- Not tried against a real model: "change what it says" writes the text again through the model chain, which was not configured in the local walk.
+
 ## Unreleased — a profile can be claimed, with proof
 
 - **Claim a profile.** Every profile says who holds it, or asks "Are you …? Claim this profile". A signed-in person picks an address the profile's Wikidata item already lists (its X account or its website), gets a code, and BiasLens reads it back: from a post by that account (asked of X's public embed endpoint, which names the account that really posted it), or from `/.well-known/profile-claim.txt` or a `<meta name="profile-claim">` tag on the site. Text in a page's body does not count, because a visitor could put it there.

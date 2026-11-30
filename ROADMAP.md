@@ -20,7 +20,8 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [ ] The product's name used from one place everywhere (171 hard-coded uses in 68 files today), so a rename is one change
 - [ ] A voice answers a voice: the argument as one page people send each other
 - [x] Claim a profile with a code read back from the X account or website its public record lists; pending, verified, revoked
-- [ ] "My voice" for a verified owner: approve a simulation, correct one by voice, publish an own answer; stated positions feed later simulations
+- [x] "My voice" for a verified owner: approve a simulation, correct one by voice, publish an own answer; stated positions feed later simulations
+- [ ] One-tap tone and length on a simulation: sharper, calmer, shorter, longer, another take
 - [ ] The rest of the data model in `docs/architecture/voices-system.md`: one table for every published piece, jobs with a worker
 - [ ] One languages package for the fleet, with BiasLens as its first user
 - [ ] Follow a person, an outlet or a topic; a feed of what they published and what was written here
@@ -130,9 +131,9 @@ person who opens it sees something they had not noticed within ten seconds.
 - [ ] "From their record" notes checked against the profile's catalogue, with the work attached
 - [ ] A voice answers a voice: chains of labelled responses on one page
 - [x] Claiming a profile with proof through an address on the person's public record (X account or website, listed for 14 days)
-- [ ] Approving, correcting or publishing under their own name once the profile is held
+- [x] Approving, correcting or publishing under their own name once the profile is held
 - [ ] Proof by mail at an outlet's domain for a journalist, and a person's review for claims no address can carry
-- [ ] Position memory per profile: stated by the owner, cited from a work, or changed by a reader
+- [x] Position memory per profile: stated by the owner, cited from a work, or changed by a reader (only the first two reach a prompt)
 
 ### Investigations you can return to
 

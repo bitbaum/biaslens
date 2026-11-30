@@ -18,6 +18,27 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## My voice (30 Nov 2026)
+
+`/who/[qid]/voice` (holder only; others go to the claim page) lists
+`voiceItems` and `statedPositions`. On a simulation, `HolderTools`
+(`src/app/_components/voices`) replaces the plain text for the holder:
+`AnnotatedText` with `onCorrect`, then approve, change, answer.
+All effects live in `src/lib/claims/voice.ts` and check the claim themselves:
+`setApproval`, `publishOwnAnswer` (the only writer of `owner@1` texts),
+`withdrawPosition`, `recordPosition` (`stated` only for the holder),
+`promptPositions` (stated and cited, never changed), `revokeClaimAsWrong`.
+Labels come from `labelFor` and are stored with the text; change a state,
+store its label again. A holder's change goes through `POST /api/rewrite`
+with `correction` (an empty `quote` means the whole text, holder only); the
+route finds the holder with `verifiedClaim`, passes `correctionByHolder` and
+`positions` to the prompt, saves `claimId`, and records the position in
+`after()`. `POST /api/profile/voice` takes approve, unapprove, answer and
+withdraw-position. An own answer is tied to the profile as `answered`.
+Walked at 390px locally: approve, own answer, the voice page, a stranger
+(no tools, `/voice` sends to sign-in, the API refuses). The change path was
+not walked to a result: it needs the model chain.
+
 ## Claiming a profile (29 Nov 2026)
 
 `/who/[qid]/claim` and `POST /api/profile/claim` (`start`, `check`, `revoke`).

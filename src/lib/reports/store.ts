@@ -170,6 +170,8 @@ export async function saveRewrite(
     length: RewriteLength;
     revisesId?: string | null;
     authorId?: string | null;
+    /** The verified claim of the profile's holder, when the holder changed this text. */
+    claimId?: string | null;
   },
   result: RewriteResult,
 ): Promise<string> {
@@ -189,6 +191,7 @@ export async function saveRewrite(
     voiceNotes: result.voiceNotes,
     revisesId: input.revisesId ?? null,
     authorId: input.authorId ?? null,
+    claimId: input.claimId ?? null,
     modelId: result.modelId,
     promptVersion: result.promptVersion,
   });

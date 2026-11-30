@@ -322,6 +322,16 @@ export const rewrites = pgTable(
      * A simulation is written in someone's voice by somebody: this is who.
      */
     authorId: text('authorId'),
+    /**
+     * The verified `ProfileClaim` under which the profile's holder approved,
+     * changed or wrote this text. Null: the holder had no part in it. Kept so a
+     * claim found to be wrong can be undone everywhere it was used.
+     */
+    claimId: text('claimId'),
+    /** When the profile's holder approved this simulation; null: not approved. */
+    approvedAt: timestamp('approvedAt', { precision: 3, mode: 'date' }),
+    /** Taken down (an own answer under a claim found to be wrong). Never listed again. */
+    withdrawnAt: timestamp('withdrawnAt', { precision: 3, mode: 'date' }),
     modelId: text('modelId'),
     promptVersion: text('promptVersion').notNull(),
     createdAt: createdAt(),
@@ -581,6 +591,8 @@ export const positions = pgTable(
     sourceTitle: text('sourceTitle'),
     /** The account that stated, cited or changed it. */
     authorId: text('authorId'),
+    /** For `stated`: the verified claim it was stated under. */
+    claimId: text('claimId'),
     /** The simulation it corrects, and the passage in it, when it began there. */
     rewriteId: text('rewriteId'),
     passage: text('passage'),

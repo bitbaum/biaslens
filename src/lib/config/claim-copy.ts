@@ -36,6 +36,7 @@ export interface ClaimCopy {
   verified: (name: string) => string;
   verifiedNext: string;
   toProfile: string;
+  toVoice: string;
   taken: (name: string) => string;
   takenWrong: string;
   failed: string;
@@ -94,8 +95,9 @@ const en: ClaimCopy = {
   pending: 'Pending: not verified yet',
   verified: (name) => `Verified. You hold the profile of ${name}.`,
   verifiedNext:
-    'Simulations written in this voice are listed on the profile. Approving and correcting them comes next.',
+    'Every text written in this voice is now yours to approve, change by voice, or answer yourself.',
   toProfile: 'Open the profile',
+  toVoice: 'Open My voice',
   taken: (name) =>
     `The profile of ${name} is already held by someone who proved it through an address on the public record.`,
   takenWrong: 'If that is wrong, tell us',
@@ -131,7 +133,7 @@ const en: ClaimCopy = {
     `Held by ${name}: proved on ${date} with a code read back from ${short(address)}, an address on the public record.`,
   publicProof: 'where it was read',
   publicUnclaimed: (name) => `Are you ${name}, or do you speak for ${name}?`,
-  publicYours: 'You hold this profile.',
+  publicYours: 'You hold this profile: open My voice',
   publicPending: 'Your claim on this profile is pending.',
   claimLink: 'Claim this profile',
 };
