@@ -463,3 +463,69 @@
     bottom: 8px;
   }
 }
+
+/* The first screen: the three findings, then who could answer. */
+.first {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 16px clamp(14px, 3vw, 22px);
+  border-radius: var(--radius-card);
+  border: 2px solid var(--color-text);
+}
+.findings {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+.report .findings {
+  list-style: decimal;
+}
+.findings li::marker {
+  font-weight: 700;
+}
+.findings li {
+  display: list-item;
+}
+.findings p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.textButton {
+  display: block;
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.answerers {
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+.answerers ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.answerers :global(.bb-button) {
+  width: 100%;
+  justify-content: center;
+}
+.fullReading {
+  margin: 36px 0 12px;
+  font: var(--type-card-title);
+}

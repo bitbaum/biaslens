@@ -12,6 +12,7 @@ import { OUTPUT_LANGUAGES } from '@/lib/config/languages';
 import { reportCopy } from '@/lib/config/report-copy';
 
 import { AnnotatedText } from './AnnotatedText';
+import { FirstScreen } from './FirstScreen';
 import { PassagePanel } from './PassagePanel';
 import {
   ArgumentsSection,
@@ -33,10 +34,13 @@ export function ReportView({
   result,
   actions,
   after,
+  reportId,
 }: {
   result: ReportResult;
   actions?: ReactNode;
   after?: ReactNode;
+  /** The saved reading's id: with it, the people the article names can be asked to answer. */
+  reportId?: string;
 }) {
   const { report, language } = result;
   const copy = reportCopy(language);
@@ -46,6 +50,7 @@ export function ReportView({
     for (const annotation of annotations) value[annotation.kind]++;
     return value;
   }, [annotations]);
+  const marked = useMemo(() => new Set(annotations.map((item) => item.id)), [annotations]);
   const [visible, setVisible] = useState<Set<AnnotationKind>>(new Set(['detection', 'voice']));
   const [selected, setSelected] = useState<string[]>([]);
 
@@ -126,13 +131,26 @@ export function ReportView({
         {result.origin.truncated && <p className={styles.warning}>{copy.truncated}</p>}
       </header>
 
+      <FirstScreen
+        report={report}
+        language={language}
+        copy={copy}
+        reportId={reportId}
+        onShow={result.sourceText ? show : undefined}
+        marked={marked}
+      />
+
+      {actions && <div className={styles.actions}>{actions}</div>}
+
+      <h3 id="full-reading" className={styles.fullReading}>
+        {copy.first.fullReading}
+      </h3>
+
       <section className={styles.glance} aria-label={copy.sections.glance}>
         <h3 className={styles.kicker}>{copy.sections.glance}</h3>
         <p>{glanceSentences(report, language).join(' ')}</p>
         <p className={styles.summary}>{report.summary}</p>
       </section>
-
-      {actions && <div className={styles.actions}>{actions}</div>}
 
       <section className={styles.insight} aria-label={copy.sections.keyAssumption}>
         <p className={styles.kicker}>{copy.sections.keyAssumption}</p>

@@ -379,6 +379,7 @@ function AnalysisResult({ result }: { result: ReportResult }) {
   return (
     <ReportView
       result={result}
+      reportId={result.saved?.id}
       actions={
         result.saved ? (
           <>

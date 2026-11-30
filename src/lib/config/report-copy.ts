@@ -15,6 +15,14 @@ export interface ReportCopy {
   truncated: string;
   bylineFromPage: string;
   jump: string;
+  /** The first screen of a reading: what matters most, and who could answer. */
+  first: {
+    findings: string;
+    show: string;
+    answer: string;
+    answerHint: string;
+    fullReading: string;
+  };
   sections: {
     glance: string;
     keyAssumption: string;
@@ -101,6 +109,14 @@ const en: ReportCopy = {
   truncated: 'Only the first part of the text was examined. The rest may change the reading.',
   bylineFromPage: 'Byline from the publisher’s page',
   jump: 'Jump to',
+  first: {
+    findings: 'Three things to know',
+    show: 'Show the passage',
+    answer: 'How would they answer?',
+    answerHint:
+      'Each answer is written by AI in that person’s voice, labelled as a simulation and kept on their profile, apart from what they really said.',
+    fullReading: 'The full reading',
+  },
   sections: {
     glance: 'At a glance',
     keyAssumption: 'The step the argument rests on',
@@ -223,6 +239,14 @@ const de: ReportCopy = {
   truncated: 'Nur der erste Teil des Textes wurde geprüft. Der Rest kann die Lesart ändern.',
   bylineFromPage: 'Autorenzeile von der Seite des Verlags',
   jump: 'Springen zu',
+  first: {
+    findings: 'Drei Dinge, die man wissen muss',
+    show: 'Stelle zeigen',
+    answer: 'Wie würden sie antworten?',
+    answerHint:
+      'Jede Antwort schreibt KI in der Stimme dieser Person, als Simulation gekennzeichnet und auf ihrem Profil abgelegt, getrennt von dem, was sie wirklich gesagt hat.',
+    fullReading: 'Die ganze Lesart',
+  },
   sections: {
     glance: 'Auf einen Blick',
     keyAssumption: 'Der Schritt, auf dem das Argument ruht',
@@ -346,6 +370,14 @@ const fr: ReportCopy = {
   truncated: 'Seule la première partie du texte a été examinée. La suite peut changer la lecture.',
   bylineFromPage: 'Signature lue sur la page de l’éditeur',
   jump: 'Aller à',
+  first: {
+    findings: 'Trois choses à savoir',
+    show: 'Voir le passage',
+    answer: 'Que répondraient-ils ?',
+    answerHint:
+      'Chaque réponse est rédigée par une IA dans la voix de cette personne, marquée comme simulation et conservée sur son profil, à part de ce qu’elle a vraiment dit.',
+    fullReading: 'La lecture complète',
+  },
   sections: {
     glance: 'En bref',
     keyAssumption: 'L’étape sur laquelle repose l’argument',
