@@ -641,6 +641,8 @@ export const jobs = pgTable(
     /** { status, message, extra } as the request would have failed. */
     error: jsonb('error'),
     attempts: integer('attempts').notNull().default(0),
+    /** Where running work stands, for the page (a reading: reading-source, reading, assessing, checking). */
+    stage: text('stage'),
     /** A running job whose worker stopped is taken up again after this. */
     lockedUntil: timestamp('lockedUntil', { precision: 3, mode: 'date' }),
     startedAt: timestamp('startedAt', { precision: 3, mode: 'date' }),

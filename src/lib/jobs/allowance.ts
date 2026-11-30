@@ -8,15 +8,20 @@ import { createHash } from 'node:crypto';
 
 import type { Db } from '@/lib/reports/store';
 
-import { usage } from './store';
+import { usage, type JobKind } from './store';
 
 const DAY = 24 * 60 * 60_000;
 
-/** Simulations and rewrites per trailing day. A signed-in account is one person; an address may be a whole class. */
-export const ALLOWANCE = {
-  account: { limit: 40, windowMs: DAY },
-  address: { limit: 10, windowMs: DAY },
-} as const;
+/**
+ * Work per trailing day, by kind. A signed-in account is one person; an
+ * address may be a whole class, so it gets less and is told to sign in.
+ */
+export const ALLOWANCES = {
+  rewrite: { account: { limit: 40, windowMs: DAY }, address: { limit: 10, windowMs: DAY } },
+  analyze: { account: { limit: 30, windowMs: DAY }, address: { limit: 10, windowMs: DAY } },
+} as const satisfies Record<JobKind, unknown>;
+/** Simulations and rewrites. */
+export const ALLOWANCE = ALLOWANCES.rewrite;
 
 export function requesterKey(
   input: { accountId: string | null; address: string },
@@ -41,10 +46,11 @@ export async function checkAllowance(
   db: Db,
   requester: string,
   now = new Date(),
+  kind: JobKind = 'rewrite',
 ): Promise<AllowanceResult> {
   const signedIn = requester.startsWith('account:');
-  const rule = signedIn ? ALLOWANCE.account : ALLOWANCE.address;
-  const { used, oldest } = await usage(db, requester, rule.windowMs, now);
+  const rule = signedIn ? ALLOWANCES[kind].account : ALLOWANCES[kind].address;
+  const { used, oldest } = await usage(db, requester, rule.windowMs, now, kind);
   if (used < rule.limit) return { allowed: true, remaining: rule.limit - used - 1 };
   const reopens = (oldest?.getTime() ?? now.getTime()) + rule.windowMs;
   return {

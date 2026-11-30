@@ -31,6 +31,7 @@ const MIN_TEXT_LENGTH = 200;
 const noSubscription = () => () => undefined;
 
 const STAGE_TEXT = {
+  queued: 'Waiting for a free reader; it starts in a moment…',
   'reading-source': 'Reading the source…',
   reading: 'Listing who speaks, what is claimed and which figures appear…',
   assessing: 'Checking techniques, the key assumption and the strongest objection…',

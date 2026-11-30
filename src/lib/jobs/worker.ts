@@ -16,7 +16,19 @@ import {
   type RewriteContext,
 } from '@/lib/rewrite/execute';
 
-import { claimNextJob, failAbandoned, failJob, finishJob, type JobError } from './store';
+import { analysisDeps, describeFailure } from '@/lib/analysis/execute';
+import { analyzeArticle } from '@/lib/analysis/run';
+import type { AnalyzeInput } from '@/lib/analysis/input';
+
+import {
+  claimNextJob,
+  failAbandoned,
+  failJob,
+  finishJob,
+  scrubReadings,
+  setStage,
+  type JobError,
+} from './store';
 
 export type JobHandler = (db: Db, job: JobRow) => Promise<unknown>;
 
@@ -29,6 +41,27 @@ export class JobFailure extends Error {
 }
 
 export const HANDLERS: Record<string, JobHandler> = {
+  analyze: async (db, job) => {
+    const { input } = job.input as { input: AnalyzeInput };
+    const signal = AbortSignal.timeout(140_000);
+    try {
+      const result = await analyzeArticle(
+        input,
+        analysisDeps(db, {
+          signal,
+          onStage: (stage) => void setStage(db, job.id, stage).catch(() => undefined),
+        }),
+      );
+      return { result };
+    } catch (error) {
+      const failure = describeFailure(error, signal.aborted);
+      throw new JobFailure({
+        status: failure.status,
+        message: failure.message,
+        extra: { code: failure.code },
+      });
+    }
+  },
   rewrite: async (db, job) => {
     const { context } = job.input as { context: RewriteContext };
     const saved = await getReport(db, context.reportId);
@@ -56,6 +89,8 @@ export async function runOne(
   handlers: Record<string, JobHandler> = HANDLERS,
 ): Promise<boolean> {
   await failAbandoned(db);
+  // A reading's article text is kept no longer than an hour after it was read.
+  await scrubReadings(db);
   const job = await claimNextJob(db);
   if (!job) return false;
   const handler = handlers[job.kind];
