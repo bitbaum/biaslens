@@ -89,8 +89,8 @@ export function ClaimFlow({
       <div className={styles.flow}>
         <p className={styles.verified}>{copy.verified(name)}</p>
         <p className={styles.hint}>{copy.verifiedNext}</p>
-        <Link className="bb-button bb-button--primary" href={`${ROUTES.who}/${qid}`}>
-          {copy.toProfile}
+        <Link className="bb-button bb-button--primary" href={`${ROUTES.who}/${qid}/voice`}>
+          {copy.toVoice}
         </Link>
         <button
           type="button"

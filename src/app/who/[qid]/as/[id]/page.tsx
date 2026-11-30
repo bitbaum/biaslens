@@ -6,6 +6,10 @@ import { cache } from 'react';
 import { AnnotatedText } from '@/app/_components/rewrite/AnnotatedText';
 import { ShareBar } from '@/app/_components/share/ShareBar';
 import { AskVoice } from '@/app/_components/voices/AskVoice';
+import { HolderTools } from '@/app/_components/voices/HolderTools';
+import { getSession } from '@/lib/auth';
+import { isVerifiedOwner } from '@/lib/claims/store';
+import { voiceCopy } from '@/lib/config/voice-copy';
 import { isOutputLanguage, writingLanguage } from '@/lib/config/languages';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { ROUTES } from '@/lib/config/routes';
@@ -35,11 +39,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await load(qid, id);
   if (!found) return { title: 'Simulation not found' };
   return {
-    title: `AI simulation: ${found.simulation.title || found.profile.label}`,
+    title: `${found.simulation.simulated ? 'AI simulation: ' : ''}${found.simulation.title || found.profile.label}`,
     description: found.simulation.label,
     robots: { index: false },
     openGraph: {
-      title: `AI simulation: ${found.simulation.title || found.profile.label}`,
+      title: `${found.simulation.simulated ? 'AI simulation: ' : ''}${found.simulation.title || found.profile.label}`,
       description: found.simulation.label,
       type: 'article',
     },
@@ -60,11 +64,22 @@ export default async function SimulationPage({ params }: Props) {
     simulation.reportUrl,
   );
   const copy = rewriteCopy(language);
+  const voice = voiceCopy('en');
+  // An answer the profile's verified holder wrote: their words, not AI's.
+  const own = !simulation.simulated;
+  const user = (await getSession().catch(() => null))?.user ?? null;
+  const holder = !own && !!user && (await isVerifiedOwner(db, profile.qid, user.id));
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
       <p className={styles.kicker}>
-        <Link href={`${ROUTES.who}/${profile.qid}`}>{copy.by.aiName(profile.label)}</Link> · AI
-        simulation
+        {own ? (
+          <Link href={`${ROUTES.who}/${profile.qid}`}>{voice.ownKicker(profile.label)}</Link>
+        ) : (
+          <>
+            <Link href={`${ROUTES.who}/${profile.qid}`}>{copy.by.aiName(profile.label)}</Link> · AI
+            simulation
+          </>
+        )}
       </p>
       <p className={styles.simulation}>{simulation.label}</p>
       <h1>{simulation.title}</h1>
@@ -73,11 +88,13 @@ export default async function SimulationPage({ params }: Props) {
         {simulation.reportTitle}» · {zurichTime(simulation.createdAt.toISOString())}
       </p>
       <p className={styles.meta}>
-        {simulation.authorName?.trim()
-          ? simulation.promptVersion.startsWith('supplied')
-            ? copy.by.brought(simulation.authorName.trim(), profile.label)
-            : copy.by.wrote(simulation.authorName.trim(), profile.label)
-          : copy.by.anonymous}
+        {own
+          ? voice.ownBy(profile.label)
+          : simulation.authorName?.trim()
+            ? simulation.promptVersion.startsWith('supplied')
+              ? copy.by.brought(simulation.authorName.trim(), profile.label)
+              : copy.by.wrote(simulation.authorName.trim(), profile.label)
+            : copy.by.anonymous}
       </p>
       <ShareBar
         path={`${ROUTES.who}/${profile.qid}/as/${simulation.id}`}
@@ -90,13 +107,30 @@ export default async function SimulationPage({ params }: Props) {
         )}
         language={language}
       />
-      <article className={styles.text} lang={simulation.language}>
-        {notes ? (
-          <AnnotatedText text={simulation.text} notes={notes.notes} language={language} />
-        ) : (
-          simulation.text.split(/\n{2,}/).map((paragraph, index) => <p key={index}>{paragraph}</p>)
-        )}
-      </article>
+      {holder ? (
+        <HolderTools
+          qid={profile.qid}
+          name={profile.label}
+          rewriteId={simulation.id}
+          reportId={simulation.reportId}
+          form={simulation.form === 'rewrite' ? 'rewrite' : 'response'}
+          title={simulation.reportTitle}
+          text={simulation.text}
+          notes={notes?.notes ?? null}
+          approved={!!simulation.approvedAt}
+          language={language}
+        />
+      ) : (
+        <article className={styles.text} lang={simulation.language}>
+          {notes ? (
+            <AnnotatedText text={simulation.text} notes={notes.notes} language={language} />
+          ) : (
+            simulation.text
+              .split(/\n{2,}/)
+              .map((paragraph, index) => <p key={index}>{paragraph}</p>)
+          )}
+        </article>
+      )}
       {notes && notes.others.length > 0 && (
         <section className={styles.section}>
           <h2>{rewriteCopy(language).others.title}</h2>
@@ -137,9 +171,11 @@ export default async function SimulationPage({ params }: Props) {
               Read the original
             </a>
           )}
-          <Link className="bb-button bb-button--secondary" href={`${ROUTES.who}/${profile.qid}`}>
-            What {profile.label} really wrote
-          </Link>
+          {!own && (
+            <Link className="bb-button bb-button--secondary" href={`${ROUTES.who}/${profile.qid}`}>
+              What {profile.label} really wrote
+            </Link>
+          )}
         </div>
       </section>
     </main>

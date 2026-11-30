@@ -14,6 +14,9 @@ import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { parseRewriteRequest } from '@/lib/config/rewrite-modes';
 import { SIMULATION_OPT_OUTS } from '@/lib/config/style-presets';
 import { db } from '@/lib/db/client';
+import { verifiedClaim } from '@/lib/claims/store';
+import { labelFor, promptPositions, recordPosition } from '@/lib/claims/voice';
+import { writingLanguage } from '@/lib/config/languages';
 import { attachSimulation } from '@/lib/entities/attach';
 import {
   checkPublicFigure,
@@ -144,6 +147,18 @@ export async function POST(request: Request) {
     };
   }
 
+  // Who is asking: a simulation is written in someone's voice by somebody, and says so.
+  const author = (await getSession().catch(() => null))?.user ?? null;
+  // The profile's verified holder, when they are the one asking about their own voice.
+  const holderClaim =
+    input.voice.kind === 'person' && input.voice.qid && author
+      ? await verifiedClaim(db, input.voice.qid).then((claim) =>
+          claim?.accountId === author.id ? claim : null,
+        )
+      : null;
+  if (input.correction && !input.correction.quote && !holderClaim)
+    return fail('Say which passage to change and what they would hold instead.', 400, headers);
+
   // A correction changes one earlier simulation of the same person on the same reading.
   let correction: { draft: string; quote: string; instead: string } | null = null;
   if (input.correction) {
@@ -178,8 +193,11 @@ export async function POST(request: Request) {
     return fail('The rewrite studio is not configured on this server yet.', 503, headers);
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(110_000)]);
   try {
-    // Who is asking: a simulation is written in someone's voice by somebody, and says so.
-    const author = (await getSession().catch(() => null))?.user ?? null;
+    // What the person holds, from the person or a cited work: never a reader's change.
+    const positions =
+      input.voice.kind === 'person' && input.voice.qid
+        ? await promptPositions(db, input.voice.qid).catch(() => [])
+        : [];
     const rewriteInput = {
       result,
       text,
@@ -189,6 +207,8 @@ export async function POST(request: Request) {
       personDescription,
       evidence,
       correction,
+      correctionByHolder: !!(correction && holderClaim),
+      positions,
     };
     // The prompt alone, for a reader who will run it in the AI app they already pay for.
     if (input.exportPrompt) {
@@ -221,6 +241,20 @@ export async function POST(request: Request) {
     const rewrite = input.supplied
       ? await acceptSupplied(rewriteInput, input.supplied, deps)
       : await writeRewrite(rewriteInput, deps);
+    // Changed by the holder: their claim goes with it, and the label says so.
+    const claimId = correction && holderClaim ? holderClaim.id : null;
+    if (claimId) {
+      rewrite.label = labelFor(
+        {
+          voice: input.voice,
+          promptVersion: rewrite.promptVersion,
+          approvedAt: null,
+          claimId,
+          revisesId: input.correction?.rewriteId ?? null,
+        },
+        writingLanguage(result.language, result.origin.url),
+      );
+    }
     const id = await saveRewrite(
       db,
       {
@@ -230,9 +264,25 @@ export async function POST(request: Request) {
         length: input.length,
         revisesId: input.correction?.rewriteId ?? null,
         authorId: author?.id ?? null,
+        claimId,
       },
       rewrite,
     );
+    // What was said to change is kept: as the person's position when the holder
+    // said it, as a reader's change otherwise (which never reaches a prompt).
+    if (input.correction && input.voice.kind === 'person' && input.voice.qid) {
+      const qid = input.voice.qid;
+      const said = input.correction;
+      after(() =>
+        recordPosition(db, {
+          qid,
+          accountId: author?.id ?? null,
+          text: said.instead,
+          passage: said.quote || null,
+          rewriteId: said.rewriteId,
+        }).catch(() => undefined),
+      );
+    }
     const simulatedVoice = input.voice.kind === 'person' || input.voice.kind === 'outlet';
     after(() =>
       count(

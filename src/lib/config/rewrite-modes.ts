@@ -133,10 +133,12 @@ export function parseRewriteRequest(
       voice.kind !== 'person' ||
       typeof c?.rewriteId !== 'string' ||
       !/^[a-zA-Z0-9]{8,16}$/.test(c.rewriteId) ||
-      quote.length < 12 ||
+      // An empty passage means "the whole text": only the profile's holder may
+      // ask for that, which the route checks.
+      (quote.length > 0 && quote.length < 12) ||
       quote.length > 400 ||
       instead.length < 3 ||
-      instead.length > 400
+      instead.length > 600
     ) {
       return { ok: false, error: 'Say which passage to change and what they would hold instead.' };
     }

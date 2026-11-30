@@ -40,10 +40,16 @@ export default async function Image({ params }: { params: Promise<{ qid: string;
       'og',
     );
   }
-  // The label leads: nobody should take the card for the person's own words.
+  // The label leads: nobody should take the card for the person's own words,
+  // unless they are: an answer written by the profile's verified holder.
+  const own = !simulation.simulated;
   return renderCard(
     {
-      kicker: `AI simulation · not written by ${profile.label}`,
+      kicker: own
+        ? `Written by ${profile.label}`
+        : simulation.approvedAt
+          ? `AI simulation · approved by ${profile.label}`
+          : `AI simulation · not written by ${profile.label}`,
       title: simulation.title || `How ${profile.label} might answer`,
       source: `Answering: ${simulation.reportTitle}`,
       finding: opening(simulation.text),

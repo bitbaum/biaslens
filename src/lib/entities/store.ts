@@ -4,7 +4,7 @@
  * Every function takes the database, as in `lib/reports/store.ts`.
  */
 import { user as users } from '@bitbaum/accountkit/auth/schema';
-import { and, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 
 import type { Voice } from '@/lib/config/rewrite-modes';
 import { profileLinks, profiles, rewrites, savedReports } from '@/lib/db/schema';
@@ -13,7 +13,8 @@ import type { Db } from '@/lib/reports/store';
 import type { Profile } from './profile';
 import type { Works } from './works';
 
-export const RELATIONS = ['author', 'outlet', 'simulated'] as const;
+/** `answered`: the profile's verified holder wrote this answer themselves. */
+export const RELATIONS = ['author', 'outlet', 'simulated', 'answered'] as const;
 export type Relation = (typeof RELATIONS)[number];
 
 export const QID = /^Q\d{1,12}$/;
@@ -163,6 +164,8 @@ export interface ProfileSimulation {
   supplied: boolean;
   /** The article it answers or retells. */
   about: { title: string; url: string | null; reportId: string | null };
+  /** Approved by the profile's verified holder. */
+  approved: boolean;
 }
 
 /**
@@ -173,8 +176,12 @@ export interface ProfileSimulation {
 export async function profileMaterial(
   db: Db,
   qid: string,
-): Promise<{ readings: ProfileReading[]; simulations: ProfileSimulation[] }> {
-  if (!QID.test(qid)) return { readings: [], simulations: [] };
+): Promise<{
+  readings: ProfileReading[];
+  simulations: ProfileSimulation[];
+  answers: ProfileSimulation[];
+}> {
+  if (!QID.test(qid)) return { readings: [], simulations: [], answers: [] };
   const readings = await db
     .select({
       relation: profileLinks.relation,
@@ -207,12 +214,20 @@ export async function profileMaterial(
       reportTitle: savedReports.title,
       reportUrl: savedReports.url,
       visibility: savedReports.visibility,
+      relation: profileLinks.relation,
+      approved: isNotNull(rewrites.approvedAt),
     })
     .from(profileLinks)
     .innerJoin(rewrites, eq(rewrites.id, profileLinks.rewriteId))
     .innerJoin(savedReports, eq(savedReports.id, profileLinks.reportId))
     .leftJoin(users, eq(users.id, rewrites.authorId))
-    .where(and(eq(profileLinks.qid, qid), eq(profileLinks.relation, 'simulated')))
+    .where(
+      and(
+        eq(profileLinks.qid, qid),
+        inArray(profileLinks.relation, ['simulated', 'answered']),
+        isNull(rewrites.withdrawnAt),
+      ),
+    )
     .orderBy(desc(rewrites.createdAt))
     .limit(100);
   return {
@@ -220,21 +235,38 @@ export async function profileMaterial(
       ...row,
       relation: row.relation === 'outlet' ? 'outlet' : 'author',
     })),
-    simulations: simulations.map((row) => ({
-      rewriteId: row.rewriteId,
-      title: row.title,
-      label: row.label,
-      form: row.form,
-      createdAt: row.createdAt,
-      authorName: row.authorName?.trim() || null,
-      supplied: row.promptVersion.startsWith('supplied'),
-      about: {
-        title: row.reportTitle,
-        url: row.reportUrl,
-        reportId: row.visibility === 'public' ? row.reportId : null,
-      },
-    })),
+    ...splitTexts(
+      simulations.map((row) => ({
+        relation: row.relation,
+        rewriteId: row.rewriteId,
+        title: row.title,
+        label: row.label,
+        form: row.form,
+        createdAt: row.createdAt,
+        authorName: row.authorName?.trim() || null,
+        supplied: row.promptVersion.startsWith('supplied'),
+        about: {
+          title: row.reportTitle,
+          url: row.reportUrl,
+          reportId: row.visibility === 'public' ? row.reportId : null,
+        },
+        approved: !!row.approved,
+      })),
+    ),
   };
+}
+
+/** Simulations and the holder's own answers are listed apart. */
+function splitTexts(rows: (ProfileSimulation & { relation: string })[]) {
+  const pick = (relation: string) =>
+    rows
+      .filter((row) => row.relation === relation)
+      .map((row): ProfileSimulation => {
+        const item: Partial<typeof row> = { ...row };
+        delete item.relation;
+        return item as ProfileSimulation;
+      });
+  return { simulations: pick('simulated'), answers: pick('answered') };
 }
 
 /** One labelled simulation, only through the profile it belongs to. */
@@ -257,6 +289,10 @@ export async function getSimulation(db: Db, qid: string, rewriteId: string) {
       revisesId: rewrites.revisesId,
       authorName: users.name,
       promptVersion: rewrites.promptVersion,
+      simulated: rewrites.simulated,
+      approvedAt: rewrites.approvedAt,
+      claimId: rewrites.claimId,
+      voice: rewrites.voice,
     })
     .from(profileLinks)
     .innerJoin(rewrites, eq(rewrites.id, profileLinks.rewriteId))
@@ -265,8 +301,9 @@ export async function getSimulation(db: Db, qid: string, rewriteId: string) {
     .where(
       and(
         eq(profileLinks.qid, qid),
-        eq(profileLinks.relation, 'simulated'),
+        inArray(profileLinks.relation, ['simulated', 'answered']),
         eq(profileLinks.rewriteId, rewriteId),
+        isNull(rewrites.withdrawnAt),
       ),
     )
     .limit(1);

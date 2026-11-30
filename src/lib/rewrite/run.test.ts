@@ -469,6 +469,36 @@ describe('writeRewrite with investigation evidence', () => {
     expect(prompt).not.toContain('Return only JSON');
   });
 
+  it("gives the person's stated and cited positions to the prompt, as data, and a holder's change as theirs", async () => {
+    const result = await fixture();
+    const voice = { kind: 'person' as const, name: 'Erika Beispiel', qid: 'Q100' };
+    const base = {
+      result,
+      text: 'Der Artikel.',
+      form: 'response' as const,
+      voice,
+      length: 'full' as const,
+    };
+    const plain = exportPrompt(base);
+    expect(plain).not.toContain('Positions Erika Beispiel holds');
+    const prompt = exportPrompt({
+      ...base,
+      positions: [
+        { origin: 'stated', text: 'Ich bin für tiefere Mieten.', source: null },
+        { origin: 'cited', text: 'Steuern runter.', source: 'Ein Buch (2019)' },
+      ],
+    });
+    expect(prompt).toContain('Positions Erika Beispiel holds');
+    expect(prompt).toContain('- [stated by them] Ich bin für tiefere Mieten.');
+    expect(prompt).toContain('- [cited: Ein Buch (2019)] Steuern runter.');
+    const correction = { draft: 'Alter Text.', quote: '', instead: 'Ich sehe das anders.' };
+    expect(exportPrompt({ ...base, correction })).toContain('A reader says');
+    const held = exportPrompt({ ...base, correction, correctionByHolder: true });
+    expect(held).toContain('Erika Beispiel themself');
+    expect(held).toContain('(the whole text)');
+    expect(held).not.toContain('A reader says');
+  });
+
   it('formats a pasted answer: chat wrapping and markdown off, the title found, the words kept', () => {
     const pasted = [
       'Gerne, hier ist die Antwort:',

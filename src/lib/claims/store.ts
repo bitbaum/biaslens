@@ -16,7 +16,8 @@ import { newCode, type CheckNote, type ClaimAddress, type ClaimMethod } from './
 export const CLAIM_STATES = ['pending', 'verified', 'revoked'] as const;
 export type ClaimState = (typeof CLAIM_STATES)[number];
 
-export const REVOKED_REASONS = ['released', 'withdrawn'] as const;
+/** released and withdrawn by the account; wrong: found not to be theirs (`revokeClaimAsWrong`). */
+export const REVOKED_REASONS = ['released', 'withdrawn', 'wrong'] as const;
 export type RevokedReason = (typeof REVOKED_REASONS)[number];
 
 export interface StoredClaim {
@@ -64,7 +65,7 @@ export interface PublicClaim {
 export async function verifiedClaim(
   db: Db,
   qid: string,
-): Promise<(PublicClaim & { accountId: string }) | null> {
+): Promise<(PublicClaim & { id: string; accountId: string }) | null> {
   if (!QID.test(qid)) return null;
   const [row] = await db
     .select()
@@ -73,6 +74,7 @@ export async function verifiedClaim(
     .limit(1);
   if (!row || !row.address || !row.verifiedAt || row.method === 'none') return null;
   return {
+    id: row.id,
     accountId: row.accountId,
     method: row.method as 'x' | 'website',
     address: row.address,
@@ -183,7 +185,8 @@ export async function verifyClaim(db: Db, id: string, proofUrl: string): Promise
 export async function revokeClaim(db: Db, id: string, accountId: string): Promise<boolean> {
   const claim = await getClaim(db, id);
   if (!claim || claim.accountId !== accountId || claim.state === 'revoked') return false;
-  const reason: RevokedReason = claim.state === 'verified' ? 'released' : 'withdrawn';
+  const reason: Exclude<RevokedReason, 'wrong'> =
+    claim.state === 'verified' ? 'released' : 'withdrawn';
   await db
     .update(profileClaims)
     .set({ state: 'revoked', revokedAt: new Date(), revokedReason: reason })

@@ -117,6 +117,12 @@ export interface RewriteCopy {
     personHistoric: (name: string, died: string) => string;
     /** A simulation written outside BiasLens and pasted in. */
     personSupplied: (name: string) => string;
+    /** Approved by the profile's verified holder; still written by AI. `date` is already formatted. */
+    personApproved: (name: string, date: string) => string;
+    /** Written again by AI from what the profile's verified holder said to change. */
+    personChangedByHolder: (name: string) => string;
+    /** Written by the profile's verified holder themselves. */
+    personOwn: (name: string) => string;
     biaslens: string;
     letter: string;
     me: string;
@@ -257,6 +263,11 @@ const en: RewriteCopy = {
       `Simulation · ${name} died in ${died} and wrote none of this. A thought experiment written by AI from their work and this article’s facts.`,
     personSupplied: (name) =>
       `Simulation · not written or approved by ${name}. Written outside BiasLens, by a reader or their AI, and pasted here.`,
+    personApproved: (name, date) =>
+      `Simulation · approved by ${name} on ${date}. Written by AI, not by ${name}; ${name} read it and approved it.`,
+    personChangedByHolder: (name) =>
+      `Simulation · changed by ${name}. Written again by AI from what ${name} said to change; not approved yet.`,
+    personOwn: (name) => `Written by ${name}, who holds this profile. Not written by AI.`,
     biaslens: 'Response written by BiasLens AI',
     letter: 'Draft letter to the editor, written by AI',
     me: 'Draft reply written with BiasLens — edit it before you send it',
@@ -407,6 +418,12 @@ const de: RewriteCopy = {
       `Simulation · ${name} starb ${died} und hat nichts davon geschrieben. Ein Gedankenexperiment, von KI aus dem Werk und den Fakten dieses Artikels verfasst.`,
     personSupplied: (name) =>
       `Simulation · nicht von ${name} geschrieben oder freigegeben. Außerhalb von BiasLens verfasst, von einer Leserin, einem Leser oder deren KI, und hier eingefügt.`,
+    personApproved: (name, date) =>
+      `Simulation · von ${name} am ${date} freigegeben. Von KI geschrieben, nicht von ${name}; ${name} hat sie gelesen und freigegeben.`,
+    personChangedByHolder: (name) =>
+      `Simulation · von ${name} geändert. Von KI neu geschrieben nach dem, was ${name} ändern wollte; noch nicht freigegeben.`,
+    personOwn: (name) =>
+      `Geschrieben von ${name}, dem dieses Profil gehört. Nicht von KI geschrieben.`,
     biaslens: 'Antwort von BiasLens-KI',
     letter: 'Entwurf eines Leserbriefs, von KI geschrieben',
     me: 'Entwurf mit BiasLens geschrieben – vor dem Senden bearbeiten',
@@ -549,6 +566,11 @@ const fr: RewriteCopy = {
       `Simulation · ${name} est mort·e en ${died} et n’a rien écrit de ceci. Une expérience de pensée rédigée par une IA à partir de son œuvre et des faits de cet article.`,
     personSupplied: (name) =>
       `Simulation · ni écrit ni approuvé par ${name}. Rédigé hors de BiasLens, par un lecteur ou son IA, et collé ici.`,
+    personApproved: (name, date) =>
+      `Simulation · approuvée par ${name} le ${date}. Rédigée par une IA, pas par ${name} ; ${name} l’a lue et approuvée.`,
+    personChangedByHolder: (name) =>
+      `Simulation · modifiée par ${name}. Réécrite par une IA d’après ce que ${name} a demandé de changer ; pas encore approuvée.`,
+    personOwn: (name) => `Écrit par ${name}, titulaire de ce profil. Non rédigé par une IA.`,
     biaslens: 'Réponse rédigée par l’IA de BiasLens',
     letter: 'Projet de courrier des lecteurs, rédigé par une IA',
     me: 'Brouillon rédigé avec BiasLens — à relire avant envoi',
