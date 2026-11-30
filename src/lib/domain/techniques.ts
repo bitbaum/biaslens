@@ -8,6 +8,7 @@
  * which is why the report always states the genre next to the flags.
  */
 import type { OutputLanguage } from '@/lib/config/languages';
+import { BRAND } from '@/lib/config/brand';
 
 type Localized = Record<'en' | 'de' | 'fr', string>;
 
@@ -277,8 +278,7 @@ export const TECHNIQUES = [
     },
     countsWhen:
       'The text mentions or implies a relevant comparison, history or condition and leaves it out where it matters for the conclusion.',
-    doesNotCountWhen:
-      'The missing context is only known from outside knowledge the text gives no hint of. BiasLens examines the text, not the world.',
+    doesNotCountWhen: `The missing context is only known from outside knowledge the text gives no hint of. ${BRAND.name} examines the text, not the world.`,
     whyItMatters: 'Selection is the quietest form of framing.',
   },
 ] as const satisfies readonly Technique[];

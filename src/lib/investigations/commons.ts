@@ -1,4 +1,5 @@
 import type { InvestigationImage } from '@/lib/domain/investigation';
+import { userAgent } from '@/lib/config/brand';
 
 /** Licences we can show with attribution. Anything else is dropped. */
 const OPEN = /^(cc0|public domain|pd|cc by(-sa)?( \d(\.\d)?)?)/i;
@@ -26,7 +27,7 @@ export async function searchCommons(
     encodeURIComponent(query + ' filetype:bitmap');
   const response = await fetcher(url, {
     signal: AbortSignal.timeout(12_000),
-    headers: { 'user-agent': 'BiasLens/1.0 (https://biaslens.orangecat.ch)' },
+    headers: { 'user-agent': userAgent() },
   });
   if (!response.ok) return [];
   const body = (await response.json()) as {

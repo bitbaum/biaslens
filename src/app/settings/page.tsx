@@ -4,6 +4,7 @@ import { AccountTabs } from '../_components/AccountTabs';
 import { OwnModelSettings } from './OwnModel';
 import { SettingsForm } from './SettingsForm';
 import styles from './settings.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 export const metadata = {
   title: 'Settings',
@@ -13,7 +14,7 @@ export const metadata = {
 export default function SettingsPage() {
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
-      <p className={styles.kicker}>Your BiasLens</p>
+      <p className={styles.kicker}>Your {BRAND.name}</p>
       <h1>Settings</h1>
       <AccountTabs current="/settings" />
       <SettingsForm />

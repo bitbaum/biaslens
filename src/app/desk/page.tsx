@@ -9,6 +9,7 @@ import { listArticlesByAuthor } from '@/lib/writing/store';
 import { AccountTabs } from '../_components/AccountTabs';
 import { MyDesk, type WrittenState } from './MyDesk';
 import styles from './desk.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 export const dynamic = 'force-dynamic';
 export const metadata = {
@@ -65,7 +66,7 @@ export default async function DeskPage() {
   const [written, claims] = await Promise.all([loadWritten(), loadClaims()]);
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
-      <p className={styles.kicker}>Your BiasLens</p>
+      <p className={styles.kicker}>Your {BRAND.name}</p>
       <h1>My desk</h1>
       <AccountTabs current="/desk" />
       {claims.length > 0 && (

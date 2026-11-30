@@ -18,6 +18,7 @@ import { NotebookAssistant } from './NotebookAssistant';
 import { explanationList, NotebookFields } from './NotebookFields';
 import { SourceAdder } from './SourceAdder';
 import styles from './explore.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 const TEXT_FIELDS = ['question', 'scope', 'notes', 'challenge'] as const;
 
@@ -129,7 +130,7 @@ export function InquiryDesk() {
               <li>{open === 1 ? '1 explanation kept open.' : `${open} explanations kept open.`}</li>
               <li>
                 {sources.length === 1 ? '1 source' : `${sources.length} sources`} added by you, none
-                checked by BiasLens.
+                checked by {BRAND.name}.
               </li>
               <li>
                 {record.challenge.trim()
@@ -145,7 +146,7 @@ export function InquiryDesk() {
                 Export notebook ↓
               </button>
               <Link className={styles.methodLink} href={ROUTES.methodology}>
-                How BiasLens works →
+                How {BRAND.name} works →
               </Link>
             </div>
             <button

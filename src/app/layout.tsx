@@ -19,8 +19,7 @@ import './blog/journal.css';
 export const metadata: Metadata = {
   ...(BRAND.siteOrigin ? { metadataBase: new URL(BRAND.siteOrigin) } : {}),
   title: { default: BRAND.name, template: `%s · ${BRAND.name}` },
-  description:
-    'Explore the world through questions, source evidence, competing explanations and an open, challengeable method.',
+  description: BRAND.description,
   openGraph: {
     siteName: BRAND.name,
     title: BRAND.name,

@@ -6,6 +6,7 @@ import {
 
 import { ArticleMethod } from './ArticleMethod';
 import styles from './methodology.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 export const metadata = {
   title: 'Open Epistemic Method',
@@ -75,7 +76,7 @@ export default function MethodologyPage() {
       <main id="main-content" className={`${styles.page} bb-frame`}>
         <header className={styles.hero}>
           <p className={styles.eyebrow}>Public method / Version {METHOD_VERSION} / Provisional</p>
-          <h1>How BiasLens works.</h1>
+          <h1>How {BRAND.name} works.</h1>
           <p className={styles.lead}>
             Every claim should be open to inspection. Every piece of evidence should have an origin.
             Every connection should say why it exists. Every conclusion should be challengeable.

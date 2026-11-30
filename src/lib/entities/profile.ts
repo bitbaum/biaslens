@@ -17,6 +17,7 @@ import {
   type WikidataCandidate,
   type WikidataEntity,
 } from './wikidata';
+import { userAgent } from '@/lib/config/brand';
 
 export type ProfileRole = 'author' | 'voice' | 'outlet';
 
@@ -133,7 +134,7 @@ async function wikipediaExtract(
       {
         headers: {
           accept: 'application/json',
-          'user-agent': 'BiasLens/1.0 (https://biaslens.orangecat.ch)',
+          'user-agent': userAgent(),
         },
         signal: AbortSignal.timeout(6_000),
       },

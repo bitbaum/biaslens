@@ -30,6 +30,7 @@ import {
   type Voice,
 } from './report';
 import type { SourceResult } from './source';
+import { BRAND } from '@/lib/config/brand';
 
 export const MAX_MODEL_CHARS = 18_000;
 export const MIN_SOURCE_CHARS = 200;
@@ -179,7 +180,7 @@ function generatedStrings(value: unknown): string[] {
 function vocabularyIssue(value: unknown): string | null {
   const found = [...new Set(generatedStrings(value).flatMap(forbiddenLabelsIn))];
   return found.length
-    ? 'it applies labels BiasLens never uses in its own voice (' +
+    ? `it applies labels ${BRAND.name} never uses in its own voice (` +
         found.join(', ') +
         '); describe observable features instead'
     : null;

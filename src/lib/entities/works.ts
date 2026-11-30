@@ -15,6 +15,7 @@
  * fetched on its own; one that fails is named in `failed` and the rest stand.
  */
 import { normalizeName, type Fetch, type WikidataEntity } from './wikidata';
+import { userAgent } from '@/lib/config/brand';
 
 export type WorkKind = 'book' | 'lecture' | 'article' | 'video' | 'audio' | 'work';
 
@@ -44,7 +45,7 @@ export interface Works {
   failed: string[];
 }
 
-const USER_AGENT = 'BiasLens/1.0 (https://biaslens.orangecat.ch; open-source media analysis)';
+const USER_AGENT = userAgent('open-source media analysis');
 
 async function get(url: string, fetchImpl: Fetch, accept = 'application/json'): Promise<Response> {
   const response = await fetchImpl(url, {

@@ -31,6 +31,7 @@ import {
   type Panel,
 } from './WritingTools';
 import styles from './write.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 export interface Source {
   url: string;
@@ -872,7 +873,7 @@ function ComposerEditor({
         <p className={styles.meta}>
           {user
             ? `Published as ${user.name.trim() || penName.trim() || 'you'}. Anyone with the link can read it; you can edit or delete it later. A saved draft is visible only to you and is listed on My desk. Ctrl/⌘ + Enter publishes.`
-            : 'Drafts are saved to BiasLens only when you are signed in. Until then this one stays in this browser, and signing in or creating an account keeps it.'}
+            : `Drafts are saved to ${BRAND.name} only when you are signed in. Until then this one stays in this browser, and signing in or creating an account keeps it.`}
         </p>
       </form>
     </div>

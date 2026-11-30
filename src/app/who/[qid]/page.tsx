@@ -16,6 +16,7 @@ import type { Work } from '@/lib/entities/works';
 import { zurichTime } from '@/lib/format-time';
 
 import styles from '../who.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 export const dynamic = 'force-dynamic';
 
@@ -30,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!profile) return { title: 'Profile not found' };
   return {
     title: profile.label,
-    description: `${profile.label}${profile.description ? ', ' + profile.description : ''}: public record, own work, and what BiasLens holds.`,
+    description: `${profile.label}${profile.description ? ', ' + profile.description : ''}: public record, own work, and what ${BRAND.name} holds.`,
     // People are named here next to AI text in their voice; kept out of search until reviewed.
     robots: { index: false },
     openGraph: { title: profile.label, type: 'profile' },
@@ -101,7 +102,7 @@ export default async function ProfilePage({ params }: Props) {
         path={`${ROUTES.who}/${profile.qid}`}
         imagePath={`${ROUTES.who}/${profile.qid}/opengraph-image`}
         title={profile.label}
-        text={`${profile.label} on BiasLens: public record, own work with sources, and AI text in ${person ? 'their' : 'its'} voice kept apart.`}
+        text={`${profile.label} on ${BRAND.name}: public record, own work with sources, and AI text in ${person ? 'their' : 'its'} voice kept apart.`}
         language="en"
       />
 
@@ -179,8 +180,8 @@ export default async function ProfilePage({ params }: Props) {
         <section className={styles.section}>
           <h2>Answers {profile.label} wrote here</h2>
           <p className={styles.note}>
-            Written by {profile.label} on BiasLens, from the account that holds this profile with
-            proof. Not written by AI.
+            Written by {profile.label} on {BRAND.name}, from the account that holds this profile
+            with proof. Not written by AI.
           </p>
           <ul className={styles.list}>
             {answers.map((answer) => (
@@ -259,7 +260,7 @@ export default async function ProfilePage({ params }: Props) {
               <li key={reading.relation + reading.reportId} className={styles.item}>
                 <Link href={`/r/${reading.reportId}`}>{reading.title}</Link>
                 <p className={styles.meta}>
-                  BiasLens reading · {zurichTime(reading.createdAt.toISOString())}
+                  {BRAND.name} reading · {zurichTime(reading.createdAt.toISOString())}
                   {reading.url && (
                     <>
                       {' · '}

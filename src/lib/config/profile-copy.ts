@@ -2,6 +2,7 @@
 import type { ProfileProperty } from '@/lib/entities/profile';
 
 import { localizeSpelling, type OutputLanguage } from './languages';
+import { BRAND } from '@/lib/config/brand';
 
 export interface ProfileCopy {
   open: (name: string) => string;
@@ -24,8 +25,7 @@ export interface ProfileCopy {
 const en: ProfileCopy = {
   open: (name) => `About ${name}`,
   loading: 'Looking up public records…',
-  intro:
-    'Public facts from Wikidata and Wikipedia, each with its source. BiasLens adds no rating of its own.',
+  intro: `Public facts from Wikidata and Wikipedia, each with its source. ${BRAND.name} adds no rating of its own.`,
   properties: {
     P106: 'Occupation',
     P108: 'Employer',
@@ -45,9 +45,8 @@ const en: ProfileCopy = {
   fromWikipedia: 'From Wikipedia',
   source: 'source',
   wikidata: 'All facts on Wikidata',
-  fullProfile: 'Full profile: their work and what BiasLens holds',
-  notFound:
-    'No public record matching this name and description was found. BiasLens shows only facts it can source.',
+  fullProfile: `Full profile: their work and what ${BRAND.name} holds`,
+  notFound: `No public record matching this name and description was found. ${BRAND.name} shows only facts it can source.`,
   ambiguous: 'Several people or organisations match. Which one is meant?',
   failed: 'Public records could not be reached right now.',
   wrong: 'Is something wrong here? Tell us',
@@ -58,8 +57,7 @@ const en: ProfileCopy = {
 const de: ProfileCopy = {
   open: (name) => `Über ${name}`,
   loading: 'Öffentliche Einträge werden gesucht…',
-  intro:
-    'Öffentliche Fakten aus Wikidata und Wikipedia, jeweils mit Quelle. BiasLens fügt keine eigene Bewertung hinzu.',
+  intro: `Öffentliche Fakten aus Wikidata und Wikipedia, jeweils mit Quelle. ${BRAND.name} fügt keine eigene Bewertung hinzu.`,
   properties: {
     P106: 'Beruf',
     P108: 'Arbeitgeber',
@@ -79,9 +77,8 @@ const de: ProfileCopy = {
   fromWikipedia: 'Aus Wikipedia',
   source: 'Quelle',
   wikidata: 'Alle Fakten auf Wikidata',
-  fullProfile: 'Ganzes Profil: ihre Arbeit und was BiasLens dazu hat',
-  notFound:
-    'Kein öffentlicher Eintrag passt zu diesem Namen und dieser Beschreibung. BiasLens zeigt nur Fakten mit Quelle.',
+  fullProfile: `Ganzes Profil: ihre Arbeit und was ${BRAND.name} dazu hat`,
+  notFound: `Kein öffentlicher Eintrag passt zu diesem Namen und dieser Beschreibung. ${BRAND.name} zeigt nur Fakten mit Quelle.`,
   ambiguous: 'Mehrere Personen oder Organisationen passen. Welche ist gemeint?',
   failed: 'Öffentliche Einträge sind gerade nicht erreichbar.',
   wrong: 'Stimmt hier etwas nicht? Sagen Sie es uns',
@@ -92,8 +89,7 @@ const de: ProfileCopy = {
 const fr: ProfileCopy = {
   open: (name) => `À propos de ${name}`,
   loading: 'Recherche dans les registres publics…',
-  intro:
-    'Faits publics tirés de Wikidata et Wikipédia, chacun avec sa source. BiasLens n’ajoute aucune évaluation.',
+  intro: `Faits publics tirés de Wikidata et Wikipédia, chacun avec sa source. ${BRAND.name} n’ajoute aucune évaluation.`,
   properties: {
     P106: 'Profession',
     P108: 'Employeur',
@@ -113,9 +109,8 @@ const fr: ProfileCopy = {
   fromWikipedia: 'Selon Wikipédia',
   source: 'source',
   wikidata: 'Tous les faits sur Wikidata',
-  fullProfile: 'Profil complet : son travail et ce que BiasLens en a',
-  notFound:
-    'Aucun registre public ne correspond à ce nom et à cette description. BiasLens ne montre que des faits sourcés.',
+  fullProfile: `Profil complet : son travail et ce que ${BRAND.name} en a`,
+  notFound: `Aucun registre public ne correspond à ce nom et à cette description. ${BRAND.name} ne montre que des faits sourcés.`,
   ambiguous: 'Plusieurs personnes ou organisations correspondent. Laquelle ?',
   failed: 'Les registres publics sont injoignables pour le moment.',
   wrong: 'Une erreur ? Signalez-la',

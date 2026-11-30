@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { PROJECT_LINKS, ROUTES } from '@/lib/config/routes';
 
 import styles from '../blog/blog.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 export const metadata = {
   title: 'Build in public',
@@ -58,7 +59,7 @@ export default function DevelopmentPage() {
       <main id="main-content" className={`${styles.page} bb-frame`}>
         <header className={styles.hero}>
           <p className={styles.eyebrow}>Open work / Inspectable decisions</p>
-          <h1>Building BiasLens.</h1>
+          <h1>Building {BRAND.name}.</h1>
           <p className={styles.lead}>
             The code, the method, the changes, and the unresolved questions belong in the open.
             Follow the original records and help improve them.
