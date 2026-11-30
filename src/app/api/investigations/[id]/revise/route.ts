@@ -1,5 +1,6 @@
 import { complete, freeChain, usableChain } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
+import { cooled } from '@/lib/ai/capacity';
 
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { db } from '@/lib/db/client';
@@ -54,7 +55,7 @@ export async function POST(request: Request, { params }: Context) {
     const next = await reviseInvestigation(saved.investigation, body.gapId, body.action, {
       complete: async (messages, pass) => {
         const response = await complete({
-          chain,
+          ...cooled(chain),
           messages,
           signal,
           timeoutMs: 60_000,

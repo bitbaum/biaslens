@@ -18,6 +18,17 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## Languages on langkit (30 Nov 2026)
+
+`src/lib/config/languages.ts` builds the language list with
+`@bitbaum/langkit` (`defineLanguages`, `pickLocale`); `localizeSpelling` and
+the copy tables' `swiss()` are langkit's respelling. The reader's chosen
+report language is `localStorage['biaslens:report-language']`
+(`AnalyzeWorkspace`). Next step, not done: moving the copy tables to ICU
+messages (`toIcu`, langkit README "Migrating"); it changes two things on
+purpose (a name inside a Swiss sentence is no longer respelled; French zero
+is singular), so it wants its own PR.
+
 ## The name in one place (30 Nov 2026)
 
 `src/lib/config/brand.ts` holds the name, mark, domain, tagline, description
@@ -83,6 +94,20 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Voice eval (30 Nov 2026)
+
+`pnpm run eval:voices` (`eval/voices.eval.ts`) pairs each article in
+`eval/voices.json` with its voices, reads each article once, writes the
+simulation as production does (`voiceChain`), then `measure` (code) and a
+judge (`judgeMessages`, `parseJudgement` in `src/lib/rewrite/voice-eval.ts`).
+Output: `eval/out/voices/<prompt>/` (ignored); keep a summary in
+`eval/baselines/`. In this cloud container Node's fetch needs
+`NODE_USE_ENV_PROXY=1` and `GROQ_API_KEY=proxy-injected` (the key is a
+network secret on the environment). The free Groq key is shared with the live
+site: it ran out on 30 Nov at 2 of 14 cases. `EVAL_CASES` picks cases,
+`EVAL_PAUSE_SECONDS` paces them, `EVAL_WITH_POSITIONS=1` gives the record as
+cited positions.
+
 ## My voice (30 Nov 2026)
 
 `/who/[qid]/voice` (holder only; others go to the claim page) lists
@@ -129,6 +154,17 @@ parser never reads it. It adds the `HISTORIC` line to the person prompt and
 selects the `personHistoric` label. A profile of someone who has died must not
 be claimable. `GET /api/blog/[slug]` serves bip-kit's `sharedArticle`; the
 post page links to OrangeCat's composer with `crossPostUrl`.
+
+## Free AI capacity (30 Nov 2026)
+
+`src/lib/ai/capacity.ts`: one ai-kit `createLinkCooldown` per process (on
+`globalThis`). Every `complete()` call spreads `...cooled(chain)` (the chain
+without cooling links, plus `onLinkFailure`). `minutesUntilCapacity(error)`
+turns an all-rate-limit `ChainExhaustedError` into the reader's message
+(analyze route, `rewriteError`). `freeCapacity()` feeds `/api/health`
+(`freeAi`) and `/numbers`. Whether the box has an OpenRouter key (the second
+free provider) shows in `freeAi.providers` once this is deployed; without it,
+Groq's limit is the whole free capacity. A new model call must use `cooled()`.
 
 ## Who made a simulation (29 Nov 2026)
 

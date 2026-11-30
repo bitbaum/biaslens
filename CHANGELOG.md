@@ -5,7 +5,34 @@
 - **Examining an article no longer holds a web request for up to two minutes.** The request checks the input and answers at once. The reading runs as a `Job` in the same worker as simulations, and the page follows it with the same progress line as before ("Reading the source…", "Listing who speaks…"), plus "Waiting for a free reader…" while it is queued.
 - **The article text is kept no longer than it is needed.** BiasLens does not store articles. The job's input (the pasted text or link) is cleared when the reading finishes or fails. The report the page receives carries the text for marking passages, and is cut down to the reading's link once the page has it, or after an hour at most.
 - **Allowances per kind:** 30 readings a day per account and 10 per address, counted apart from simulations. The hourly burst guard is per account when signed in.
+- **A queued reading uses the shared free-AI cooldown** and, when every free model is at its limit, tells the reader when capacity comes back, as the in-request reading does.
 - Without a database (development without one) a reading still runs in the request as before. Migration `0016` (`Job.stage`).
+
+## Unreleased — large news pages can be read
+
+- **swissinfo.ch and other heavy pages no longer refuse.** A page larger than the reader's limit was refused as "too large to read"; swissinfo.ch article pages are about 2 MB of scripts around a short article (measured 30 Nov 2026), so none of them could be examined. The limit is now 4 MB, and a larger page is read from its first 4 MB instead of being refused. PDFs keep their own limit.
+
+## Unreleased — languages on the fleet package
+
+- **BiasLens is the first user of `@bitbaum/langkit`.** The language list and names, the guess from the browser and the Swiss respelling (ss, «guillemets») now come from the fleet's package; `src/lib/config/languages.ts` keeps only what is BiasLens's own, the instruction each language gives the model. The four copy tables share langkit's respelling instead of four hand-written copies. Checked: every entry of all four tables, in en, de, de-CH and fr, says exactly what it said before.
+- **The report language you chose is remembered.** Picking a language on the analysis page used to last until the page reloaded. It is now kept in this browser with your other settings and comes back on your next visit; the browser's own language is the guess only until you choose. Not a cookie: `/privacy` promises sign-in cookies only.
+- **A test checks every language of every copy table** with langkit (`copy-parity.test.ts`): the same entries taking the same names in en, de and fr, and no ß or „…“ anywhere in the Swiss German.
+- No `hreflang` links: they tell search engines a page also exists in another language at another address, and BiasLens has one address per page.
+## Unreleased — when the free AI runs out
+
+The free Groq key was found at 198,305 of its 200,000 daily tokens on the main model (30 Nov 2026); it is shared by every app that uses it.
+
+- **The next free model answers at once.** Every model call (readings, simulations, the article chat, writing help, revising an investigation, the form assistant) now shares one cooldown. A model that refused with a rate limit, Groq's rolling daily pool included, is skipped until the time it named. The next free provider in ai-kit's free chain is asked straight away, instead of after a round of refusals.
+- **When every free model is at its limit, the reader is told so.** The message says when capacity comes back ("Today's free AI capacity is used up for the moment. It comes back in about 12 minutes; your text is still here.") instead of "Please retry later".
+- **Headroom is visible.** `/api/health` gains `freeAi`: the free providers that have a key, by name, and the models at a limit with the time each comes back. `/numbers` shows the same as "Free AI capacity, now". Both are what this server process has seen since it started.
+
+## Unreleased — the voice eval
+
+- **Simulated voices are measured before a prompt or model changes.** `pnpm run eval:voices` runs 14 real cases (6 voices, one who has died, and 8 articles anyone can read; every link and quote in `eval/voices.json` opened and checked) through the same chain production uses.
+  - **Counted by code:** quotations not in the article, the speaker's own past stated without the article or a note behind it, an added disclaimer, length, first person, label words, and how position notes split.
+  - **Scored by a second model,** against the person's own record read live from the links: would they sign it, does it sound like them, does it keep their stance, does it answer the article. Invented events and contradictions count only where the judge quotes the passage word for word.
+  - Rubric: `eval/VOICE-RUBRIC.md`. It runs on the free chain unless `BIASLENS_VOICE_MODEL` names a stronger model, and it is paced so the free tier stays usable for readers.
+- **First baseline:** `eval/baselines/2026-11-30-rewrite@1.8-free.md`. 2 of 14 cases finished before the shared free budget ran out. They show an invented fact about the speaker's own record, and a text published with no marks at all when the notes pass failed.
 
 ## Unreleased — the product's name in one place
 

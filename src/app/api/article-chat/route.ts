@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { cooled } from '@/lib/ai/capacity';
 
 import { complete, freeChain, usableChain } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
 
   try {
     const response = await complete({
-      chain,
+      ...cooled(chain),
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(45_000)]),
       timeoutMs: 22_000,
       maxTokens: 1_400,

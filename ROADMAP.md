@@ -12,7 +12,8 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 
 - [x] A front door: the home page says what it is and takes a link; `/about`; `robots.txt` and `sitemap.xml`; anonymous usage counts on `/numbers`
 - [x] Share a simulation or a profile in one tap, with a preview image that carries the label; a nine-entry menu regrouped around what a reader does
-- [ ] The voice eval, then the strong model switched on
+- [x] The voice eval (`pnpm run eval:voices`, 14 sourced cases, code checks and a judge); first baseline on the free chain
+- [ ] Fix what the baseline shows in the prompt; then the strong model switched on
 - [x] A simulation says which signed-in reader asked for it or brought it; suggested voices are tappable from a simulation
 - [x] Voices from history answer as labelled thought experiments
 - [x] Journal posts can be posted on OrangeCat in one tap (bip-kit cross-post)
@@ -23,7 +24,7 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [x] "My voice" for a verified owner: approve a simulation, correct one by voice, publish an own answer; stated positions feed later simulations
 - [x] One-tap tone and length on a simulation: sharper, calmer, shorter, longer, another take
 - [ ] The rest of the data model in `docs/architecture/voices-system.md`: one table for every published piece (jobs with a worker: done)
-- [ ] One languages package for the fleet, with BiasLens as its first user
+- [x] One languages package for the fleet (`@bitbaum/langkit`), with BiasLens as its first user; the report language a reader chose is remembered
 - [ ] Follow a person, an outlet or a topic; a feed of what they published and what was written here
 - [x] Simulations and rewrites run as queued jobs, off the web request, with a daily allowance per account (per address when not signed in)
 - [x] Readings run as queued jobs too, with their own daily allowance; the article text is cleared once read

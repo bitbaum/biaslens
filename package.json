@@ -20,7 +20,8 @@
     "format:check": "prettier --check .",
     "design:check": "node --test scripts/design-check.mjs",
     "browser:smoke": "bash scripts/browser-smoke.sh",
-    "eval:reports": "vitest run --config vitest.eval.config.ts",
+    "eval:reports": "vitest run --config vitest.eval.config.ts eval/reports.eval.ts",
+    "eval:voices": "vitest run --config vitest.eval.config.ts eval/voices.eval.ts",
     "test:writing-browser": "node scripts/writingkit-browser-check.mjs"
   },
   "dependencies": {
@@ -31,6 +32,7 @@
     "@bitbaum/chartkit": "^0.8.0",
     "@bitbaum/chatkit": "^0.45.0",
     "@bitbaum/design-tokens": "^1.7.1",
+    "@bitbaum/langkit": "^0.2.0",
     "@bitbaum/limitkit": "^0.2.1",
     "@bitbaum/mail-kit": "^0.4.0",
     "@bitbaum/sitekit": "0.7.0",

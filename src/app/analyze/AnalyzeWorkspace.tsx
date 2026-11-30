@@ -7,9 +7,10 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } fro
 
 import { EXAMPLE_ARTICLE } from '@/lib/analysis/example';
 import {
-  languageFromLocales,
+  CHOSEN_LANGUAGE_KEY,
   OUTPUT_LANGUAGE_CODES,
   OUTPUT_LANGUAGES,
+  readerLanguage,
   type OutputLanguage,
 } from '@/lib/config/languages';
 import { reportCopy } from '@/lib/config/report-copy';
@@ -52,10 +53,11 @@ export function AnalyzeWorkspace({
     incomingArticle ? incomingArticle.title + '\n\n' + incomingArticle.text : '',
   );
   const [chosenLanguage, setChosenLanguage] = useState<OutputLanguage | null>(null);
-  // A Swiss reader gets a Swiss German report unless they choose otherwise.
+  // The language the reader chose last time, else the browser's: a Swiss
+  // reader gets a Swiss German report unless they choose otherwise.
   const browserLanguage = useSyncExternalStore(
     noSubscription,
-    () => languageFromLocales(navigator.languages ?? []),
+    () => readerLanguage(rememberedLanguage(), navigator.languages ?? []),
     () => 'en' as OutputLanguage,
   );
   const language = chosenLanguage ?? browserLanguage;
@@ -217,6 +219,7 @@ export function AnalyzeWorkspace({
               value={language}
               onChange={(event) => {
                 setChosenLanguage(event.target.value as OutputLanguage);
+                rememberLanguage(event.target.value);
               }}
             >
               {OUTPUT_LANGUAGE_CODES.map((code) => (
@@ -452,4 +455,21 @@ function AboutAnalysis() {
       <Link href="/methodology">How the analysis works →</Link>
     </aside>
   );
+}
+
+/** The report language this browser chose before, if storage is available. */
+function rememberedLanguage(): string | null {
+  try {
+    return localStorage.getItem(CHOSEN_LANGUAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function rememberLanguage(language: string): void {
+  try {
+    localStorage.setItem(CHOSEN_LANGUAGE_KEY, language);
+  } catch {
+    // Private browsing or full storage: the choice holds for this page only.
+  }
 }
