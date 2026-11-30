@@ -8,6 +8,15 @@
 - **A queued reading uses the shared free-AI cooldown** and, when every free model is at its limit, tells the reader when capacity comes back, as the in-request reading does.
 - Without a database (development without one) a reading still runs in the request as before. Migration `0016` (`Job.stage`).
 
+## Unreleased — a simulation stops inventing its own record
+
+From the voice eval's first baseline and a live text the coordinator found ("I avoided Trump in 2015", Karp).
+
+- **No figures from the speaker's own record that the article does not report.** The prompt says so for every person (`OWN RECORD`, prompt `rewrite@1.9`). Code then checks the draft: a first-person sentence with a number the article does not contain, or a "tripled" or "doubled", sends the draft back once with those sentences named (`ownRecordFigures`).
+- **The marks are not silently lost.** The pass that marks where each position comes from is tried again when it fails (a rate limit was enough to drop it). When it still fails, the simulation says so on its page and in the studio: "The marks could not be made for this text… Anything beyond the article's facts is unchecked."
+- Not measured yet: the free budget the eval runs on was used up the same day. The next baseline runs when it resets.
+- **The eval no longer empties the live site's free key.** A run stops at 30,000 tokens (`EVAL_TOKEN_CAP`) and at the first refusal that names a daily limit.
+
 ## Unreleased — large news pages can be read
 
 - **swissinfo.ch and other heavy pages no longer refuse.** A page larger than the reader's limit was refused as "too large to read"; swissinfo.ch article pages are about 2 MB of scripts around a short article (measured 30 Nov 2026), so none of them could be examined. The limit is now 4 MB, and a larger page is read from its first 4 MB instead of being refused. PDFs keep their own limit.

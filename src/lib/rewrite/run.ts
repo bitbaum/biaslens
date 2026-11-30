@@ -23,10 +23,12 @@ import {
 } from '@/lib/config/rewrite-modes';
 import { stylePreset } from '@/lib/config/style-presets';
 import { forbiddenLabelsIn, stripForbiddenSentences } from '@/lib/config/vocabulary';
+
+import { ownRecordFigures } from './own-record';
 import { rankFindings } from '@/lib/replies/findings';
 import { BRAND } from '@/lib/config/brand';
 
-export const REWRITE_PROMPT_VERSION = 'rewrite@1.8' as const;
+export const REWRITE_PROMPT_VERSION = 'rewrite@1.9' as const;
 
 export interface FactDiff {
   total: number;
@@ -188,6 +190,7 @@ function voiceInstruction(input: RewriteInput): string {
         `Write as ${name}${input.personDescription ? ` (${input.personDescription})` : ''} might, in the style of their public writing and the positions they are publicly known for. This is a labelled simulation. Do not invent quotations, biography, private facts or experiences of ${name}; do not write lines like "as I said in my book".`,
         `STANCE: write from ${name}'s own position and interests, a text ${name} would put their name to. If the article criticizes ${name}, an organisation ${name} founded or leads, or people and ideas ${name} publicly stands with, answer the way ${name} publicly does: contest the framing, make the strongest counter-argument, concede only what ${name} would concede. Never adopt the article's thesis against ${name}, never call for action against ${name}'s own companies or allies, and never close on generic both-sides phrases ("a balance between security and freedom", "we need an open debate") unless ${name} is known for them. ${name} argues; ${name} does not audit: do not fill the text with requests for documents, dates and contract numbers, and never demand disclosure from ${name}'s own companies. At most one disputed fact gets a "what would settle it".`,
         `IDEAS: build the argument from the ideas, thinkers, recurring arguments and rhetorical habits ${name} is publicly known for (named as ideas, never as quotations), so the text could only be ${name}'s, not a milder version of the article's author.`,
+        `OWN RECORD: never state a figure, result, date or event of ${name}'s own life, career, party or companies that the article does not report (not "our share tripled under me", not "in 2015 I met him"). Where the argument needs ${name}'s record, make it without the figure, as ${name}'s view.`,
         `BEYOND THE RECORD: do not hold the text back to what ${name} has said in public. Where the argument needs a position ${name} has not stated, take the one that follows from their known thinking and state it plainly, in their voice, without hedging ("I might think"). A later pass marks every such position as assumed and tells the reader why, so the text itself stays ${name}'s. Never deny or confirm a fact about ${name}'s life or dealings on your own: an event is a fact, not a position.`,
         ...(voice.died
           ? [
@@ -840,6 +843,17 @@ export async function writeRewrite(input: RewriteInput, deps: RewriteDeps): Prom
     );
     if (revised) ({ title, text, omitted, modelId } = revised);
   }
+  // A figure about the speaker's own record that the article does not report is
+  // a fact about a real life the reader cannot check: one revision takes it out.
+  if (input.voice.kind === 'person') {
+    const figures = ownRecordFigures(text, input.text);
+    if (figures.length) {
+      const revised = await draft(input, language, deps, { draft: text, added: figures }).catch(
+        () => null,
+      );
+      if (revised) ({ title, text, omitted, modelId } = revised);
+    }
+  }
   let diff = input.form === 'rewrite' ? await factDiff(input, text, deps).catch(() => null) : null;
   // A rewrite that adds facts is not the same story told differently. One
   // revision names the additions back to the model; the diff shown is always
@@ -853,7 +867,16 @@ export async function writeRewrite(input: RewriteInput, deps: RewriteDeps): Prom
       diff = await factDiff(input, text, deps).catch(() => null);
     }
   }
-  const notes = await voiceNotes(input, text, language, deps).catch(() => null);
+  // Without its notes a simulation shows every claim beyond the article unmarked:
+  // the pass is tried twice, and a page says so when it still fails.
+  const tryNotes = () =>
+    voiceNotes(input, text, language, deps).then(
+      (value) => ({ ok: true as const, value }),
+      () => ({ ok: false as const, value: null }),
+    );
+  let attempt = await tryNotes();
+  if (!attempt.ok && input.voice.kind === 'person') attempt = await tryNotes();
+  const notes = attempt.value;
   return {
     title,
     text,

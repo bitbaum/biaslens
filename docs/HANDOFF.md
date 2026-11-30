@@ -94,6 +94,19 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Own record (prompt rewrite@1.9, 30 Nov 2026)
+
+A person simulation may not state figures from the speaker's own record that
+the article does not report. The prompt says so (`OWN RECORD` in
+`src/lib/rewrite/run.ts`). Then `ownRecordFigures` in
+`src/lib/rewrite/own-record.ts` checks the draft: a first-person sentence with
+a number the article lacks, or "tripled"/"doubled", sends it back once with
+those sentences named. The notes pass is retried once only when it threw; a
+person text with no notes says so (`notes.missing` in rewrite-copy). Not yet
+measured on a real model: the free budget was spent. The eval stops at
+`EVAL_TOKEN_CAP` (default 30,000 tokens) or at the first daily refusal, so it
+never drains the key the live site uses.
+
 ## Voice eval (30 Nov 2026)
 
 `pnpm run eval:voices` (`eval/voices.eval.ts`) pairs each article in
