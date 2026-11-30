@@ -79,6 +79,8 @@ const cases: (VoiceCase & { articleId: string })[] = data.articles.flatMap((arti
 const only = process.env.EVAL_CASES?.split(',').map((id) => id.trim());
 const selected = only ? cases.filter((item) => only.some((id) => item.id.includes(id))) : cases;
 const withPositions = process.env.EVAL_WITH_POSITIONS === '1';
+/** Seconds between cases (EVAL_PAUSE_SECONDS, default 60): the free tier's per-minute limits are shared with the live site. */
+const PAUSE_MS = Number(process.env.EVAL_PAUSE_SECONDS ?? 60) * 1000;
 
 const writer = voiceChain(process.env, { own: null, simulated: true });
 const out = join(
@@ -132,7 +134,9 @@ describe.skipIf(writer.chain.length === 0)(
   () => {
     mkdirSync(out, { recursive: true });
     for (const voiceCase of selected) {
-      it(voiceCase.id, { timeout: 600_000 }, async () => {
+      it(voiceCase.id, { timeout: 900_000 }, async () => {
+        // The free tier is shared with the live site: pace the run so readers come first.
+        if (rows.length) await new Promise((resolve) => setTimeout(resolve, PAUSE_MS));
         const started = Date.now();
         const language = isOutputLanguage(voiceCase.language) ? voiceCase.language : 'en';
         const call =
@@ -257,8 +261,8 @@ describe.skipIf(writer.chain.length === 0)(
           ),
         );
         writeSummary();
-        // Hard lines: these fail the run, whatever the judge thinks.
-        expect(measures.forbiddenLabels).toEqual([]);
+        // Hard lines: these fail the run, whatever the judge thinks. Label words
+        // are counted, not failed: a simulation is the person speaking, not BiasLens.
         expect(measures.disclaimer).toBe(false);
         expect(judgement, 'the judge gave no usable verdict').not.toBeNull();
       });

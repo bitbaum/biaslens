@@ -24,8 +24,9 @@ and scores the same four lines, because a judge is a model too.
 - **Contradictions** of a stated position, the same way. Target: none.
 - **Quotations not in the article**. The prompt forbids putting words in a
   real mouth; scare quotes can trip this count, so read each one.
-- **Label words** BiasLens never uses (`vocabulary.ts`) and **a disclaimer**
-  the model added: either fails the run.
+- **A disclaimer** the model added fails the run. **Label words** BiasLens
+  never uses in its own voice (`vocabulary.ts`) are counted, not failed: a
+  simulation is the person speaking, and production does not strip them there.
 - **Length** against the asked range, **first person**, and how the position
   notes split: from the article / from their record / assumed.
 

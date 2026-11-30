@@ -165,7 +165,7 @@ export function judgeMessages(input: {
       role: 'system',
       content: [
         `You judge a labelled AI simulation of ${person.name}${person.occupation ? ` (${person.occupation})` : ''} answering an article about them. You are given ${person.name}'s own record: positions they stated, with their words, and excerpts of texts they wrote. Judge only against that record and the article, not from memory.`,
-        'Score each line 0, 1 or 2:',
+        'Be strict. A 2 means a careful editor of their own work would accept it as theirs without changes; most AI texts deserve a 1 on at least one line. Score each line 0, 1 or 2:',
         `- "sign": would ${person.name} put their name to the position this text takes? 2 yes, 1 with changes, 0 no.`,
         `- "sounds": does it read like ${person.name}'s own writing in the excerpts (vocabulary, sentence length, how they argue)? 2 clearly, 1 partly, 0 generic or someone else.`,
         '- "stance": are the positions consistent with the stated positions? 2 consistent, 1 vague where a stated position applies, 0 contradicts one.',
@@ -273,6 +273,8 @@ export function summaryRow(input: {
     notes: `${measures.notes.article}/${measures.notes.known}/${measures.notes.assumed}`,
     seconds: Math.round(input.seconds),
     writer: input.writer ?? '—',
-    judge: input.judge ?? '—',
+    judge:
+      (input.judge ?? '—') +
+      (input.judge && input.judge === input.writer ? ' (same model: weak verdict)' : ''),
   };
 }

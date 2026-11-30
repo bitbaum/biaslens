@@ -12,7 +12,8 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 
 - [x] A front door: the home page says what it is and takes a link; `/about`; `robots.txt` and `sitemap.xml`; anonymous usage counts on `/numbers`
 - [x] Share a simulation or a profile in one tap, with a preview image that carries the label; a nine-entry menu regrouped around what a reader does
-- [ ] The voice eval, then the strong model switched on
+- [x] The voice eval (`pnpm run eval:voices`, 14 sourced cases, code checks and a judge); first baseline on the free chain
+- [ ] Fix what the baseline shows in the prompt; then the strong model switched on
 - [x] A simulation says which signed-in reader asked for it or brought it; suggested voices are tappable from a simulation
 - [x] Voices from history answer as labelled thought experiments
 - [x] Journal posts can be posted on OrangeCat in one tap (bip-kit cross-post)

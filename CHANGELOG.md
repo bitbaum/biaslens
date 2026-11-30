@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — the voice eval
+
+- **Simulated voices are measured before a prompt or model changes.** `pnpm run eval:voices` runs 14 real cases (6 voices, one who has died, and 8 articles anyone can read; every link and quote in `eval/voices.json` opened and checked) through the same chain production uses.
+  - **Counted by code:** quotations not in the article, the speaker's own past stated without the article or a note behind it, an added disclaimer, length, first person, label words, and how position notes split.
+  - **Scored by a second model,** against the person's own record read live from the links: would they sign it, does it sound like them, does it keep their stance, does it answer the article. Invented events and contradictions count only where the judge quotes the passage word for word.
+  - Rubric: `eval/VOICE-RUBRIC.md`. It runs on the free chain unless `BIASLENS_VOICE_MODEL` names a stronger model, and it is paced so the free tier stays usable for readers.
+- **First baseline:** `eval/baselines/2026-11-30-rewrite@1.8-free.md`. 2 of 14 cases finished before the shared free budget ran out. They show an invented fact about the speaker's own record, and a text published with no marks at all when the notes pass failed.
+
 ## Unreleased — simulations wait in a queue, not in the request
 
 - **A simulation no longer holds the page.** Asking for a simulation or a rewrite answers at once. The work is a `Job`, a worker takes it, and the page says where it stands ("In the queue, 2 ahead of you…", then "Writing it now…") until the text opens. A slow model can no longer time a request out. Model calls for many answers in a row now line up instead of piling into the web server.

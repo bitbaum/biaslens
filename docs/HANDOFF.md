@@ -49,6 +49,20 @@ and fresh ones once saved), then the reply action and "The full reading".
 "Show the passage" appears only where the passage is marked in the text,
 which a saved reading does not keep; it was not walked on a fresh analysis.
 
+## Voice eval (30 Nov 2026)
+
+`pnpm run eval:voices` (`eval/voices.eval.ts`) pairs each article in
+`eval/voices.json` with its voices, reads each article once, writes the
+simulation as production does (`voiceChain`), then `measure` (code) and a
+judge (`judgeMessages`, `parseJudgement` in `src/lib/rewrite/voice-eval.ts`).
+Output: `eval/out/voices/<prompt>/` (ignored); keep a summary in
+`eval/baselines/`. In this cloud container Node's fetch needs
+`NODE_USE_ENV_PROXY=1` and `GROQ_API_KEY=proxy-injected` (the key is a
+network secret on the environment). The free Groq key is shared with the live
+site: it ran out on 30 Nov at 2 of 14 cases. `EVAL_CASES` picks cases,
+`EVAL_PAUSE_SECONDS` paces them, `EVAL_WITH_POSITIONS=1` gives the record as
+cited positions.
+
 ## My voice (30 Nov 2026)
 
 `/who/[qid]/voice` (holder only; others go to the claim page) lists
