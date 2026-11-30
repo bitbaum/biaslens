@@ -14,7 +14,13 @@ import type { PageMetadata } from './prompts';
 import { cleanSourceText } from './quote-locate';
 import { BRAND, userAgent } from '@/lib/config/brand';
 
-export const MAX_HTML_BYTES = 1_500_000;
+/**
+ * Pages are read up to this size. A news page can be 2 MB of scripts and
+ * inline data around a short article (swissinfo.ch, measured 30 Nov 2026), so
+ * a larger page is not refused: its first MAX_HTML_BYTES are read, which holds
+ * the article on every page measured.
+ */
+export const MAX_HTML_BYTES = 4_000_000;
 export const MAX_PDF_BYTES = 10_000_000;
 const MAX_REDIRECTS = 5;
 const TIMEOUT_MS = 15_000;
@@ -39,7 +45,11 @@ export interface SourceDeps {
   validate?: (url: string) => Promise<{ ok: boolean; reason?: string }>;
 }
 
-async function readCapped(response: Response, maxBytes: number): Promise<Uint8Array | null> {
+async function readCapped(
+  response: Response,
+  maxBytes: number,
+  options: { keepFirst?: boolean } = {},
+): Promise<Uint8Array | null> {
   const reader = response.body?.getReader();
   if (!reader) return new Uint8Array(await response.arrayBuffer());
   const chunks: Uint8Array[] = [];
@@ -47,11 +57,14 @@ async function readCapped(response: Response, maxBytes: number): Promise<Uint8Ar
   for (;;) {
     const { done, value } = await reader.read();
     if (done) break;
-    total += value.byteLength;
-    if (total > maxBytes) {
+    if (total + value.byteLength > maxBytes) {
       await reader.cancel().catch(() => undefined);
-      return null;
+      if (!options.keepFirst) return null;
+      chunks.push(value.subarray(0, maxBytes - total));
+      total = maxBytes;
+      break;
     }
+    total += value.byteLength;
     chunks.push(value);
   }
   const joined = new Uint8Array(total);
@@ -140,8 +153,8 @@ export async function readSource(
         reason: `That is a ${type.split(';')[0]} file, not an article ${BRAND.name} can read.`,
       };
     }
-    const bytes = await readCapped(response, MAX_HTML_BYTES);
-    if (!bytes) return { ok: false, url: target, reason: 'The page is too large to read.' };
+    const bytes = await readCapped(response, MAX_HTML_BYTES, { keepFirst: true });
+    if (!bytes) return { ok: false, url: target, reason: 'The page could not be read.' };
     const html = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
     const extracted = extractReadableText(html, maxChars, target);
     return {
