@@ -38,11 +38,46 @@ import {
   type VoiceCase,
 } from '@/lib/rewrite/voice-eval';
 
-const { cases } = JSON.parse(readFileSync(join(process.cwd(), 'eval/voices.json'), 'utf8')) as {
-  cases: VoiceCase[];
+/** eval/voices.json: voices with their own record, and articles that bear on them. */
+type EvalVoice = {
+  id: string;
+  name: string;
+  qid: string;
+  occupation?: string;
+  own: VoiceCase['own'];
+  positions: VoiceCase['positions'];
 };
+type EvalArticle = {
+  id: string;
+  url: string;
+  title: string;
+  language: string;
+  voices: { voice: string; about: string }[];
+};
+const data = JSON.parse(readFileSync(join(process.cwd(), 'eval/voices.json'), 'utf8')) as {
+  voices: EvalVoice[];
+  articles: EvalArticle[];
+};
+/** One simulation to measure: a voice answering an article. */
+const cases: (VoiceCase & { articleId: string })[] = data.articles.flatMap((article) =>
+  article.voices.flatMap(({ voice: voiceId, about }) => {
+    const voice = data.voices.find((item) => item.id === voiceId);
+    if (!voice) return [];
+    return [
+      {
+        id: `${article.id}--${voice.id}`,
+        articleId: article.id,
+        person: { name: voice.name, qid: voice.qid, occupation: voice.occupation },
+        language: article.language,
+        article: { url: article.url, title: article.title, about },
+        own: voice.own,
+        positions: voice.positions,
+      },
+    ];
+  }),
+);
 const only = process.env.EVAL_CASES?.split(',').map((id) => id.trim());
-const selected = only ? cases.filter((item) => only.includes(item.id)) : cases;
+const selected = only ? cases.filter((item) => only.some((id) => item.id.includes(id))) : cases;
 const withPositions = process.env.EVAL_WITH_POSITIONS === '1';
 
 const writer = voiceChain(process.env, { own: null, simulated: true });
@@ -52,6 +87,10 @@ const out = join(
   REWRITE_PROMPT_VERSION + (withPositions ? '+positions' : ''),
 );
 const rows: ReturnType<typeof summaryRow>[] = [];
+const readings = new Map<
+  string,
+  Promise<{ source: { text: string }; result: Awaited<ReturnType<typeof analyzeArticle>> }>
+>();
 
 /** The judge's chain: the same links, with the model that wrote the text tried last. */
 function judgeChain(writtenBy: string | null): Link[] {
@@ -116,16 +155,30 @@ describe.skipIf(writer.chain.length === 0)(
             return { text: response.text, modelId: response.id };
           };
 
-        // The article, read live: the case stores its link, never its text.
-        const source = await readSource(voiceCase.article.url, 60_000);
-        if (!source.ok) throw new Error(`Article not readable: ${source.reason}`);
-        const result = await analyzeArticle(
-          { mode: 'text', url: voiceCase.article.url, text: source.text, outputLanguage: language },
-          {
-            readSource: async () => ({ ok: false, url: '', reason: '' }),
-            complete: call(writer.chain, 0.2),
-          },
-        );
+        // The article, read live once per article: the case stores its link, never its text.
+        const { source, result } = await (readings.get(voiceCase.articleId) ??
+          readings
+            .set(
+              voiceCase.articleId,
+              (async () => {
+                const source = await readSource(voiceCase.article.url, 60_000);
+                if (!source.ok) throw new Error(`Article not readable: ${source.reason}`);
+                const result = await analyzeArticle(
+                  {
+                    mode: 'text',
+                    url: voiceCase.article.url,
+                    text: source.text,
+                    outputLanguage: language,
+                  },
+                  {
+                    readSource: async () => ({ ok: false, url: '', reason: '' }),
+                    complete: call(writer.chain, 0.2),
+                  },
+                );
+                return { source, result };
+              })(),
+            )
+            .get(voiceCase.articleId)!);
         const [entity] = await getEntities([voiceCase.person.qid], language).catch(() => []);
         const voice = {
           kind: 'person' as const,
@@ -169,7 +222,12 @@ describe.skipIf(writer.chain.length === 0)(
           judgeMessages({
             voiceCase,
             ownExcerpts,
-            about: [voiceCase.article.about, ...passagesAbout(source.text, voice.name)],
+            about: [
+              voiceCase.article.about === 'topic'
+                ? `The article does not name ${voice.name}; it concerns a topic they have stated positions on.`
+                : voiceCase.article.about,
+              ...passagesAbout(source.text, voice.name),
+            ],
             simulation: rewrite.text,
           }),
           'judge',
