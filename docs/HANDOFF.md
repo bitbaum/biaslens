@@ -129,6 +129,17 @@ selects the `personHistoric` label. A profile of someone who has died must not
 be claimable. `GET /api/blog/[slug]` serves bip-kit's `sharedArticle`; the
 post page links to OrangeCat's composer with `crossPostUrl`.
 
+## Free AI capacity (30 Nov 2026)
+
+`src/lib/ai/capacity.ts`: one ai-kit `createLinkCooldown` per process (on
+`globalThis`). Every `complete()` call spreads `...cooled(chain)` (the chain
+without cooling links, plus `onLinkFailure`). `minutesUntilCapacity(error)`
+turns an all-rate-limit `ChainExhaustedError` into the reader's message
+(analyze route, `rewriteError`). `freeCapacity()` feeds `/api/health`
+(`freeAi`) and `/numbers`. Whether the box has an OpenRouter key (the second
+free provider) shows in `freeAi.providers` once this is deployed; without it,
+Groq's limit is the whole free capacity. A new model call must use `cooled()`.
+
 ## Who made a simulation (29 Nov 2026)
 
 `Rewrite.authorId` (migration 0012) is the accountkit user who asked for or

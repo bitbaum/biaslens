@@ -1,6 +1,7 @@
 import { complete, freeChain, usableChain } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 import { after } from 'next/server';
+import { cooled, minutesUntilCapacity } from '@/lib/ai/capacity';
 
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { analyzeArticle, AnalysisFailure, type AnalysisDeps, type Stage } from '@/lib/analysis/run';
@@ -102,7 +103,7 @@ export async function POST(request: Request) {
       : undefined,
     complete: async (messages, pass) => {
       const response = await complete({
-        chain,
+        ...cooled(chain),
         messages,
         signal: modelSignal,
         timeoutMs: 40_000,
@@ -137,6 +138,13 @@ function describeFailure(error: unknown, aborted: boolean) {
     return { code: error.code, message: error.message, status: error.status };
   }
   if (aborted) return { code: 'CANCELLED', message: 'The request was cancelled.', status: 499 };
+  const minutes = minutesUntilCapacity(error);
+  if (minutes !== null)
+    return {
+      code: 'CAPACITY',
+      message: `Today’s free AI capacity is used up for the moment. It comes back in about ${minutes} minute${minutes === 1 ? '' : 's'}; your text is still here.`,
+      status: 503,
+    };
   console.error(
     'BiasLens analysis provider error',
     error instanceof Error ? error.name : 'unknown',

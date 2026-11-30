@@ -1,5 +1,6 @@
 import { complete, freeChain, usableChain } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
+import { cooled } from '@/lib/ai/capacity';
 
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { requireUser } from '@/lib/auth';
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
     return fail('Writing help is not configured on this server yet.', 503, headers);
   try {
     const response = await complete({
-      chain,
+      ...cooled(chain),
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(80_000)]),
       timeoutMs: 40_000,
       maxTokens: 3_000,

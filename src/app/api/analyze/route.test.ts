@@ -8,6 +8,15 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@bitbaum/ai-kit', () => ({
+  // A cooldown that cools nothing, and the chain error, for the capacity helpers.
+  createLinkCooldown: () => ({
+    record: () => undefined,
+    filter: (chain: unknown[]) => chain,
+    cooling: () => [],
+  }),
+  ChainExhaustedError: class ChainExhaustedError extends Error {
+    failures: unknown[] = [];
+  },
   complete: mocks.complete,
   freeChain: () => [{ name: 'configured-in-test' }],
   usableChain: () => [{ name: 'configured-in-test' }],
