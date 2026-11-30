@@ -18,6 +18,23 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## Claiming a profile (29 Nov 2026)
+
+`/who/[qid]/claim` and `POST /api/profile/claim` (`start`, `check`, `revoke`).
+Rules both sides share are in `src/lib/claims/rules.ts` (browser-safe); the
+checks in `proof.ts` (server only: it imports ai-kit's fetch guard); rows in
+`store.ts`. `checkClaim` is the only path to `verified`: the address is on the
+Wikidata item now, was on the revision current 14 days ago (`listedAt`), and
+carries the code (`checkXPost` through `publish.x.com/oembed`, or
+`checkWebsite`: the well-known file or a meta tag, never the page body).
+`isVerifiedOwner(db, qid, accountId)` is the gate for everything an owner may
+do next. `Position` (same migration, 0013) is empty. Known limits: an X name
+that the public record still lists but someone else now holds would pass;
+Wikidata edits older than 14 days are trusted; the profile shows the proof,
+not the account. Walked locally on a 390px screen against the real Wikidata,
+X and a real site up to every refusal; the verified screens were seen by
+setting the row by hand, and no real owner has claimed anything.
+
 ## Voices from history; journal cross-post (29 Nov 2026)
 
 `Voice.died` (person voices) is set in `POST /api/rewrite` from Wikidata's date

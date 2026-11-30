@@ -1,4 +1,8 @@
+import Link from 'next/link';
+
 import { getSession } from '@/lib/auth';
+import { claimsOfAccount } from '@/lib/claims/store';
+import { ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
 import { listArticlesByAuthor } from '@/lib/writing/store';
 
@@ -46,13 +50,43 @@ async function loadWritten(): Promise<WrittenState> {
   }
 }
 
+/** The profiles this account holds or has asked for; empty on any failure. */
+async function loadClaims() {
+  if (!process.env.DATABASE_URL) return [];
+  try {
+    const session = await getSession();
+    return session ? await claimsOfAccount(db, session.user.id) : [];
+  } catch {
+    return [];
+  }
+}
+
 export default async function DeskPage() {
-  const written = await loadWritten();
+  const [written, claims] = await Promise.all([loadWritten(), loadClaims()]);
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
       <p className={styles.kicker}>Your BiasLens</p>
       <h1>My desk</h1>
       <AccountTabs current="/desk" />
+      {claims.length > 0 && (
+        <section className={styles.claims} aria-labelledby="desk-claims">
+          <h2 id="desk-claims">Your profiles</h2>
+          <ul>
+            {claims.map((claim) => (
+              <li key={claim.qid}>
+                <Link
+                  href={`${ROUTES.who}/${claim.qid}${claim.state === 'pending' ? '/claim' : ''}`}
+                >
+                  {claim.label}
+                </Link>
+                <span>
+                  {claim.state === 'verified' ? 'Verified, held by you' : 'Claim pending'}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <MyDesk written={written} />
     </main>
   );

@@ -14,7 +14,7 @@
 // as Prisma's `@updatedAt` was.
 
 import { createId } from '@paralleldrive/cuid2';
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import {
   boolean,
   doublePrecision,
@@ -513,6 +513,101 @@ export const profileLinks = pgTable(
 
 export type ProfileRow = typeof profiles.$inferSelect;
 export type ProfileLinkRow = typeof profileLinks.$inferSelect;
+
+/// An account's claim to be the person or outlet a profile describes. The
+/// proof is a code placed where the profile's public record already points
+/// (the X account or website on its Wikidata item) and then read back by the
+/// server; nothing else verifies a claim. One verified claim per profile.
+/// Named `ProfileClaim` because `Claim` is a factual claim in an article.
+export const profileClaims = pgTable(
+  'ProfileClaim',
+  {
+    id: text('id').primaryKey(),
+    qid: text('qid').notNull(),
+    /** accountkit user id (no FK: the account tables are the package's). */
+    accountId: text('accountId').notNull(),
+    /** pending | verified | revoked — SSOT in `lib/claims/store.ts`. */
+    state: text('state').notNull(),
+    /** x | website | none (the public record lists no address that can carry a code). */
+    method: text('method').notNull(),
+    /** The address the public record lists, as it stood when the claim began. */
+    address: text('address'),
+    /** The Wikidata statement that lists it. */
+    addressSource: text('addressSource'),
+    /** The code to post or place. Shown only to the claiming account. */
+    code: text('code').notNull(),
+    /** Where the server read the code: the post or the page. */
+    proofUrl: text('proofUrl'),
+    /** Why the last check did not verify — SSOT in `lib/claims/proof.ts`. */
+    checkNote: text('checkNote'),
+    checkedAt: timestamp('checkedAt', { precision: 3, mode: 'date' }),
+    verifiedAt: timestamp('verifiedAt', { precision: 3, mode: 'date' }),
+    revokedAt: timestamp('revokedAt', { precision: 3, mode: 'date' }),
+    /** released (by the owner) | withdrawn (before proof) | address_removed. */
+    revokedReason: text('revokedReason'),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index('ProfileClaim_accountId_idx').on(table.accountId, table.createdAt),
+    uniqueIndex('ProfileClaim_one_verified_key')
+      .on(table.qid)
+      .where(sql`${table.state} = 'verified'`),
+    uniqueIndex('ProfileClaim_one_open_key')
+      .on(table.qid, table.accountId)
+      .where(sql`${table.state} = 'pending'`),
+    foreignKey({
+      columns: [table.qid],
+      foreignColumns: [profiles.qid],
+      name: 'ProfileClaim_qid_fkey',
+    })
+      .onDelete('cascade')
+      .onUpdate('cascade'),
+  ],
+);
+
+/// One thing a profile holds, with where it comes from: `stated` by the
+/// verified owner, `cited` from a work with its source, or `changed` by a
+/// reader. Only the first two are given to later simulations.
+export const positions = pgTable(
+  'Position',
+  {
+    id: text('id').primaryKey(),
+    qid: text('qid').notNull(),
+    /** stated | cited | changed — SSOT in `lib/claims/positions.ts`. */
+    origin: text('origin').notNull(),
+    text: text('text').notNull(),
+    /** For `cited`: the work that says it. */
+    sourceUrl: text('sourceUrl'),
+    sourceTitle: text('sourceTitle'),
+    /** The account that stated, cited or changed it. */
+    authorId: text('authorId'),
+    /** The simulation it corrects, and the passage in it, when it began there. */
+    rewriteId: text('rewriteId'),
+    passage: text('passage'),
+    withdrawnAt: timestamp('withdrawnAt', { precision: 3, mode: 'date' }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index('Position_qid_origin_idx').on(table.qid, table.origin, table.createdAt),
+    foreignKey({
+      columns: [table.qid],
+      foreignColumns: [profiles.qid],
+      name: 'Position_qid_fkey',
+    })
+      .onDelete('cascade')
+      .onUpdate('cascade'),
+    foreignKey({
+      columns: [table.rewriteId],
+      foreignColumns: [rewrites.id],
+      name: 'Position_rewriteId_fkey',
+    })
+      .onDelete('set null')
+      .onUpdate('cascade'),
+  ],
+);
+
+export type ProfileClaimRow = typeof profileClaims.$inferSelect;
+export type PositionRow = typeof positions.$inferSelect;
 
 /// How much BiasLens is used, per day and kind of event, and nothing else: no
 /// person, no address, no article. Enough to say "412 articles examined this

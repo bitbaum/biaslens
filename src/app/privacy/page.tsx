@@ -99,6 +99,13 @@ export default function PrivacyPage() {
           simulate, get a public profile page. A simulation you ask for is listed there under its
           label; a reading made from text you pasted is not.
         </li>
+        <li>
+          If you claim a profile, BiasLens stores the claim with your account: the profile, the
+          address you chose from its public record, your code, when it was checked and where the
+          code was read. A verified profile shows that address, the date and the place the code was
+          read to everyone; it does not show your account. A claim you withdraw or a profile you
+          give up is kept as revoked.
+        </li>
       </ul>
 
       <h2>Kept only in your browser</h2>

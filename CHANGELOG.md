@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — a profile can be claimed, with proof
+
+- **Claim a profile.** Every profile says who holds it, or asks "Are you …? Claim this profile". A signed-in person picks an address the profile's Wikidata item already lists (its X account or its website), gets a code, and BiasLens reads it back: from a post by that account (asked of X's public embed endpoint, which names the account that really posted it), or from `/.well-known/profile-claim.txt` or a `<meta name="profile-claim">` tag on the site. Text in a page's body does not count, because a visitor could put it there.
+- **Three states, each said plainly.** Pending, verified, revoked. A check that does not verify leaves the claim pending and says why and what to do next (eleven reasons, from "the post is from another account" to "Wikidata could not be read, nothing was checked"). Where the public record lists no address, the claim is recorded as pending and says it cannot be checked yet; there is no weaker proof.
+- **An address must have been on the record for 14 days.** Anyone can edit Wikidata, so an address added last week does not count yet; the code stays the same until it does.
+- **One holder per profile**, enforced by the database. The profile shows how it was proved and where the code was read, not which account holds it. The holder can give the profile up; a pending claim can be withdrawn. "My desk" lists the profiles an account holds or has asked for.
+- **Nobody holds the profile of someone who has died.** Where Wikidata gives a date of death, the claim page says so and no claim can start or verify.
+- Migration `0013`: `ProfileClaim` (named so because `Claim` is a factual claim in an article) and `Position` (stated, cited or changed; empty until an owner can correct a simulation, the next step).
+- Not tried with a real account or site: the checks were run against X, Wikidata and a real website and returned the right refusals; the verifying path is covered by tests with a stubbed network.
+
 ## Unreleased — names Wikidata keeps in every language at once
 
 - Wikidata stores some names only under its shared `mul` label, with no English, German or French one (checked 29 Nov 2026: Douglas Adams, Q42). Such a person showed as "Q42" on a profile, and a name could fail to match its own record. `getEntities` now asks for `mul` and falls back to it after the reader's languages.

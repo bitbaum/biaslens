@@ -1,7 +1,7 @@
 # System design: readings, voices and pieces
 
-Status: design, 29 Nov 2026. The first step (an author on every simulation)
-is built. Everything under "Target" is a plan, applied in additive steps.
+Status: design, 29 Nov 2026. Steps 1 (an author on every simulation) and 2
+(claims with proof; the `Position` table) are built. Everything under "Target" is a plan, applied in additive steps.
 
 ## What the product stores, in one picture
 
@@ -24,7 +24,9 @@ flowchart LR
 | `SavedReport` | A reading of one article (never its full text) | Language is fixed per reading |
 | `Rewrite` | A rewrite or a simulated answer, its label, notes, and since migration 0012 its author | Separate from articles people write; no thread of answers |
 | `WrittenArticle`, `Comment` | What signed-in people write and say | Not connected to profiles or simulations |
-| `Profile`, `ProfileLink` | A person or outlet (Wikidata item) and its ties to readings and simulations | No owner, no memory |
+| `Profile`, `ProfileLink` | A person or outlet (Wikidata item) and its ties to readings and simulations | No memory yet |
+| `ProfileClaim` | An account's claim on a profile: the listed address, the code, where it was read, the state (migration 0013) | Proof by X post or website only |
+| `Position` | What a profile holds, by origin (migration 0013) | Empty until owners can correct simulations |
 | `UsageDay` | Counts per day and action | No per-account limits |
 | accountkit tables | Accounts, sessions, passkeys | Used as given |
 
@@ -128,7 +130,8 @@ of two or three candidates against the fleet's server-rendered apps.
 ## Steps, each additive and shippable
 
 1. Author on every simulation (done, migration 0012).
-2. `Claim` and `Position` tables; claiming with proof.
+2. `ProfileClaim` and `Position` tables; claiming with proof (done, migration
+   0013; the table is `ProfileClaim` because `Claim` is an article's claim).
 3. `Piece`: new table, simulations and written articles written to both for a
    release, then read from `Piece`, then the old tables kept read-only.
 4. `Job` and the worker; limits per account.

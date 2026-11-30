@@ -1,0 +1,121 @@
+.flow {
+  display: grid;
+  gap: 16px;
+  max-width: 62ch;
+}
+.flow :global(.bb-button) {
+  min-height: 48px;
+  justify-self: stretch;
+  text-align: center;
+}
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+.choices {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choices legend {
+  padding: 0 0 6px;
+  font-weight: 700;
+}
+.choice {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 10px;
+  align-items: start;
+  min-height: 48px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+  cursor: pointer;
+}
+.choice input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--color-text);
+}
+.choice span {
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.choice a,
+.source {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+.state,
+.verified {
+  margin: 0;
+  font-weight: 700;
+}
+.code {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+.codeLabel {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.code code {
+  font-size: 17px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.steps {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+  overflow-wrap: anywhere;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.field input {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface, transparent);
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  min-width: 0;
+}
+.alert {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-text);
+  border-radius: 8px;
+}
+.quietRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+.quiet {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  cursor: pointer;
+  justify-self: start;
+}
