@@ -4,6 +4,7 @@ import { SYSTEM_FORBIDDEN_LABELS } from '@/lib/config/vocabulary';
 import { TECHNIQUES } from '@/lib/domain/techniques';
 
 import styles from './methodology.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 /**
  * The article report's rules, rendered from the same config the pipeline
@@ -84,10 +85,10 @@ export function ArticleMethod() {
           <p className={styles.eyebrow}>Words we do not use</p>
           <h2 id="vocabulary-heading">No political labels.</h2>
           <p>
-            BiasLens never places an article, an outlet or a person on a political axis, and never
-            hands down a bias verdict. It describes what a text does and lets readers draw their own
-            conclusions. These words are refused in BiasLens’s own voice; they can appear only
-            inside a quotation from the text:
+            {BRAND.name} never places an article, an outlet or a person on a political axis, and
+            never hands down a bias verdict. It describes what a text does and lets readers draw
+            their own conclusions. These words are refused in {BRAND.name}’s own voice; they can
+            appear only inside a quotation from the text:
           </p>
         </div>
         <p className={styles.vocabulary}>

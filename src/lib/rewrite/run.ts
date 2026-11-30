@@ -24,6 +24,7 @@ import {
 import { stylePreset } from '@/lib/config/style-presets';
 import { forbiddenLabelsIn, stripForbiddenSentences } from '@/lib/config/vocabulary';
 import { rankFindings } from '@/lib/replies/findings';
+import { BRAND } from '@/lib/config/brand';
 
 export const REWRITE_PROMPT_VERSION = 'rewrite@1.8' as const;
 
@@ -218,7 +219,7 @@ function writeMessages(
       ? 'Write the same story as the article, told in the voice below.'
       : 'Write a response to the article, in the voice below.';
   const system = [
-    'You write a clearly labelled AI text based on one article. BiasLens adds the label; do not add your own disclaimer.',
+    `You write a clearly labelled AI text based on one article. ${BRAND.name} adds the label; do not add your own disclaimer.`,
     task,
     voiceInstruction(input),
     input.evidence?.findings.length

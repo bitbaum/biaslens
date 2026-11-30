@@ -4,6 +4,7 @@
  * BiasLens only after a signed-in save, and says so with the time.
  */
 import type { WritingStatus } from './input';
+import { BRAND } from '@/lib/config/brand';
 
 export interface ServerCopy {
   /** When the account copy was last written (ISO). */
@@ -42,7 +43,7 @@ export function draftState({
   if (empty) return null;
   if (!signedIn)
     return browserKept
-      ? 'Kept in this browser only, not saved to BiasLens. Sign in to save it as a draft on your account.'
+      ? `Kept in this browser only, not saved to ${BRAND.name}. Sign in to save it as a draft on your account.`
       : 'Not saved anywhere yet: this browser blocks storage. Sign in to save it as a draft on your account.';
   const where = browserKept
     ? 'kept in this browser until you save'

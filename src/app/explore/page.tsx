@@ -1,5 +1,6 @@
 import { InquiryDesk } from './InquiryDesk';
 import styles from './explore.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 export const metadata = {
   title: 'Research notebook',
@@ -15,7 +16,7 @@ export default function ExplorePage() {
           <p className={styles.eyebrow}>Your investigation</p>
           <h1>Research notebook.</h1>
           <p>
-            Say what you want to understand. BiasLens sets out the question, the explanations to
+            Say what you want to understand. {BRAND.name} sets out the question, the explanations to
             keep open and what would change your mind; you add the sources. Saved in this browser.
           </p>
         </header>

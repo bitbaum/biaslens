@@ -24,6 +24,7 @@ import {
   type Provider,
 } from '@bitbaum/ai-kit';
 import { byokChain, byokVendor, isByokConfig, type ByokConfig } from '@bitbaum/ai-kit/byok';
+import { BRAND } from '@/lib/config/brand';
 
 export const APP = 'BIASLENS';
 
@@ -84,7 +85,7 @@ export function voiceChain(
   if (options.own) {
     const own = byokChain(
       options.own,
-      options.siteUrl ? { url: options.siteUrl, title: 'BiasLens' } : undefined,
+      options.siteUrl ? { url: options.siteUrl, title: BRAND.name } : undefined,
     );
     return { tier: 'own', chain: own.chain, env: own.env, extraHeaders: own.extraHeaders };
   }

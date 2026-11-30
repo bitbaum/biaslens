@@ -3,9 +3,9 @@ import { db } from '@/lib/db/client';
 import { getProfile, getSimulation, QID } from '@/lib/entities/store';
 import { CARD_FORMATS, renderCard } from '@/lib/replies/card';
 import { PUBLIC_ID } from '@/lib/reports/store';
+import { BRAND } from '@/lib/config/brand';
 
-export const alt =
-  'A labelled AI simulation on BiasLens: how a named person might answer an article';
+export const alt = `A labelled AI simulation on ${BRAND.name}: how a named person might answer an article`;
 export const size = CARD_FORMATS.og;
 export const contentType = 'image/png';
 
@@ -29,7 +29,7 @@ export default async function Image({ params }: { params: Promise<{ qid: string;
     return renderCard(
       {
         kicker: '',
-        title: 'BiasLens',
+        title: `${BRAND.name}`,
         source: null,
         finding: 'See how an article argues, and how the people it names might answer.',
         passage: null,

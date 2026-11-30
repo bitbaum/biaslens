@@ -18,6 +18,15 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## The name in one place (30 Nov 2026)
+
+`src/lib/config/brand.ts` holds the name, mark, domain, tagline, description
+and contact (`DEFAULTS`), and `userAgent()` for every outgoing fetch. Write
+`BRAND.name` (in a template or JSX), never the name itself:
+`brand.test.ts` fails on a written-out name in `src` outside comments and log
+lines. Each `NEXT_PUBLIC_PRODUCT_*` variable is read by name on purpose, or
+client components would not see it.
+
 ## Write it again (30 Nov 2026)
 
 `RestyleBar` (`src/app/_components/voices`) sends `restyle: { rewriteId, how }`

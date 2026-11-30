@@ -6,8 +6,9 @@
  * Every function takes `fetch` so tests run without the network. Requests
  * carry a descriptive User-Agent, as the Wikimedia API policy asks.
  */
+import { userAgent } from '@/lib/config/brand';
 const API = 'https://www.wikidata.org/w/api.php';
-const USER_AGENT = 'BiasLens/1.0 (https://biaslens.orangecat.ch; open-source media analysis)';
+const USER_AGENT = userAgent('open-source media analysis');
 
 export type Fetch = typeof globalThis.fetch;
 

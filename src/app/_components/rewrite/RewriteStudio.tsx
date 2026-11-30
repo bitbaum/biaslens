@@ -23,6 +23,7 @@ import { STYLE_PRESETS, type StylePresetId } from '@/lib/config/style-presets';
 
 import { RewriteResultView, type StudioRewrite } from './RewriteResultView';
 import styles from './rewrite.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 type Candidate = { qid: string; label: string; description: string | null };
 
@@ -354,7 +355,7 @@ function RewriteWorkspace({ reportId, result }: Props) {
               className="bb-control"
               value={investigation}
               maxLength={300}
-              placeholder="https://biaslens.orangecat.ch/investigations/…"
+              placeholder={`https://${BRAND.domain}/investigations/…`}
               onChange={(event) => setInvestigation(event.target.value)}
             />
             <p className={styles.hint}>{copy.investigationHint}</p>

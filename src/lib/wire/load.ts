@@ -1,4 +1,5 @@
 import { parseFeed, type WireItem } from './parse';
+import { userAgent } from '@/lib/config/brand';
 
 /** Public wires read on the server. A follow list is a later step; this is the default paper. */
 export const WIRE_SOURCES = [
@@ -28,7 +29,7 @@ export async function loadWire(fetcher: WireFetcher = defaultFetcher): Promise<W
         const response = await fetcher(source.url, {
           headers: {
             accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml',
-            'user-agent': 'BiasLens/1.0 (+https://biaslens.orangecat.ch)',
+            'user-agent': userAgent(),
           },
           signal: AbortSignal.timeout(5000),
         });

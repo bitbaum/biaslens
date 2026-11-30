@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 
 import { OUTPUT_LANGUAGES, type OutputLanguage } from '@/lib/config/languages';
 import styles from './analyze.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 export function ArticleConversation({
   sourceText,
@@ -70,7 +71,7 @@ export function ArticleConversation({
         id: answerId,
         role: 'assistant',
         content: payload.answer,
-        speaker: { id: 'biaslens', name: 'BiasLens' },
+        speaker: { id: 'biaslens', name: `${BRAND.name}` },
       };
       setMessages((current) => [...current, answer]);
       if (payload.sourceQuote)

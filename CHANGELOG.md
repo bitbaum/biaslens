@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — the product's name in one place
+
+- **A rename is a one-file change.** The name, its mark, the public address, the tagline, the description and the contact address are written out once, in `DEFAULTS` in `src/lib/config/brand.ts` (or set with `NEXT_PUBLIC_PRODUCT_NAME` and friends on the box). Every page, page title, social preview image, the install manifest, the sign-in screens, the AI prompts and copy tables in every language, and the identity sent to the sites BiasLens fetches from now read it from there: 121 places in 39 files, plus 9 fetch identities through `userAgent()`.
+- **Fixed: a renamed product kept its old name in the browser.** `BRAND` was built from `process.env` as a whole, and Next.js writes a `NEXT_PUBLIC_*` value into client code only where it is named. The header (a client component) would have kept "BiasLens" after a rename. Checked with a build under another name.
+- **A test keeps it that way** (`brand.test.ts`): outside `brand.ts`, the name may appear in `src` only in comments and server log lines. Technical identifiers (repository, database, cookie, sign-in slug, hostnames in infrastructure) are unchanged on purpose.
+
 ## Unreleased — write it again: sharper, calmer, shorter, longer, another take
 
 - **One tap under any simulation.** "Write it again" offers Sharper, Calmer, Shorter, Longer and Another take. The text is written again with the same positions, in the same voice and on the same reading, then opens on its own page under the same label, with a link back to the version it came from.

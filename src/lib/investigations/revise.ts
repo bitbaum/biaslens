@@ -13,6 +13,7 @@ import {
   type GapAction,
 } from '@/lib/domain/gaps';
 import { citableFindings, type DraftVersion, type Investigation } from '@/lib/domain/investigation';
+import { BRAND } from '@/lib/config/brand';
 
 export const REVISE_PROMPT_VERSION = 'revise@1.2' as const;
 
@@ -103,7 +104,7 @@ export function reviseMessages(
     ? investigation.datasets?.find((d) => d.id === gap.datasetId)
     : null;
   const system = [
-    'You are the writing desk of BiasLens. You write a clear, lively, rigorous explainer article for general readers, and revise it one step at a time.',
+    `You are the writing desk of ${BRAND.name}. You write a clear, lively, rigorous explainer article for general readers, and revise it one step at a time.`,
     current
       ? 'Revise the CURRENT DRAFT to address the GAP with the ACTION below. Keep everything else unless it must change.'
       : 'Write the first version of an explainer based on the ARTICLE CLAIMS, then address the GAP with the ACTION below.',

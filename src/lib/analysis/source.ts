@@ -12,6 +12,7 @@ import { extractReadableText, validateFetchTarget } from '@bitbaum/ai-kit/web';
 
 import type { PageMetadata } from './prompts';
 import { cleanSourceText } from './quote-locate';
+import { BRAND, userAgent } from '@/lib/config/brand';
 
 export const MAX_HTML_BYTES = 1_500_000;
 export const MAX_PDF_BYTES = 10_000_000;
@@ -87,7 +88,7 @@ export async function readSource(
         signal: AbortSignal.timeout(TIMEOUT_MS),
         headers: {
           accept: 'text/html,application/xhtml+xml,application/pdf;q=0.9,text/plain;q=0.8',
-          'user-agent': 'Mozilla/5.0 (compatible; BiasLens/1.0; +https://biaslens.orangecat.ch)',
+          'user-agent': `Mozilla/5.0 (compatible; ${userAgent()})`,
         },
       });
     } catch (error) {
@@ -136,7 +137,7 @@ export async function readSource(
       return {
         ok: false,
         url: target,
-        reason: `That is a ${type.split(';')[0]} file, not an article BiasLens can read.`,
+        reason: `That is a ${type.split(';')[0]} file, not an article ${BRAND.name} can read.`,
       };
     }
     const bytes = await readCapped(response, MAX_HTML_BYTES);

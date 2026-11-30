@@ -4,11 +4,12 @@ import { db } from '@/lib/db/client';
 import { USAGE_EVENTS, usageSummary, type UsageEvent, type UsageSummary } from '@/lib/usage/store';
 
 import styles from '../who/who.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
-  title: 'BiasLens in numbers',
-  description: 'How much BiasLens is used: daily counts of what was done, and nothing about who.',
+  title: `${BRAND.name} in numbers`,
+  description: `How much ${BRAND.name} is used: daily counts of what was done, and nothing about who.`,
 };
 
 const EVENTS = Object.keys(USAGE_EVENTS) as UsageEvent[];
@@ -19,7 +20,7 @@ export default async function Numbers() {
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
       <p className={styles.kicker}>Open</p>
-      <h1>BiasLens in numbers</h1>
+      <h1>{BRAND.name} in numbers</h1>
       <p className={styles.dek}>
         What was done here in the last 30 days. One count per day and kind of action; nothing about
         who did it, from where, or on which article.
