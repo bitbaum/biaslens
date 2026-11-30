@@ -15,6 +15,7 @@ import { SinceLastVisit } from './_components/SinceLastVisit';
 import { EvidenceVerifier } from './EvidenceVerifier';
 import { QuestionLab } from './QuestionLab';
 import styles from './today.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 export const dynamic = 'force-dynamic';
 
@@ -87,7 +88,7 @@ export default async function Today() {
             kind: 'hero',
             statement: 'See how an article argues.',
             lead: [
-              'Give BiasLens any article. It shows who speaks, what each claim rests on and what is missing. Then the people it names can answer, as clearly labelled AI simulations.',
+              `Give ${BRAND.name} any article. It shows who speaks, what each claim rests on and what is missing. Then the people it names can answer, as clearly labelled AI simulations.`,
             ],
           }}
         />
@@ -112,7 +113,7 @@ export default async function Today() {
           <p className={styles.meta}>
             Free, no account needed. Behind a paywall or on paper?{' '}
             <Link href="/analyze">Paste the text or upload a PDF</Link>. New here?{' '}
-            <Link href="/about">What BiasLens is</Link>.
+            <Link href="/about">What {BRAND.name} is</Link>.
           </p>
         </form>
       </header>

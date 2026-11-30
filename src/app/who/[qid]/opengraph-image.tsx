@@ -2,8 +2,9 @@ import { publicOrigin } from '@/lib/config/origin';
 import { db } from '@/lib/db/client';
 import { getProfile, profileMaterial, QID } from '@/lib/entities/store';
 import { CARD_FORMATS, renderCard } from '@/lib/replies/card';
+import { BRAND } from '@/lib/config/brand';
 
-export const alt = 'A BiasLens profile: public record, own work, and labelled AI text kept apart';
+export const alt = `A ${BRAND.name} profile: public record, own work, and labelled AI text kept apart`;
 export const size = CARD_FORMATS.og;
 export const contentType = 'image/png';
 
@@ -17,7 +18,7 @@ export default async function Image({ params }: { params: Promise<{ qid: string 
     return renderCard(
       {
         kicker: '',
-        title: 'BiasLens',
+        title: `${BRAND.name}`,
         source: null,
         finding: 'Who is speaking: public record, own work, and labelled AI text kept apart.',
         passage: null,

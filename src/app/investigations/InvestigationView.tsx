@@ -10,6 +10,7 @@ import {
 } from '@/lib/domain/investigation';
 
 import styles from './investigation.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 const TIER_LABEL = {
   causal_design: 'Causal design',
@@ -76,7 +77,7 @@ export function InvestigationView({ investigation }: { investigation: Investigat
         </p>
         <p className={styles.callout}>
           Unverified analysis. Each link below is a lead until a reader checks the locator. Sources
-          are compared side by side; BiasLens gives no single bias or truth score.
+          are compared side by side; {BRAND.name} gives no single bias or truth score.
         </p>
       </section>
 

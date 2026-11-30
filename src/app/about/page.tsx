@@ -2,20 +2,20 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import styles from '../who/who.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 export const metadata: Metadata = {
-  title: 'What BiasLens is',
-  description:
-    'BiasLens shows how an article argues, lets the people it names answer as labelled AI simulations, and keeps everyone’s real work and AI text apart.',
+  title: `What ${BRAND.name} is`,
+  description: `${BRAND.name} shows how an article argues, lets the people it names answer as labelled AI simulations, and keeps everyone’s real work and AI text apart.`,
 };
 
-const CONTACT = 'cato@orangecat.ch';
+const CONTACT = BRAND.contact;
 
 export default function About() {
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
       <p className={styles.kicker}>About</p>
-      <h1>What BiasLens is</h1>
+      <h1>What {BRAND.name} is</h1>
       <p className={styles.dek}>
         A tool for reading the news on purpose. Give it an article; it shows how the article argues,
         and lets the argument continue.
@@ -63,7 +63,8 @@ export default function About() {
         <h2>What it is not</h2>
         <p className={styles.note}>
           Not a fact-check and not a bias score. A report is an AI reading of one text, checked by
-          code against that text and by nobody against the world; it says so on every page. BiasLens
+          code against that text and by nobody against the world; it says so on every page.{' '}
+          {BRAND.name}
           never puts a political label on an article or a person in its own voice. The method is
           public and can be challenged.
         </p>
@@ -83,12 +84,12 @@ export default function About() {
       <section className={styles.section}>
         <h2>For newsrooms, schools and teams</h2>
         <p className={styles.note}>
-          If you would use BiasLens with a class, an editorial team or a communications desk, say
-          what you need: it decides what is built next.
+          If you would use {BRAND.name} with a class, an editorial team or a communications desk,
+          say what you need: it decides what is built next.
         </p>
         <a
           className="bb-button bb-button--secondary"
-          href={`mailto:${CONTACT}?subject=BiasLens%20for%20a%20team`}
+          href={`mailto:${CONTACT}?subject=${encodeURIComponent(`${BRAND.name} for a team`)}`}
         >
           Write to {CONTACT}
         </a>

@@ -4,6 +4,7 @@
  * venue, year and citation count, never a finding, until a reader opens it
  * and writes down what it says with a locator.
  */
+import { userAgent } from '@/lib/config/brand';
 export interface SourceCandidate {
   title: string;
   authors: string;
@@ -100,7 +101,7 @@ async function crossref(
         encodeURIComponent(search),
       {
         signal: AbortSignal.timeout(12_000),
-        headers: { 'user-agent': 'BiasLens (mailto:biaslens@orangecat.ch)' },
+        headers: { 'user-agent': userAgent('mailto:biaslens@orangecat.ch') },
       },
     );
     if (!response.ok) return [];

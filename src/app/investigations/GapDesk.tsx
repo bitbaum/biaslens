@@ -7,6 +7,7 @@ import { GAP_ACTIONS, type Gap, type GapAction } from '@/lib/domain/gaps';
 import type { Investigation } from '@/lib/domain/investigation';
 
 import styles from './investigation.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 export const tokenKey = (id: string) => 'biaslens:investigation-token:' + id;
 
@@ -82,7 +83,7 @@ export function GapDesk({ id, revision, investigation, gaps }: Props) {
       <p className={styles.eyebrow}>Suggestions · found from the evidence map, not guessed</p>
       <h2 id="gaps-heading">What this article doesn’t explain yet</h2>
       <p className={styles.meta}>
-        Tap an action. BiasLens writes a new version of the article that fills that gap with the
+        Tap an action. {BRAND.name} writes a new version of the article that fills that gap with the
         linked sources, each cited as [E1], [E2]…, and shows exactly what changed.
       </p>
       <div className={styles.gaps}>

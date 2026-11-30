@@ -31,10 +31,11 @@ import {
   type ClaimAddress,
   type ClaimMethod,
 } from './rules';
+import { userAgent } from '@/lib/config/brand';
 
 export * from './rules';
 
-const USER_AGENT = 'BiasLens/1.0 (https://biaslens.orangecat.ch; profile claim check)';
+const USER_AGENT = userAgent('profile claim check');
 const X_NAME = /^\w{1,15}$/;
 const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
 

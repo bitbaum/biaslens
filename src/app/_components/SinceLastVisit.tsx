@@ -8,6 +8,7 @@ import { zurichTime } from '@/lib/format-time';
 import type { Change } from '@/lib/investigations/featured';
 
 import styles from '../today.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 /** New versions since this browser's previous visit, plus the visit streak. */
 export function SinceLastVisit({ changes }: { changes: Change[] }) {
@@ -23,7 +24,7 @@ export function SinceLastVisit({ changes }: { changes: Change[] }) {
       <div className={styles.panelHead}>
         <h2 id="since-heading">{state?.previous ? 'Since your last visit' : 'Latest changes'}</h2>
         {state && state.streak > 0 && (
-          <span className={styles.streak} title="Days in a row you opened BiasLens">
+          <span className={styles.streak} title={`Days in a row you opened ${BRAND.name}`}>
             🔥 {state.streak}-day streak
           </span>
         )}

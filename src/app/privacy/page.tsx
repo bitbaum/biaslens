@@ -2,13 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import styles from '../_components/legal.module.css';
+import { BRAND } from '@/lib/config/brand';
 
 export const metadata: Metadata = {
   title: 'Privacy',
-  description: 'What BiasLens keeps, where it goes, and how to have it removed.',
+  description: `What ${BRAND.name} keeps, where it goes, and how to have it removed.`,
 };
 
-const CONTACT = 'cato@orangecat.ch';
+const CONTACT = BRAND.contact;
 
 /**
  * Every line here was checked against the code that does it (schema,
@@ -18,13 +19,13 @@ const CONTACT = 'cato@orangecat.ch';
 export default function PrivacyPage() {
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
-      <p className={styles.kicker}>BiasLens</p>
+      <p className={styles.kicker}>{BRAND.name}</p>
       <h1>Privacy</h1>
       <p className={styles.meta}>Last changed 12 November 2026</p>
       <p>
-        BiasLens is beta research software made by bitbaum and run by Cato. It keeps what it needs
-        to sign you in, to hold what you write and save, and to answer what you ask of it. It has no
-        advertising, sells no data and runs no analytics or tracking scripts.
+        {BRAND.name} is beta research software made by bitbaum and run by Cato. It keeps what it
+        needs to sign you in, to hold what you write and save, and to answer what you ask of it. It
+        has no advertising, sells no data and runs no analytics or tracking scripts.
       </p>
 
       <h2>Your account</h2>
@@ -32,17 +33,17 @@ export default function PrivacyPage() {
         <li>
           Your email address and a password (stored only as a hash), or the sign-in methods you
           added instead: a passkey, a Lightning wallet&apos;s public key, OrangeCat, or the shared
-          bitbaum sign-in (Google or GitHub). From those providers BiasLens keeps the account
+          bitbaum sign-in (Google or GitHub). From those providers {BRAND.name} keeps the account
           identifier and the name they send.
         </li>
         <li>The name you choose as your byline, and whether two-factor sign-in is on.</li>
-        <li>Sign-in cookies that keep you signed in. BiasLens sets no other cookies.</li>
+        <li>Sign-in cookies that keep you signed in. {BRAND.name} sets no other cookies.</li>
         <li>
           Sign-in links and password resets are sent by email through Resend, which sees the address
           and the message.
         </li>
         <li>
-          BiasLens counts how often things are done here (an article examined, a simulation
+          {BRAND.name} counts how often things are done here (an article examined, a simulation
           written): one number per day and kind of action, shown on the Numbers page. The count
           holds nothing about you, your device or the article. There is no analytics service and no
           tracking cookie.
@@ -63,31 +64,31 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>What leaves BiasLens to answer you</h2>
+      <h2>What leaves {BRAND.name} to answer you</h2>
       <ul>
         <li>
           Text you examine, rewrite or ask writing help about, and recordings you dictate, are sent
-          to the AI model providers BiasLens is configured with (currently Groq and OpenRouter) to
-          produce the answer. BiasLens keeps neither the recording nor the full article text
+          to the AI model providers {BRAND.name} is configured with (currently Groq and OpenRouter)
+          to produce the answer. {BRAND.name} keeps neither the recording nor the full article text
           afterwards.
         </li>
         <li>
           If you copy a prompt to use in another AI app, the article text in it goes to that app
-          when you paste it there, under that app’s terms; BiasLens sends nothing to it. A text you
-          paste back is checked by BiasLens’s AI providers like any other and published under the
-          simulation label.
+          when you paste it there, under that app’s terms; {BRAND.name} sends nothing to it. A text
+          you paste back is checked by {BRAND.name}’s AI providers like any other and published
+          under the simulation label.
         </li>
         <li>
           If you add your own AI key in Settings, it is kept in your browser only. It travels with
-          each simulation request to BiasLens, which passes it to the vendor you chose and neither
-          stores nor logs it; the article text of that request then goes to that vendor, on your
-          account.
+          each simulation request to {BRAND.name}, which passes it to the vendor you chose and
+          neither stores nor logs it; the article text of that request then goes to that vendor, on
+          your account.
         </li>
         <li>
-          A link you give is fetched by the BiasLens server from its publisher. Photo searches go to
-          Wikimedia Commons, people and outlets are looked up on Wikidata and Wikipedia, their works
-          on Wikidata, Open Library, the Internet Archive and their own YouTube channel, and studies
-          on Crossref.
+          A link you give is fetched by the {BRAND.name} server from its publisher. Photo searches
+          go to Wikimedia Commons, people and outlets are looked up on Wikidata and Wikipedia, their
+          works on Wikidata, Open Library, the Internet Archive and their own YouTube channel, and
+          studies on Crossref.
         </li>
         <li>
           If you are signed in when you ask for a simulation or bring one, your display name is
@@ -95,12 +96,12 @@ export default function PrivacyPage() {
           who was not signed in.
         </li>
         <li>
-          The author and outlet of an article you examine, and a public figure you ask BiasLens to
-          simulate, get a public profile page. A simulation you ask for is listed there under its
+          The author and outlet of an article you examine, and a public figure you ask {BRAND.name}{' '}
+          to simulate, get a public profile page. A simulation you ask for is listed there under its
           label; a reading made from text you pasted is not.
         </li>
         <li>
-          If you claim a profile, BiasLens stores the claim with your account: the profile, the
+          If you claim a profile, {BRAND.name} stores the claim with your account: the profile, the
           address you chose from its public record, your code, when it was checked and where the
           code was read. A verified profile shows that address, the date and the place the code was
           read to everyone; it does not show your account. A claim you withdraw or a profile you
@@ -125,8 +126,8 @@ export default function PrivacyPage() {
       <h2>Kept only in your browser</h2>
       <p>
         Unsaved drafts, the research notebook, the investigations and follows on My desk, the visit
-        streak and your settings are stored in this browser and are never sent to BiasLens unless
-        you save them. Clearing the browser&apos;s site data removes them.
+        streak and your settings are stored in this browser and are never sent to {BRAND.name}{' '}
+        unless you save them. Clearing the browser&apos;s site data removes them.
       </p>
 
       <h2>Removing it</h2>
