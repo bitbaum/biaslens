@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — large news pages can be read
+
+- **swissinfo.ch and other heavy pages no longer refuse.** A page larger than the reader's limit was refused as "too large to read"; swissinfo.ch article pages are about 2 MB of scripts around a short article (measured 30 Nov 2026), so none of them could be examined. The limit is now 4 MB, and a larger page is read from its first 4 MB instead of being refused. PDFs keep their own limit.
+
 ## Unreleased — the product's name in one place
 
 - **A rename is a one-file change.** The name, its mark, the public address, the tagline, the description and the contact address are written out once, in `DEFAULTS` in `src/lib/config/brand.ts` (or set with `NEXT_PUBLIC_PRODUCT_NAME` and friends on the box). Every page, page title, social preview image, the install manifest, the sign-in screens, the AI prompts and copy tables in every language, and the identity sent to the sites BiasLens fetches from now read it from there: 121 places in 39 files, plus 9 fetch identities through `userAgent()`.

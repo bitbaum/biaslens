@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { cleanPdfPages, pageMetadata, pdfToText, readSource } from './source';
+import { cleanPdfPages, MAX_HTML_BYTES, pageMetadata, pdfToText, readSource } from './source';
 
 const pdfBytes = readFileSync(join(__dirname, '__fixtures__/clipping.pdf'));
 const allow = async () => ({ ok: true });
@@ -101,6 +101,22 @@ describe('readSource', () => {
         new Response('x', { headers: { 'content-type': 'image/png' } })) as unknown as typeof fetch,
     });
     expect(image.ok === false && image.reason).toMatch(/image\/png/);
+  });
+
+  it('reads the article on a page larger than the cap instead of refusing it', async () => {
+    const body = 'Ein langer Absatz über die Abstimmung und ihr Ergebnis. '.repeat(12);
+    // The article first, then several megabytes of inline data, as on swissinfo.ch.
+    const html =
+      `<html><head><title>Abstimmung</title></head><body><article><h1>Abstimmung</h1><p>${body}</p></article>` +
+      `<script>${'x'.repeat(MAX_HTML_BYTES + 500_000)}</script></body></html>`;
+    const result = await readSource('https://example.org/a', 20_000, {
+      validate: allow,
+      fetch: (async () =>
+        new Response(html, {
+          headers: { 'content-type': 'text/html; charset=utf-8' },
+        })) as unknown as typeof fetch,
+    });
+    expect(result.ok && result.text).toContain('Ergebnis');
   });
 
   it('returns readable HTML text with the page metadata', async () => {
