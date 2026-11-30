@@ -26,7 +26,8 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [ ] One languages package for the fleet, with BiasLens as its first user
 - [ ] Follow a person, an outlet or a topic; a feed of what they published and what was written here
 - [x] Simulations and rewrites run as queued jobs, off the web request, with a daily allowance per account (per address when not signed in)
-- [ ] Accounts that keep a reader's work across devices; account deletion; readings as jobs too
+- [x] Readings run as queued jobs too, with their own daily allowance; the article text is cleared once read
+- [ ] Accounts that keep a reader's work across devices; account deletion
 - [ ] A paid pass (paykit) and a stated price
 - [ ] The first slice for a paying organisation
 - [ ] Memo and deck from four weeks of numbers and customer conversations

@@ -68,6 +68,21 @@ and fresh ones once saved), then the reply action and "The full reading".
 "Show the passage" appears only where the passage is marked in the text,
 which a saved reading does not keep; it was not walked on a fresh analysis.
 
+## Readings as jobs (30 Nov 2026)
+
+`POST /api/analyze` checks the input, then, with a database, queues a `Job`
+of kind `analyze` (202 `{ job }`); the worker runs `analyzeArticle` with
+`analysisDeps` (`src/lib/analysis/execute.ts`, shared with the no-database
+path) and writes the stage to `Job.stage`. `useAnalysis` follows the job with
+`followJob` (`src/lib/client/jobs.ts`, also used by `requestRewrite`).
+`finishJob`/`failJob` clear every job's input; `scrubReadings` cuts a done
+reading's result to `{ savedId }` once `GET /api/jobs/<id>` has delivered it
+and, in the worker loop, after an hour. Allowances per kind: `ALLOWANCES`.
+Walked on a production build at 390px: queued, done, report on the page,
+input `{}` and result scrubbed. A reading on a real model through the queue
+was not seen (the free budget was spent that day; the walked reading was a
+cache hit).
+
 ## My voice (30 Nov 2026)
 
 `/who/[qid]/voice` (holder only; others go to the claim page) lists

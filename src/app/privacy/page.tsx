@@ -115,11 +115,12 @@ export default function PrivacyPage() {
           never given to a model.
         </li>
         <li>
-          When you ask for a simulation or a rewrite, the request is kept as a job while it is
-          written: what was asked, the result, and who asked, which is your account when you are
-          signed in. When you are not, it is a fingerprint made from your network address and the
-          date, which changes every day, so it cannot connect your visits from one day to the next.
-          It is used only to count the day&apos;s allowance.
+          When you examine an article or ask for a simulation or a rewrite, the request is kept as a
+          job while it is done: what was asked, the result, and who asked, which is your account
+          when you are signed in. When you are not, it is a fingerprint made from your network
+          address and the date, which changes every day, so it cannot connect your visits from one
+          day to the next. It is used only to count the day&apos;s allowance. The text of an article
+          you examine is removed from the job as soon as the reading is done.
         </li>
       </ul>
 

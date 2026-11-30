@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — readings run as queued jobs too
+
+- **Examining an article no longer holds a web request for up to two minutes.** The request checks the input and answers at once. The reading runs as a `Job` in the same worker as simulations, and the page follows it with the same progress line as before ("Reading the source…", "Listing who speaks…"), plus "Waiting for a free reader…" while it is queued.
+- **The article text is kept no longer than it is needed.** BiasLens does not store articles. The job's input (the pasted text or link) is cleared when the reading finishes or fails. The report the page receives carries the text for marking passages, and is cut down to the reading's link once the page has it, or after an hour at most.
+- **Allowances per kind:** 30 readings a day per account and 10 per address, counted apart from simulations. The hourly burst guard is per account when signed in.
+- Without a database (development without one) a reading still runs in the request as before. Migration `0016` (`Job.stage`).
+
 ## Unreleased — the product's name in one place
 
 - **A rename is a one-file change.** The name, its mark, the public address, the tagline, the description and the contact address are written out once, in `DEFAULTS` in `src/lib/config/brand.ts` (or set with `NEXT_PUBLIC_PRODUCT_NAME` and friends on the box). Every page, page title, social preview image, the install manifest, the sign-in screens, the AI prompts and copy tables in every language, and the identity sent to the sites BiasLens fetches from now read it from there: 121 places in 39 files, plus 9 fetch identities through `userAgent()`.
