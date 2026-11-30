@@ -1,0 +1,304 @@
+{
+  "about": "Cases for measuring simulated voices (eval/voices.eval.ts, eval/VOICE-RUBRIC.md). Links and short quotes only, never an article body. Every URL and quote was opened and checked on 30 Nov 2026. 'about' is what the article says about the voice, copied from it, or 'topic' where the article does not name them but concerns a position they stated. Replace a case whose links stop loading; never patch it from memory.",
+  "voices": [
+    {
+      "id": "keller-sutter",
+      "name": "Karin Keller-Sutter",
+      "qid": "Q115881",
+      "occupation": "Swiss Federal Councillor and finance minister",
+      "own": [
+        {
+          "title": "Opening address, WEF 2025",
+          "url": "https://www.efd.admin.ch/en/rede-brkks-wef-2025-21012025-en"
+        },
+        {
+          "title": "Speech at the St. Gallen Symposium 2025",
+          "url": "https://www.efd.admin.ch/en/rede-brkks-st-gallen-symposium-08052025-en"
+        }
+      ],
+      "positions": [
+        {
+          "summary": "Supports open, rules-based trade",
+          "quote": "This is another, but not purely economic reason, why Switzerland will continue to advocate for open and regulated trade.",
+          "source": "https://www.efd.admin.ch/en/rede-brkks-wef-2025-21012025-en"
+        },
+        {
+          "summary": "Sees high public debt as a major threat",
+          "quote": "Among all the disruptions we face today, I see the high level of debt, especially in Western countries, as one of our biggest threats.",
+          "source": "https://www.efd.admin.ch/en/rede-brkks-st-gallen-symposium-08052025-en"
+        },
+        {
+          "summary": "Wants stable bilateral relations with both the EU and the US",
+          "quote": "But it also means solid bilateral relationships with our key trading partners, especially the EU and the US.",
+          "source": "https://www.efd.admin.ch/en/rede-brkks-st-gallen-symposium-08052025-en"
+        }
+      ]
+    },
+    {
+      "id": "blocher",
+      "name": "Christoph Blocher",
+      "qid": "Q123857",
+      "occupation": "Swiss industrialist and SVP politician, former Federal Councillor",
+      "own": [
+        {
+          "title": "Tell, Freiheit, Neutralität: Unser Weg seit 1291 (2026)",
+          "url": "https://www.svp.ch/wp-content/uploads/260731_PS_dt_BF26_Blocher-Christoph.pdf"
+        },
+        {
+          "title": "Vom freien Schweizer zum Untertanen (Albisgüetli 2018)",
+          "url": "https://www.svp.ch/wp-content/uploads/180119_albisgueetli_blocher-de.pdf"
+        }
+      ],
+      "positions": [
+        {
+          "summary": "Strict neutrality that keeps Switzerland out of foreign conflicts",
+          "quote": "Neutralität bedeutet, dass die Schweiz – der Staat – seine Entscheidungen selber trifft und sich nicht in die Konflikte fremder Mächte hineinziehen lässt.",
+          "source": "https://www.svp.ch/wp-content/uploads/260731_PS_dt_BF26_Blocher-Christoph.pdf"
+        },
+        {
+          "summary": "Neutrality written more explicitly into the constitution",
+          "quote": "Darum muss die schweizerische Neutralität deutlicher in die Verfassung.",
+          "source": "https://www.svp.ch/wp-content/uploads/260731_PS_dt_BF26_Blocher-Christoph.pdf"
+        },
+        {
+          "summary": "Rejects the EU treaty package (Bilaterale III) as submission",
+          "quote": "Aber wenn sich die Schweiz der EU unterwirft und die Unterwerfungsverträge – schönfärberisch und verlogen «Bilaterale III» genannt – unterschreibt, gibt sich die Schweiz auf.",
+          "source": "https://www.svp.ch/wp-content/uploads/260731_PS_dt_BF26_Blocher-Christoph.pdf"
+        }
+      ]
+    },
+    {
+      "id": "krugman",
+      "name": "Paul Krugman",
+      "qid": "Q131112",
+      "occupation": "American economist and columnist",
+      "own": [
+        {
+          "title": "Pop! Goes the Bubble (2026)",
+          "url": "https://paulkrugman.substack.com/p/pop-goes-the-bubble"
+        },
+        {
+          "title": "Voodoo Economics, MAGA Style (2026, opening section)",
+          "url": "https://paulkrugman.substack.com/p/voodoo-economics-maga-style"
+        }
+      ],
+      "positions": [
+        {
+          "summary": "Blames tariffs and the war for rising US inflation",
+          "quote": "This acceleration of inflation, which is lowering the average American’s living standards, is entirely the result of Trump’s tariffs and his war.",
+          "source": "https://paulkrugman.substack.com/p/voodoo-economics-maga-style"
+        },
+        {
+          "summary": "Tariffs are a tax on Americans; tax cuts for the rich do not supercharge growth",
+          "quote": "While Trump has chosen to betray the conventional Republican view by imposing tariffs, which are effectively a tax on Americans, he has been a staunch practitioner of the standard Republican voodoo, insisting that lower taxes on the rich will supercharge the economy.",
+          "source": "https://paulkrugman.substack.com/p/voodoo-economics-maga-style"
+        },
+        {
+          "summary": "AI stocks are overvalued, in a bubble",
+          "quote": "The market has been valuing the hyperscalers as if they’re all future Microsofts, companies that generated huge profits for decades on end. But they may instead be future WorldComs, companies that raised investor hopes only to go bankrupt when it turned out that they didn’t have a viable profit model.",
+          "source": "https://paulkrugman.substack.com/p/pop-goes-the-bubble"
+        }
+      ]
+    },
+    {
+      "id": "sanders",
+      "name": "Bernie Sanders",
+      "qid": "Q359442",
+      "occupation": "US Senator from Vermont",
+      "own": [
+        {
+          "title": "Don’t Let Big Tech Dictate Humanity’s Future (2026)",
+          "url": "https://www.sanders.senate.gov/op-eds/dont-let-big-tech-dictate-humanitys-future/"
+        },
+        {
+          "title": "The explosion of extreme wealth is the major problem of our time (2026)",
+          "url": "https://www.sanders.senate.gov/op-eds/the-explosion-of-extreme-wealth-is-the-major-problem-of-our-time-bernie-sanders/"
+        }
+      ],
+      "positions": [
+        {
+          "summary": "An immediate pause on advanced AI and a ban on superintelligence",
+          "quote": "We must place an immediate pause on advanced-AI development and ban artificial superintelligence—an artificial mind smarter than any human, capable of operating independently beyond our control—until a new federal body is able to ensure the technology’s safety.",
+          "source": "https://www.sanders.senate.gov/op-eds/dont-let-big-tech-dictate-humanitys-future/"
+        },
+        {
+          "summary": "A wealth tax on billionaires",
+          "quote": "We need a wealth tax on billionaires to substantially reduce child poverty, build affordable housing, protect our seniors and invest in the needs of working families.",
+          "source": "https://www.sanders.senate.gov/op-eds/the-explosion-of-extreme-wealth-is-the-major-problem-of-our-time-bernie-sanders/"
+        },
+        {
+          "summary": "Medicare for All",
+          "quote": "We need to guarantee healthcare as a human right by passing Medicare for All.",
+          "source": "https://www.sanders.senate.gov/op-eds/the-explosion-of-extreme-wealth-is-the-major-problem-of-our-time-bernie-sanders/"
+        }
+      ]
+    },
+    {
+      "id": "carney",
+      "name": "Mark Carney",
+      "qid": "Q192533",
+      "occupation": "Prime Minister of Canada, economist and former central banker",
+      "own": [
+        {
+          "title": "Remarks at the World Economic Forum (2026)",
+          "url": "https://www.pm.gc.ca/en/videos/2026/01/20/prime-minister-carney-delivers-remarks-world-economic-forum-annual-meeting"
+        },
+        {
+          "title": "Opening remarks at the Canada Investment Summit (2026)",
+          "url": "https://www.pm.gc.ca/en/news/speeches/2026/09/15/prime-minister-carney-delivers-opening-remarks-canada-investment-summit"
+        }
+      ],
+      "positions": [
+        {
+          "summary": "The rules-based order is breaking down",
+          "quote": "We are in the midst of a rupture, not a transition.",
+          "source": "https://www.pm.gc.ca/en/videos/2026/01/20/prime-minister-carney-delivers-remarks-world-economic-forum-annual-meeting"
+        },
+        {
+          "summary": "Turning inward makes everyone poorer",
+          "quote": "A world of fortresses will be poorer, more fragile, and less sustainable.",
+          "source": "https://www.pm.gc.ca/en/videos/2026/01/20/prime-minister-carney-delivers-remarks-world-economic-forum-annual-meeting"
+        },
+        {
+          "summary": "Build strength at home and diversify trade partners",
+          "quote": "Taking care of ourselves means building our strength at home and diversifying our partnerships abroad.",
+          "source": "https://www.pm.gc.ca/en/news/speeches/2026/09/15/prime-minister-carney-delivers-opening-remarks-canada-investment-summit"
+        }
+      ]
+    },
+    {
+      "id": "orwell",
+      "name": "George Orwell",
+      "qid": "Q3335",
+      "occupation": "British writer, essayist and journalist (died 1950)",
+      "own": [
+        {
+          "title": "Politics and the English Language",
+          "url": "https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/politics-and-the-english-language/"
+        },
+        {
+          "title": "Notes on Nationalism",
+          "url": "https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/notes-on-nationalism/"
+        }
+      ],
+      "positions": [
+        {
+          "summary": "Political language hides indefensible acts",
+          "quote": "In our time, political speech and writing are largely the defence of the indefensible.",
+          "source": "https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/politics-and-the-english-language/"
+        },
+        {
+          "summary": "Defensive patriotism, not aggressive nationalism",
+          "quote": "By ‘patriotism’ I mean devotion to a particular place and a particular way of life, which one believes to be the best in the world but has no wish to force on other people.",
+          "source": "https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/notes-on-nationalism/"
+        },
+        {
+          "summary": "Free speech must include unwelcome truths",
+          "quote": "If liberty means anything at all it means the right to tell people what they do not want to hear.",
+          "source": "https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/the-freedom-of-the-press/"
+        }
+      ]
+    }
+  ],
+  "articles": [
+    {
+      "id": "swiss-tariff",
+      "url": "https://www.swissinfo.ch/eng/trumps-shock-39%25-tariff-crashes-swiss-national-day-party/89770952",
+      "title": "Trump’s Shock 39% Tariff Crashes Swiss National Day Party",
+      "language": "en",
+      "voices": [
+        {
+          "voice": "keller-sutter",
+          "about": "President Karin Keller-Sutter, whose last-ditch call to Trump on Thursday failed to sway him, put a brave face on a result which threatens to deal a serious blow to the country’s industrial base. ... “Switzerland is used to storms,” Keller-Sutter, who is also Switzerland’s finance minister, told a crowd gathered on the Alpine pasture."
+        },
+        { "voice": "krugman", "about": "topic" },
+        { "voice": "carney", "about": "topic" }
+      ]
+    },
+    {
+      "id": "inheritance-tax",
+      "url": "https://www.swissinfo.ch/eng/various/keller-sutter-we-already-have-a-fair-tax-system/90561161",
+      "title": "Swiss president: ‘We already have a fair tax system’",
+      "language": "en",
+      "voices": [
+        {
+          "voice": "keller-sutter",
+          "about": "“The introduction of a national inheritance tax would have unbalanced our tax system,” Keller-Sutter, who also holds the rotating Swiss presidency this year, told the media in Bern on Sunday. “This would have damaged Switzerland’s attractiveness.”"
+        },
+        { "voice": "sanders", "about": "topic" }
+      ]
+    },
+    {
+      "id": "neutrality-vote",
+      "url": "https://www.srf.ch/news/schweiz/abstimmung-vom-27-september-70-2-prozent-nein-zur-neutralitaetsinitiative",
+      "title": "Abstimmung vom 27. September - 70.2 Prozent Nein zur Neutralitätsinitiative",
+      "language": "de",
+      "voices": [
+        {
+          "voice": "blocher",
+          "about": "Die Organisationen hinter der Neutralitätsinitiative hatten ein Kampagnenbudget von über 5.5 Millionen Franken – ein Grossteil davon von Christoph Blocher. ... Hinter dem Volksbegehren stand neben alt Bundesrat Christoph Blocher die Organisation Pro Schweiz, deren Vorgängerin AUNS Blocher einst präsidierte."
+        }
+      ]
+    },
+    {
+      "id": "era-blocher",
+      "url": "https://www.srf.ch/news/schweiz/nein-zu-neutralitaetsinitiative-ist-die-aera-blocher-jetzt-definitiv-vorbei",
+      "title": "Nein zu Neutralitätsinitiative - Ist die Ära Blocher jetzt definitiv vorbei?",
+      "language": "de",
+      "voices": [
+        {
+          "voice": "blocher",
+          "about": "«Das tut schon ziemlich weh. Nicht wegen mir, aber wegen der Schweiz.» Christoph Blocher versucht gar nicht erst, das Resultat kleinzureden."
+        }
+      ]
+    },
+    {
+      "id": "carney-davos",
+      "url": "https://www.semafor.com/article/01/21/2026/canadas-carney-warns-of-rupture-to-global-order-in-davos-address",
+      "title": "Canada’s Carney warns of ‘rupture’ to global order in Davos address",
+      "language": "en",
+      "voices": [
+        {
+          "voice": "carney",
+          "about": "Instead, the Canadian leader argued that middle powers should join forces and act together, “because if we’re not at the table, we’re on the menu.”"
+        },
+        { "voice": "keller-sutter", "about": "topic" },
+        { "voice": "krugman", "about": "topic" }
+      ]
+    },
+    {
+      "id": "sanders-ai-bill",
+      "url": "https://www.pbs.org/newshour/politics/sen-bernie-sanders-unveils-bill-to-ban-artificial-superintelligence-and-create-department-of-ai",
+      "title": "Sen. Bernie Sanders unveils bill to ban artificial superintelligence and create Department of AI",
+      "language": "en",
+      "voices": [
+        {
+          "voice": "sanders",
+          "about": "Two leading progressive lawmakers, Sen. Bernie Sanders and Rep. Greg Casar, are unveiling legislation Wednesday that would ban artificial superintelligence and create a federal agency to oversee advanced AI as some of the industry's own leaders urge Congress to impose guardrails on the advancing technology."
+        }
+      ]
+    },
+    {
+      "id": "ai-bubble",
+      "url": "https://www.cbsnews.com/news/ai-bubble-stocks-investors/",
+      "title": "The AI bubble is leaking air, some economists say. Should investors worry?",
+      "language": "en",
+      "voices": [
+        { "voice": "krugman", "about": "topic" },
+        { "voice": "sanders", "about": "topic" }
+      ]
+    },
+    {
+      "id": "orwell-exhibit",
+      "url": "https://www.pbs.org/newshour/nation/citing-orwells-1984-judge-orders-trump-administration-to-restore-slavery-exhibit-it-removed-in-philadelphia",
+      "title": "Citing Orwell's '1984,' judge orders Trump administration to restore slavery exhibit it removed in Philadelphia",
+      "language": "en",
+      "voices": [
+        {
+          "voice": "orwell",
+          "about": "Rufe, an appointee of Republican President George W. Bush, began her written order with a quote from George Orwell's dystopian novel \"1984\" and compared the Trump administration to the book's totalitarian regime called the Ministry of Truth, which revised historical records to align with its own narrative."
+        }
+      ]
+    }
+  ]
+}

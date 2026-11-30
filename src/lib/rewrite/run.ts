@@ -513,7 +513,7 @@ export async function voiceNotes(
   }
 }
 
-function normalizeForMatch(text: string): string {
+export function normalizeForMatch(text: string): string {
   return text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
