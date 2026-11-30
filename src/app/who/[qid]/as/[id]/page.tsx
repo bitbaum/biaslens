@@ -132,6 +132,9 @@ export default async function SimulationPage({ params }: Props) {
           )}
         </article>
       )}
+      {!own && !notes && (simulation.voice as { kind?: string } | null)?.kind === 'person' && (
+        <p className={styles.note}>{copy.notes.missing}</p>
+      )}
       {!own && (
         <RestyleBar
           qid={profile.qid}

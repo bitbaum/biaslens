@@ -30,6 +30,13 @@ and scores the same four lines, because a judge is a model too.
 - **Length** against the asked range, **first person**, and how the position
   notes split: from the article / from their record / assumed.
 
+## The free key is shared
+
+The free Groq key the eval runs on also serves the live site. A run stops at
+`EVAL_TOKEN_CAP` tokens (default 30,000) and at the first refusal that names
+a daily limit, and waits `EVAL_PAUSE_SECONDS` (default 60) between cases. A
+full 14-case run therefore takes several days of slices, or a separate key.
+
 ## When a change may ship
 
 Run the harness on the current version and on the change, with and without

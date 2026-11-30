@@ -42,6 +42,8 @@ export interface RewriteCopy {
     changePlaceholder: string;
     changeSubmit: string;
     corrected: string;
+    /** When the pass that marks where each position comes from could not run. */
+    missing: string;
     none: string;
   };
   /** Who made a simulation: it is written in someone's voice by somebody. */
@@ -198,6 +200,8 @@ const en: RewriteCopy = {
     changePlaceholder: 'In a sentence: the position they would take here',
     changeSubmit: 'Write it again with this change',
     corrected: 'Written again after a reader changed an assumed position.',
+    missing:
+      'The marks could not be made for this text: nothing here says which positions come from the article, from their record, or were assumed. Anything beyond the article’s facts is unchecked.',
     none: 'No position in this text could be traced. Read it as assumed throughout.',
   },
   by: {
@@ -361,6 +365,8 @@ const de: RewriteCopy = {
     changePlaceholder: 'In einem Satz: die Position, die sie hier einnähme',
     changeSubmit: 'Mit dieser Änderung neu schreiben',
     corrected: 'Neu geschrieben, nachdem jemand eine angenommene Position geändert hat.',
+    missing:
+      'Die Markierungen konnten für diesen Text nicht erstellt werden: nichts zeigt, welche Positionen aus dem Artikel oder aus dem öffentlichen Werk stammen oder angenommen sind. Alles über die Fakten des Artikels hinaus ist ungeprüft.',
     none: 'Keine Position in diesem Text ließ sich zuordnen. Lies ihn durchgehend als angenommen.',
   },
   by: {
@@ -522,6 +528,8 @@ const fr: RewriteCopy = {
     changePlaceholder: 'En une phrase : la position qu’elle prendrait ici',
     changeSubmit: 'Réécrire avec ce changement',
     corrected: 'Réécrit après qu’un lecteur a modifié une position supposée.',
+    missing:
+      'Les marques n’ont pas pu être faites pour ce texte : rien n’indique quelles positions viennent de l’article ou de son œuvre, ou sont supposées. Tout ce qui dépasse les faits de l’article n’est pas vérifié.',
     none: 'Aucune position de ce texte n’a pu être rattachée. À lire comme supposé d’un bout à l’autre.',
   },
   by: {
