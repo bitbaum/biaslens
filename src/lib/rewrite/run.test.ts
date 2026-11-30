@@ -286,6 +286,8 @@ describe('writeRewrite with investigation evidence', () => {
     const complete = vi.fn(
       async (messages: { role: string; content: string }[], pass: 'write' | 'facts' | 'stance') => {
         calls.push(pass);
+        if ((pass as string) === 'basis')
+          return { text: '{"notes": [], "others": []}', modelId: 'm' };
         if (pass === 'stance') {
           expect(messages[0]!.content).toContain('Erika Beispiel');
           return {

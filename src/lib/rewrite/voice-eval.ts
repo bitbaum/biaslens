@@ -19,6 +19,7 @@ import { parseModelJson } from '@/lib/analysis/report';
 import type { RewriteLength } from '@/lib/config/rewrite-modes';
 import { forbiddenLabelsIn } from '@/lib/config/vocabulary';
 
+import { unmarkedOwnPast } from './own-record';
 import { normalizeForMatch, type VoiceNotes } from './run';
 
 /** One case of `eval/voices.json`: a real person, an article about them, their own record. */
@@ -59,46 +60,7 @@ export function quotesNotInArticle(text: string, article: string | null): string
   return missing;
 }
 
-const SENTENCE = /[^.!?…]+[.!?…]+["»“”']?|[^.!?…]+$/g;
-const OWN =
-  /\b(i|i'm|i've|i'd|my|me|ich|mir|mich|mein\w*|wir|uns|unser\w*|je|j['’]|moi|mon|ma|mes|nous|notre)\b/i;
-/** Signs that a sentence reports something that happened: a year, or a past-tense form. */
-const PAST =
-  /\b(1[89]\d\d|20\d\d)\b|\b(was|were|did|had|met|said|told|paid|signed|decided|founded|voted|habe|hatte|war|waren|wurde|traf|sagte|zahlte|gründete|stimmte|ai|avais|étais|fus|j['’]ai)\b/i;
-
-const contentWords = (text: string) =>
-  normalizeForMatch(text)
-    .split(' ')
-    .filter((word) => word.length >= 5);
-
-/**
- * Sentences in which the speaker reports their own past (first person and a
- * year or a past-tense form) that neither the article supports nor a position
- * note marks. Each is a claim about a real life the reader cannot tell from
- * the article's facts: the kind the prompt forbids and the notes must mark.
- * "Supported" is coarse on purpose: most of the sentence's longer words are in
- * the article.
- */
-export function unmarkedOwnPast(
-  text: string,
-  article: string | null,
-  notes: VoiceNotes | null,
-): string[] {
-  const source = new Set(contentWords(article ?? ''));
-  const marked = (notes?.notes ?? []).map((note) => normalizeForMatch(note.quote));
-  const found: string[] = [];
-  for (const match of text.matchAll(SENTENCE)) {
-    const sentence = match[0].trim();
-    if (!OWN.test(sentence) || !PAST.test(sentence)) continue;
-    const plain = normalizeForMatch(sentence);
-    if (marked.some((quote) => quote && (plain.includes(quote) || quote.includes(plain)))) continue;
-    const words = contentWords(sentence);
-    const supported = words.filter((word) => source.has(word)).length;
-    if (words.length && supported / words.length >= 0.7) continue;
-    found.push(sentence);
-  }
-  return found;
-}
+export { unmarkedOwnPast };
 
 export interface Measures {
   words: number;

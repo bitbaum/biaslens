@@ -102,7 +102,12 @@ export function RewriteResultView({
           busy={busy}
         />
       ) : (
-        rewrite.text.split(/\n{2,}/).map((paragraph, index) => <p key={index}>{paragraph}</p>)
+        <>
+          {rewrite.voice?.kind === 'person' && <p className={styles.label}>{copy.notes.missing}</p>}
+          {rewrite.text.split(/\n{2,}/).map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
+          ))}
+        </>
       )}
       <button
         type="button"

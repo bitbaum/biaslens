@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — a simulation stops inventing its own record
+
+From the voice eval's first baseline and a live text the coordinator found ("I avoided Trump in 2015", Karp).
+
+- **No figures from the speaker's own record that the article does not report.** The prompt says so for every person (`OWN RECORD`, prompt `rewrite@1.9`). Code then checks the draft: a first-person sentence with a number the article does not contain, or a "tripled" or "doubled", sends the draft back once with those sentences named (`ownRecordFigures`).
+- **The marks are not silently lost.** The pass that marks where each position comes from is tried again when it fails (a rate limit was enough to drop it). When it still fails, the simulation says so on its page and in the studio: "The marks could not be made for this text… Anything beyond the article's facts is unchecked."
+- Not measured yet: the free budget the eval runs on was used up the same day. The next baseline runs when it resets.
+
 ## Unreleased — the voice eval
 
 - **Simulated voices are measured before a prompt or model changes.** `pnpm run eval:voices` runs 14 real cases (6 voices, one who has died, and 8 articles anyone can read; every link and quote in `eval/voices.json` opened and checked) through the same chain production uses.
