@@ -14,9 +14,7 @@ export function AccountControl() {
       <Link
         href={
           '/sign-in?next=' +
-          encodeURIComponent(
-            ['/sign-in', '/sign-up', '/account'].includes(path) ? '/workspace' : path,
-          )
+          encodeURIComponent(['/sign-in', '/sign-up', '/account'].includes(path) ? '/desk' : path)
         }
       >
         Sign in
@@ -40,7 +38,7 @@ export function AccountControl() {
       onSignOut={async () => {
         const result = await authClient.signOut();
         if (result.error) throw new Error('Sign-out could not be completed');
-        router.replace('/workspace');
+        router.replace('/');
         router.refresh();
       }}
     />

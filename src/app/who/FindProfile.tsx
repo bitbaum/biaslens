@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { CommonsImage } from '@/app/_components/profile/CommonsImage';
 
+import { badLink } from './new/CreateProfile';
 import styles from './who.module.css';
 
 type Found = {
@@ -105,6 +106,13 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
 
   const suggest = async (event: React.FormEvent) => {
     event.preventDefault();
+    const bad = badLink(links);
+    if (bad) {
+      setError(
+        `Link ${bad} is not a full web address. Start it with https:// or leave the field empty.`,
+      );
+      return;
+    }
     setBusy('suggest');
     setError(null);
     setSources(null);
@@ -245,7 +253,7 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
       {suggesting &&
         (signedIn ? (
           sent ? null : (
-            <form className={styles.find} onSubmit={suggest}>
+            <form className={styles.find} onSubmit={suggest} noValidate>
               <p className={styles.note}>
                 For someone with a public role who is not on Wikipedia. Give links to public sources
                 that name them in full: a news article, a publisher&apos;s or employer&apos;s page.

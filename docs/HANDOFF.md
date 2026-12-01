@@ -110,6 +110,14 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Landing after the account pages (1 Dec 2026)
+
+`AccountScreen` falls back to `/who/new?welcome=1` for sign-up and `/desk`
+for sign-in when there is no `next`. `AccountPanel`'s `homePath` (one address
+for sign-out and deletion in accountkit) is `/account/left`. Forms with links
+use `noValidate` and `badLink` (`src/app/who/new/CreateProfile.tsx`). A
+separate address for deletion would need accountkit (the kits session).
+
 ## Own AI voice (1 Dec 2026)
 
 The rewrite route accepts a voice whose `qid` is a local id only for an own

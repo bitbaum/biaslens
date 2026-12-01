@@ -20,8 +20,11 @@ export async function AccountScreen({
   next?: string;
   recovering?: boolean;
 }) {
-  const safeNext = returnPath(requested, '/workspace');
-  const next = /^\/(?:sign-in|sign-up)(?:[/?#]|$)/.test(safeNext) ? '/workspace' : safeNext;
+  // Back to where they came from; else a new account is offered its own profile
+  // first, and a returning one lands on its desk.
+  const fallback = mode === 'sign-up' ? '/who/new?welcome=1' : '/desk';
+  const safeNext = returnPath(requested, fallback);
+  const next = /^\/(?:sign-in|sign-up)(?:[/?#]|$)/.test(safeNext) ? fallback : safeNext;
   const purpose = authPurpose(next);
   const status = authStatus();
   const session = await getSession();

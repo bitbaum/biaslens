@@ -6,6 +6,14 @@ import { useState } from 'react';
 
 import styles from '../who.module.css';
 
+/** The first link that is not a full web address, by its number, or null. */
+export function badLink(links: string[]): number | null {
+  const index = links.findIndex(
+    (link) => link.trim() && !/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(link.trim()),
+  );
+  return index < 0 ? null : index + 1;
+}
+
 export function CreateProfile({ defaultName }: { defaultName: string }) {
   const router = useRouter();
   const [name, setName] = useState(defaultName);
@@ -16,6 +24,13 @@ export function CreateProfile({ defaultName }: { defaultName: string }) {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    const bad = badLink(links);
+    if (bad) {
+      setError(
+        `Link ${bad} is not a full web address. Start it with https:// or leave the field empty.`,
+      );
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -42,7 +57,8 @@ export function CreateProfile({ defaultName }: { defaultName: string }) {
   };
 
   return (
-    <form className={styles.find} onSubmit={submit}>
+    // The page says what is wrong with a field, in its own words, not the browser's bubble.
+    <form className={styles.find} onSubmit={submit} noValidate>
       <label htmlFor="own-name">The name you are known by</label>
       <input
         id="own-name"

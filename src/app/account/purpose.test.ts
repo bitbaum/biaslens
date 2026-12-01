@@ -19,6 +19,10 @@ describe('authPurpose', () => {
     expect(authPurpose('/account').signIn).toBe('Sign in to manage your profile and security.');
   });
 
+  it('offers the own profile after signing up from it', () => {
+    expect(authPurpose('/who/new?welcome=1').signUp).toMatch(/own profile/);
+  });
+
   it('names the conversation when the reader came from an article', () => {
     expect(authPurpose('/articles/abc123').signIn).toMatch(/conversation/);
   });
