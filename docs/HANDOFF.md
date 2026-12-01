@@ -110,6 +110,17 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Replies and denials (prompt rewrite@1.14, 1 Dec 2026)
+
+`engagesEarlier` (`own-record.ts`) checks a reply's first paragraph; a miss
+adds a rule to the one revision in `writeRewrite`. The stance pass gets the
+answered text. `selfDenials` is a list of patterns (`DENIALS`) per language,
+each within one clause; add a case to `own-record.test.ts` for every false
+positive or miss seen live. Eval reply cases: `replyTo` on a voice in
+`eval/voices.json`; the earlier text comes from the same run or is written
+first. Groq's qwen3.8-27b: 1,000 output tokens a minute, below a full text's
+2,400, so `VOICE_ORDER` puts it first only to the benefit of short texts.
+
 ## Shorter reading (1 Dec 2026)
 
 `ReportView` keeps `full` state: closed until the button, `show()` (a
