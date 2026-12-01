@@ -143,7 +143,8 @@ export function RewriteResultView({
                       : copy.others.outside}
                 </strong>
                 <p>
-                  {other.why}
+                  {/* Saved before names were checked (1 Dec 2026): the model's guess at who they are is not shown. */}
+                  {other.qid ? other.why : null}
                   {other.source && (
                     <>
                       {other.why ? ' · ' : ''}
