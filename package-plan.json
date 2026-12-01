@@ -109,7 +109,7 @@
       "package": "@bitbaum/ai-kit",
       "bindings": [
         {
-          "file": "src/app/api/analyze/route.ts",
+          "file": "src/lib/analysis/execute.ts",
           "symbols": ["complete", "freeChain", "usableChain"]
         },
         {
