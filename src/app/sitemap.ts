@@ -15,6 +15,7 @@ const PAGES = [
   '/methodology',
   '/whitepaper',
   '/numbers',
+  '/models',
   '/blog',
   '/roadmap',
   '/changelog',

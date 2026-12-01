@@ -95,6 +95,10 @@ export interface RewriteCopy {
     change: string;
     wrote: (model: string) => string;
     weak: string;
+    /** On the public page: the model, as a link to its profile, and what it is. */
+    writtenBy: string;
+    about: string;
+    stronger: string;
   };
   /** Who else could answer the article. */
   others: {
@@ -254,6 +258,10 @@ const en: RewriteCopy = {
     change: 'Change',
     wrote: (model) => `Model: ${model}.`,
     weak: 'A free model: it answers the points but rarely sounds like the person.',
+    writtenBy: 'Written by the AI model',
+    about:
+      'A free model, not the strongest: it answers the points but rarely sounds like the person.',
+    stronger: 'How to use a stronger model',
   },
   others: {
     title: 'Who else could answer?',
@@ -426,6 +434,10 @@ const de: RewriteCopy = {
     change: 'Ändern',
     wrote: (model) => `Modell: ${model}.`,
     weak: 'Ein kostenloses Modell: Es beantwortet die Punkte, klingt aber selten nach der Person.',
+    writtenBy: 'Geschrieben vom KI-Modell',
+    about:
+      'Ein kostenloses Modell, nicht das stärkste: Es beantwortet die Punkte, klingt aber selten nach der Person.',
+    stronger: 'So nutzt du ein stärkeres Modell',
   },
   others: {
     title: 'Wer könnte noch antworten?',
@@ -593,6 +605,10 @@ const fr: RewriteCopy = {
     change: 'Modifier',
     wrote: (model) => `Modèle : ${model}.`,
     weak: 'Un modèle gratuit : il répond aux points, mais ressemble rarement à la personne.',
+    writtenBy: 'Écrit par le modèle d’IA',
+    about:
+      'Un modèle gratuit, pas le plus fort : il répond aux points, mais ressemble rarement à la personne.',
+    stronger: 'Comment utiliser un modèle plus fort',
   },
   others: {
     title: 'Qui d’autre pourrait répondre ?',

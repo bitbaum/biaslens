@@ -133,6 +133,8 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] A simulated person never denies their own job or role (checked by code, refused if it stays); no rebuttal by numbers; suggested voices checked against Wikidata and described by it
 - [x] The article a simulation answers is a link; each note links to a web search for the passage, the article and its reading
 - [ ] Ask AI about a passage, from the passage; every name on a page links to its profile
+- [x] The model that wrote a simulation shown on its public page, with a page per model: maker, size, open weights, licence, each with its source
+- [ ] A paid plan with a stronger model, and the path from a free text to it
 - [ ] The Rudas and Karp cases of 1 Dec 2026 in the voice eval, with sourced quotes; a simulation refused when the public record is too thin
 - [x] Suggested other voices to answer an article, named in it or not
 - [x] Simulated voices written by the best model allowed: the reader's own key, a capped paid model the server names, or the free chain; the text says which

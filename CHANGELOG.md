@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — which model wrote it
+
+- **A public simulation names the model that wrote it,** linked to the model's page, and says plainly when it is a free model and not the strongest.
+- **A page for each model** (`/models`, `/models/<name>`): who made it, its size, whether its weights are published, its licence, and when the weights were first published. Each fact was read on 1 Dec 2026 from the model's Hugging Face and OpenRouter listings, which the page links.
+- **A way to a stronger model:** the pages lead to "Use your own model" in Settings. A paid plan is not offered yet, and the page says so.
+- Two free entries have no page: the free router, and one model with no public listing found.
+
 ## Unreleased — a way to check, next to every claim
 
 - **The article a simulation answers is a link.** "A response to «…»" now opens the article, or its reading here when the article has no address (a pasted text has none).

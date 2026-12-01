@@ -94,6 +94,17 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Model pages (1 Dec 2026)
+
+`src/lib/config/models.ts` is the list of models with a page: every field was
+read on `MODELS_READ` from the listings in `sources` (Hugging Face API for
+publisher, licence and date; OpenRouter's catalogue for size). `modelProfile`
+matches a stored `Rewrite.modelId` however the provider wrote it. Pages:
+`/models` and `/models/[slug]`. The simulation page shows the model line when
+`modelId` is set. When ai-kit's free chain changes, add the new model here
+with its sources; `models.test.ts` expects at least six of the chain's models
+to have a page. `cohere/north-mini-code` and `openrouter/free` have none.
+
 ## Ways to check (1 Dec 2026)
 
 `AnnotatedText` takes `speaker`, `articleUrl` and `readingPath`; an opened

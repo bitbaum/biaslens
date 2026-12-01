@@ -289,6 +289,7 @@ export async function getSimulation(db: Db, qid: string, rewriteId: string) {
       revisesId: rewrites.revisesId,
       authorName: users.name,
       promptVersion: rewrites.promptVersion,
+      modelId: rewrites.modelId,
       simulated: rewrites.simulated,
       approvedAt: rewrites.approvedAt,
       claimId: rewrites.claimId,

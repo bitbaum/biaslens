@@ -12,6 +12,7 @@ import { getSession } from '@/lib/auth';
 import { isVerifiedOwner } from '@/lib/claims/store';
 import { voiceCopy } from '@/lib/config/voice-copy';
 import { isOutputLanguage, writingLanguage } from '@/lib/config/languages';
+import { modelProfile } from '@/lib/config/models';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
@@ -68,6 +69,7 @@ export default async function SimulationPage({ params }: Props) {
   const voice = voiceCopy('en');
   // An answer the profile's verified holder wrote: their words, not AI's.
   const own = !simulation.simulated;
+  const model = modelProfile(simulation.modelId);
   const user = (await getSession().catch(() => null))?.user ?? null;
   const holder = !own && !!user && (await isVerifiedOwner(db, profile.qid, user.id));
   return (
@@ -106,6 +108,14 @@ export default async function SimulationPage({ params }: Props) {
               : copy.by.wrote(simulation.authorName.trim(), profile.label)
             : copy.by.anonymous}
       </p>
+      {!own && simulation.modelId && (
+        <p className={styles.meta}>
+          {copy.model.writtenBy}{' '}
+          {model ? <Link href={`/models/${model.slug}`}>{model.name}</Link> : simulation.modelId}
+          {model ? ` (${model.developer}). ${copy.model.about} ` : '. '}
+          <Link href="/models#stronger">{copy.model.stronger}</Link>
+        </p>
+      )}
       <ShareBar
         path={`${ROUTES.who}/${profile.qid}/as/${simulation.id}`}
         imagePath={`${ROUTES.who}/${profile.qid}/as/${simulation.id}/opengraph-image`}
