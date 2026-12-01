@@ -1,5 +1,10 @@
 /** Where a link can be sent from a browser without an app of ours: one list, used by every share surface. */
-export type Network = { name: string; href: (text: string, url: string, title: string) => string };
+export type Network = {
+  name: string;
+  /** A channel named in the reader's language (Email → E-Mail) rather than by its brand. */
+  translated?: 'email';
+  href: (text: string, url: string, title: string) => string;
+};
 
 export const NETWORKS: Network[] = [
   { name: 'WhatsApp', href: (text) => 'https://wa.me/?text=' + encodeURIComponent(text) },
@@ -28,6 +33,7 @@ export const NETWORKS: Network[] = [
   },
   {
     name: 'Email',
+    translated: 'email',
     href: (text, _url, title) =>
       'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(text),
   },

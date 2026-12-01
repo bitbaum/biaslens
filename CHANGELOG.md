@@ -65,6 +65,21 @@ From a live Alex Karp simulation (30 Nov 2026) with no notes at all, so claims s
 - **A cut-off, malformed or empty notes answer counts as failed and is tried once more.** Before, only a thrown error was retried, and these came back as "no notes". The page already says when the notes still could not be made; that line is live since #257.
 - The cause is inferred from the code and the token budget. The Karp case was not run again on a real model.
 
+## Unreleased — every word in message files
+
+- **The words now live in `messages/en.json`, `de.json` and `fr.json`** (359 each), as ICU messages, instead of five hand-written TypeScript tables. `langkit check` runs in `verify`: a missing or extra key, a broken placeholder or a missing plural form fails the build. Swiss Standard German still has no file; it is the German respelled.
+- **Nothing the app reads changed shape.** `reportCopy(language)` and the other four are built from the messages (`src/lib/config/copy.ts`); a sentence with a name or number in it is still a function, its argument names in `messages/_args.json`. Compared before and after, every entry in all four languages says the same, with two changes on purpose:
+  - **French counts zero as singular**, as French does: "0 passage signalé", no longer "0 passages signalés" (five sentences).
+  - **A name inside a Swiss German sentence is left as written.** The old respelling also changed what was put into a sentence, so a person called Weiß became Weiss; now only BiasLens's own words are respelled.
+- The product's name is `{product}` in the messages, filled from `brand.ts`, so a rename is still one file.
+
+## Unreleased — a simulation page is in one language
+
+- **A simulation's page now speaks the simulation's language throughout.** A German simulation sat under English words: "AI simulation", "A response to «…»", "What … really wrote", "See the reading of the article", "Read the original", and the tab title. They now come from the copy tables in en, de, de-CH and fr, and the page's main area is marked with that language (`lang`), so a screen reader reads it as German. The site's header and footer stay in English, as on every page.
+- **The holder's tools and an answer in a person's own words** were English only; `voice-copy.ts` now has German and French, and Swiss German derived from the German.
+- **"Email" in the share list** reads "E-Mail" in German and "E-mail" in French.
+- The rule: a simulation's page follows the simulation's language (which already follows the source: Swiss spelling for a .ch source), not the reader's chosen report language. The text and everything around it then always agree.
+
 ## Unreleased — readings run as queued jobs too
 
 - **Examining an article no longer holds a web request for up to two minutes.** The request checks the input and answers at once. The reading runs as a `Job` in the same worker as simulations, and the page follows it with the same progress line as before ("Reading the source…", "Listing who speaks…"), plus "Waiting for a free reader…" while it is queued.

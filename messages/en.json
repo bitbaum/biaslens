@@ -1,0 +1,473 @@
+{
+  "report": {
+    "aiNote": "AI reading of the text · not a fact check",
+    "genre": {
+      "news_report": "News report",
+      "opinion": "Opinion",
+      "analysis": "Analysis",
+      "interview": "Interview",
+      "press_release": "Press release",
+      "feature": "Feature",
+      "other": "Text"
+    },
+    "origin": {
+      "page": "Text read from the linked page",
+      "pdf": "Text read from the linked PDF",
+      "pastedWithUrl": "Text pasted by a reader; the link was not checked against it",
+      "pasted": "Text pasted by a reader; no source link given"
+    },
+    "openSource": "Open the original",
+    "truncated": "Only the first part of the text was examined. The rest may change the reading.",
+    "bylineFromPage": "Byline from the publisher’s page",
+    "jump": "Jump to",
+    "first": {
+      "findings": "Three things to know",
+      "show": "Show the passage",
+      "answer": "How would they answer?",
+      "answerHint": "Each answer is written by AI in that person’s voice, labelled as a simulation and kept on their profile, apart from what they really said.",
+      "fullReading": "The full reading"
+    },
+    "sections": {
+      "glance": "At a glance",
+      "keyAssumption": "The step the argument rests on",
+      "assumption": "Unstated premise",
+      "test": "How to test it",
+      "article": "The text, marked up",
+      "techniques": "Flagged passages",
+      "voices": "Who is speaking",
+      "figures": "The numbers",
+      "claims": "What is claimed, and by whom",
+      "strongestCase": "The strongest case for it",
+      "strongestObjection": "The strongest objection",
+      "missingVoices": "Who is not heard",
+      "questions": "Questions for the author",
+      "whatWouldChange": "What would change the picture",
+      "ask": "Ask about this text",
+      "provenance": "How this reading was made"
+    },
+    "nav": {
+      "article": "Text",
+      "voices": "Voices",
+      "figures": "Numbers",
+      "claims": "Claims",
+      "arguments": "Arguments"
+    },
+    "filters": {
+      "detection": "Techniques",
+      "voice": "Voices",
+      "claim": "Claims",
+      "figure": "Numbers"
+    },
+    "articleHint": "Tap a marked passage to see why it is marked.",
+    "claimType": {
+      "factual": "Checkable fact",
+      "normative": "Value judgement",
+      "causal": "Cause and effect"
+    },
+    "support": {
+      "data": "Backed by figures in the text",
+      "citation": "Backed by a named source",
+      "quoted_view": "Someone’s view",
+      "none": "No support given"
+    },
+    "stance": {
+      "supports": "Supports",
+      "opposes": "Opposes",
+      "mixed": "Mixed",
+      "neutral": "Neutral",
+      "unclear": "Unclear"
+    },
+    "stanceToClaim": "Position on the central claim",
+    "author": "The author",
+    "quoted": "quoted",
+    "anonymous": "anonymous",
+    "noPassage": "No exact passage found in the text.",
+    "showInText": "Show in text",
+    "close": "Close",
+    "why": "Why it is marked",
+    "neutralWording": "A neutral wording",
+    "definition": "Definition",
+    "figureFlags": {
+      "noSource": "No source named",
+      "noSample": "No sample size",
+      "noComparison": "No comparison",
+      "source": "Source"
+    },
+    "empty": {
+      "detections": "No techniques from the catalogue were found in this text.",
+      "voices": "No one else is quoted or cited.",
+      "figures": "No figures carry the argument."
+    },
+    "quotedWords": "{words} words quoted",
+    "glance": {
+      "genre": "{genre}.",
+      "noVoices": "No one else is quoted; the text speaks in the author’s voice.",
+      "oneSided": "Nearly every voice with a position is on one side.",
+      "missingResponse": "A criticised party’s response is not reported.",
+      "sameSource": "{a} and {b} come from the same source; check whether they measure the same thing.",
+      "noDetections": "No passages flagged.",
+      "voicesTotal": "{total, plural, one {# voice} other {# voices}} heard: ",
+      "voicesSupport": "{count, plural, one {# supports} other {# support}} the central claim",
+      "voicesOppose": "{count, plural, one {# opposes} other {# oppose}} it",
+      "voicesOther": "{count, plural, one {# takes} other {# take}} neither side",
+      "anonymous": "{count, plural, one {# voice is} other {# voices are}} anonymous.",
+      "figures": "{total, plural, one {# figure} other {# figures}}, {unsourced, plural, =0 {each with a named source.} one {# without a named source.} other {# without a named source.}}",
+      "polls": "{count, plural, one {# poll result} other {# poll results}} without a sample size.",
+      "detections": "{count, plural, one {# passage} other {# passages}} flagged."
+    },
+    "provenance": {
+      "grounded": "{found} of {proposed} passages the model cited were found word for word in the text; the rest were discarded.",
+      "dropped": "{count} incomplete items were discarded.",
+      "digest": "SHA-256 of the examined text",
+      "notStored": "The digest identifies the text examined, not its authenticity.",
+      "download": "Download the report (JSON)",
+      "challenge": "Challenge the method"
+    }
+  },
+  "reply": {
+    "composerTitle": "Send a reply",
+    "composerIntro": "Choose who it is for. {product} picks the three findings someone can check in seconds; you choose what else to include.",
+    "occasionLabel": "Who is it for?",
+    "occasions": {
+      "friend": {
+        "label": "A friend sent it",
+        "hint": "Short and curious. Starts with a guess."
+      },
+      "group": {
+        "label": "A group chat",
+        "hint": "The findings only, no verdict."
+      },
+      "author": {
+        "label": "The author or paper",
+        "hint": "Specific questions, politely put."
+      },
+      "public": {
+        "label": "A public post",
+        "hint": "An image and the findings."
+      },
+      "disagree": {
+        "label": "I disagree with it",
+        "hint": "The strongest objection, fairly stated."
+      },
+      "teach": {
+        "label": "A class",
+        "hint": "Everything, with a guess for each finding."
+      }
+    },
+    "lengthLabel": "Length",
+    "lengths": {
+      "line": "One line",
+      "brief": "Short brief",
+      "page": "Full page"
+    },
+    "blocksLabel": "Include",
+    "blocks": {
+      "findings": "Three findings",
+      "guess": "Guess first",
+      "voices": "Who is speaking",
+      "figures": "The numbers",
+      "assumption": "The step it rests on",
+      "arguments": "Strongest case and objection",
+      "questions": "Questions for the author"
+    },
+    "nameLabel": "Your name (optional)",
+    "namePlaceholder": "Shown as the sender",
+    "noteLabel": "A note (optional)",
+    "notePlaceholder": "Your own words, sent with the reply",
+    "preview": "What they will receive",
+    "create": "Create the reply link",
+    "creating": "Creating…",
+    "share": "Share",
+    "copyText": "Copy the text",
+    "copyLink": "Copy the link",
+    "copied": "Copied",
+    "downloadImage": "Download the image",
+    "openPage": "Open the reply page",
+    "sendVia": "Send with",
+    "email": "Email",
+    "failed": "The reply could not be created. Try again.",
+    "open": "Send a reply",
+    "attribution": "“{claim}” is the explanation of {voice}, quoted in the text, not something the article’s own evidence shows.",
+    "oneSided": "{supports} of {known} voices that take a position support the article’s central claim.",
+    "questionForAuthor": "A question for the author:",
+    "sentNote": "Their note",
+    "threeThings": "Three things in this text",
+    "guessTitle": "Guess first",
+    "guessRight": "Right.",
+    "guessWrong": "Not quite: it is {answer}.",
+    "guessSkip": "Skip",
+    "disagree": "Disagree with this",
+    "fullReading": "See the full reading",
+    "examineAny": "Examine any article",
+    "author": "the author",
+    "aiNote": "AI reading of the text · not a fact check",
+    "figureNoSample": "The figure {value}{aboutGiven, select, yes { ({about})} other {}} is reported without a sample size or margin of error.",
+    "figureNoSource": "The figure {value}{aboutGiven, select, yes { ({about})} other {}} is given without a named source.",
+    "notHeard": "Not heard: {who}{whyGiven, select, yes { — {why}} other {}}",
+    "readingOf": "A {product} reading of “{title}”{publicationGiven, select, yes { ({publication})} other {}}:",
+    "sentBy": "{nameGiven, select, yes {{name} sent you a reading of} other {Someone sent you a reading of}}",
+    "cardSent": "{nameGiven, select, yes {{name} sent you this} other {Shared with you}}",
+    "guessQuestion": "Who in the text says this: “{claim}”?",
+    "replyBack": "{nameGiven, select, yes {Reply to {name}} other {Reply}}"
+  },
+  "rewrite": {
+    "requestFailed": "The rewrite could not be written. Check your connection and try again.",
+    "stopWaiting": "Stop waiting",
+    "stoppingHint": "Stopping the wait does not undo a rewrite already saved by the server.",
+    "optionsChanged": "The source or options changed while writing. Your choices were kept. Try again.",
+    "investigationLabel": "Evidence from an investigation (optional)",
+    "investigationHint": "Paste the link of a saved investigation. The rewrite may then cite its linked study findings, each marked [E1], [E2]…",
+    "omitted": "What the original leaves out",
+    "title": "Rewrite studio",
+    "intro": "The same facts, told another way — or an answer to the article. Every result says who wrote it: AI, from this article’s facts.",
+    "formLabel": "What to write",
+    "forms": {
+      "rewrite": "Rewrite the article",
+      "response": "Write a response"
+    },
+    "voiceLabel": "In which voice",
+    "voices": {
+      "neutral": "Neutral",
+      "perspective": "From stated values",
+      "outlet": "As an outlet",
+      "person": "As a public figure",
+      "biaslens": "{product}",
+      "letter": "Letter to the editor",
+      "me": "My reply"
+    },
+    "lengthLabel": "Length",
+    "lengths": {
+      "short": "Short",
+      "full": "Full"
+    },
+    "axesLabel": "Choose one or two value premises",
+    "outletLabel": "Outlet",
+    "personLabel": "Public figure",
+    "personPlaceholder": "Full name, e.g. a columnist or politician",
+    "personHint": "Only people with a public body of work (checked on Wikidata). The text is labelled as a simulation they did not write.",
+    "write": "Write it",
+    "writing": "Writing…",
+    "original": "Original",
+    "result": "Rewrite",
+    "copy": "Copy the text",
+    "copied": "Copied",
+    "onProfile": "Kept on their profile, next to their own work",
+    "notes": {
+      "title": "Why it reads this way",
+      "hint": "Tap a marked passage to see where the position comes from.",
+      "basis": {
+        "assumed": "Assumed",
+        "known": "From their record",
+        "article": "From the article"
+      },
+      "explain": {
+        "assumed": "Assumed by AI. They have not said this, as far as {product} knows. Why it was written:",
+        "known": "The AI says this is on their public record. {product} has not checked the reference:",
+        "article": "The article itself reports this of them:"
+      },
+      "close": "Close",
+      "change": "Not their view? Change it",
+      "changeLabel": "What would they hold instead?",
+      "changePlaceholder": "In a sentence: the position they would take here",
+      "changeSubmit": "Write it again with this change",
+      "corrected": "Written again after a reader changed an assumed position.",
+      "missing": "The marks could not be made for this text: nothing here says which positions come from the article, from their record, or were assumed. Anything beyond the article’s facts is unchecked.",
+      "none": "No position in this text could be traced. Read it as assumed throughout.",
+      "allAssumed": "Every position marked here is assumed. Nothing in this text is tied to the article or to their public record, so read it as a guess.",
+      "lookUp": "Look this up",
+      "openArticle": "Open the article",
+      "seeReading": "See how the article was read",
+      "askAi": "Ask AI about this",
+      "askQuestion": "What in the article supports or contradicts this: «{quote}»?",
+      "askSend": "Ask",
+      "asking": "Reading the article…",
+      "askNote": "The answer uses only the article’s own text, read again now. It is written by AI and can be wrong; check the passage it quotes.",
+      "askFrom": "Passage from the article"
+    },
+    "by": {
+      "aiName": "AI {name}",
+      "wrote": "Asked for by {author}. Written by AI in the voice of {voice}.",
+      "brought": "Brought by {author}: written outside {product}, by them or their AI, in the voice of {voice}.",
+      "anonymous": "Asked for by a reader who was not signed in.",
+      "yours": "Published with your name on it: {author}.",
+      "signIn": "You are not signed in, so this is published without your name.",
+      "signInLink": "Sign in to put your name on what you make",
+      "ask": "Write AI {name}’s answer",
+      "asking": "Writing…",
+      "running": "Writing it now. This takes up to a minute…",
+      "queued": "{ahead, plural, =0 {Next in the queue…} one {In the queue, # ahead of you…} other {In the queue, # ahead of you…}}"
+    },
+    "shareText": "“{title}”: how {name} might answer “{article}”. An AI simulation, not written by {name}.",
+    "ownApp": {
+      "summary": "Write it in your own AI app, or yourself",
+      "intro": "Already pay for ChatGPT, Claude or another assistant? Take {product}’s prompt there and bring the answer back. Or write the answer by hand. {product} formats it, checks it, marks where each position comes from and publishes it under the simulation label.",
+      "step1": "1. Copy the prompt",
+      "copyPrompt": "Copy the prompt",
+      "copied": "Copied. Paste it into your AI app.",
+      "openIn": "Open {app}",
+      "step2": "2. Paste the answer, or write it yourself",
+      "pasteLabel": "The answer",
+      "pastePlaceholder": "Paste what your AI app wrote, or write here",
+      "step3": "3. Publish",
+      "publish": "Format, check and publish",
+      "checking": "Checking…",
+      "refused": "It cannot be published as it is. Change these passages and try again:",
+      "supplied": "Written outside {product} and pasted here; checked before it was published."
+    },
+    "model": {
+      "free": "Written by a free AI model. A stronger model sounds far more like the person.",
+      "own": "Written by your own model ({label}).",
+      "add": "Use your own model",
+      "change": "Change",
+      "wrote": "Model: {model}.",
+      "weak": "A free model: it answers the points but rarely sounds like the person.",
+      "writtenBy": "Written by the AI model",
+      "about": "A free model, not the strongest: it answers the points but rarely sounds like the person.",
+      "stronger": "How to use a stronger model"
+    },
+    "others": {
+      "title": "Who else could answer?",
+      "hint": "Names suggested by AI from the article. Who each one is comes from Wikidata. Each answer is a labelled simulation.",
+      "mentioned": "named in the article",
+      "outside": "not in the article",
+      "historic": "a voice from history",
+      "ask": "Write {name}’s answer"
+    },
+    "send": "Send this with a reply",
+    "again": "Write another",
+    "facts": "{kept} of {total} facts from the original kept.",
+    "changed": "Changed",
+    "dropped": "Left out",
+    "added": "Added — not in the original",
+    "noAdded": "No facts were added that the original does not contain.",
+    "pickPerson": "Which one do you mean?",
+    "personErrors": {
+      "not_found": "No public figure with that name was found on Wikidata.",
+      "not_public_voice": "This person has no public body of work that {product} can simulate. Private people are never simulated.",
+      "ambiguous": "Several public figures share that name.",
+      "lookup_failed": "Wikidata could not be reached to check the name. Try again shortly.",
+      "opted_out": "This person asked not to be simulated."
+    },
+    "restyle": {
+      "title": "Write it again",
+      "options": {
+        "sharper": "Sharper",
+        "calmer": "Calmer",
+        "shorter": "Shorter",
+        "longer": "Longer",
+        "another": "Another take"
+      },
+      "hint": "Same positions, another tone or length. The new text gets its own page and the same label.",
+      "from": "Written again from an earlier version"
+    },
+    "page": {
+      "simulation": "AI simulation",
+      "titlePrefix": "AI simulation: ",
+      "notFound": "Simulation not found",
+      "responseTo": "A response to",
+      "retellingOf": "A retelling of",
+      "reading": "See the reading of the article",
+      "original": "Read the original",
+      "really": "What {name} really wrote"
+    },
+    "labels": {
+      "neutral": "Neutral version, written by AI from the same facts",
+      "perspective": "Written by AI from these value premises: {premises}",
+      "outlet": "Simulation · not written by {name}. Written by AI from this article’s facts.",
+      "person": "Simulation · not written or approved by {name}. Written by AI in the style of their public work, from this article’s facts.",
+      "personHistoric": "Simulation · {name} died in {died} and wrote none of this. A thought experiment written by AI from their work and this article’s facts.",
+      "personSupplied": "Simulation · not written or approved by {name}. Written outside {product}, by a reader or their AI, and pasted here.",
+      "personApproved": "Simulation · approved by {name} on {date}. Written by AI, not by {name}; {name} read it and approved it.",
+      "personChangedByHolder": "Simulation · changed by {name}. Written again by AI from what {name} said to change; not approved yet.",
+      "personOwn": "Written by {name}, who holds this profile. Not written by AI.",
+      "biaslens": "Response written by {product} AI",
+      "letter": "Draft letter to the editor, written by AI",
+      "me": "Draft reply written with {product} — edit it before you send it"
+    },
+    "evidence": "Cites {count, plural, one {# finding} other {# findings}} from linked studies; each is marked in the text."
+  },
+  "profile": {
+    "open": "About {name}",
+    "loading": "Looking up public records…",
+    "intro": "Public facts from Wikidata and Wikipedia, each with its source. {product} adds no rating of its own.",
+    "properties": {
+      "P106": "Occupation",
+      "P108": "Employer",
+      "P39": "Position held",
+      "P102": "Member of political party",
+      "P463": "Member of",
+      "P27": "Citizenship",
+      "P127": "Owned by",
+      "P123": "Publisher",
+      "P5769": "Editor-in-chief",
+      "P17": "Country",
+      "P407": "Language",
+      "P159": "Headquarters",
+      "P571": "Founded",
+      "P452": "Industry",
+      "P112": "Founded by",
+      "P169": "Chief executive",
+      "P488": "Chair",
+      "P36": "Capital",
+      "P35": "Head of state",
+      "P6": "Head of government",
+      "P37": "Official language",
+      "P38": "Currency"
+    },
+    "ownedVia": "Which is owned by",
+    "fromWikipedia": "From Wikipedia",
+    "source": "source",
+    "wikidata": "All facts on Wikidata",
+    "fullProfile": "Full profile: their work and what {product} holds",
+    "notFound": "No public record matching this name and description was found. {product} shows only facts it can source.",
+    "ambiguous": "Several people or organisations match. Which one is meant?",
+    "failed": "Public records could not be reached right now.",
+    "wrong": "Is something wrong here? Tell us",
+    "close": "Close",
+    "retry": "Try again"
+  },
+  "voice": {
+    "yours": "You hold the profile of {name}",
+    "openHint": "Read it as if you had written it. Approve it as it stands, change what it says, or answer the article yourself.",
+    "approvedHint": "You approved this. Its label says so, with the date, and still says AI wrote it. You can take the approval back.",
+    "approve": "Approve it as it stands",
+    "unapprove": "Take back my approval",
+    "change": "Change what it says",
+    "changeLabel": "What would you say instead?",
+    "changePlaceholder": "Say it or type it, in your own words.",
+    "changeHint": "Kept as a position you stated. The text is written again around it, labelled as changed by {name}, and every later simulation of you is given it. You can also tap a marked passage above to change just that.",
+    "changeSubmit": "Write it again",
+    "changing": "Writing it again…",
+    "changingHint": "This takes up to a minute.",
+    "answer": "Answer it yourself",
+    "answerLabel": "Your answer",
+    "answerPlaceholder": "Say it or type it. Paragraphs are kept.",
+    "answerHint": "Published on your profile as written by {name}, apart from everything AI wrote. Nothing is changed by AI.",
+    "answerSubmit": "Publish my answer",
+    "answerTitle": "{name} answers: {title}",
+    "publishing": "Publishing…",
+    "failed": "That did not go through. Try again.",
+    "page": {
+      "title": "My voice: {name}",
+      "intro": "Everything written here in the voice of {name}, newest first. Open one to approve it, change what it says, or answer the article yourself.",
+      "texts": "In your voice",
+      "none": "Nothing is written in the voice of {name} yet. When someone asks how you would answer an article, it appears here.",
+      "states": {
+        "yours": "Written by you",
+        "approved": "Approved by you",
+        "changed": "Changed by you, not approved yet",
+        "open": "Not reviewed"
+      },
+      "answering": "Answering «{title}»",
+      "review": "Open",
+      "positions": "What you stated",
+      "positionsIntro": "Every later simulation of {name} is given these, in your words. What a reader changes is never given.",
+      "noPositions": "Nothing yet. When you change what a simulation says, it is kept here.",
+      "withdraw": "Take it back",
+      "withdrawn": "Taken back",
+      "fromText": "said about"
+    },
+    "ownKicker": "{name} · in their own words",
+    "ownBy": "Written by {name}, who holds this profile with proof."
+  }
+}
