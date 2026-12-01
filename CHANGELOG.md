@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — a shorter reading: findings first, the rest on demand
+
+- **A reading starts with its three findings and "How would they answer?",** and the full reading (the article with its marked passages, every voice, figure, claim and argument, and how sure the reading is) opens with one button. On a phone the page starts about half as long (3,600 px instead of 7,400 in the walk).
+- **Nothing is lost on the way in:** "Show the passage" on a finding opens the full reading and goes to the passage; a link into it (`#full-reading`, `#report-claims` and the others) arrives open; the rewrite studio and the provenance stay where they were.
+- Walked at 390 px and 1280 px on a saved reading.
+
 ## Unreleased — follow a profile; what came in, on your desk
 
 - **Follow any profile** (person, outlet, organisation, country) with one button on its page. Signed out, the button says what following does and asks to sign in.
