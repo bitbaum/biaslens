@@ -94,6 +94,15 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Profile pictures (1 Dec 2026)
+
+`commonsImage` (`src/lib/entities/commons.ts`) turns Wikidata's P18 (or P154
+for an outlet) into a `Special:FilePath` link at a width and the file's page.
+It is stored in the cached record as `Profile.image`; older records have none
+until refreshed. The profile page shows it with a plain `<img>` (one lint
+warning, as on the investigation pages). `GeneratedImage` rows are still
+base64 in Postgres; moving them to object storage is open.
+
 ## Model pages (1 Dec 2026)
 
 `src/lib/config/models.ts` is the list of models with a page: every field was

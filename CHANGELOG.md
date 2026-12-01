@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — a picture on a profile
+
+- **A profile shows the person's picture, or the outlet's logo,** when Wikidata names one. It is shown straight from Wikimedia Commons at the size the page needs; nothing is copied into the database. The credit under it links the file's page on Commons, which names the author and the licence.
+- A profile read before 1 Dec 2026 gets its picture the next time its public record is refreshed. Not walked in a browser.
+
 ## Unreleased — which model wrote it
 
 - **A public simulation names the model that wrote it,** linked to the model's page, and says plainly when it is a free model and not the strongest.

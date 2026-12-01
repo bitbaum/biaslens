@@ -96,6 +96,25 @@ export default async function ProfilePage({ params }: Props) {
       <p className={styles.kicker}>
         <Link href={ROUTES.who}>Who is speaking</Link> · {person ? 'Person' : 'Outlet'}
       </p>
+      {record?.image && (
+        <figure className={styles.portrait}>
+          {/* Served by Wikimedia Commons; nothing is stored here. */}
+          <img
+            src={record.image.src}
+            alt={person ? `Portrait of ${profile.label}` : `Logo of ${profile.label}`}
+            width={240}
+            loading="eager"
+            decoding="async"
+            referrerPolicy="no-referrer"
+          />
+          <figcaption>
+            <a href={record.image.page} target="_blank" rel="noopener noreferrer">
+              Picture: Wikimedia Commons
+            </a>{' '}
+            (author and licence there)
+          </figcaption>
+        </figure>
+      )}
       <h1>{profile.label}</h1>
       {profile.description && <p className={styles.dek}>{profile.description}</p>}
       <ShareBar

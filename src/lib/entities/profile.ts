@@ -19,6 +19,8 @@ import {
 } from './wikidata';
 import { userAgent } from '@/lib/config/brand';
 
+import { commonsImage, type ProfileImage } from './commons';
+
 export type ProfileRole = 'author' | 'voice' | 'outlet';
 
 /** The properties shown, in order, per kind of profile. */
@@ -68,6 +70,8 @@ export interface Profile {
   ownershipChain: { label: string; qid: string }[];
   wikidataUrl: string;
   wikipedia: { url: string; extract: string | null } | null;
+  /** The person's picture or the outlet's logo on Wikimedia Commons. Absent on records read before 1 Dec 2026. */
+  image?: ProfileImage | null;
 }
 
 export type ProfileResult =
@@ -264,6 +268,9 @@ export async function resolveProfile(
         ownershipChain,
         wikidataUrl: entity.url,
         wikipedia: await wikipediaExtract(entity, fetchImpl),
+        image: commonsImage(
+          (kind === 'outlet' ? entity.ids.P154?.[0] : undefined) ?? entity.ids.P18?.[0],
+        ),
       },
     };
   } catch {
