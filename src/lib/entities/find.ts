@@ -3,12 +3,12 @@
  *
  * The rule that keeps a page from being made about the wrong person, or about
  * someone private: a profile is offered only for a Wikidata item that is a
- * person or a media outlet AND has a Wikipedia article, which is the public
+ * person, a media outlet, an organisation or a country AND has a Wikipedia article, which is the public
  * record's own test of a public role. Several matches are all shown with what
  * tells them apart; the reader picks, the code never guesses.
  */
 import { commonsImage, type ProfileImage } from './commons';
-import { HUMAN, MEDIA_TYPES, MEDIA_WORDS } from './profile';
+import { kindOfEntity, type ProfileKind } from './profile';
 import {
   getEntities,
   normalizeName,
@@ -22,7 +22,7 @@ export interface FoundProfile {
   qid: string;
   label: string;
   description: string | null;
-  kind: 'person' | 'outlet';
+  kind: ProfileKind;
   /** The name typed is this item's name or one of its other names, not only a partial match. */
   exact: boolean;
   died: string | null;
@@ -35,26 +35,16 @@ export interface NotOffered {
   qid: string;
   label: string;
   description: string | null;
-  /** no_article: no Wikipedia article (the public record does not show a public role). other_kind: not a person or an outlet (companies and countries come later). */
+  /** no_article: no Wikipedia article (the public record does not show a public role). other_kind: not a person, outlet, organisation or country (a place, a work, an event). */
   reason: 'no_article' | 'other_kind';
 }
 
 export type FindResult =
   { status: 'ok'; found: FoundProfile[]; notOffered: NotOffered[] } | { status: 'lookup_failed' };
 
-export function kindOf(
-  entity: Pick<WikidataEntity, 'claims' | 'description'>,
-): 'person' | 'outlet' | null {
-  const types = entity.claims.P31 ?? [];
-  if (types.includes(HUMAN)) return 'person';
-  if (types.some((type) => MEDIA_TYPES.has(type))) return 'outlet';
-  if (MEDIA_WORDS.test(entity.description ?? '')) return 'outlet';
-  return null;
-}
-
 /** One item checked against the rule: offered as a profile, or not, and why. */
 export function offer(entity: WikidataEntity, typed: string): FoundProfile | NotOffered {
-  const kind = kindOf(entity);
+  const kind = kindOfEntity(entity);
   const base = { qid: entity.qid, label: entity.label, description: entity.description };
   if (!kind) return { ...base, reason: 'other_kind' };
   if (!entity.wikipedia) return { ...base, reason: 'no_article' };
@@ -64,7 +54,8 @@ export function offer(entity: WikidataEntity, typed: string): FoundProfile | Not
     exact: normalizeName(entity.label) === normalizeName(typed),
     died: yearOfDeath(entity),
     image: commonsImage(
-      entity.ids.P18?.[0] ?? (kind === 'outlet' ? entity.ids.P154?.[0] : undefined),
+      entity.ids.P18?.[0] ??
+        (kind !== 'person' ? (entity.ids.P154?.[0] ?? entity.ids.P41?.[0]) : undefined),
       160,
     ),
     wikidataUrl: entity.url,

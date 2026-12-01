@@ -149,6 +149,45 @@ describe('finding a profile by name', () => {
     expect(result.status === 'ok' && result.found[0]?.kind).toBe('outlet');
   });
 
+  it('finds companies, public bodies and countries, each as its own kind', async () => {
+    const result = await findProfiles(
+      'Palantir',
+      'en',
+      wikidata(
+        [
+          {
+            id: 'Q2047336',
+            label: 'Palantir Technologies',
+            description: 'American software company',
+            types: ['Q891723'],
+            wiki: true,
+          },
+          {
+            id: 'Q39',
+            label: 'Switzerland',
+            description: 'country in Europe',
+            types: ['Q3624078'],
+            wiki: true,
+          },
+          {
+            id: 'Q7',
+            label: 'SPÖ',
+            description: 'Austrian political party',
+            types: ['Q7278'],
+            wiki: true,
+          },
+        ],
+        [{ id: 'Q2047336' }, { id: 'Q39' }, { id: 'Q7' }],
+      ),
+    );
+    if (result.status !== 'ok') throw new Error(result.status);
+    expect(result.found.map((item) => [item.qid, item.kind])).toEqual([
+      ['Q2047336', 'organisation'],
+      ['Q39', 'country'],
+      ['Q7', 'organisation'],
+    ]);
+  });
+
   it('says so when Wikidata cannot be reached, instead of "not found"', async () => {
     const result = await findProfiles('X Y', 'en', (async () => {
       throw new Error('down');

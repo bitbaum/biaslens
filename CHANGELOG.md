@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — profiles for organisations and countries
+
+- **Companies, parties, public bodies, unions and other organisations, and countries, can have a profile** (found and opened from `/who`, like people and outlets). The kind comes from the item's type on Wikidata. An organisation shows its industry, founders, chief executive, chair, owner, headquarters, country and founding year; a country shows its capital, head of state and of government, official language, currency and memberships. Each fact has its source. The picture is the logo, or for a country the flag.
+- **An organisation or a country is written about, not simulated:** its page has no "AI in its voice" section and no list of articles by it. A country cannot be claimed.
+- **A stored profile keeps its kind** when it is refreshed: a publisher made as an outlet stays one.
+- **Names in a profile's facts are links** (founders, chief executive, employer, party, owner, country and others): to that profile when there is one, else to a search for it.
+- Walked locally at 390 px with test records (an organisation and a country) and the `/who` groups. Not walked against live Wikidata.
+
 ## Unreleased — ask AI about a passage, and names that lead somewhere
 
 - **"Ask AI about this" on every note of a simulation** whose article has an address. The question is written out ("What in the article supports or contradicts this: «…»?") and can be changed before it is sent. The answer uses only the article's own text, which the server reads again from its link and uses only if it is still the same text; otherwise the reader is told so. It quotes the passage it rests on and says it can be wrong.

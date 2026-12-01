@@ -92,7 +92,7 @@ export async function POST(request: Request) {
     return fail(
       checked.reason === 'no_article'
         ? 'This entry has no Wikipedia article, so the public record does not show a public role. You can suggest the profile with sources instead.'
-        : 'Only people and media outlets have profiles for now.',
+        : 'Only people, media outlets, organisations and countries have profiles.',
       422,
       headers,
     );

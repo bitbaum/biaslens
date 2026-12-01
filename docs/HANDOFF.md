@@ -94,6 +94,17 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Profile kinds (1 Dec 2026)
+
+`ProfileKind` in `src/lib/entities/profile.ts`: person, outlet, organisation,
+country. `kindOfEntity` reads P31 against fixed type lists (no subclass walk:
+an item typed only as a rare subclass is "other kind"); `resolveProfile`
+takes the stored `kind` on refresh so an outlet never turns into an
+organisation. Properties per kind are in `PROPERTIES`; labels in
+`profile-copy.ts`. `asProfileKind` maps stored rows. The profile page hides
+works for countries, and readings and simulations for organisations and
+countries.
+
 ## Ask about a passage (1 Dec 2026)
 
 `/api/article-chat` takes either `{text, sourceDigest}` (the analysis page) or

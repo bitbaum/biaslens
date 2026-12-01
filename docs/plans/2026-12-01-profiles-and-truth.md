@@ -287,7 +287,7 @@ and a cache for pictures; search (once works are searchable).
 3. Done on `feat/next`: identity card for the writer. Open: the two eval cases.
 4. Done on `feat/next`: "Ask AI about this passage"; suggested voices link to profiles. Open: every name in a reading.
 5. Profile layout; works paging; pictures through Cloudflare.
-6. Companies, public bodies, countries.
+6. Done on `feat/next`: organisations (companies, parties, public bodies) and countries. Open: an organisation's own statements.
 7. Paid plan, once the owner switches it on.
 8. One merge, one deploy; the coordinator tests each change live.
 

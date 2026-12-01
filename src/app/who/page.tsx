@@ -75,6 +75,11 @@ export default async function WhoIndex({ searchParams }: Props) {
         <div className={styles.groups}>
           <Group title="People" items={items.filter((item) => item.kind === 'person')} />
           <Group title="Outlets" items={items.filter((item) => item.kind === 'outlet')} />
+          <Group
+            title="Organisations"
+            items={items.filter((item) => item.kind === 'organisation')}
+          />
+          <Group title="Countries" items={items.filter((item) => item.kind === 'country')} />
         </div>
       )}
     </main>

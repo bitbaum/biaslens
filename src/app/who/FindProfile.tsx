@@ -13,7 +13,7 @@ type Found = {
   qid: string;
   label: string;
   description: string | null;
-  kind: 'person' | 'outlet';
+  kind: 'person' | 'outlet' | 'organisation' | 'country';
   exact: boolean;
   died: string | null;
   image: { src: string; page: string } | null;
@@ -23,6 +23,13 @@ type Found = {
 };
 type NotOffered = { qid: string; label: string; description: string | null; reason: string };
 type Source = { url: string; title: string | null; problem: string | null };
+
+const KIND_LABEL: Record<Found['kind'], string> = {
+  person: 'Person',
+  outlet: 'Outlet',
+  organisation: 'Organisation',
+  country: 'Country',
+};
 
 const PROBLEM: Record<string, string> = {
   unreadable: 'could not be opened',
@@ -124,7 +131,9 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
     <section className={styles.section} aria-labelledby="find-title">
       <h2 id="find-title">Find or add a profile</h2>
       <form className={styles.find} onSubmit={search} role="search">
-        <label htmlFor="find-name">Name of a person or a media outlet</label>
+        <label htmlFor="find-name">
+          Name of a person, a media outlet, a company or organisation, or a country
+        </label>
         <div className={styles.findRow}>
           <input
             id="find-name"
@@ -134,7 +143,7 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
             minLength={2}
             maxLength={120}
             autoComplete="off"
-            placeholder="e.g. Alex Karp, Republik"
+            placeholder="e.g. Alex Karp, Republik, Palantir, Switzerland"
           />
           <button
             type="submit"
@@ -175,7 +184,7 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
                     <div>
                       <strong>{item.label}</strong>
                       <p className={styles.meta}>
-                        {item.description ?? (item.kind === 'person' ? 'Person' : 'Outlet')}
+                        {item.description ?? KIND_LABEL[item.kind]}
                         {item.died ? ` · died ${item.died}` : ''} ·{' '}
                         <a href={item.wikipediaUrl} target="_blank" rel="noopener noreferrer">
                           Wikipedia
@@ -203,7 +212,7 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
               </ul>
             </>
           ) : (
-            <p>No person or outlet with a Wikipedia article was found under that name.</p>
+            <p>Nothing with a Wikipedia article was found under that name.</p>
           )}
           {result.notOffered.length > 0 && (
             <details className={styles.note}>
@@ -217,7 +226,7 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
                     {item.description ? `, ${item.description}` : ''}:{' '}
                     {item.reason === 'no_article'
                       ? 'no Wikipedia article'
-                      : 'not a person or an outlet (companies and countries come later)'}
+                      : 'not a person, outlet, organisation or country'}
                   </li>
                 ))}
               </ul>

@@ -125,6 +125,34 @@ describe('resolveProfile', () => {
     expect(result.status === 'found' && result.profile.description).toBe('German footballer');
   });
 
+  it('reads a company with its own facts, and keeps a stored outlet an outlet', async () => {
+    const items: Item[] = [
+      {
+        id: 'Q20',
+        label: 'Beispiel Software AG',
+        description: 'Swiss software company',
+        claims: { P31: ['Q891723'], P452: ['Q21'], P169: ['Q22'], P17: ['Q39'] },
+        wiki: 'Beispiel Software',
+      },
+      { id: 'Q21', label: 'software industry' },
+      { id: 'Q22', label: 'Erika Beispiel' },
+      { id: 'Q39', label: 'Switzerland' },
+    ];
+    const company = await resolveProfile(
+      { name: 'Beispiel Software AG', role: 'voice', context: null, language: 'en', qid: 'Q20' },
+      wiki(items, {}),
+    );
+    if (company.status !== 'found') throw new Error(company.status);
+    expect(company.profile.kind).toBe('organisation');
+    expect(company.profile.facts.map((fact) => fact.property)).toEqual(['P452', 'P169', 'P17']);
+    // The same item, refreshed as the outlet it was stored as, stays one.
+    const stored = await resolveProfile(
+      { name: 'x', role: 'voice', context: null, language: 'en', qid: 'Q20', kind: 'outlet' },
+      wiki(items, {}),
+    );
+    expect(stored.status === 'found' && stored.profile.kind).toBe('outlet');
+  });
+
   it('shows an outlet’s owner, the owner’s owner and its founding year', async () => {
     const outlets: Item[] = [
       {

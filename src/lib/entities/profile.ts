@@ -26,8 +26,61 @@ export type ProfileRole = 'author' | 'voice' | 'outlet';
 /** The properties shown, in order, per kind of profile. */
 export const PERSON_PROPERTIES = ['P106', 'P108', 'P39', 'P102', 'P463', 'P27'] as const;
 export const OUTLET_PROPERTIES = ['P127', 'P123', 'P5769', 'P17', 'P407', 'P159', 'P571'] as const;
+/** A company, party, public body or other organisation: who runs and owns it, what it does. */
+export const ORGANISATION_PROPERTIES = [
+  'P452',
+  'P112',
+  'P169',
+  'P488',
+  'P127',
+  'P159',
+  'P17',
+  'P571',
+] as const;
+export const COUNTRY_PROPERTIES = ['P36', 'P35', 'P6', 'P37', 'P38', 'P463', 'P571'] as const;
 export type ProfileProperty =
-  (typeof PERSON_PROPERTIES)[number] | (typeof OUTLET_PROPERTIES)[number];
+  | (typeof PERSON_PROPERTIES)[number]
+  | (typeof OUTLET_PROPERTIES)[number]
+  | (typeof ORGANISATION_PROPERTIES)[number]
+  | (typeof COUNTRY_PROPERTIES)[number];
+
+export const PROFILE_KINDS = ['person', 'outlet', 'organisation', 'country'] as const;
+export type ProfileKind = (typeof PROFILE_KINDS)[number];
+
+const PROPERTIES: Record<ProfileKind, readonly ProfileProperty[]> = {
+  person: PERSON_PROPERTIES,
+  outlet: OUTLET_PROPERTIES,
+  organisation: ORGANISATION_PROPERTIES,
+  country: COUNTRY_PROPERTIES,
+};
+
+export function asProfileKind(value: string | null | undefined): ProfileKind {
+  return (PROFILE_KINDS as readonly string[]).includes(value ?? '')
+    ? (value as ProfileKind)
+    : 'person';
+}
+
+const COUNTRY_TYPES = new Set(['Q6256', 'Q3624078', 'Q7275']);
+const ORGANISATION_TYPES = new Set([
+  'Q43229', // organisation
+  'Q4830453', // business
+  'Q783794', // company
+  'Q891723', // public company
+  'Q6881511', // enterprise
+  'Q219577', // holding company
+  'Q1058914', // software company
+  'Q7278', // political party
+  'Q327333', // government agency
+  'Q2659904', // government organisation
+  'Q484652', // international organisation
+  'Q245065', // intergovernmental organisation
+  'Q163740', // non-profit organisation
+  'Q79913', // non-governmental organisation
+  'Q15911314', // association
+  'Q31855', // research institute
+  'Q3918', // university
+  'Q178706', // trade union
+]);
 
 export const HUMAN = 'Q5';
 export const MEDIA_TYPES = new Set([
@@ -64,7 +117,7 @@ export interface Profile {
   qid: string;
   label: string;
   description: string | null;
-  kind: 'person' | 'outlet';
+  kind: ProfileKind;
   facts: ProfileFact[];
   /** Ownership above the outlet's direct owner, up to two more levels. */
   ownershipChain: { label: string; qid: string }[];
@@ -79,6 +132,19 @@ export type ProfileResult =
   | { status: 'ambiguous'; candidates: WikidataCandidate[] }
   | { status: 'not_found' }
   | { status: 'lookup_failed' };
+
+/** What a Wikidata item is, for a profile: from its types; null when none fits. */
+export function kindOfEntity(
+  entity: Pick<WikidataEntity, 'claims' | 'description'>,
+): ProfileKind | null {
+  const types = entity.claims.P31 ?? [];
+  if (types.includes(HUMAN)) return 'person';
+  if (types.some((type) => MEDIA_TYPES.has(type))) return 'outlet';
+  if (types.some((type) => COUNTRY_TYPES.has(type))) return 'country';
+  if (types.some((type) => ORGANISATION_TYPES.has(type))) return 'organisation';
+  if (MEDIA_WORDS.test(entity.description ?? '')) return 'outlet';
+  return null;
+}
 
 function tokens(text: string | null | undefined): Set<string> {
   return new Set(
@@ -174,6 +240,8 @@ export async function resolveProfile(
     context: string | null;
     language: string;
     qid?: string | null;
+    /** The kind the stored profile already has, when refreshing one. */
+    kind?: ProfileKind;
   },
   fetchImpl: Fetch = globalThis.fetch,
 ): Promise<ProfileResult> {
@@ -224,8 +292,16 @@ export async function resolveProfile(
       entity = best!.item;
     }
 
-    const kind: Profile['kind'] = (entity.claims.P31 ?? []).includes(HUMAN) ? 'person' : 'outlet';
-    const properties = kind === 'person' ? PERSON_PROPERTIES : OUTLET_PROPERTIES;
+    // A stored profile keeps the kind it was made with (a publisher stays an outlet).
+    const human = (entity.claims.P31 ?? []).includes(HUMAN);
+    const kind: ProfileKind = human
+      ? 'person'
+      : input.kind && input.kind !== 'person'
+        ? input.kind
+        : input.role === 'outlet'
+          ? 'outlet'
+          : (kindOfEntity(entity) ?? 'outlet');
+    const properties = PROPERTIES[kind];
     const valueIds = properties.flatMap((property) => entity!.claims[property] ?? []);
     const labels = await labelsFor(valueIds, input.language, fetchImpl);
 
@@ -247,7 +323,7 @@ export async function resolveProfile(
 
     // Who owns the owner: two more levels, each step a Wikidata statement.
     const ownershipChain: Profile['ownershipChain'] = [];
-    let owner = kind === 'outlet' ? entity.claims.P127?.[0] : undefined;
+    let owner = kind === 'outlet' || kind === 'organisation' ? entity.claims.P127?.[0] : undefined;
     for (let depth = 0; owner && depth < 2; depth++) {
       const [ownerEntity] = await getEntities([owner], input.language, fetchImpl);
       const next = ownerEntity?.claims.P127?.[0];
@@ -269,7 +345,8 @@ export async function resolveProfile(
         wikidataUrl: entity.url,
         wikipedia: await wikipediaExtract(entity, fetchImpl),
         image: commonsImage(
-          (kind === 'outlet' ? entity.ids.P154?.[0] : undefined) ?? entity.ids.P18?.[0],
+          (kind !== 'person' ? (entity.ids.P154?.[0] ?? entity.ids.P41?.[0]) : undefined) ??
+            entity.ids.P18?.[0],
         ),
       },
     };

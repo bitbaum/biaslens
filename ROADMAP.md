@@ -141,7 +141,8 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] Find a person or outlet on the public record and open their profile; suggest one that is not there, with sources each checked
 - [ ] Review suggestions and publish profiles for people not on Wikipedia (needs the owner's decision)
 - [ ] AI-assisted enrichment of a profile as queued jobs: works, press, facts, each with its source
-- [ ] Profiles for companies, public bodies, countries
+- [x] Profiles for organisations (companies, parties, public bodies) and countries, with their own facts; names in facts link
+- [ ] An organisation's own statements on its profile (its claimed answers, as press releases)
 - [ ] Pictures served through Cloudflare (a cache in front of Commons, and object storage for images made here, which are still in the database)
 - [ ] The Rudas and Karp cases of 1 Dec 2026 in the voice eval, with sourced quotes; a simulation refused when the public record is too thin
 - [x] Suggested other voices to answer an article, named in it or not
