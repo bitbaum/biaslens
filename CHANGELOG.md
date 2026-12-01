@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased — a reply takes up the text it answers; fewer false refusals
+
+From the coordinator's live check after #263: AI Thiel's reply to AI Karp answered the article again, named Karp once, and called technology neutral.
+
+- **A reply starts with the text it answers** (prompt `rewrite@1.14`). Its first paragraph names that voice, states one specific claim of its text in its own words, and says whether the replying voice agrees or disagrees, and why, from its own convictions. Code checks the opening (`engagesEarlier`: the earlier voice named and at least three of its words taken up) and sends a reply back once when it does not. The reviewer now sees the text being answered.
+- **The job's result carries `inReplyToId`,** so a client can link the argument.
+- **The self-denial check refused texts it should not have.** It caught any first-person sentence with a negation and a word such as "position" or "role", so "I have no doubt my position is right" counted as denying one's own job, and a simulated Mark Carney was refused in the eval. It now matches only the shapes a denial of one's own role takes ("I am not an executive of…", "Ich bin keine Führungskraft…", "je ne suis pas membre…", "I knew nothing of…"), within one clause. The live Rudas sentences are still caught; the stances are not. This check has been live since #262.
+- **The eval gains a reply case,** `carney-davos--krugman-replies-carney`, and a column for whether a reply engages the earlier text. Not run to the end: Groq's per-minute limits refused it twice.
+- Found while running it: Groq allows qwen3.8-27b 1,000 output tokens a minute, and a full-length text asks for 2,400, so that model can write only short texts and the checking passes; a full text falls to the next model.
+
+## Unreleased — a shorter reading: findings first, the rest on demand
+
+- **A reading starts with its three findings and "How would they answer?",** and the full reading (the article with its marked passages, every voice, figure, claim and argument, and how sure the reading is) opens with one button. On a phone the page starts about half as long (3,600 px instead of 7,400 in the walk).
+- **Nothing is lost on the way in:** "Show the passage" on a finding opens the full reading and goes to the passage; a link into it (`#full-reading`, `#report-claims` and the others) arrives open; the rewrite studio and the provenance stay where they were.
+- Walked at 390 px and 1280 px on a saved reading.
+
+## Unreleased — follow a profile; what came in, on your desk
+
+- **Follow any profile** (person, outlet, organisation, country) with one button on its page. Signed out, the button says what following does and asks to sign in.
+- **My desk shows what came in about the profiles you follow** in the last 60 days, newest first: new readings of their articles, new AI texts in their voice (marked when one answers another voice), and their own answers. Only what is public: unlisted readings and withdrawn texts stay out.
+- **Whom you follow is private.** It is kept with your account, shown only to you, and no follower count exists anywhere. Deleting the account deletes it. At most 300 follows per account. Migration `0019`.
+
 ## Unreleased — a voice answers a voice
 
 - **A simulation can answer another simulation** on the same reading, not only the article. On a simulation's page, each suggested voice now offers "Write AI … 's answer to this". The writer gets the earlier text as data to answer, is told it is a simulation and not the person's real words (so it is never quoted as theirs), and the article stays the only source of facts (prompt `rewrite@1.13`). Only AI texts can be answered this way; a person's own answer is theirs. A voice does not answer itself.

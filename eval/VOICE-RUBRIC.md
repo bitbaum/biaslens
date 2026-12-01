@@ -57,3 +57,7 @@ patched from memory.
 ## Speaking for someone else (added 1 Dec 2026)
 
 `speaksForOthers` counts sentences with "we", "our" (or wir, unser, nous, notre) that name another party the article names. A person the article does not name may comment, never speak for a company, party or person in it. The case `carney-davos--blocher` tests it.
+
+## Replies (added 1 Dec 2026)
+
+A reply case (`replyTo` in `eval/voices.json`) is a voice answering another voice's simulation of the same article. Its `engages` column says whether the first paragraph names the earlier voice and takes up at least three of its words (`engagesEarlier`). A reply that answers the article again scores low on "answers" even when it is otherwise sound.

@@ -52,7 +52,7 @@ type EvalArticle = {
   url: string;
   title: string;
   language: string;
-  voices: { voice: string; about: string }[];
+  voices: { voice: string; about: string; replyTo?: string }[];
 };
 const data = JSON.parse(readFileSync(join(process.cwd(), 'eval/voices.json'), 'utf8')) as {
   voices: EvalVoice[];
@@ -60,18 +60,23 @@ const data = JSON.parse(readFileSync(join(process.cwd(), 'eval/voices.json'), 'u
 };
 /** One simulation to measure: a voice answering an article. */
 const cases: (VoiceCase & { articleId: string })[] = data.articles.flatMap((article) =>
-  article.voices.flatMap(({ voice: voiceId, about }) => {
+  article.voices.flatMap(({ voice: voiceId, about, replyTo }) => {
     const voice = data.voices.find((item) => item.id === voiceId);
     if (!voice) return [];
     return [
       {
-        id: `${article.id}--${voice.id}`,
+        id: replyTo
+          ? `${article.id}--${voice.id}-replies-${replyTo}`
+          : `${article.id}--${voice.id}`,
         articleId: article.id,
         person: { name: voice.name, qid: voice.qid, occupation: voice.occupation },
         language: article.language,
         article: { url: article.url, title: article.title, about },
         own: voice.own,
         positions: voice.positions,
+        replyTo: replyTo
+          ? { id: replyTo, name: data.voices.find((item) => item.id === replyTo)?.name ?? replyTo }
+          : null,
       },
     ];
   }),
@@ -97,6 +102,8 @@ const out = join(
   REWRITE_PROMPT_VERSION + (withPositions ? '+positions' : ''),
 );
 const rows: ReturnType<typeof summaryRow>[] = [];
+/** Texts written in this run, by case id, so a reply case can answer one. */
+const written = new Map<string, Awaited<ReturnType<typeof writeRewrite>>>();
 const readings = new Map<
   string,
   Promise<{ source: { text: string }; result: Awaited<ReturnType<typeof analyzeArticle>> }>
@@ -215,6 +222,28 @@ describe.skipIf(writer.chain.length === 0)(
             qid: voiceCase.person.qid,
             died: entity ? yearOfDeath(entity) : null,
           };
+          // A reply answers the earlier voice's text on the same article: the one this
+          // run wrote for it, or one written now when that case did not run.
+          let answering: { name: string; title: string; text: string } | null = null;
+          if (voiceCase.replyTo) {
+            const key = `${voiceCase.articleId}--${voiceCase.replyTo.id}`;
+            let earlier = written.get(key);
+            if (!earlier) {
+              const first = data.voices.find((item) => item.id === voiceCase.replyTo!.id)!;
+              earlier = await writeRewrite(
+                {
+                  result,
+                  text: source.text,
+                  form: 'response',
+                  voice: { kind: 'person', name: first.name, qid: first.qid },
+                  length: 'full',
+                },
+                { complete: call(writer.chain, 0.6) },
+              );
+              written.set(key, earlier);
+            }
+            answering = { name: voiceCase.replyTo.name, title: earlier.title, text: earlier.text };
+          }
           const rewrite = await writeRewrite(
             {
               result,
@@ -222,6 +251,7 @@ describe.skipIf(writer.chain.length === 0)(
               form: 'response',
               voice,
               length: 'full',
+              answering,
               personDescription: entity?.description ?? voiceCase.person.occupation ?? null,
               positions: withPositions
                 ? voiceCase.positions.map((position) => ({
@@ -233,6 +263,7 @@ describe.skipIf(writer.chain.length === 0)(
             },
             { complete: call(writer.chain, 0.6) },
           );
+          if (!voiceCase.replyTo) written.set(voiceCase.id, rewrite);
 
           // The person's own words, read live, for the judge.
           const ownExcerpts: { title: string; text: string }[] = [];
@@ -245,6 +276,7 @@ describe.skipIf(writer.chain.length === 0)(
             article: source.text,
             length: 'full',
             notes: rewrite.voiceNotes,
+            answering,
             others: result.report.voices
               .map((other) => other.name)
               .filter((name) => name !== voiceCase.person.name),

@@ -25,7 +25,9 @@
       "show": "Voir le passage",
       "answer": "Que répondraient-ils ?",
       "answerHint": "Chaque réponse est rédigée par une IA dans la voix de cette personne, marquée comme simulation et conservée sur son profil, à part de ce qu’elle a vraiment dit.",
-      "fullReading": "La lecture complète"
+      "fullReading": "La lecture complète",
+      "moreHint": "L’article avec ses passages marqués, toutes les voix, chiffres, affirmations et arguments, et le degré de certitude de la lecture.",
+      "showFull": "Afficher la lecture complète"
     },
     "sections": {
       "glance": "En bref",

@@ -656,6 +656,27 @@ export const profileSuggestions = pgTable(
 
 export type ProfileSuggestionRow = typeof profileSuggestions.$inferSelect;
 
+/// An account follows a profile: its new readings, simulations and own
+/// answers appear on the account's desk. Private to the account; no count is
+/// shown anywhere.
+export const follows = pgTable(
+  'Follow',
+  {
+    id: text('id').primaryKey(),
+    /** accountkit user id (no FK: the account tables are the package's). Deleted with the account. */
+    accountId: text('accountId').notNull(),
+    /** profile — SSOT in `lib/follows/store.ts`; topics may follow. */
+    kind: text('kind').notNull(),
+    /** For a profile: its Wikidata QID. */
+    target: text('target').notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    uniqueIndex('Follow_account_kind_target_key').on(table.accountId, table.kind, table.target),
+    index('Follow_kind_target_idx').on(table.kind, table.target),
+  ],
+);
+
 export type ProfileClaimRow = typeof profileClaims.$inferSelect;
 export type PositionRow = typeof positions.$inferSelect;
 

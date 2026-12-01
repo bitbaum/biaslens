@@ -9,6 +9,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { revokeClaimAsWrong, OWNER_PROMPT_VERSION } from '@/lib/claims/voice';
 import {
   comments,
+  follows,
   jobs,
   positions,
   profileClaims,
@@ -27,6 +28,7 @@ export interface Removed {
   simulationsUnsigned: number;
   jobs: number;
   suggestions: number;
+  follows: number;
 }
 
 export async function removeAccountData(db: Db, accountId: string): Promise<Removed> {
@@ -92,6 +94,11 @@ export async function removeAccountData(db: Db, accountId: string): Promise<Remo
     .where(eq(profileSuggestions.accountId, accountId))
     .returning({ id: profileSuggestions.id });
 
+  const removedFollows = await db
+    .delete(follows)
+    .where(eq(follows.accountId, accountId))
+    .returning({ id: follows.id });
+
   return {
     articles: articles.length,
     comments: removedComments.length,
@@ -101,5 +108,6 @@ export async function removeAccountData(db: Db, accountId: string): Promise<Remo
     simulationsUnsigned: unsigned.length,
     jobs: removedJobs.length,
     suggestions: removedSuggestions.length,
+    follows: removedFollows.length,
   };
 }

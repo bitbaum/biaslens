@@ -137,6 +137,7 @@ describe('deleting an account', () => {
       simulationsUnsigned: 1,
       jobs: 1,
       suggestions: 0,
+      follows: 0,
     });
 
     const rewrites = await db.select().from(schema.rewrites);

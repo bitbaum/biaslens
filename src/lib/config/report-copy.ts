@@ -23,6 +23,9 @@ export interface ReportCopy {
     answer: string;
     answerHint: string;
     fullReading: string;
+    /** Under the first screen: what the folded full reading holds, and the button that opens it. */
+    moreHint: string;
+    showFull: string;
   };
   sections: {
     glance: string;
