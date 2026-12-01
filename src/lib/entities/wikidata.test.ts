@@ -142,3 +142,22 @@ describe('getEntities', () => {
     expect(entity?.label).toBe('Genf');
   });
 });
+
+describe('an item with no name in the reader’s languages', () => {
+  it('is asked again for its name in any language, never shown as a bare id', async () => {
+    const calls: string[] = [];
+    const fetchImpl = (async (input: string | URL) => {
+      const url = new URL(String(input));
+      calls.push(url.searchParams.get('languages') ?? '(all)');
+      const labels = url.searchParams.get('languages')
+        ? {}
+        : { ja: { value: '山田太郎' }, it: { value: 'Taro Yamada' } };
+      return Response.json({
+        entities: { Q139586319: { id: 'Q139586319', labels, claims: {}, sitelinks: {} } },
+      });
+    }) as typeof fetch;
+    const [entity] = await getEntities(['Q139586319'], 'de', fetchImpl);
+    expect(entity?.label).toBe('Taro Yamada');
+    expect(calls).toHaveLength(2);
+  });
+});

@@ -132,49 +132,71 @@ export async function getEntities(
       }
     >;
   };
-  return Object.values(data.entities ?? {})
-    .filter((entity) => entity.id)
-    .map((entity) => {
-      const pick = (map?: Record<string, { value: string }>) =>
-        [...languages, MULTILINGUAL].map((code) => map?.[code]?.value).find(Boolean) ?? null;
-      const claims: Record<string, string[]> = {};
-      const times: Record<string, string[]> = {};
-      const ids: Record<string, string[]> = {};
-      for (const [property, list] of Object.entries(entity.claims ?? {})) {
-        for (const claim of list) {
-          if (claim.rank === 'deprecated') continue;
-          const value = claim.mainsnak?.datavalue?.value;
-          if (value && typeof value === 'object' && value.id)
-            (claims[property] ??= []).push(value.id);
-          if (value && typeof value === 'object' && value.time)
-            (times[property] ??= []).push(value.time);
-          if (typeof value === 'string' && value.length <= 300) (ids[property] ??= []).push(value);
-        }
+  const entities = Object.values(data.entities ?? {}).filter((entity) => entity.id);
+  // An item with no name in these languages (nor the multilingual one) is
+  // asked again for its name in any language, so no page shows a bare id.
+  const unnamed = entities.filter(
+    (entity) => ![...languages, MULTILINGUAL].some((code) => entity.labels?.[code]?.value),
+  );
+  const anyName = new Map<string, string>();
+  if (unnamed.length) {
+    const more = (await getJson(
+      API +
+        '?action=wbgetentities&format=json&origin=*&props=labels&ids=' +
+        unnamed.map((entity) => entity.id).join('|'),
+      fetchImpl,
+    ).catch(() => ({}))) as {
+      entities?: Record<string, { labels?: Record<string, { value: string }> }>;
+    };
+    for (const entity of unnamed) {
+      const labels = more.entities?.[entity.id]?.labels ?? {};
+      const name =
+        ['en', 'de', 'fr', 'it', 'es'].map((code) => labels[code]?.value).find(Boolean) ??
+        Object.values(labels)[0]?.value;
+      if (name) anyName.set(entity.id, name);
+    }
+  }
+  return entities.map((entity) => {
+    const pick = (map?: Record<string, { value: string }>) =>
+      [...languages, MULTILINGUAL].map((code) => map?.[code]?.value).find(Boolean) ?? null;
+    const claims: Record<string, string[]> = {};
+    const times: Record<string, string[]> = {};
+    const ids: Record<string, string[]> = {};
+    for (const [property, list] of Object.entries(entity.claims ?? {})) {
+      for (const claim of list) {
+        if (claim.rank === 'deprecated') continue;
+        const value = claim.mainsnak?.datavalue?.value;
+        if (value && typeof value === 'object' && value.id)
+          (claims[property] ??= []).push(value.id);
+        if (value && typeof value === 'object' && value.time)
+          (times[property] ??= []).push(value.time);
+        if (typeof value === 'string' && value.length <= 300) (ids[property] ??= []).push(value);
       }
-      const sitelinks = entity.sitelinks ?? {};
-      const wiki = languages
-        .map((code) => ({ code, link: sitelinks[code + 'wiki'] }))
-        .find((item) => item.link);
-      return {
-        qid: entity.id,
-        label: pick(entity.labels) ?? entity.id,
-        description: pick(entity.descriptions),
-        claims,
-        times,
-        ids,
-        wikipedia: wiki
-          ? {
-              language: wiki.code,
-              title: wiki.link!.title,
-              url:
-                wiki.link!.url ??
-                `https://${wiki.code}.wikipedia.org/wiki/${encodeURIComponent(wiki.link!.title.replace(/ /g, '_'))}`,
-            }
-          : null,
-        sitelinkCount: Object.keys(sitelinks).filter((key) => key.endsWith('wiki')).length,
-        url: 'https://www.wikidata.org/wiki/' + entity.id,
-      };
-    });
+    }
+    const sitelinks = entity.sitelinks ?? {};
+    const wiki = languages
+      .map((code) => ({ code, link: sitelinks[code + 'wiki'] }))
+      .find((item) => item.link);
+    return {
+      qid: entity.id,
+      label: pick(entity.labels) ?? anyName.get(entity.id) ?? entity.id,
+      description: pick(entity.descriptions),
+      claims,
+      times,
+      ids,
+      wikipedia: wiki
+        ? {
+            language: wiki.code,
+            title: wiki.link!.title,
+            url:
+              wiki.link!.url ??
+              `https://${wiki.code}.wikipedia.org/wiki/${encodeURIComponent(wiki.link!.title.replace(/ /g, '_'))}`,
+          }
+        : null,
+      sitelinkCount: Object.keys(sitelinks).filter((key) => key.endsWith('wiki')).length,
+      url: 'https://www.wikidata.org/wiki/' + entity.id,
+    };
+  });
 }
 
 /** The year a person died, by Wikidata's date of death, or null. */

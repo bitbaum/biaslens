@@ -141,7 +141,10 @@ export async function listProfiles(db: Db): Promise<ProfileListItem[]> {
     .groupBy(profiles.qid)
     .orderBy(profiles.label)
     .limit(500);
-  return rows.map((row) => ({ ...row, kind: asProfileKind(row.kind) }));
+  // A profile whose name is still its bare id is left out until a refresh names it.
+  return rows
+    .filter((row) => !QID.test(row.label))
+    .map((row) => ({ ...row, kind: asProfileKind(row.kind) }));
 }
 
 export interface ProfileReading {
