@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — no profile under a bare id
+
+- **`/who` listed a profile named "Q139586319".** An item with no name in the reader's languages (nor the multilingual one) was stored under its Wikidata id. Such an item is now asked again for its name in any language. A profile still named by its id is left out of lists, and is read again the moment its page is opened, which also repairs the one already stored.
+
 ## Unreleased — a reply takes up the text it answers; fewer false refusals
 
 From the coordinator's live check after #263: AI Thiel's reply to AI Karp answered the article again, named Karp once, and called technology neutral.

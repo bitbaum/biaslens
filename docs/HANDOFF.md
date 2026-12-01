@@ -110,6 +110,13 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Names of profiles (1 Dec 2026)
+
+`getEntities` asks Wikidata a second time (`props=labels`, no language filter)
+for items without a label in the reader's languages or `mul`, and takes en,
+de, fr, it, es, then any. `listProfiles` skips rows whose label is a QID;
+`loadFreshProfile` treats such a row as stale.
+
 ## Replies and denials (prompt rewrite@1.14, 1 Dec 2026)
 
 `engagesEarlier` (`own-record.ts`) checks a reply's first paragraph; a miss
