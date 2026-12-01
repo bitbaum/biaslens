@@ -39,7 +39,8 @@ const PROBLEM: Record<string, string> = {
 
 /**
  * Find a person or outlet on the public record and open their page, or
- * suggest one that is not there. The reader always picks; nothing is guessed.
+ * start one for a public person who is not there. The reader always picks;
+ * nothing is guessed.
  */
 export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; initial?: string }) {
   const router = useRouter();
@@ -108,7 +109,7 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
     setError(null);
     setSources(null);
     try {
-      const response = await fetch('/api/profile/suggest', {
+      const response = await fetch('/api/profile/start', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -119,8 +120,8 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
       });
       const payload = await response.json();
       setSources(payload.sources ?? payload.error?.sources ?? null);
-      if (payload.ok) setSent(true);
-      else setError(payload.error?.message ?? 'The suggestion could not be stored.');
+      if (payload.ok && payload.path) return router.push(payload.path);
+      setError(payload.error?.message ?? 'The profile could not be started.');
     } catch {
       setError('Could not reach the service. Check your connection and try again.');
     }
@@ -235,7 +236,7 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
           <p>
             Not the one you mean?{' '}
             <button type="button" className={styles.linkButton} onClick={() => setSuggesting(true)}>
-              Suggest a profile
+              Add this person
             </button>
           </p>
         </div>
@@ -243,17 +244,14 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
 
       {suggesting &&
         (signedIn ? (
-          sent ? (
-            <p role="status">
-              Thank you. The suggestion for {name.trim()} is stored and will be reviewed before any
-              page is made. Nothing is public yet.
-            </p>
-          ) : (
+          sent ? null : (
             <form className={styles.find} onSubmit={suggest}>
               <p className={styles.note}>
                 For someone with a public role who is not on Wikipedia. Give links to public sources
                 that name them in full: a news article, a publisher&apos;s or employer&apos;s page.
-                Each link is opened and checked. Nothing is published until it is reviewed.
+                Each link is opened and checked. The profile is made at once and says plainly that a
+                reader started it, that it is not verified, and that it shows only what these
+                sources say. The person can hold it or have it removed.
               </p>
               <DictationField
                 label="Their public role, in one line"
@@ -287,14 +285,14 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
               >
                 {busy === 'suggest'
                   ? 'Checking the links…'
-                  : `Suggest ${name.trim() || 'this profile'}`}
+                  : `Start the profile of ${name.trim() || 'this person'}`}
               </button>
             </form>
           )
         ) : (
           <p>
-            <Link href="/sign-in?next=%2Fwho">Sign in</Link> to suggest a profile. Suggestions need
-            an account so a person can be asked to remove one.
+            <Link href="/sign-in?next=%2Fwho">Sign in</Link> to add a person. Starting a profile
+            needs an account, so the person can be asked about it and have it removed.
           </p>
         ))}
 

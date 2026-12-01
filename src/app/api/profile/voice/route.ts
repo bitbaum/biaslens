@@ -4,7 +4,7 @@ import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { getSession } from '@/lib/auth';
 import { NotOwner, publishOwnAnswer, setApproval, withdrawPosition } from '@/lib/claims/voice';
 import { db } from '@/lib/db/client';
-import { getProfile, QID } from '@/lib/entities/store';
+import { getProfile, PROFILE_ID } from '@/lib/entities/store';
 import { PUBLIC_ID } from '@/lib/reports/public-id';
 
 export const runtime = 'nodejs';
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
       const reportId = text(body.reportId, 20);
       const title = text(body.title, 200) ?? '';
       const answer = text(body.text, 20_000)?.replace(/\n{3,}/g, '\n\n') ?? '';
-      if (!qid || !QID.test(qid) || !reportId || !PUBLIC_ID.test(reportId))
+      if (!qid || !PROFILE_ID.test(qid) || !reportId || !PUBLIC_ID.test(reportId))
         return fail('Unknown profile or reading.', 400, headers);
       if (answer.length < 40)
         return fail('Write or say a little more: at least a few sentences.', 400, headers);

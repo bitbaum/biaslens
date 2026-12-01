@@ -13,6 +13,7 @@ import {
   jobs,
   positions,
   profileClaims,
+  profiles,
   profileSuggestions,
   rewrites,
   writtenArticles,
@@ -29,6 +30,8 @@ export interface Removed {
   jobs: number;
   suggestions: number;
   follows: number;
+  /** The profile the account made for itself, with everything on it. */
+  ownProfile: number;
 }
 
 export async function removeAccountData(db: Db, accountId: string): Promise<Removed> {
@@ -94,6 +97,14 @@ export async function removeAccountData(db: Db, accountId: string): Promise<Remo
     .where(eq(profileSuggestions.accountId, accountId))
     .returning({ id: profileSuggestions.id });
 
+  // The account's own profile goes with it (its links, claims and positions
+  // cascade); a profile it started for someone else stays, no longer its.
+  const own = await db
+    .delete(profiles)
+    .where(and(eq(profiles.createdBy, accountId), eq(profiles.origin, 'self')))
+    .returning({ qid: profiles.qid });
+  await db.update(profiles).set({ createdBy: null }).where(eq(profiles.createdBy, accountId));
+
   const removedFollows = await db
     .delete(follows)
     .where(eq(follows.accountId, accountId))
@@ -109,5 +120,6 @@ export async function removeAccountData(db: Db, accountId: string): Promise<Remo
     jobs: removedJobs.length,
     suggestions: removedSuggestions.length,
     follows: removedFollows.length,
+    ownProfile: own.length,
   };
 }

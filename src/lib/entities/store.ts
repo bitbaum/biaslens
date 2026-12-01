@@ -18,6 +18,9 @@ export const RELATIONS = ['author', 'outlet', 'simulated', 'answered'] as const;
 export type Relation = (typeof RELATIONS)[number];
 
 export const QID = /^Q\d{1,12}$/;
+/** A profile's id: a Wikidata item, or a local id (`L`, a letter, 11 letters or digits) that can never look like one. */
+export const PROFILE_ID = /^(?:Q\d{1,12}|L[a-z][a-z0-9]{11})$/;
+export const LOCAL_ID = /^L[a-z][a-z0-9]{11}$/;
 
 export interface StoredProfile {
   qid: string;
@@ -28,7 +31,15 @@ export interface StoredProfile {
   works: Works | null;
   fetchedAt: Date | null;
   createdAt: Date;
+  /** wikidata | self | reader: where the profile came from (plan: docs/plans/2026-12-01-own-profiles.md). */
+  origin: ProfileOrigin;
+  createdBy: string | null;
+  /** For self and reader profiles: the links it rests on. */
+  sources: { url: string; title: string | null; readAt?: string }[];
 }
+
+export const PROFILE_ORIGINS = ['wikidata', 'self', 'reader'] as const;
+export type ProfileOrigin = (typeof PROFILE_ORIGINS)[number];
 
 function toStored(row: typeof profiles.$inferSelect): StoredProfile {
   return {
@@ -36,6 +47,10 @@ function toStored(row: typeof profiles.$inferSelect): StoredProfile {
     kind: asProfileKind(row.kind),
     record: (row.record ?? null) as Profile | null,
     works: (row.works ?? null) as Works | null,
+    origin: (PROFILE_ORIGINS as readonly string[]).includes(row.origin)
+      ? (row.origin as ProfileOrigin)
+      : 'wikidata',
+    sources: (Array.isArray(row.sources) ? row.sources : []) as StoredProfile['sources'],
   };
 }
 
@@ -89,7 +104,7 @@ export async function reportHasProfiles(db: Db, reportId: string): Promise<boole
 }
 
 export async function getProfile(db: Db, qid: string): Promise<StoredProfile | null> {
-  if (!QID.test(qid)) return null;
+  if (!PROFILE_ID.test(qid)) return null;
   const [row] = await db.select().from(profiles).where(eq(profiles.qid, qid)).limit(1);
   return row ? toStored(row) : null;
 }
@@ -141,7 +156,10 @@ export async function listProfiles(db: Db): Promise<ProfileListItem[]> {
     .groupBy(profiles.qid)
     .orderBy(profiles.label)
     .limit(500);
-  return rows.map((row) => ({ ...row, kind: asProfileKind(row.kind) }));
+  // A profile whose name is still its bare id is left out until a refresh names it.
+  return rows
+    .filter((row) => !QID.test(row.label))
+    .map((row) => ({ ...row, kind: asProfileKind(row.kind) }));
 }
 
 export interface ProfileReading {

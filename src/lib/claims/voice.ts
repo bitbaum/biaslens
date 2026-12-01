@@ -15,7 +15,7 @@ import { isOutputLanguage, writingLanguage, type OutputLanguage } from '@/lib/co
 import type { Voice } from '@/lib/config/rewrite-modes';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { positions, profileClaims, profileLinks, rewrites, savedReports } from '@/lib/db/schema';
-import { linkProfile, QID } from '@/lib/entities/store';
+import { linkProfile, PROFILE_ID } from '@/lib/entities/store';
 import { newPublicId, type Db } from '@/lib/reports/store';
 import { PUBLIC_ID } from '@/lib/reports/public-id';
 import { rewriteLabel } from '@/lib/rewrite/run';
@@ -188,7 +188,7 @@ export async function promptPositions(
   db: Db,
   qid: string,
 ): Promise<{ origin: 'stated' | 'cited'; text: string; source: string | null }[]> {
-  if (!QID.test(qid)) return [];
+  if (!PROFILE_ID.test(qid)) return [];
   const rows = await db
     .select({
       origin: positions.origin,
@@ -217,7 +217,7 @@ export async function promptPositions(
 
 /** The holder's stated positions, for their own page. */
 export async function statedPositions(db: Db, qid: string): Promise<StoredPosition[]> {
-  if (!QID.test(qid)) return [];
+  if (!PROFILE_ID.test(qid)) return [];
   const rows = await db
     .select()
     .from(positions)
@@ -367,7 +367,7 @@ export interface VoiceItem {
 
 /** Everything in this person's voice, newest first, with where the holder stands on each. */
 export async function voiceItems(db: Db, qid: string): Promise<VoiceItem[]> {
-  if (!QID.test(qid)) return [];
+  if (!PROFILE_ID.test(qid)) return [];
   const rows = await db
     .select({
       id: rewrites.id,

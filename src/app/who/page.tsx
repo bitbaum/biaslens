@@ -64,6 +64,11 @@ export default async function WhoIndex({ searchParams }: Props) {
         labelled, what AI wrote in their voice.
       </p>
       <FindProfile signedIn={signedIn} initial={find} />
+      <p>
+        <Link className="bb-button bb-button--secondary" href={`${ROUTES.who}/new`}>
+          Create your own profile
+        </Link>
+      </p>
       {items.length === 0 ? (
         <section className={styles.section}>
           <p>No profiles yet. Examine an article and its author and outlet appear here.</p>

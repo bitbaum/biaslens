@@ -8,7 +8,7 @@ import { createId } from '@paralleldrive/cuid2';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 
 import { profileClaims, profiles } from '@/lib/db/schema';
-import { QID } from '@/lib/entities/store';
+import { PROFILE_ID } from '@/lib/entities/store';
 import type { Db } from '@/lib/reports/store';
 
 import { newCode, type CheckNote, type ClaimAddress, type ClaimMethod } from './proof';
@@ -17,7 +17,7 @@ export const CLAIM_STATES = ['pending', 'verified', 'revoked'] as const;
 export type ClaimState = (typeof CLAIM_STATES)[number];
 
 /** released and withdrawn by the account; wrong: found not to be theirs (`revokeClaimAsWrong`). */
-export const REVOKED_REASONS = ['released', 'withdrawn', 'wrong'] as const;
+export const REVOKED_REASONS = ['released', 'withdrawn', 'wrong', 'merged'] as const;
 export type RevokedReason = (typeof REVOKED_REASONS)[number];
 
 export interface StoredClaim {
@@ -56,8 +56,9 @@ function toStored(row: typeof profileClaims.$inferSelect): StoredClaim {
 
 /** What anyone may know about who holds a profile: the proof, not the account. */
 export interface PublicClaim {
-  method: 'x' | 'website';
-  address: string;
+  /** account: the profile was made by this account for itself; there is no address to prove. */
+  method: 'x' | 'website' | 'account';
+  address: string | null;
   proofUrl: string | null;
   verifiedAt: Date;
 }
@@ -66,17 +67,18 @@ export async function verifiedClaim(
   db: Db,
   qid: string,
 ): Promise<(PublicClaim & { id: string; accountId: string }) | null> {
-  if (!QID.test(qid)) return null;
+  if (!PROFILE_ID.test(qid)) return null;
   const [row] = await db
     .select()
     .from(profileClaims)
     .where(and(eq(profileClaims.qid, qid), eq(profileClaims.state, 'verified')))
     .limit(1);
-  if (!row || !row.address || !row.verifiedAt || row.method === 'none') return null;
+  if (!row || !row.verifiedAt || row.method === 'none') return null;
+  if (row.method !== 'account' && !row.address) return null;
   return {
     id: row.id,
     accountId: row.accountId,
-    method: row.method as 'x' | 'website',
+    method: row.method as PublicClaim['method'],
     address: row.address,
     proofUrl: row.proofUrl,
     verifiedAt: row.verifiedAt,
@@ -90,7 +92,7 @@ export async function isVerifiedOwner(db: Db, qid: string, accountId: string): P
 
 /** This account's open or verified claim on a profile. */
 export async function claimOf(db: Db, qid: string, accountId: string): Promise<StoredClaim | null> {
-  if (!QID.test(qid)) return null;
+  if (!PROFILE_ID.test(qid)) return null;
   const [row] = await db
     .select()
     .from(profileClaims)

@@ -8,7 +8,7 @@ import { statedPositions, voiceItems } from '@/lib/claims/voice';
 import { ROUTES } from '@/lib/config/routes';
 import { voiceCopy } from '@/lib/config/voice-copy';
 import { db } from '@/lib/db/client';
-import { getProfile, QID } from '@/lib/entities/store';
+import { getProfile, PROFILE_ID } from '@/lib/entities/store';
 import { zurichTime } from '@/lib/format-time';
 
 import styles from '../../who.module.css';
@@ -22,7 +22,8 @@ type Props = { params: Promise<{ qid: string }> };
 /** The holder's page: every text in their voice, and what they stated. Theirs alone. */
 export default async function VoicePage({ params }: Props) {
   const { qid } = await params;
-  const profile = process.env.DATABASE_URL && QID.test(qid) ? await getProfile(db, qid) : null;
+  const profile =
+    process.env.DATABASE_URL && PROFILE_ID.test(qid) ? await getProfile(db, qid) : null;
   if (!profile) notFound();
   const here = `${ROUTES.who}/${qid}/voice`;
   const user = (await getSession().catch(() => null))?.user ?? null;

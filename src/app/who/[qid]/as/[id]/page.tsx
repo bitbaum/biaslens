@@ -23,7 +23,7 @@ import {
   argumentOf,
   getProfile,
   getSimulation,
-  QID,
+  PROFILE_ID,
   type ArgumentItem,
 } from '@/lib/entities/store';
 import { PUBLIC_ID } from '@/lib/reports/store';
@@ -37,7 +37,7 @@ export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ qid: string; id: string }> };
 
 const load = cache(async (qid: string, id: string) => {
-  if (!process.env.DATABASE_URL || !QID.test(qid) || !PUBLIC_ID.test(id)) return null;
+  if (!process.env.DATABASE_URL || !PROFILE_ID.test(qid) || !PUBLIC_ID.test(id)) return null;
   const [profile, simulation] = await Promise.all([
     getProfile(db, qid),
     getSimulation(db, qid, id),

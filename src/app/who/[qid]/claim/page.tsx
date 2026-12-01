@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 
 import { getSession } from '@/lib/auth';
 import { claimAddresses, isDeceased, type ClaimAddress } from '@/lib/claims/proof';
@@ -8,7 +8,7 @@ import { claimOf, verifiedClaim } from '@/lib/claims/store';
 import { claimCopy } from '@/lib/config/claim-copy';
 import { PROJECT_LINKS, ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
-import { getProfile, QID } from '@/lib/entities/store';
+import { getProfile, PROFILE_ID, QID } from '@/lib/entities/store';
 import { getEntities } from '@/lib/entities/wikidata';
 
 import styles from '../../who.module.css';
@@ -22,6 +22,8 @@ export const metadata: Metadata = { title: 'Claim a profile', robots: { index: f
 
 export default async function ClaimPage({ params }: Props) {
   const { qid } = await params;
+  // A profile that did not start on Wikidata has no address there to prove a claim with.
+  if (PROFILE_ID.test(qid) && !QID.test(qid)) redirect(`/who/${qid}`);
   const profile = process.env.DATABASE_URL && QID.test(qid) ? await getProfile(db, qid) : null;
   if (!profile) notFound();
   const copy = claimCopy('en');

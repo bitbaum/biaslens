@@ -110,6 +110,28 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Own and started profiles (1 Dec 2026)
+
+Plan: `docs/plans/2026-12-01-own-profiles.md`. Ids: `PROFILE_ID` accepts a
+QID or a local id `L` + letter + 11 (`newLocalId`); `QID` is kept where a
+Wikidata item is required. `Profile.origin` wikidata | self | reader,
+`createdBy`, `sources` (migration 0020). `createSelfProfile` adds a verified
+`ProfileClaim` with method `account` (no address); `verifiedClaim` accepts it.
+`startReaderProfile` reuses `checkSource`. `mergeProfile` relies on the
+cascading foreign keys of ProfileLink, ProfileClaim and Position, and moves
+`Follow.target` and `Rewrite.voice.qid` itself; `aliasOf` redirects old ids on
+the profile page. APIs: `/api/profile/own`, `/api/profile/start`; the
+suggestion API is gone (the `ProfileSuggestion` table stays for old rows). A
+local profile is never refreshed from Wikidata and has no works, readings or
+simulations sections yet.
+
+## Names of profiles (1 Dec 2026)
+
+`getEntities` asks Wikidata a second time (`props=labels`, no language filter)
+for items without a label in the reader's languages or `mul`, and takes en,
+de, fr, it, es, then any. `listProfiles` skips rows whose label is a QID;
+`loadFreshProfile` treats such a row as stale.
+
 ## Replies and denials (prompt rewrite@1.14, 1 Dec 2026)
 
 `engagesEarlier` (`own-record.ts`) checks a reply's first paragraph; a miss

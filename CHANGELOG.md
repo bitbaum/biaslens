@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — a profile for everyone: your own, and a person not yet here
+
+- **Create your profile** (`/who/new`, linked from `/who`): any signed-in account makes its own page with the name it goes by, one line, and its links. No Wikidata needed. The account holds it from the start, so stated positions, approving and answering on "My voice" work as for a verified public figure. The page says it was made by the account for itself and that nobody checked the name. It lists what the account published here. One per account; deleting the account deletes it.
+- **Add a person who is not here:** when the search on Wikidata finds no one with a Wikipedia article, a signed-in reader can start the profile with one line about the person's public role and one to three links. Each link is opened and must name the person in full; social media profiles do not count; only the links that name them are kept. The page says above everything that a reader started it, that it is not verified and not written or approved by the person, and shows only the name, the line and the sources. It offers the person a way to hold it or have it removed (by writing, for now). Five a day per account; the same name started again leads to the first. This replaces storing a suggestion for review.
+- **A local profile can later meet its Wikidata item without breaking a link** (`mergeProfile`): its key becomes the item's, or its ties move to the item's existing profile, whose holder stays; the old address redirects (`ProfileAlias`). Migration `0020`.
+- The AI voice of your own profile (drafts you approve) and proving a claim on a started profile come next.
+- Walked locally at 390 px and 1280 px: signed out, creating, the second visit, My voice, a started profile, its claim link, and `/who`.
+
+## Unreleased — no profile under a bare id
+
+- **`/who` listed a profile named "Q139586319".** An item with no name in the reader's languages (nor the multilingual one) was stored under its Wikidata id. Such an item is now asked again for its name in any language. A profile still named by its id is left out of lists, and is read again the moment its page is opened, which also repairs the one already stored.
+
 ## Unreleased — a reply takes up the text it answers; fewer false refusals
 
 From the coordinator's live check after #263: AI Thiel's reply to AI Karp answered the article again, named Karp once, and called technology neutral.
