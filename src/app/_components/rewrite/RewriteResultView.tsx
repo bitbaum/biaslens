@@ -98,6 +98,7 @@ export function RewriteResultView({
           text={rewrite.text}
           notes={rewrite.voiceNotes.notes}
           language={language}
+          speaker={rewrite.voice?.kind === 'person' ? rewrite.voice.name : undefined}
           onCorrect={onCorrect}
           busy={busy}
         />

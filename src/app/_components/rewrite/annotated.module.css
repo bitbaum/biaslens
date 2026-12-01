@@ -143,6 +143,19 @@
   text-decoration: underline;
   cursor: pointer;
 }
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0;
+  font: var(--type-label);
+}
+.ways a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-brand);
+}
 .change {
   display: grid;
   gap: 10px;

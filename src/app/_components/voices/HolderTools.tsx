@@ -131,6 +131,7 @@ export function HolderTools({
             text={text}
             notes={notes}
             language={language}
+            speaker={name}
             busy={busy === 'change'}
             onCorrect={(note, said) => change(note.quote, said)}
           />

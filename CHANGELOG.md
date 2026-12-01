@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — a way to check, next to every claim
+
+- **The article a simulation answers is a link.** "A response to «…»" now opens the article, or its reading here when the article has no address (a pasted text has none).
+- **Every opened note offers ways to check it:** "Look this up" (a web search for the speaker's name and the passage's first words), "Open the article", and "See how the article was read". The links are built by code, never by the model.
+- Not walked in a browser yet. "Ask AI about this passage" is not built.
+
 ## Unreleased — a simulation does not decide who the person is
 
 From two live simulations on 1 Dec 2026, on Republik's «Palantir, die Schweiz – und der Techno-Faschismus». A simulated Laura Rudas said "Ich bin keine Führungskraft bei Palantir"; a simulated Alex Karp answered "Erstens… Fünftens" like a press office.

@@ -94,6 +94,14 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Ways to check (1 Dec 2026)
+
+`AnnotatedText` takes `speaker`, `articleUrl` and `readingPath`; an opened
+note then shows links built by code (`lookUpUrl`: a DuckDuckGo search for the
+name and the passage's first ten words). The simulation page links the
+article's title to `reportUrl`, else to `/r/<id>` when the reading is public.
+A pasted text has neither. Not walked in a browser.
+
 ## Who the person is (prompt rewrite@1.10, 1 Dec 2026)
 
 `selfDenials` and `pointByPoint` in `src/lib/rewrite/own-record.ts` run in

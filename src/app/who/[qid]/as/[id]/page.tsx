@@ -86,7 +86,16 @@ export default async function SimulationPage({ params }: Props) {
       <h1>{simulation.title}</h1>
       <p className={styles.meta}>
         {simulation.form === 'response' ? 'A response to' : 'A retelling of'} «
-        {simulation.reportTitle}» · {zurichTime(simulation.createdAt.toISOString())}
+        {simulation.reportUrl ? (
+          <a href={simulation.reportUrl} target="_blank" rel="noopener noreferrer">
+            {simulation.reportTitle}
+          </a>
+        ) : listed ? (
+          <Link href={`/r/${simulation.reportId}`}>{simulation.reportTitle}</Link>
+        ) : (
+          simulation.reportTitle
+        )}
+        » · {zurichTime(simulation.createdAt.toISOString())}
       </p>
       <p className={styles.meta}>
         {own
@@ -124,7 +133,14 @@ export default async function SimulationPage({ params }: Props) {
       ) : (
         <article className={styles.text} lang={simulation.language}>
           {notes ? (
-            <AnnotatedText text={simulation.text} notes={notes.notes} language={language} />
+            <AnnotatedText
+              text={simulation.text}
+              notes={notes.notes}
+              language={language}
+              speaker={profile.label}
+              articleUrl={simulation.reportUrl}
+              readingPath={listed ? `/r/${simulation.reportId}` : null}
+            />
           ) : (
             simulation.text
               .split(/\n{2,}/)

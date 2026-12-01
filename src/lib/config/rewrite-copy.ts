@@ -37,6 +37,10 @@ export interface RewriteCopy {
     basis: Record<'assumed' | 'known' | 'article', string>;
     explain: Record<'assumed' | 'known' | 'article', string>;
     close: string;
+    /** Ways out of a note, for a reader who wants to check it. */
+    lookUp: string;
+    openArticle: string;
+    seeReading: string;
     change: string;
     changeLabel: string;
     changePlaceholder: string;
@@ -197,6 +201,9 @@ const en: RewriteCopy = {
       article: 'The article itself reports this of them:',
     },
     close: 'Close',
+    lookUp: 'Look this up',
+    openArticle: 'Open the article',
+    seeReading: 'See how the article was read',
     change: 'Not their view? Change it',
     changeLabel: 'What would they hold instead?',
     changePlaceholder: 'In a sentence: the position they would take here',
@@ -364,6 +371,9 @@ const de: RewriteCopy = {
       article: 'Der Artikel selbst schreibt ihr das zu:',
     },
     close: 'Schließen',
+    lookUp: 'Selbst nachschlagen',
+    openArticle: 'Artikel öffnen',
+    seeReading: 'Zur Lesart des Artikels',
     change: 'Nicht ihre Sicht? Ändern',
     changeLabel: 'Was würde sie stattdessen vertreten?',
     changePlaceholder: 'In einem Satz: die Position, die sie hier einnähme',
@@ -529,6 +539,9 @@ const fr: RewriteCopy = {
       article: 'L’article lui-même le lui attribue :',
     },
     close: 'Fermer',
+    lookUp: 'Vérifier soi-même',
+    openArticle: 'Ouvrir l’article',
+    seeReading: 'Voir la lecture de l’article',
     change: 'Pas son avis ? Modifier',
     changeLabel: 'Que défendrait-elle à la place ?',
     changePlaceholder: 'En une phrase : la position qu’elle prendrait ici',
