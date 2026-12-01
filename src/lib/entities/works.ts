@@ -14,6 +14,7 @@
  * No catalogue is complete, so the result never claims to be. Each source is
  * fetched on its own; one that fails is named in `failed` and the rest stand.
  */
+import type { ProfileKind } from './profile';
 import { normalizeName, type Fetch, type WikidataEntity } from './wikidata';
 import { userAgent } from '@/lib/config/brand';
 
@@ -294,7 +295,7 @@ export function mergeWorks(lists: Work[][]): Work[] {
 
 export async function fetchWorks(
   entity: Pick<WikidataEntity, 'qid' | 'label' | 'ids' | 'url'>,
-  kind: 'person' | 'outlet',
+  kind: ProfileKind,
   fetchImpl: Fetch = globalThis.fetch,
 ): Promise<Works> {
   const failed: string[] = [];

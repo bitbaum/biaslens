@@ -98,6 +98,7 @@ export function RewriteResultView({
           text={rewrite.text}
           notes={rewrite.voiceNotes.notes}
           language={language}
+          speaker={rewrite.voice?.kind === 'person' ? rewrite.voice.name : undefined}
           onCorrect={onCorrect}
           busy={busy}
         />
@@ -141,7 +142,17 @@ export function RewriteResultView({
                       ? copy.others.mentioned
                       : copy.others.outside}
                 </strong>
-                <p>{other.why}</p>
+                <p>
+                  {other.why}
+                  {other.source && (
+                    <>
+                      {other.why ? ' · ' : ''}
+                      <a href={other.source} rel="noopener noreferrer" target="_blank">
+                        Wikidata
+                      </a>
+                    </>
+                  )}
+                </p>
                 <button
                   type="button"
                   className={notesStyles.link}

@@ -272,7 +272,17 @@
       "changeSubmit": "Write it again with this change",
       "corrected": "Written again after a reader changed an assumed position.",
       "missing": "The marks could not be made for this text: nothing here says which positions come from the article, from their record, or were assumed. Anything beyond the article’s facts is unchecked.",
-      "none": "No position in this text could be traced. Read it as assumed throughout."
+      "none": "No position in this text could be traced. Read it as assumed throughout.",
+      "allAssumed": "Every position marked here is assumed. Nothing in this text is tied to the article or to their public record, so read it as a guess.",
+      "lookUp": "Look this up",
+      "openArticle": "Open the article",
+      "seeReading": "See how the article was read",
+      "askAi": "Ask AI about this",
+      "askQuestion": "What in the article supports or contradicts this: «{quote}»?",
+      "askSend": "Ask",
+      "asking": "Reading the article…",
+      "askNote": "The answer uses only the article’s own text, read again now. It is written by AI and can be wrong; check the passage it quotes.",
+      "askFrom": "Passage from the article"
     },
     "by": {
       "aiName": "AI {name}",
@@ -310,11 +320,14 @@
       "add": "Use your own model",
       "change": "Change",
       "wrote": "Model: {model}.",
-      "weak": "A free model: it answers the points but rarely sounds like the person."
+      "weak": "A free model: it answers the points but rarely sounds like the person.",
+      "writtenBy": "Written by the AI model",
+      "about": "A free model, not the strongest: it answers the points but rarely sounds like the person.",
+      "stronger": "How to use a stronger model"
     },
     "others": {
       "title": "Who else could answer?",
-      "hint": "Suggested by AI from the article. Each answer is a labelled simulation.",
+      "hint": "Names suggested by AI from the article. Who each one is comes from Wikidata. Each answer is a labelled simulation.",
       "mentioned": "named in the article",
       "outside": "not in the article",
       "historic": "a voice from history",
@@ -390,7 +403,16 @@
       "P17": "Country",
       "P407": "Language",
       "P159": "Headquarters",
-      "P571": "Founded"
+      "P571": "Founded",
+      "P452": "Industry",
+      "P112": "Founded by",
+      "P169": "Chief executive",
+      "P488": "Chair",
+      "P36": "Capital",
+      "P35": "Head of state",
+      "P6": "Head of government",
+      "P37": "Official language",
+      "P38": "Currency"
     },
     "ownedVia": "Which is owned by",
     "fromWikipedia": "From Wikipedia",

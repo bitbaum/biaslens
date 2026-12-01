@@ -1,14 +1,9 @@
-import { createHash } from 'node:crypto';
-
 import { after } from 'next/server';
 
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 
 import { parseOwnModel, voiceChain } from '@/lib/ai/voice-chain';
 import { getSession } from '@/lib/auth';
-import { MAX_MODEL_CHARS } from '@/lib/analysis/run';
-import { cleanSourceText } from '@/lib/analysis/quote-locate';
-import { readSource } from '@/lib/analysis/source';
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { parseRewriteRequest, RESTYLE_INSTRUCTIONS } from '@/lib/config/rewrite-modes';
 import { SIMULATION_OPT_OUTS } from '@/lib/config/style-presets';
@@ -29,7 +24,11 @@ import { citableFindings } from '@/lib/domain/investigation';
 import { getInvestigation } from '@/lib/investigations/store';
 import { getReport, getRewrite } from '@/lib/reports/store';
 import { executeRewrite, rewriteError, type RewriteContext } from '@/lib/rewrite/execute';
+import { personCard } from '@/lib/rewrite/person-card';
 import { exportPrompt } from '@/lib/rewrite/run';
+import { articleText } from '@/lib/reports/article-text';
+import { getProfile } from '@/lib/entities/store';
+import { resolveProfile } from '@/lib/entities/profile';
 import { count } from '@/lib/usage/store';
 
 export const runtime = 'nodejs';
@@ -43,8 +42,6 @@ const limiter = slidingWindow({ limit: 12, windowMs: 60 * 60_000 });
 
 const fail = (message: string, status: number, headers?: HeadersInit, extra?: object) =>
   Response.json({ ok: false, error: { message, ...extra } }, { status, headers });
-
-const sha = (text: string) => createHash('sha256').update(text, 'utf8').digest('hex');
 
 export async function POST(request: Request) {
   if (!originAllowed(request)) return fail('Request origin is not allowed.', 403);
@@ -98,18 +95,7 @@ export async function POST(request: Request) {
 
   // The article text: the reader's copy if it is the examined text, else re-read
   // from its link and accepted only if it is still the same text.
-  let text: string | null = null;
-  if (input.text) {
-    const candidate = cleanSourceText(input.text).slice(0, MAX_MODEL_CHARS);
-    if (sha(candidate) === result.origin.textSha256) text = candidate;
-  }
-  if (!text && result.origin.url && result.origin.kind !== 'user-pasted-text') {
-    const fetched = await readSource(result.origin.url, MAX_MODEL_CHARS + 2_000);
-    if (fetched.ok) {
-      const candidate = fetched.text.slice(0, MAX_MODEL_CHARS);
-      if (sha(candidate) === result.origin.textSha256) text = candidate;
-    }
-  }
+  const text = await articleText(result, input.text ?? null);
   if (input.form === 'rewrite' && !text) {
     return fail(
       'The original text is needed to rewrite it, and it has changed or cannot be read. Examine the article again, then rewrite it.',
@@ -207,6 +193,25 @@ export async function POST(request: Request) {
   });
   if (voice.chain.length === 0)
     return fail('The rewrite studio is not configured on this server yet.', 503, headers);
+  // Who the person is, from the public record: the stored profile, or read now
+  // when there is none yet. A failure leaves the writer with the description only.
+  let personRecord: string | null = null;
+  if (input.voice.kind === 'person' && input.voice.qid) {
+    const qid = input.voice.qid;
+    const stored = await getProfile(db, qid).catch(() => null);
+    const record =
+      stored?.record ??
+      (await resolveProfile({
+        name: input.voice.name,
+        role: 'voice',
+        context: null,
+        language: 'en',
+        qid,
+      })
+        .then((found) => (found.status === 'found' ? found.profile : null))
+        .catch(() => null));
+    personRecord = personCard(record);
+  }
   // What the person holds, from the person or a cited work: never a reader's change.
   const positions =
     input.voice.kind === 'person' && input.voice.qid
@@ -219,6 +224,7 @@ export async function POST(request: Request) {
     length: input.length,
     text,
     personDescription,
+    personRecord,
     evidence,
     correction,
     correctionByHolder: !!(correction && holderClaim),

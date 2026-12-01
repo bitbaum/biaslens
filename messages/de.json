@@ -272,7 +272,17 @@
       "changeSubmit": "Mit dieser Änderung neu schreiben",
       "corrected": "Neu geschrieben, nachdem jemand eine angenommene Position geändert hat.",
       "missing": "Die Markierungen konnten für diesen Text nicht erstellt werden: nichts zeigt, welche Positionen aus dem Artikel oder aus dem öffentlichen Werk stammen oder angenommen sind. Alles über die Fakten des Artikels hinaus ist ungeprüft.",
-      "none": "Keine Position in diesem Text ließ sich zuordnen. Lies ihn durchgehend als angenommen."
+      "none": "Keine Position in diesem Text ließ sich zuordnen. Lies ihn durchgehend als angenommen.",
+      "allAssumed": "Jede hier markierte Position ist angenommen. Nichts in diesem Text ist durch den Artikel oder das öffentliche Werk belegt. Lies ihn als Vermutung.",
+      "lookUp": "Selbst nachschlagen",
+      "openArticle": "Artikel öffnen",
+      "seeReading": "Zur Lesart des Artikels",
+      "askAi": "Die KI dazu fragen",
+      "askQuestion": "Was im Artikel stützt oder widerlegt das: «{quote}»?",
+      "askSend": "Fragen",
+      "asking": "Der Artikel wird gelesen…",
+      "askNote": "Die Antwort stützt sich nur auf den Text des Artikels, jetzt neu gelesen. Sie ist von KI geschrieben und kann falsch sein; prüfe die zitierte Stelle.",
+      "askFrom": "Stelle aus dem Artikel"
     },
     "by": {
       "aiName": "KI-{name}",
@@ -310,11 +320,14 @@
       "add": "Eigenes Modell verwenden",
       "change": "Ändern",
       "wrote": "Modell: {model}.",
-      "weak": "Ein kostenloses Modell: Es beantwortet die Punkte, klingt aber selten nach der Person."
+      "weak": "Ein kostenloses Modell: Es beantwortet die Punkte, klingt aber selten nach der Person.",
+      "writtenBy": "Geschrieben vom KI-Modell",
+      "about": "Ein kostenloses Modell, nicht das stärkste: Es beantwortet die Punkte, klingt aber selten nach der Person.",
+      "stronger": "So nutzt du ein stärkeres Modell"
     },
     "others": {
       "title": "Wer könnte noch antworten?",
-      "hint": "Von der KI aus dem Artikel vorgeschlagen. Jede Antwort ist eine gekennzeichnete Simulation.",
+      "hint": "Namen von der KI aus dem Artikel vorgeschlagen. Wer die Person ist, steht so bei Wikidata. Jede Antwort ist eine gekennzeichnete Simulation.",
       "mentioned": "im Artikel genannt",
       "outside": "nicht im Artikel",
       "historic": "eine Stimme aus der Geschichte",
@@ -390,7 +403,16 @@
       "P17": "Land",
       "P407": "Sprache",
       "P159": "Sitz",
-      "P571": "Gegründet"
+      "P571": "Gegründet",
+      "P452": "Branche",
+      "P112": "Gegründet von",
+      "P169": "Geschäftsführung",
+      "P488": "Vorsitz",
+      "P36": "Hauptstadt",
+      "P35": "Staatsoberhaupt",
+      "P6": "Regierungschef",
+      "P37": "Amtssprache",
+      "P38": "Währung"
     },
     "ownedVia": "Dieser wiederum gehört",
     "fromWikipedia": "Aus Wikipedia",

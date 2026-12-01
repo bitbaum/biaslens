@@ -46,6 +46,7 @@ export function SiteFooter() {
             { href: '/about', label: `What ${BRAND.name} is` },
             { href: ROUTES.methodology, label: 'Our method' },
             { href: '/numbers', label: 'Numbers' },
+            { href: '/models', label: 'AI models' },
             { href: ROUTES.whitepaper, label: 'White paper' },
             { href: ROUTES.blog, label: 'Journal' },
             { href: ROUTES.development, label: 'Development' },

@@ -167,7 +167,14 @@ export async function loadFreshProfile(
   try {
     const [resolved, entities] = await Promise.all([
       resolveProfile(
-        { name: stored.label, role: 'voice', context: null, language: 'en', qid },
+        {
+          name: stored.label,
+          role: 'voice',
+          context: null,
+          language: 'en',
+          qid,
+          kind: stored.kind,
+        },
         fetchImpl,
       ),
       getEntities([qid], 'en', fetchImpl),

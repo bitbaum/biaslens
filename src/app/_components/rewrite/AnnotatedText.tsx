@@ -7,6 +7,7 @@ import type { OutputLanguage } from '@/lib/config/languages';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import type { NoteBasis, VoiceNote } from '@/lib/rewrite/run';
 
+import { AskPassage } from './AskPassage';
 import styles from './annotated.module.css';
 
 const ORDER: NoteBasis[] = ['assumed', 'known', 'article'];
@@ -31,6 +32,16 @@ export function segments(paragraph: string, notes: VoiceNote[]): Segment[] {
   return out;
 }
 
+/** A web search for what the passage claims the speaker holds: the name and its first words. */
+export function lookUpUrl(speaker: string, quote: string): string {
+  const words = quote
+    .replace(/[«»„“”"]/g, '')
+    .split(/\s+/)
+    .slice(0, 10)
+    .join(' ');
+  return 'https://duckduckgo.com/?q=' + encodeURIComponent(`"${speaker}" ${words}`);
+}
+
 /**
  * A simulated person's text that can explain itself. Assumed positions are
  * always marked; the others appear when their chip is switched on. A tap on a
@@ -44,10 +55,22 @@ export function AnnotatedText({
   language,
   onCorrect,
   busy = false,
+  speaker,
+  articleUrl,
+  readingPath,
+  askReportId,
 }: {
   text: string;
   notes: VoiceNote[];
   language: OutputLanguage;
+  /** Whose voice this is: with it, a note offers a web search for the passage. */
+  speaker?: string;
+  /** The article answered, when it has an address. */
+  articleUrl?: string | null;
+  /** The public reading of that article here, when there is one. */
+  readingPath?: string | null;
+  /** A saved reading whose article can be read again: offers "Ask AI about this" on each note. */
+  askReportId?: string | null;
   onCorrect?: (note: VoiceNote, instead: string) => void;
   busy?: boolean;
 }) {
@@ -97,6 +120,11 @@ export function AnnotatedText({
               ))}
             </div>
             <p className={styles.hint}>{copy.hint}</p>
+            {notes.every((note) => note.basis === 'assumed') && (
+              <p className={styles.hint}>
+                <strong>{copy.allAssumed}</strong>
+              </p>
+            )}
           </>
         ) : (
           <p className={styles.hint}>{copy.none}</p>
@@ -148,6 +176,32 @@ export function AnnotatedText({
                 </p>
                 <p className={styles.explain}>{copy.explain[note.basis]}</p>
                 <p className={styles.why}>{note.why}</p>
+                {/* Ways to check it oneself: links written by code, never by the model. */}
+                <p className={styles.ways}>
+                  {speaker && (
+                    <a
+                      href={lookUpUrl(speaker, note.quote)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {copy.lookUp}
+                    </a>
+                  )}
+                  {articleUrl && (
+                    <a href={articleUrl} target="_blank" rel="noopener noreferrer">
+                      {copy.openArticle}
+                    </a>
+                  )}
+                  {readingPath && <a href={readingPath}>{copy.seeReading}</a>}
+                </p>
+                {askReportId && (
+                  <AskPassage
+                    key={note.quote}
+                    reportId={askReportId}
+                    quote={note.quote}
+                    language={language}
+                  />
+                )}
                 {onCorrect && note.basis !== 'article' && !changing && (
                   <button type="button" className={styles.link} onClick={() => setChanging(true)}>
                     {copy.change}

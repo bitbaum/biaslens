@@ -89,3 +89,30 @@ export function unmarkedOwnPast(
     return !supported(sentence, articleWords);
   });
 }
+
+const FIRST_SINGULAR = /\b(i|i'm|i've|ich|je)\b|\bj['’]/i;
+const NEGATION =
+  /\b(not|no|never|neither|nor|kein\w*|nicht|nie|niemals|weder|ne|n['’]|pas|jamais|aucun\w*)\b|n['’]t\b/i;
+/** Words for a job, a role, a membership, an involvement, or knowing of something. */
+const ROLE =
+  /\b(executive|employee|employed|officer|director|manager|member|staff|role|position|post|part of|involved|affiliated|work(?:s|ed|ing)? (?:for|at)|aware|knowledge|knew|führungskraft|leitend\w*|funktion|position|rolle|amt|mitglied|angestellt\w*|mitarbeiter\w*|beschäftigt|tätig|beteiligt|eingebunden|teil (?:der|des|von)|arbeite\w* (?:für|bei)|kenntnis|gewusst|wusste|dirigeant\w*|cadre|employé\w*|membre|rôle|fonction|poste|impliqué\w*|travaill\w+ (?:pour|chez)|connaissance|au courant)\b/i;
+
+/**
+ * First-person sentences in which the speaker denies a job, a role, a
+ * membership, an involvement or knowing of something. Whether a real person
+ * holds a post is a fact, not a position: a simulation never decides it.
+ * (Seen live: a simulated Palantir executive saying she was no such thing.)
+ */
+export function selfDenials(text: string): string[] {
+  return sentences(text).filter(
+    (sentence) => FIRST_SINGULAR.test(sentence) && NEGATION.test(sentence) && ROLE.test(sentence),
+  );
+}
+
+const ORDINAL =
+  /^\s*(?:erstens|zweitens|drittens|viertens|fünftens|sechstens|first(?:ly)?|second(?:ly)?|third(?:ly)?|fourth(?:ly)?|fifth(?:ly)?|premièrement|deuxièmement|troisièmement|quatrièmement|\d\.)[\s,:]/i;
+
+/** A rebuttal by numbers ("Erstens… Zweitens… Drittens…"): three paragraphs or more that open with one. */
+export function pointByPoint(text: string): boolean {
+  return text.split(/\n+/).filter((paragraph) => ORDINAL.test(paragraph)).length >= 3;
+}

@@ -56,5 +56,6 @@
   "report.glance.voicesTotal": ["total"],
   "report.glance.voicesSupport": ["count"],
   "report.glance.voicesOppose": ["count"],
-  "report.glance.voicesOther": ["count"]
+  "report.glance.voicesOther": ["count"],
+  "rewrite.notes.askQuestion": ["quote"]
 }

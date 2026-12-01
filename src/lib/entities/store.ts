@@ -10,7 +10,7 @@ import type { Voice } from '@/lib/config/rewrite-modes';
 import { profileLinks, profiles, rewrites, savedReports } from '@/lib/db/schema';
 import type { Db } from '@/lib/reports/store';
 
-import type { Profile } from './profile';
+import { asProfileKind, type Profile, type ProfileKind } from './profile';
 import type { Works } from './works';
 
 /** `answered`: the profile's verified holder wrote this answer themselves. */
@@ -21,7 +21,7 @@ export const QID = /^Q\d{1,12}$/;
 
 export interface StoredProfile {
   qid: string;
-  kind: 'person' | 'outlet';
+  kind: ProfileKind;
   label: string;
   description: string | null;
   record: Profile | null;
@@ -33,7 +33,7 @@ export interface StoredProfile {
 function toStored(row: typeof profiles.$inferSelect): StoredProfile {
   return {
     ...row,
-    kind: row.kind === 'outlet' ? 'outlet' : 'person',
+    kind: asProfileKind(row.kind),
     record: (row.record ?? null) as Profile | null,
     works: (row.works ?? null) as Works | null,
   };
@@ -42,7 +42,7 @@ function toStored(row: typeof profiles.$inferSelect): StoredProfile {
 /** Create the profile if it is new. An existing one keeps its data. */
 export async function ensureProfile(
   db: Db,
-  input: { qid: string; kind: 'person' | 'outlet'; label: string; description: string | null },
+  input: { qid: string; kind: ProfileKind; label: string; description: string | null },
 ): Promise<void> {
   if (!QID.test(input.qid)) throw new Error('Not a Wikidata item id.');
   await db
@@ -117,7 +117,7 @@ export async function saveProfileData(
 
 export interface ProfileListItem {
   qid: string;
-  kind: 'person' | 'outlet';
+  kind: ProfileKind;
   label: string;
   description: string | null;
   readings: number;
@@ -141,7 +141,7 @@ export async function listProfiles(db: Db): Promise<ProfileListItem[]> {
     .groupBy(profiles.qid)
     .orderBy(profiles.label)
     .limit(500);
-  return rows.map((row) => ({ ...row, kind: row.kind === 'outlet' ? 'outlet' : 'person' }));
+  return rows.map((row) => ({ ...row, kind: asProfileKind(row.kind) }));
 }
 
 export interface ProfileReading {
@@ -289,6 +289,7 @@ export async function getSimulation(db: Db, qid: string, rewriteId: string) {
       revisesId: rewrites.revisesId,
       authorName: users.name,
       promptVersion: rewrites.promptVersion,
+      modelId: rewrites.modelId,
       simulated: rewrites.simulated,
       approvedAt: rewrites.approvedAt,
       claimId: rewrites.claimId,

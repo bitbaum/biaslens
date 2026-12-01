@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
+import { CommonsImage } from '@/app/_components/profile/CommonsImage';
 import { ShareBar } from '@/app/_components/share/ShareBar';
 import { getSession } from '@/lib/auth';
 import { claimOf, verifiedClaim } from '@/lib/claims/store';
@@ -10,7 +11,11 @@ import { claimCopy } from '@/lib/config/claim-copy';
 import { profileCopy } from '@/lib/config/profile-copy';
 import { PROJECT_LINKS, ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
+import { inArray } from 'drizzle-orm';
+
+import { profiles } from '@/lib/db/schema';
 import { loadFreshProfile } from '@/lib/entities/attach';
+import type { ProfileKind } from '@/lib/entities/profile';
 import { profileMaterial, QID } from '@/lib/entities/store';
 import type { Work } from '@/lib/entities/works';
 import { zurichTime } from '@/lib/format-time';
@@ -38,6 +43,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: { card: 'summary_large_image' },
   };
 }
+
+/** Facts whose values are people, outlets, organisations or countries: those link. */
+const LINKED = new Set([
+  'P108',
+  'P102',
+  'P463',
+  'P27',
+  'P127',
+  'P123',
+  'P5769',
+  'P17',
+  'P112',
+  'P169',
+  'P488',
+  'P35',
+  'P6',
+]);
+
+const KIND_LABEL: Record<ProfileKind, string> = {
+  person: 'Person',
+  outlet: 'Outlet',
+  organisation: 'Organisation',
+  country: 'Country',
+};
 
 const KIND: Record<Work['kind'], string> = {
   book: 'Book',
@@ -85,7 +114,26 @@ export default async function ProfilePage({ params }: Props) {
   ]);
   const claimHref = `${ROUTES.who}/${profile.qid}/claim`;
   const { record, works } = profile;
+  // Names in the record that can have a profile link to it, or to a search for it.
+  const linkedQids = (record?.facts ?? [])
+    .filter((fact) => LINKED.has(fact.property))
+    .flatMap((fact) => fact.values.map((value) => value.qid))
+    .filter((id): id is string => !!id);
+  const withPage = new Set(
+    linkedQids.length
+      ? (
+          await db
+            .select({ qid: profiles.qid })
+            .from(profiles)
+            .where(inArray(profiles.qid, linkedQids))
+            .catch(() => [])
+        ).map((row) => row.qid)
+      : [],
+  );
   const person = profile.kind === 'person';
+  // People and outlets write and are simulated; organisations and countries are written about.
+  const speaks = person || profile.kind === 'outlet';
+  const country = profile.kind === 'country';
   const report =
     PROJECT_LINKS.challenge +
     '&title=' +
@@ -94,46 +142,68 @@ export default async function ProfilePage({ params }: Props) {
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
       <p className={styles.kicker}>
-        <Link href={ROUTES.who}>Who is speaking</Link> · {person ? 'Person' : 'Outlet'}
+        <Link href={ROUTES.who}>Who is speaking</Link> · {KIND_LABEL[profile.kind]}
       </p>
+      {record?.image && (
+        <CommonsImage
+          src={record.image.src}
+          alt={
+            person
+              ? `Portrait of ${profile.label}`
+              : country
+                ? `Flag of ${profile.label}`
+                : `Logo of ${profile.label}`
+          }
+          width={240}
+          eager
+          credit={{ page: record.image.page, className: styles.portrait }}
+        />
+      )}
       <h1>{profile.label}</h1>
       {profile.description && <p className={styles.dek}>{profile.description}</p>}
       <ShareBar
         path={`${ROUTES.who}/${profile.qid}`}
         imagePath={`${ROUTES.who}/${profile.qid}/opengraph-image`}
         title={profile.label}
-        text={`${profile.label} on ${BRAND.name}: public record, own work with sources, and AI text in ${person ? 'their' : 'its'} voice kept apart.`}
+        text={
+          speaks
+            ? `${profile.label} on ${BRAND.name}: public record, own work with sources, and AI text in ${person ? 'their' : 'its'} voice kept apart.`
+            : `${profile.label} on ${BRAND.name}: the public record, each fact with its source.`
+        }
         language="en"
       />
 
       {/* Who holds the profile. Written by code from the stored proof, never by a model. */}
-      <p className={styles.claim}>
-        {holder ? (
-          <>
-            <span className={styles.held}>
-              {claims.publicVerified(
-                profile.label,
-                holder.address,
-                zurichTime(holder.verifiedAt.toISOString()),
+      {!country && (
+        <p className={styles.claim}>
+          {holder ? (
+            <>
+              <span className={styles.held}>
+                {claims.publicVerified(
+                  profile.label,
+                  holder.address,
+                  zurichTime(holder.verifiedAt.toISOString()),
+                )}
+              </span>{' '}
+              {holder.proofUrl && (
+                <a href={holder.proofUrl} target="_blank" rel="noreferrer">
+                  ({claims.publicProof})
+                </a>
+              )}{' '}
+              {holder.accountId === user?.id && (
+                <Link href={`${ROUTES.who}/${profile.qid}/voice`}>{claims.publicYours}</Link>
               )}
-            </span>{' '}
-            {holder.proofUrl && (
-              <a href={holder.proofUrl} target="_blank" rel="noreferrer">
-                ({claims.publicProof})
-              </a>
-            )}{' '}
-            {holder.accountId === user?.id && (
-              <Link href={`${ROUTES.who}/${profile.qid}/voice`}>{claims.publicYours}</Link>
-            )}
-          </>
-        ) : mine ? (
-          <Link href={claimHref}>{claims.publicPending}</Link>
-        ) : (
-          <>
-            {claims.publicUnclaimed(profile.label)} <Link href={claimHref}>{claims.claimLink}</Link>
-          </>
-        )}
-      </p>
+            </>
+          ) : mine ? (
+            <Link href={claimHref}>{claims.publicPending}</Link>
+          ) : (
+            <>
+              {claims.publicUnclaimed(profile.label)}{' '}
+              <Link href={claimHref}>{claims.claimLink}</Link>
+            </>
+          )}
+        </p>
+      )}
 
       <section className={styles.section}>
         <h2>Public record</h2>
@@ -145,7 +215,24 @@ export default async function ProfilePage({ params }: Props) {
                 <div key={fact.property}>
                   <dt>{copy.properties[fact.property]}</dt>
                   <dd>
-                    {fact.values.map((value) => value.label).join(', ')}{' '}
+                    {fact.values.map((value, index) => (
+                      <span key={value.qid ?? value.label}>
+                        {index > 0 ? ', ' : ''}
+                        {value.qid && LINKED.has(fact.property) ? (
+                          <Link
+                            href={
+                              withPage.has(value.qid)
+                                ? `${ROUTES.who}/${value.qid}`
+                                : `${ROUTES.who}?find=${encodeURIComponent(value.label)}`
+                            }
+                          >
+                            {value.label}
+                          </Link>
+                        ) : (
+                          value.label
+                        )}
+                      </span>
+                    ))}{' '}
                     <a href={fact.source} target="_blank" rel="noreferrer">
                       ({copy.source})
                     </a>
@@ -198,46 +285,53 @@ export default async function ProfilePage({ params }: Props) {
         </section>
       )}
 
-      <section className={styles.section}>
-        <h2>{person ? 'In their own words' : 'What it publishes'}</h2>
-        <p className={styles.note}>
-          Works that a public catalogue lists under {person ? 'their' : 'its'} name, each with the
-          record that says so. No catalogue is complete: interviews, columns and podcasts that no
-          open catalogue attributes to {person ? 'them' : 'it'} are not here yet.
-        </p>
-        {works?.written.length ? (
-          <WorkList works={works.written} />
-        ) : (
-          <p className={styles.meta}>
-            {works
-              ? 'No open catalogue lists a work under this name yet.'
-              : 'The catalogues could not be reached right now.'}
+      {!country && (
+        <section className={styles.section}>
+          <h2>{person ? 'In their own words' : 'What it publishes'}</h2>
+          <p className={styles.note}>
+            Works that a public catalogue lists under {person ? 'their' : 'its'} name, each with the
+            record that says so. No catalogue is complete: interviews, columns and podcasts that no
+            open catalogue attributes to {person ? 'them' : 'it'} are not here yet.
           </p>
-        )}
-        {works && works.channels.length > 0 && (
-          <>
-            <p className={styles.note}>
-              Where {person ? 'they publish and are recorded' : 'it publishes'}, from{' '}
-              {person ? 'their' : 'its'} Wikidata record:
+          {works?.written.length ? (
+            <WorkList works={works.written} />
+          ) : (
+            <p className={styles.meta}>
+              {works
+                ? 'No open catalogue lists a work under this name yet.'
+                : 'The catalogues could not be reached right now.'}
             </p>
-            <ul className={styles.channels}>
-              {works.channels.map((channel) => (
-                <li key={channel.url}>
-                  <a href={channel.url} target="_blank" rel="noreferrer">
-                    {channel.name}
-                  </a>{' '}
-                  <a className={styles.meta} href={channel.source} target="_blank" rel="noreferrer">
-                    ({copy.source})
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        {works && works.failed.length > 0 && (
-          <p className={styles.meta}>Not reached this time: {works.failed.join(', ')}.</p>
-        )}
-      </section>
+          )}
+          {works && works.channels.length > 0 && (
+            <>
+              <p className={styles.note}>
+                Where {person ? 'they publish and are recorded' : 'it publishes'}, from{' '}
+                {person ? 'their' : 'its'} Wikidata record:
+              </p>
+              <ul className={styles.channels}>
+                {works.channels.map((channel) => (
+                  <li key={channel.url}>
+                    <a href={channel.url} target="_blank" rel="noreferrer">
+                      {channel.name}
+                    </a>{' '}
+                    <a
+                      className={styles.meta}
+                      href={channel.source}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      ({copy.source})
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {works && works.failed.length > 0 && (
+            <p className={styles.meta}>Not reached this time: {works.failed.join(', ')}.</p>
+          )}
+        </section>
+      )}
 
       {works && works.recordings.length > 0 && (
         <section className={styles.section}>
@@ -250,79 +344,85 @@ export default async function ProfilePage({ params }: Props) {
         </section>
       )}
 
-      <section className={styles.section}>
-        <h2>
-          {person ? 'Articles by them, examined here' : 'Articles it published, examined here'}
-        </h2>
-        {readings.length ? (
-          <ul className={styles.list}>
-            {readings.map((reading) => (
-              <li key={reading.relation + reading.reportId} className={styles.item}>
-                <Link href={`/r/${reading.reportId}`}>{reading.title}</Link>
-                <p className={styles.meta}>
-                  {BRAND.name} reading · {zurichTime(reading.createdAt.toISOString())}
-                  {reading.url && (
-                    <>
-                      {' · '}
-                      <a href={reading.url} target="_blank" rel="noreferrer">
-                        original
-                      </a>
-                    </>
-                  )}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className={styles.meta}>
-            None yet. Examine one of {person ? 'their' : 'its'} articles from its link and it
-            appears here.
-          </p>
-        )}
-        <Link className="bb-button bb-button--secondary" href={ROUTES.analyze}>
-          Examine an article
-        </Link>
-      </section>
+      {speaks && (
+        <section className={styles.section}>
+          <h2>
+            {person ? 'Articles by them, examined here' : 'Articles it published, examined here'}
+          </h2>
+          {readings.length ? (
+            <ul className={styles.list}>
+              {readings.map((reading) => (
+                <li key={reading.relation + reading.reportId} className={styles.item}>
+                  <Link href={`/r/${reading.reportId}`}>{reading.title}</Link>
+                  <p className={styles.meta}>
+                    {BRAND.name} reading · {zurichTime(reading.createdAt.toISOString())}
+                    {reading.url && (
+                      <>
+                        {' · '}
+                        <a href={reading.url} target="_blank" rel="noreferrer">
+                          original
+                        </a>
+                      </>
+                    )}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.meta}>
+              None yet. Examine one of {person ? 'their' : 'its'} articles from its link and it
+              appears here.
+            </p>
+          )}
+          <Link className="bb-button bb-button--secondary" href={ROUTES.analyze}>
+            Examine an article
+          </Link>
+        </section>
+      )}
 
-      <section className={styles.section}>
-        <h2>
-          AI {profile.label}: written in {person ? 'their' : 'its'} voice
-        </h2>
-        {simulations.length > 0 && (
-          <p className={styles.simulation}>
-            Simulations · written by AI, not by {profile.label}. Each was asked for or brought by a
-            reader, named on it, who wanted to see how {profile.label} might answer or tell a story.
-          </p>
-        )}
-        {simulations.length ? (
-          <ul className={styles.list}>
-            {simulations.map((simulation) => (
-              <li key={simulation.rewriteId} className={styles.item}>
-                <span className={simulation.approved ? styles.tagDone : styles.tag}>
-                  {simulation.approved
-                    ? `AI simulation · approved by ${profile.label}`
-                    : 'AI simulation'}
-                </span>
-                <Link href={`${ROUTES.who}/${profile.qid}/as/${simulation.rewriteId}`}>
-                  {simulation.title || 'Untitled'}
-                </Link>
-                <p className={styles.meta}>
-                  {simulation.form === 'response' ? 'A response to' : 'A retelling of'} «
-                  {simulation.about.title}» · {simulation.supplied ? 'brought by' : 'asked for by'}{' '}
-                  {simulation.authorName ?? 'a reader who was not signed in'} ·{' '}
-                  {zurichTime(simulation.createdAt.toISOString())}
-                </p>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className={styles.meta}>
-            None yet. Examine an article, then ask in its rewrite studio how {profile.label} would
-            answer it; the labelled text is kept here, apart from {person ? 'their' : 'its'} own
-            work.
-          </p>
-        )}
-      </section>
+      {speaks && (
+        <section className={styles.section}>
+          <h2>
+            AI {profile.label}: written in {person ? 'their' : 'its'} voice
+          </h2>
+          {simulations.length > 0 && (
+            <p className={styles.simulation}>
+              Simulations · written by AI, not by {profile.label}. Each was asked for or brought by
+              a reader, named on it, who wanted to see how {profile.label} might answer or tell a
+              story.
+            </p>
+          )}
+          {simulations.length ? (
+            <ul className={styles.list}>
+              {simulations.map((simulation) => (
+                <li key={simulation.rewriteId} className={styles.item}>
+                  <span className={simulation.approved ? styles.tagDone : styles.tag}>
+                    {simulation.approved
+                      ? `AI simulation · approved by ${profile.label}`
+                      : 'AI simulation'}
+                  </span>
+                  <Link href={`${ROUTES.who}/${profile.qid}/as/${simulation.rewriteId}`}>
+                    {simulation.title || 'Untitled'}
+                  </Link>
+                  <p className={styles.meta}>
+                    {simulation.form === 'response' ? 'A response to' : 'A retelling of'} «
+                    {simulation.about.title}» ·{' '}
+                    {simulation.supplied ? 'brought by' : 'asked for by'}{' '}
+                    {simulation.authorName ?? 'a reader who was not signed in'} ·{' '}
+                    {zurichTime(simulation.createdAt.toISOString())}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.meta}>
+              None yet. Examine an article, then ask in its rewrite studio how {profile.label} would
+              answer it; the labelled text is kept here, apart from {person ? 'their' : 'its'} own
+              work.
+            </p>
+          )}
+        </section>
+      )}
 
       <p className={styles.meta}>
         <a href={report} target="_blank" rel="noreferrer">

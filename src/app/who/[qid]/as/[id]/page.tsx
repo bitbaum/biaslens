@@ -12,6 +12,10 @@ import { getSession } from '@/lib/auth';
 import { isVerifiedOwner } from '@/lib/claims/store';
 import { voiceCopy } from '@/lib/config/voice-copy';
 import { isOutputLanguage, OUTPUT_LANGUAGES, writingLanguage } from '@/lib/config/languages';
+import { inArray } from 'drizzle-orm';
+
+import { modelProfile } from '@/lib/config/models';
+import { profiles } from '@/lib/db/schema';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
@@ -79,6 +83,22 @@ export default async function SimulationPage({ params }: Props) {
   const voice = voiceCopy(language);
   // An answer the profile's verified holder wrote: their words, not AI's.
   const own = !simulation.simulated;
+  const model = modelProfile(simulation.modelId);
+  // Suggested voices that already have a page here link to it; the rest to a search.
+  const otherQids = (notes?.others ?? [])
+    .map((other) => other.qid)
+    .filter((qid): qid is string => !!qid);
+  const withPage = new Set(
+    otherQids.length
+      ? (
+          await db
+            .select({ qid: profiles.qid })
+            .from(profiles)
+            .where(inArray(profiles.qid, otherQids))
+            .catch(() => [])
+        ).map((row) => row.qid)
+      : [],
+  );
   const user = (await getSession().catch(() => null))?.user ?? null;
   const holder = !own && !!user && (await isVerifiedOwner(db, profile.qid, user.id));
   return (
@@ -102,7 +122,16 @@ export default async function SimulationPage({ params }: Props) {
       <h1>{simulation.title}</h1>
       <p className={styles.meta}>
         {simulation.form === 'response' ? copy.page.responseTo : copy.page.retellingOf} «
-        {simulation.reportTitle}» · {zurichTime(simulation.createdAt.toISOString())}
+        {simulation.reportUrl ? (
+          <a href={simulation.reportUrl} target="_blank" rel="noopener noreferrer">
+            {simulation.reportTitle}
+          </a>
+        ) : listed ? (
+          <Link href={`/r/${simulation.reportId}`}>{simulation.reportTitle}</Link>
+        ) : (
+          simulation.reportTitle
+        )}
+        » · {zurichTime(simulation.createdAt.toISOString())}
       </p>
       <p className={styles.meta}>
         {own
@@ -113,6 +142,14 @@ export default async function SimulationPage({ params }: Props) {
               : copy.by.wrote(simulation.authorName.trim(), profile.label)
             : copy.by.anonymous}
       </p>
+      {!own && simulation.modelId && (
+        <p className={styles.meta}>
+          {copy.model.writtenBy}{' '}
+          {model ? <Link href={`/models/${model.slug}`}>{model.name}</Link> : simulation.modelId}
+          {model ? ` (${model.developer}). ${copy.model.about} ` : '. '}
+          <Link href="/models#stronger">{copy.model.stronger}</Link>
+        </p>
+      )}
       <ShareBar
         path={`${ROUTES.who}/${profile.qid}/as/${simulation.id}`}
         imagePath={`${ROUTES.who}/${profile.qid}/as/${simulation.id}/opengraph-image`}
@@ -140,7 +177,15 @@ export default async function SimulationPage({ params }: Props) {
       ) : (
         <article className={styles.text} lang={simulation.language}>
           {notes ? (
-            <AnnotatedText text={simulation.text} notes={notes.notes} language={language} />
+            <AnnotatedText
+              text={simulation.text}
+              notes={notes.notes}
+              language={language}
+              speaker={profile.label}
+              articleUrl={simulation.reportUrl}
+              readingPath={listed ? `/r/${simulation.reportId}` : null}
+              askReportId={simulation.reportUrl ? simulation.reportId : null}
+            />
           ) : (
             simulation.text
               .split(/\n{2,}/)
@@ -174,14 +219,33 @@ export default async function SimulationPage({ params }: Props) {
             {notes.others.map((other) => (
               <li key={other.name} className={styles.item}>
                 <strong>
-                  {other.name} ·{' '}
+                  <Link
+                    href={
+                      other.qid && withPage.has(other.qid)
+                        ? `${ROUTES.who}/${other.qid}`
+                        : `${ROUTES.who}?find=${encodeURIComponent(other.name)}`
+                    }
+                  >
+                    {other.name}
+                  </Link>{' '}
+                  ·{' '}
                   {other.historic
                     ? copy.others.historic
                     : other.mentioned
                       ? copy.others.mentioned
                       : copy.others.outside}
                 </strong>
-                <p className={styles.meta}>{other.why}</p>
+                <p className={styles.meta}>
+                  {other.why}
+                  {other.source && (
+                    <>
+                      {other.why ? ' · ' : ''}
+                      <a href={other.source} rel="noopener noreferrer" target="_blank">
+                        Wikidata
+                      </a>
+                    </>
+                  )}
+                </p>
                 <AskVoice reportId={simulation.reportId} name={other.name} language={language} />
               </li>
             ))}

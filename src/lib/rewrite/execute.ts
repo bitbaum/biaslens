@@ -16,6 +16,8 @@ import { attachSimulation } from '@/lib/entities/attach';
 import { saveRewrite, type Db } from '@/lib/reports/store';
 import { count } from '@/lib/usage/store';
 
+import { checkedOthers } from './others';
+
 import {
   acceptSupplied,
   RewriteFailure,
@@ -34,6 +36,8 @@ export interface RewriteContext {
   /** The article text the request established (re-read or the reader's matching copy). */
   text: string | null;
   personDescription: string | null;
+  /** The person's public record, as `personCard` writes it. Absent on jobs queued before 1 Dec 2026. */
+  personRecord?: string | null;
   evidence: RewriteInput['evidence'];
   correction: RewriteInput['correction'];
   correctionByHolder: boolean;
@@ -87,6 +91,7 @@ export async function executeRewrite(
     voice: context.voice,
     length: context.length,
     personDescription: context.personDescription,
+    personRecord: context.personRecord ?? null,
     evidence: context.evidence,
     correction: context.correction,
     correctionByHolder: context.correctionByHolder,
@@ -104,7 +109,16 @@ export async function executeRewrite(
         messages,
         signal,
         timeoutMs: voice.tier === 'free' ? 45_000 : 90_000,
-        maxTokens: pass === 'write' ? (context.length === 'full' ? 2_400 : 900) : 1_000,
+        // Up to ten notes and six others, with reasons, in German too, need more than
+        // 1,000 tokens; at 1,000 the JSON was cut off and the notes were lost.
+        maxTokens:
+          pass === 'write'
+            ? context.length === 'full'
+              ? 2_400
+              : 900
+            : pass === 'basis'
+              ? 2_400
+              : 1_000,
         temperature: pass === 'write' ? 0.6 : 0.1,
         reasoning: 'light',
         // Not every vendor's OpenAI surface takes response_format; the prompt
@@ -119,6 +133,10 @@ export async function executeRewrite(
   const rewrite = context.supplied
     ? await acceptSupplied(rewriteInput, context.supplied, deps)
     : await writeRewrite(rewriteInput, deps);
+  // Who else could answer: only checked public figures, described by Wikidata.
+  if (rewrite.voiceNotes?.others.length) {
+    rewrite.voiceNotes.others = await checkedOthers(rewrite.voiceNotes.others, result.language);
+  }
   // Changed by the holder: their claim goes with it, and the label says so.
   const claimId = context.correction && context.holderClaimId ? context.holderClaimId : null;
   if (claimId) {

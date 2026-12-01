@@ -110,6 +110,103 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Profile kinds (1 Dec 2026)
+
+`ProfileKind` in `src/lib/entities/profile.ts`: person, outlet, organisation,
+country. `kindOfEntity` reads P31 against fixed type lists (no subclass walk:
+an item typed only as a rare subclass is "other kind"); `resolveProfile`
+takes the stored `kind` on refresh so an outlet never turns into an
+organisation. Properties per kind are in `PROPERTIES`; labels in
+`profile-copy.ts`. `asProfileKind` maps stored rows. The profile page hides
+works for countries, and readings and simulations for organisations and
+countries.
+
+## Ask about a passage (1 Dec 2026)
+
+`/api/article-chat` takes either `{text, sourceDigest}` (the analysis page) or
+`{reportId}`; with an id it calls `articleText` (`src/lib/reports/article-text.ts`),
+which re-reads the article and accepts it only if its sha256 matches the
+reading's. The rewrite route uses the same helper. `AskPassage` sits in an
+opened note when `AnnotatedText` gets `askReportId` (the simulation page sets
+it when the reading has a URL). `/who?find=` pre-fills and runs the search.
+
+## Person card (prompt rewrite@1.11, 1 Dec 2026)
+
+`personCard` (`src/lib/rewrite/person-card.ts`) writes the public record of a
+person from a stored `Profile` (P108, P39, P106, P102, P463 and the Wikipedia
+opening). The rewrite route reads it from the stored profile or, when there is
+none, with `resolveProfile`, and puts it on the job's `RewriteContext` as
+`personRecord`; `writeMessages` and the stance pass show it as data. Jobs
+queued before this have no `personRecord` and run as before.
+
+## Find or add a profile (1 Dec 2026)
+
+`findProfiles` (`src/lib/entities/find.ts`) searches Wikidata and splits
+matches with `offer`: a person or outlet with a Wikipedia article is offered;
+the rest are listed with a reason. `GET /api/profile/find` searches; `POST`
+re-checks the rule and calls `ensureProfile`, after which the profile page
+fills itself (`loadFreshProfile`). `suggestProfile`
+(`src/lib/entities/suggest.ts`, table `ProfileSuggestion`, migration 0017)
+opens each link with `readSource` and stores what it read; `namesPerson`
+needs every part of the name, in order, as whole words, so "Draeger" does not
+match "Dräger". Nothing publishes a suggestion yet. This container's address
+gets 429 from Wikidata after a few requests; the live server does not.
+Plan with edge cases: `docs/plans/2026-12-01-profiles-and-truth.md`.
+
+## Profile pictures (1 Dec 2026)
+
+`commonsImage` (`src/lib/entities/commons.ts`) turns Wikidata's P18 (or P154
+for an outlet) into a `Special:FilePath` link at a width and the file's page.
+It is stored in the cached record as `Profile.image`; older records have none
+until refreshed. The profile page shows it with a plain `<img>` (one lint
+warning, as on the investigation pages). `GeneratedImage` rows are still
+base64 in Postgres; moving them to object storage is open.
+
+## Model pages (1 Dec 2026)
+
+`src/lib/config/models.ts` is the list of models with a page: every field was
+read on `MODELS_READ` from the listings in `sources` (Hugging Face API for
+publisher, licence and date; OpenRouter's catalogue for size). `modelProfile`
+matches a stored `Rewrite.modelId` however the provider wrote it. Pages:
+`/models` and `/models/[slug]`. The simulation page shows the model line when
+`modelId` is set. When ai-kit's free chain changes, add the new model here
+with its sources; `models.test.ts` expects at least six of the chain's models
+to have a page. `cohere/north-mini-code` and `openrouter/free` have none.
+
+## Ways to check (1 Dec 2026)
+
+`AnnotatedText` takes `speaker`, `articleUrl` and `readingPath`; an opened
+note then shows links built by code (`lookUpUrl`: a DuckDuckGo search for the
+name and the passage's first ten words). The simulation page links the
+article's title to `reportUrl`, else to `/r/<id>` when the reading is public.
+A pasted text has neither. Not walked in a browser.
+
+## Who the person is (prompt rewrite@1.10, 1 Dec 2026)
+
+`selfDenials` and `pointByPoint` in `src/lib/rewrite/own-record.ts` run in
+`writeRewrite` after the own-record check: a first-person denial of a job,
+role, membership, involvement or knowledge, or a rebuttal by numbers, sends
+the draft back once (`Revision.rules`). A denial that stays throws
+`RewriteFailure`: nothing is published. `checkedOthers`
+(`src/lib/rewrite/others.ts`, called in `execute.ts`) keeps a suggested voice
+only if `checkPublicFigure` finds it, and replaces the model's `why` with the
+Wikidata description and link (`SuggestedVoice.qid`, `.source`). Wikidata has
+no employer for Laura Rudas, so facts from Wikidata alone would not have
+caught her case; the article's own account is the source. Not run on a real
+model.
+
+## Account deletion (30 Nov 2026)
+
+`onAccountDeleted` in `src/lib/auth.ts` calls `removeAccountData`
+(`src/lib/accounts/delete.ts`) after AccountKit has deleted the account. It
+takes approvals off with `revokeClaimAsWrong` (labels written again by code),
+deletes own answers (`owner@1`), positions by the account, claims, texts with
+`simulated = false` it brought, comments, written articles (comments under
+them cascade) and `Job` rows with `requester = account:<id>`. Simulations it
+asked for keep their text with `authorId` null. A throw is logged by AccountKit
+and does not undo the deletion; rerunning finishes. Tested on PGlite
+(`auth.integration.test.ts` drives `/delete-user`); not walked in a browser.
+
 ## Own record (prompt rewrite@1.9, 30 Nov 2026)
 
 A person simulation may not state figures from the speaker's own record that
@@ -117,8 +214,10 @@ the article does not report. The prompt says so (`OWN RECORD` in
 `src/lib/rewrite/run.ts`). Then `ownRecordFigures` in
 `src/lib/rewrite/own-record.ts` checks the draft: a first-person sentence with
 a number the article lacks, or "tripled"/"doubled", sends it back once with
-those sentences named. The notes pass is retried once only when it threw; a
-person text with no notes says so (`notes.missing` in rewrite-copy). Not yet
+those sentences named. The notes pass (`voiceNotes`) throws when its answer
+is cut off, malformed or holds nothing usable, and is then tried once more;
+it has 2,400 output tokens (1,000 cut German notes off). A person text with
+no notes says so (`notes.missing` in rewrite-copy). Not yet
 measured on a real model: the free budget was spent. The eval stops at
 `EVAL_TOKEN_CAP` (default 30,000 tokens) or at the first daily refusal, so it
 never drains the key the live site uses.

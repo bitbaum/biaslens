@@ -66,7 +66,7 @@ BiasLens is also where you write, not only where you check: the wires suggest wh
 - [x] Photos (Commons, credited) and charts (bip-kit) from the composer; preview tab
 - [x] First-time writer path (dogfood 12 Nov 2026): Save draft to the account that stays in the editor and says when it saved; an honest browser-only line when signed out; sign-in says it is for publishing; named, hover-explained composer tools; a desk that loads on the server with a real empty state; topics on Today that explain themselves
 - [x] Signed-in writer path (dogfood 12 Nov 2026): earlier drafts offered with Resume or Start empty; readable link-buttons; /privacy and /terms
-- [ ] Delete a person's published articles and comments with their account
+- [x] Deleting an account deletes the person's articles, comments, texts they brought, claims and positions; their approvals come off, and simulations they asked for stay unsigned
 - [ ] AI illustrations in the composer once the server sets IMAGE_GEN_API / IMAGE_GEN_MODEL
 - [ ] Notify the author of a comment or a response (mail-kit)
 - [ ] Several bylines under one account (Morulia "lives"), so a person can write under more than one name
@@ -129,6 +129,22 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] Simulated people answer from their own stance: what the article says about them is passed in, and a second pass asks whether they would sign it
 - [x] A simulated person may go beyond their public record; every position is marked as from the article, from their record or assumed, with the reason one tap away
 - [x] A reader can change an assumed position and have the text written again, marked as changed by a reader
+- [x] A person simulation always shows either its notes or a plain line that they could not be made; a cut-off or empty notes answer is tried again
+- [x] A simulated person never denies their own job or role (checked by code, refused if it stays); no rebuttal by numbers; suggested voices checked against Wikidata and described by it
+- [x] The article a simulation answers is a link; each note links to a web search for the passage, the article and its reading
+- [x] Ask AI about a passage, from the passage, answered from the article's own text
+- [x] Suggested voices link to their profile or to a search for them
+- [ ] Every name in a reading links to its profile
+- [x] The model that wrote a simulation shown on its public page, with a page per model: maker, size, open weights, licence, each with its source
+- [ ] A paid plan with a stronger model, and the path from a free text to it
+- [x] A picture on a profile, from Wikimedia Commons with its credit, never stored here
+- [x] Find a person or outlet on the public record and open their profile; suggest one that is not there, with sources each checked
+- [ ] Review suggestions and publish profiles for people not on Wikipedia (needs the owner's decision)
+- [ ] AI-assisted enrichment of a profile as queued jobs: works, press, facts, each with its source
+- [x] Profiles for organisations (companies, parties, public bodies) and countries, with their own facts; names in facts link
+- [ ] An organisation's own statements on its profile (its claimed answers, as press releases)
+- [ ] Pictures served through Cloudflare (a cache in front of Commons, and object storage for images made here, which are still in the database)
+- [ ] The Rudas and Karp cases of 1 Dec 2026 in the voice eval, with sourced quotes; a simulation refused when the public record is too thin
 - [x] Suggested other voices to answer an article, named in it or not
 - [x] Simulated voices written by the best model allowed: the reader's own key, a capped paid model the server names, or the free chain; the text says which
 - [x] A simulation written in the reader's own AI app from BiasLens's prompt, or by hand: pasted, formatted, checked and published under a label that says so

@@ -161,3 +161,87 @@
   margin: 0 0 4px;
   overflow-wrap: anywhere;
 }
+
+.portrait {
+  margin: 12px 0 8px;
+  max-width: 240px;
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.portrait figcaption {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.find {
+  display: grid;
+  gap: 8px;
+  max-width: 62ch;
+}
+.find input,
+.find textarea {
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.links {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.links input {
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.findRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.findRow input {
+  flex: 1 1 220px;
+}
+.match {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.thumb {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.linkButton {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-brand);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.error {
+  color: var(--color-text);
+  font-weight: 600;
+}

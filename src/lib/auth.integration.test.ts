@@ -8,6 +8,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 const pg = new PGlite();
 const origin = 'https://biaslens.example.ch';
 let auth: ReturnType<typeof createAuthInstance>;
+const deleted: string[] = [];
 
 beforeAll(async () => {
   await pg.exec(
@@ -25,6 +26,10 @@ beforeAll(async () => {
     site: { url: origin, title: 'BiasLens', slug: 'biaslens' },
     database: drizzle(pg, { schema: authSchema }),
     mail: { configured: false, send: async () => undefined },
+    // As src/lib/auth.ts wires it: BiasLens removes its own rows once the account is gone.
+    onAccountDeleted: async ({ userId }) => {
+      deleted.push(userId);
+    },
     env: {
       NODE_ENV: 'test',
       BETTER_AUTH_SECRET: 'integration-only-secret-0000000000000000000000000000000',
@@ -86,4 +91,20 @@ it('registers, persists a session, rejects a wrong password, signs out and signs
   const restored = await post('/sign-in/email', credentials);
   expect(restored.status).toBe(200);
   expect((await session(cookieOf(restored))).user.id).toBe(signedIn.user.id);
+}, 20_000);
+
+it('tells BiasLens once an account is deleted, so its own rows can go', async () => {
+  const credentials = {
+    email: 'leaving@example.ch',
+    password: 'another long passphrase',
+    name: 'Leaving',
+  };
+  const registered = await post('/sign-up/email', credentials);
+  expect(registered.status).toBe(200);
+  const cookie = cookieOf(registered);
+  const id = (await session(cookie)).user.id as string;
+  const response = await post('/delete-user', { password: credentials.password }, cookie);
+  expect(response.status).toBe(200);
+  expect(deleted).toEqual([id]);
+  expect(await session(cookie)).toBeNull();
 }, 20_000);

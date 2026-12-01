@@ -272,7 +272,17 @@
       "changeSubmit": "Réécrire avec ce changement",
       "corrected": "Réécrit après qu’un lecteur a modifié une position supposée.",
       "missing": "Les marques n’ont pas pu être faites pour ce texte : rien n’indique quelles positions viennent de l’article ou de son œuvre, ou sont supposées. Tout ce qui dépasse les faits de l’article n’est pas vérifié.",
-      "none": "Aucune position de ce texte n’a pu être rattachée. À lire comme supposé d’un bout à l’autre."
+      "none": "Aucune position de ce texte n’a pu être rattachée. À lire comme supposé d’un bout à l’autre.",
+      "allAssumed": "Toutes les positions marquées ici sont supposées. Rien dans ce texte ne s’appuie sur l’article ni sur son œuvre publique : à lire comme une conjecture.",
+      "lookUp": "Vérifier soi-même",
+      "openArticle": "Ouvrir l’article",
+      "seeReading": "Voir la lecture de l’article",
+      "askAi": "Demander à l’IA",
+      "askQuestion": "Qu’est-ce qui, dans l’article, appuie ou contredit ceci : « {quote} » ?",
+      "askSend": "Demander",
+      "asking": "Lecture de l’article…",
+      "askNote": "La réponse s’appuie uniquement sur le texte de l’article, relu maintenant. Elle est écrite par une IA et peut se tromper ; vérifiez le passage cité.",
+      "askFrom": "Passage de l’article"
     },
     "by": {
       "aiName": "{name} (IA)",
@@ -310,11 +320,14 @@
       "add": "Utiliser votre propre modèle",
       "change": "Modifier",
       "wrote": "Modèle : {model}.",
-      "weak": "Un modèle gratuit : il répond aux points, mais ressemble rarement à la personne."
+      "weak": "Un modèle gratuit : il répond aux points, mais ressemble rarement à la personne.",
+      "writtenBy": "Écrit par le modèle d’IA",
+      "about": "Un modèle gratuit, pas le plus fort : il répond aux points, mais ressemble rarement à la personne.",
+      "stronger": "Comment utiliser un modèle plus fort"
     },
     "others": {
       "title": "Qui d’autre pourrait répondre ?",
-      "hint": "Suggéré par l’IA à partir de l’article. Chaque réponse est une simulation étiquetée.",
+      "hint": "Noms suggérés par l’IA à partir de l’article. La description de chaque personne vient de Wikidata. Chaque réponse est une simulation étiquetée.",
       "mentioned": "cité dans l’article",
       "outside": "absent de l’article",
       "historic": "une voix de l’histoire",
@@ -390,7 +403,16 @@
       "P17": "Pays",
       "P407": "Langue",
       "P159": "Siège",
-      "P571": "Fondé en"
+      "P571": "Fondé en",
+      "P452": "Secteur",
+      "P112": "Fondé par",
+      "P169": "Direction générale",
+      "P488": "Présidence",
+      "P36": "Capitale",
+      "P35": "Chef de l’État",
+      "P6": "Chef du gouvernement",
+      "P37": "Langue officielle",
+      "P38": "Monnaie"
     },
     "ownedVia": "Lui-même détenu par",
     "fromWikipedia": "Selon Wikipédia",

@@ -1,5 +1,70 @@
 # Changelog
 
+## Unreleased — profiles for organisations and countries
+
+- **Companies, parties, public bodies, unions and other organisations, and countries, can have a profile** (found and opened from `/who`, like people and outlets). The kind comes from the item's type on Wikidata. An organisation shows its industry, founders, chief executive, chair, owner, headquarters, country and founding year; a country shows its capital, head of state and of government, official language, currency and memberships. Each fact has its source. The picture is the logo, or for a country the flag.
+- **An organisation or a country is written about, not simulated:** its page has no "AI in its voice" section and no list of articles by it. A country cannot be claimed.
+- **A stored profile keeps its kind** when it is refreshed: a publisher made as an outlet stays one.
+- **Names in a profile's facts are links** (founders, chief executive, employer, party, owner, country and others): to that profile when there is one, else to a search for it.
+- Walked locally at 390 px with test records (an organisation and a country) and the `/who` groups. Not walked against live Wikidata.
+
+## Unreleased — ask AI about a passage, and names that lead somewhere
+
+- **"Ask AI about this" on every note of a simulation** whose article has an address. The question is written out ("What in the article supports or contradicts this: «…»?") and can be changed before it is sent. The answer uses only the article's own text, which the server reads again from its link and uses only if it is still the same text; otherwise the reader is told so. It quotes the passage it rests on and says it can be wrong.
+- **The article chat works on saved readings** without the browser holding the article: it takes the reading's id and reads the article again (`articleText`, shared with simulations).
+- **Suggested voices are links:** to their profile when there is one, else to a search for them on `/who` (`/who?find=…` searches at once).
+- Walked locally at 390 px: the title link, the note links, the question, and the message when the article cannot be read again. An answer from a real model was not seen.
+
+## Unreleased — the writer is told who the person is
+
+- **A simulation of a person starts from their public record,** not from what the model remembers. The writer and the reviewer get a short card written by code: employer, positions, occupation, party and memberships from Wikidata, and the opening of the Wikipedia article, each marked with where it comes from. The prompt says the record may be out of date and that the article stands where it is newer (prompt `rewrite@1.11`).
+- The card comes from the stored profile, or is read once when there is none. If the record cannot be read, the writer has the one-line description, as before.
+- Not run on a real model.
+
+## Unreleased — find or add a profile
+
+- **Anyone can look a person or an outlet up on `/who`** and open their profile. The search reads the public record (Wikidata). Every match is shown, the exact name first, with its description, a picture when there is one, and links to Wikipedia and Wikidata. The reader picks; nothing is guessed.
+- **A page is made only for someone with a Wikipedia article.** Matches without one, and things that are not a person or an outlet, are listed apart with the reason. This keeps pages from being made about a private person or the wrong one. The server checks the rule again when a page is made.
+- **Suggest a profile** (signed in) for someone with a public role who is not on Wikipedia. Give their role in one line and one to three links. Each link is opened. It counts only if it opens, is not a social media profile, and names the person in full. A suggestion is stored, never published by itself. Limits: five a day per account; the same person suggested again updates the first suggestion. Deleting the account deletes its suggestions. Migration `0017`.
+- **A picture that cannot be loaded is left out,** with its credit, instead of showing a broken image.
+- Walked locally at 390 px and 1280 px with a recorded Wikidata answer: this container's address is throttled by Wikidata. Making a page from a live search and sending a suggestion were tested in code, not in a browser.
+
+## Unreleased — a picture on a profile
+
+- **A profile shows the person's picture, or the outlet's logo,** when Wikidata names one. It is shown straight from Wikimedia Commons at the size the page needs; nothing is copied into the database. The credit under it links the file's page on Commons, which names the author and the licence.
+- A profile read before 1 Dec 2026 gets its picture the next time its public record is refreshed. Not walked in a browser.
+
+## Unreleased — which model wrote it
+
+- **A public simulation names the model that wrote it,** linked to the model's page, and says plainly when it is a free model and not the strongest.
+- **A page for each model** (`/models`, `/models/<name>`): who made it, its size, whether its weights are published, its licence, and when the weights were first published. Each fact was read on 1 Dec 2026 from the model's Hugging Face and OpenRouter listings, which the page links.
+- **A way to a stronger model:** the pages lead to "Use your own model" in Settings. A paid plan is not offered yet, and the page says so.
+- Two free entries have no page: the free router, and one model with no public listing found.
+
+## Unreleased — a way to check, next to every claim
+
+- **The article a simulation answers is a link.** "A response to «…»" now opens the article, or its reading here when the article has no address (a pasted text has none).
+- **Every opened note offers ways to check it:** "Look this up" (a web search for the speaker's name and the passage's first words), "Open the article", and "See how the article was read". The links are built by code, never by the model.
+- Not walked in a browser yet. "Ask AI about this passage" is not built.
+
+## Unreleased — a simulation does not decide who the person is
+
+From two live simulations on 1 Dec 2026, on Republik's «Palantir, die Schweiz – und der Techno-Faschismus». A simulated Laura Rudas said "Ich bin keine Führungskraft bei Palantir"; a simulated Alex Karp answered "Erstens… Fünftens" like a press office.
+
+- **A simulated person never denies their own job, role or knowledge.** The prompt says what the article reports about the person's role stands (`WHO … IS`, prompt `rewrite@1.10`). Code then checks the draft (`selfDenials`): a first-person sentence that denies a job, role, membership, involvement or knowledge sends the draft back once with the sentence named. If the denial stays, the text is not published and the reader is told why.
+- **No rebuttal by numbers.** The prompt asked the voice to answer "each thing listed", which produced the numbered list. It now asks for one argument about the one or two gravest charges, and a draft with three or more paragraphs opening "Erstens", "First", "Premièrement" goes back once (`pointByPoint`).
+- **"Who else could answer?" is checked by code.** A suggested name stays only if Wikidata shows one public figure with a public voice under it. The line under the name is Wikidata's description with a link, not the model's guess (which had called a Palantir founder its critic and a journalist a politician). Organisations are no longer offered as voices.
+- **When every marked position is assumed, the page says so** in a plain line: nothing ties the text to the article or the record.
+- Tested on the sentences from the two live texts. Not run on a real model; the two cases are not in the voice eval yet, because each needs sourced quotes from the person's record.
+
+## Unreleased — a simulation keeps its notes
+
+From a live Alex Karp simulation (30 Nov 2026) with no notes at all, so claims such as "Wir bedienen keine Diktaturen" stood unmarked.
+
+- **The notes pass had too little room.** It could answer with only 1,000 tokens. Ten notes with reasons plus six other voices, in German, need more, so the JSON was cut off and the notes were dropped. It now has 2,400.
+- **A cut-off, malformed or empty notes answer counts as failed and is tried once more.** Before, only a thrown error was retried, and these came back as "no notes". The page already says when the notes still could not be made; that line is live since #257.
+- The cause is inferred from the code and the token budget. The Karp case was not run again on a real model.
+
 ## Unreleased — every word in message files
 
 - **The words now live in `messages/en.json`, `de.json` and `fr.json`** (359 each), as ICU messages, instead of five hand-written TypeScript tables. `langkit check` runs in `verify`: a missing or extra key, a broken placeholder or a missing plural form fails the build. Swiss Standard German still has no file; it is the German respelled.
@@ -22,6 +87,17 @@
 - **Allowances per kind:** 30 readings a day per account and 10 per address, counted apart from simulations. The hourly burst guard is per account when signed in.
 - **A queued reading uses the shared free-AI cooldown** and, when every free model is at its limit, tells the reader when capacity comes back, as the in-request reading does.
 - Without a database (development without one) a reading still runs in the request as before. Migration `0016` (`Job.stage`).
+
+## Unreleased — deleting an account deletes what it wrote
+
+- **What a person wrote here goes with their account.** AccountKit deletes the account, then calls BiasLens (`onAccountDeleted`), which removes:
+  - their articles, with the comments under them, and their comments elsewhere;
+  - texts they brought to publish here;
+  - a claim to a profile, with the answers they published under it and every position they added to any profile;
+  - their queued work.
+- **What others see changes too:** approvals they gave come off the simulations, and each label is written again by code. Simulations they asked for stay, linked to no one.
+- `removeAccountData` in `src/lib/accounts/delete.ts`. Running it twice finishes what a first run left. `/privacy` says what goes.
+- Tested on PGlite: a real `/delete-user` through AccountKit calls the hook, and `removeAccountData` removes exactly the rows above and leaves everyone else's. Not walked through the account panel in a browser.
 
 ## Unreleased — a simulation stops inventing its own record
 

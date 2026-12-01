@@ -44,6 +44,18 @@ export interface RewriteCopy {
     /** When the pass that marks where each position comes from could not run. */
     missing: string;
     none: string;
+    /** Every marked position is assumed: nothing ties the text to the article or the record. */
+    allAssumed: string;
+    /** Ways out of a note, for a reader who wants to check it. */
+    lookUp: string;
+    openArticle: string;
+    seeReading: string;
+    askAi: string;
+    askQuestion: (quote: string) => string;
+    askSend: string;
+    asking: string;
+    askNote: string;
+    askFrom: string;
   };
   /** Who made a simulation: it is written in someone's voice by somebody. */
   by: {
@@ -88,6 +100,10 @@ export interface RewriteCopy {
     change: string;
     wrote: (model: string) => string;
     weak: string;
+    /** On the public page: the model, as a link to its profile, and what it is. */
+    writtenBy: string;
+    about: string;
+    stronger: string;
   };
   /** Who else could answer the article. */
   others: {

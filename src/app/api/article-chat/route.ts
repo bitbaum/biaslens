@@ -7,6 +7,9 @@ import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { locateQuote } from '@/lib/analysis/quote-locate';
 import { isOutputLanguage, localizeSpelling, OUTPUT_LANGUAGES } from '@/lib/config/languages';
+import { db } from '@/lib/db/client';
+import { articleText } from '@/lib/reports/article-text';
+import { getReport, PUBLIC_ID } from '@/lib/reports/store';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -52,20 +55,42 @@ export async function POST(request: Request) {
     typeof input.question !== 'string' ||
     input.question.trim().length === 0 ||
     input.question.trim().length > MAX_QUESTION_CHARS ||
-    typeof input.text !== 'string' ||
-    input.text.trim().length < 200 ||
-    input.text.length > MAX_SOURCE_CHARS ||
-    typeof input.sourceDigest !== 'string' ||
-    !/^[a-f0-9]{64}$/.test(input.sourceDigest) ||
     !isOutputLanguage(input.outputLanguage)
   ) {
-    return invalid('Article, question, source digest or output language is invalid.');
+    return invalid('Question or output language is invalid.');
   }
 
-  const text = input.text;
+  // Either the reader's copy of the examined text, or a saved reading whose
+  // article is read again here (BiasLens does not keep articles).
+  let text: string;
+  if (typeof input.reportId === 'string') {
+    if (!PUBLIC_ID.test(input.reportId) || !process.env.DATABASE_URL)
+      return invalid('Unknown reading.', 404);
+    const saved = await getReport(db, input.reportId).catch(() => null);
+    if (!saved) return invalid('Unknown reading.', 404);
+    const read = await articleText(saved.result);
+    if (!read)
+      return invalid(
+        'The article could not be read again, or it has changed since it was read here, so questions about it cannot be answered from its text.',
+        422,
+      );
+    text = read.slice(0, MAX_SOURCE_CHARS);
+  } else {
+    if (
+      typeof input.text !== 'string' ||
+      input.text.trim().length < 200 ||
+      input.text.length > MAX_SOURCE_CHARS ||
+      typeof input.sourceDigest !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(input.sourceDigest)
+    ) {
+      return invalid('Article, question, source digest or output language is invalid.');
+    }
+    text = input.text;
+    const digest = createHash('sha256').update(text, 'utf8').digest('hex');
+    if (digest !== input.sourceDigest)
+      return invalid('The article text no longer matches this report.');
+  }
   const digest = createHash('sha256').update(text, 'utf8').digest('hex');
-  if (digest !== input.sourceDigest)
-    return invalid('The article text no longer matches this report.');
 
   const chain = usableChain(freeChain('BIASLENS'), process.env);
   if (chain.length === 0) return invalid('The article assistant is not configured yet.', 503);
