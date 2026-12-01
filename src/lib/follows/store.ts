@@ -146,6 +146,7 @@ export async function feedFor(
           and(
             inArray(profileLinks.relation, ['simulated', 'answered']),
             isNull(rewrites.withdrawnAt),
+            eq(rewrites.held, false),
           ),
         ),
       ),

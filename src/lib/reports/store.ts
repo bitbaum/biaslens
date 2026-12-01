@@ -174,6 +174,8 @@ export async function saveRewrite(
     revisesId?: string | null;
     /** The simulation this one answers. */
     inReplyToId?: string | null;
+    /** A draft only the profile's holder sees until they approve it. */
+    held?: boolean;
     authorId?: string | null;
     /** The verified claim of the profile's holder, when the holder changed this text. */
     claimId?: string | null;
@@ -196,6 +198,7 @@ export async function saveRewrite(
     voiceNotes: result.voiceNotes,
     revisesId: input.revisesId ?? null,
     inReplyToId: input.inReplyToId ?? null,
+    held: input.held ?? false,
     authorId: input.authorId ?? null,
     claimId: input.claimId ?? null,
     modelId: result.modelId,

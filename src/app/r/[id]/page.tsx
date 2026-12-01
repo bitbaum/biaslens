@@ -2,6 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { and, eq } from 'drizzle-orm';
+
+import { AskVoice } from '@/app/_components/voices/AskVoice';
+import { getSession } from '@/lib/auth';
+import { db } from '@/lib/db/client';
+import { profiles } from '@/lib/db/schema';
 import { ReplyLauncher } from '@/app/_components/replies/ReplyLauncher';
 import { ReportView } from '@/app/analyze/report/ReportView';
 import { RewriteStudio } from '@/app/_components/rewrite/RewriteStudio';
@@ -37,6 +43,19 @@ export default async function SavedReportPage({ params, searchParams }: Props) {
   const saved = await loadReport(id);
   if (!saved) notFound();
   const parent = reply && PUBLIC_ID.test(reply) ? reply : null;
+  // A signed-in account with its own profile can let its AI voice answer.
+  const user = (await getSession().catch(() => null))?.user ?? null;
+  const own =
+    user && process.env.DATABASE_URL
+      ? ((
+          await db
+            .select({ qid: profiles.qid, label: profiles.label })
+            .from(profiles)
+            .where(and(eq(profiles.createdBy, user.id), eq(profiles.origin, 'self')))
+            .limit(1)
+            .catch(() => [])
+        )[0] ?? null)
+      : null;
   return (
     <main id="main-content" className={`${styles.page} bb-frame`}>
       <ReportView
@@ -52,6 +71,21 @@ export default async function SavedReportPage({ params, searchParams }: Props) {
         }
         after={
           <>
+            {own && (
+              <aside className={styles.funnel}>
+                <p>
+                  Your AI voice answers this article as {own.label}, in your profile&apos;s name. It
+                  is a draft only you see until you approve it.
+                </p>
+                <AskVoice
+                  reportId={saved.id}
+                  name={own.label}
+                  qid={own.qid}
+                  language={saved.result.language}
+                  label={`Let AI ${own.label} answer this`}
+                />
+              </aside>
+            )}
             <RewriteStudio reportId={saved.id} result={saved.result} />
             <aside className={styles.funnel}>
               <p>See who speaks and which passages carry the argument in any article you read.</p>

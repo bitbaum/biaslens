@@ -21,12 +21,18 @@ export function AskVoice({
   name,
   language,
   inReplyTo = null,
+  qid = null,
+  label,
 }: {
   reportId: string;
   name: string;
   language: OutputLanguage;
   /** The simulation this answer replies to; without it the voice answers the article. */
   inReplyTo?: string | null;
+  /** The profile's id, when it is known (an own profile has no Wikidata item to look up). */
+  qid?: string | null;
+  /** The button's words, when not the usual "Write AI …'s answer". */
+  label?: string;
 }) {
   const copy = rewriteCopy(language);
   const router = useRouter();
@@ -42,7 +48,7 @@ export function AskVoice({
         {
           reportId,
           form: 'response',
-          voice: { kind: 'person', name, qid: null },
+          voice: { kind: 'person', name, qid },
           length: 'full',
           inReplyTo,
           ownModel: readOwnModel(),
@@ -76,7 +82,9 @@ export function AskVoice({
         disabled={busy}
         onClick={() => void ask()}
       >
-        {busy ? copy.by.asking : inReplyTo ? copy.by.answerThis(name) : copy.by.ask(name)}
+        {busy
+          ? copy.by.asking
+          : (label ?? (inReplyTo ? copy.by.answerThis(name) : copy.by.ask(name)))}
       </button>
       {busy && waiting && (
         <p className={styles.error} aria-live="polite">

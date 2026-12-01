@@ -25,7 +25,8 @@ export default async function Image({ params }: { params: Promise<{ qid: string;
   const [profile, simulation] = ok
     ? await Promise.all([getProfile(db, qid), getSimulation(db, qid, id)])
     : [null, null];
-  if (!profile || !simulation) {
+  // A draft has no public picture either.
+  if (!profile || !simulation || simulation.held) {
     return renderCard(
       {
         kicker: '',

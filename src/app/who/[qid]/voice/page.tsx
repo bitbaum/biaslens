@@ -12,6 +12,7 @@ import { getProfile, PROFILE_ID } from '@/lib/entities/store';
 import { zurichTime } from '@/lib/format-time';
 
 import styles from '../../who.module.css';
+import { AutoPublish } from './AutoPublish';
 import { Positions } from './Positions';
 
 export const dynamic = 'force-dynamic';
@@ -41,6 +42,18 @@ export default async function VoicePage({ params }: Props) {
       <h1>{copy.title(profile.label)}</h1>
       <p className={styles.dek}>{copy.intro(profile.label)}</p>
 
+      {profile.origin === 'self' && (
+        <section className={styles.section}>
+          <h2>Your AI voice</h2>
+          <p className={styles.note}>
+            On any reading, &ldquo;Let AI {profile.label} answer this&rdquo; writes an answer in
+            your name, labelled as AI. It is a draft only you see until you approve it, unless you
+            let it publish without asking.
+          </p>
+          <AutoPublish qid={qid} initial={profile.autoPublish} />
+        </section>
+      )}
+
       <section className={styles.section}>
         <h2>{copy.texts}</h2>
         {items.length ? (
@@ -48,7 +61,7 @@ export default async function VoicePage({ params }: Props) {
             {items.map((item) => (
               <li key={item.id} className={styles.item}>
                 <span className={item.state === 'open' ? styles.tag : styles.tagDone}>
-                  {copy.states[item.state]}
+                  {item.held ? 'Draft: only you see it' : copy.states[item.state]}
                 </span>
                 <Link href={`${ROUTES.who}/${qid}/as/${item.id}`}>{item.title || 'Untitled'}</Link>
                 <p className={styles.meta}>
