@@ -14,7 +14,9 @@ import { db } from '@/lib/db/client';
 import { inArray } from 'drizzle-orm';
 
 import { profiles } from '@/lib/db/schema';
+import { FollowButton } from '@/app/_components/follow/FollowButton';
 import { loadFreshProfile } from '@/lib/entities/attach';
+import { isFollowing } from '@/lib/follows/store';
 import type { ProfileKind } from '@/lib/entities/profile';
 import { profileMaterial, QID } from '@/lib/entities/store';
 import type { Work } from '@/lib/entities/works';
@@ -108,6 +110,7 @@ export default async function ProfilePage({ params }: Props) {
   const copy = profileCopy('en');
   const claims = claimCopy('en');
   const user = (await getSession().catch(() => null))?.user ?? null;
+  const following = user ? await isFollowing(db, user.id, qid).catch(() => false) : false;
   const [holder, mine] = await Promise.all([
     verifiedClaim(db, qid),
     user ? claimOf(db, qid, user.id) : null,
@@ -172,6 +175,7 @@ export default async function ProfilePage({ params }: Props) {
         }
         language="en"
       />
+      <FollowButton qid={profile.qid} name={profile.label} signedIn={!!user} initial={following} />
 
       {/* Who holds the profile. Written by code from the stored proof, never by a model. */}
       {!country && (

@@ -25,7 +25,9 @@
       "show": "Stelle zeigen",
       "answer": "Wie würden sie antworten?",
       "answerHint": "Jede Antwort schreibt KI in der Stimme dieser Person, als Simulation gekennzeichnet und auf ihrem Profil abgelegt, getrennt von dem, was sie wirklich gesagt hat.",
-      "fullReading": "Die ganze Lesart"
+      "fullReading": "Die ganze Lesart",
+      "moreHint": "Der Artikel mit den markierten Stellen, alle Stimmen, Zahlen, Behauptungen und Argumente, und wie sicher die Lesart ist.",
+      "showFull": "Die ganze Lesart zeigen"
     },
     "sections": {
       "glance": "Auf einen Blick",

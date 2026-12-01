@@ -127,6 +127,11 @@ export default function PrivacyPage() {
           and what the server read from them are stored with your account. A suggestion is not
           published; it is reviewed first.
         </li>
+        <li>
+          When you follow a profile, that you follow it is stored with your account, so your desk
+          can show what comes in about it. Nobody else sees whom you follow, and no count of
+          followers is shown.
+        </li>
       </ul>
 
       <h2>Kept only in your browser</h2>
@@ -142,9 +147,10 @@ export default function PrivacyPage() {
         your sign-in methods. Deleting it also deletes what you wrote here: your articles (with the
         comments under them), your comments, texts you brought, your claim to a profile with the
         answers you published under it, the positions you added to any profile, the profiles you
-        suggested, and your queued work. Approvals you gave come off the simulations. Simulations
-        you asked for stay, no longer linked to you. <a href={`mailto:${CONTACT}`}>{CONTACT}</a>{' '}
-        answers any question about your data, and requests for a copy of it.
+        suggested and follow, and your queued work. Approvals you gave come off the simulations.
+        Simulations you asked for stay, no longer linked to you.{' '}
+        <a href={`mailto:${CONTACT}`}>{CONTACT}</a> answers any question about your data, and
+        requests for a copy of it.
       </p>
 
       <div className={styles.actions}>

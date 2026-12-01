@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Fragment, useCallback, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { ProfileName } from '@/app/_components/profile/ProfileName';
 
@@ -53,6 +53,17 @@ export function ReportView({
   const marked = useMemo(() => new Set(annotations.map((item) => item.id)), [annotations]);
   const [visible, setVisible] = useState<Set<AnnotationKind>>(new Set(['detection', 'voice']));
   const [selected, setSelected] = useState<string[]>([]);
+  // The findings come first; the full reading opens on demand, or by itself
+  // when a link points into it (#full-reading, #report-…).
+  const [full, setFull] = useState(false);
+  useEffect(() => {
+    const open = () => {
+      if (/^#(full-reading|report-)/.test(window.location.hash)) setFull(true);
+    };
+    open();
+    window.addEventListener('hashchange', open);
+    return () => window.removeEventListener('hashchange', open);
+  }, []);
 
   const show = useCallback(
     (annotationId: string) => {
@@ -60,10 +71,11 @@ export function ReportView({
       if (!annotation) return;
       setVisible((current) => new Set([...current, annotation.kind]));
       setSelected([annotationId]);
+      setFull(true);
       window.setTimeout(() => {
         const element = document.querySelector(`[data-annotations~="${annotationId}"]`);
         element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 30);
+      }, 80);
     },
     [annotations],
   );
@@ -146,87 +158,104 @@ export function ReportView({
         {copy.first.fullReading}
       </h3>
 
-      <section className={styles.glance} aria-label={copy.sections.glance}>
-        <h3 className={styles.kicker}>{copy.sections.glance}</h3>
-        <p>{glanceSentences(report, language).join(' ')}</p>
-        <p className={styles.summary}>{report.summary}</p>
-      </section>
-
-      <section className={styles.insight} aria-label={copy.sections.keyAssumption}>
-        <p className={styles.kicker}>{copy.sections.keyAssumption}</p>
-        <h3>{report.insight.headline}</h3>
-        <p>{report.insight.explanation}</p>
-        <div className={styles.twoUp}>
-          <div>
-            <h4>{copy.sections.assumption}</h4>
-            <p>{report.insight.assumption}</p>
-          </div>
-          <div>
-            <h4>{copy.sections.test}</h4>
-            <p>{report.insight.test}</p>
-          </div>
+      {!full ? (
+        <div className={styles.more}>
+          <p>{copy.first.moreHint}</p>
+          <button
+            type="button"
+            className="bb-button bb-button--secondary"
+            aria-controls="full-reading-body"
+            aria-expanded={false}
+            onClick={() => setFull(true)}
+          >
+            {copy.first.showFull}
+          </button>
         </div>
-      </section>
+      ) : (
+        <div id="full-reading-body">
+          <section className={styles.glance} aria-label={copy.sections.glance}>
+            <h3 className={styles.kicker}>{copy.sections.glance}</h3>
+            <p>{glanceSentences(report, language).join(' ')}</p>
+            <p className={styles.summary}>{report.summary}</p>
+          </section>
 
-      <nav className={styles.jump} aria-label={copy.jump}>
-        {result.sourceText && <a href="#report-text">{copy.nav.article}</a>}
-        <a href="#report-voices">{copy.nav.voices}</a>
-        <a href="#report-figures">{copy.nav.figures}</a>
-        <a href="#report-claims">{copy.nav.claims}</a>
-        <a href="#report-arguments">{copy.nav.arguments}</a>
-      </nav>
+          <section className={styles.insight} aria-label={copy.sections.keyAssumption}>
+            <p className={styles.kicker}>{copy.sections.keyAssumption}</p>
+            <h3>{report.insight.headline}</h3>
+            <p>{report.insight.explanation}</p>
+            <div className={styles.twoUp}>
+              <div>
+                <h4>{copy.sections.assumption}</h4>
+                <p>{report.insight.assumption}</p>
+              </div>
+              <div>
+                <h4>{copy.sections.test}</h4>
+                <p>{report.insight.test}</p>
+              </div>
+            </div>
+          </section>
 
-      {result.sourceText && (
-        <section id="report-text" className={styles.section}>
-          <h3>{copy.sections.article}</h3>
-          <AnnotatedText
-            text={result.sourceText}
-            annotations={annotations}
-            visible={visible}
-            onToggle={(kind) =>
-              setVisible((current) => {
-                const next = new Set(current);
-                if (next.has(kind)) next.delete(kind);
-                else next.add(kind);
-                return next;
-              })
-            }
-            selected={selected[0] ?? null}
-            onSelect={setSelected}
-            counts={counts}
-            copy={copy}
-          />
-          <PassagePanel
-            annotations={selectedAnnotations}
+          <nav className={styles.jump} aria-label={copy.jump}>
+            {result.sourceText && <a href="#report-text">{copy.nav.article}</a>}
+            <a href="#report-voices">{copy.nav.voices}</a>
+            <a href="#report-figures">{copy.nav.figures}</a>
+            <a href="#report-claims">{copy.nav.claims}</a>
+            <a href="#report-arguments">{copy.nav.arguments}</a>
+          </nav>
+
+          {result.sourceText && (
+            <section id="report-text" className={styles.section}>
+              <h3>{copy.sections.article}</h3>
+              <AnnotatedText
+                text={result.sourceText}
+                annotations={annotations}
+                visible={visible}
+                onToggle={(kind) =>
+                  setVisible((current) => {
+                    const next = new Set(current);
+                    if (next.has(kind)) next.delete(kind);
+                    else next.add(kind);
+                    return next;
+                  })
+                }
+                selected={selected[0] ?? null}
+                onSelect={setSelected}
+                counts={counts}
+                copy={copy}
+              />
+              <PassagePanel
+                annotations={selectedAnnotations}
+                report={report}
+                language={language}
+                copy={copy}
+                onClose={() => setSelected([])}
+              />
+            </section>
+          )}
+
+          <DetectionsSection
             report={report}
             language={language}
-            copy={copy}
-            onClose={() => setSelected([])}
+            onShow={result.sourceText ? show : undefined}
           />
-        </section>
+          <VoicesSection
+            report={report}
+            language={language}
+            onShow={result.sourceText ? show : undefined}
+          />
+          <FiguresSection
+            report={report}
+            language={language}
+            onShow={result.sourceText ? show : undefined}
+          />
+          <ClaimsSection
+            report={report}
+            language={language}
+            onShow={result.sourceText ? show : undefined}
+          />
+          <ArgumentsSection report={report} language={language} />
+        </div>
       )}
-
-      <DetectionsSection
-        report={report}
-        language={language}
-        onShow={result.sourceText ? show : undefined}
-      />
-      <VoicesSection
-        report={report}
-        language={language}
-        onShow={result.sourceText ? show : undefined}
-      />
-      <FiguresSection
-        report={report}
-        language={language}
-        onShow={result.sourceText ? show : undefined}
-      />
-      <ClaimsSection
-        report={report}
-        language={language}
-        onShow={result.sourceText ? show : undefined}
-      />
-      <ArgumentsSection report={report} language={language} />
 
       {after}
 

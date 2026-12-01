@@ -134,6 +134,13 @@
       "when": 1796122318813,
       "tag": "0018_voice_answers_voice",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796122954744,
+      "tag": "0019_follows",
+      "breakpoints": true
     }
   ]
 }

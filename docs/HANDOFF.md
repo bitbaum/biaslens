@@ -110,6 +110,35 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Replies and denials (prompt rewrite@1.14, 1 Dec 2026)
+
+`engagesEarlier` (`own-record.ts`) checks a reply's first paragraph; a miss
+adds a rule to the one revision in `writeRewrite`. The stance pass gets the
+answered text. `selfDenials` is a list of patterns (`DENIALS`) per language,
+each within one clause; add a case to `own-record.test.ts` for every false
+positive or miss seen live. Eval reply cases: `replyTo` on a voice in
+`eval/voices.json`; the earlier text comes from the same run or is written
+first. Groq's qwen3.8-27b: 1,000 output tokens a minute, below a full text's
+2,400, so `VOICE_ORDER` puts it first only to the benefit of short texts.
+
+## Shorter reading (1 Dec 2026)
+
+`ReportView` keeps `full` state: closed until the button, `show()` (a
+finding's passage) or a hash starting `#full-reading` / `#report-` opens it
+(also on `hashchange`). The folded part is `#full-reading-body`; the heading
+`#full-reading` stays so the first screen's link works. Words:
+`report.first.moreHint`, `report.first.showFull`.
+
+## Following (1 Dec 2026)
+
+`Follow` table (migration 0019; kind `profile`, target a QID; unique per
+account). `setFollow`, `followedProfiles`, `feedFor` in
+`src/lib/follows/store.ts`; the feed reads `ProfileLink` rows of followed
+profiles from the last 60 days (public readings, texts not withdrawn).
+`POST /api/follow {qid, follow}`; `FollowButton` on the profile page; the
+feed is a server section on `/desk`. Deleted with the account. Topics are
+not followable yet (no topic table).
+
 ## A voice answers a voice (prompt rewrite@1.13, 1 Dec 2026)
 
 `POST /api/rewrite` takes `inReplyTo` (a rewrite id on the same reading;

@@ -26,7 +26,8 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [x] One-tap tone and length on a simulation: sharper, calmer, shorter, longer, another take
 - [ ] The rest of the data model in `docs/architecture/voices-system.md`: one table for every published piece (jobs with a worker: done)
 - [x] One languages package for the fleet (`@bitbaum/langkit`), with BiasLens as its first user; the report language a reader chose is remembered
-- [ ] Follow a person, an outlet or a topic; a feed of what they published and what was written here
+- [x] Follow a person, an outlet, an organisation or a country; a feed on My desk of what was read and written here about them
+- [ ] Follow a topic; what they published elsewhere (feeds of their outlets and authors)
 - [x] Simulations and rewrites run as queued jobs, off the web request, with a daily allowance per account (per address when not signed in)
 - [x] Readings run as queued jobs too, with their own daily allowance; the article text is cleared once read
 - [ ] Accounts that keep a reader's work across devices; account deletion
@@ -40,6 +41,7 @@ See `docs/plans/2026-11-one-loop.md`. BiasLens becomes one simple loop: a feed f
 
 - [x] Grouped descriptive navigation through SiteKit, with keyboard and four-width acceptance
 - [x] A reading's first screen: its three main findings, then "How would X answer?" for the people it names, before the long report
+- [x] The long report folded behind one button; passage links and deep links open it
 - [ ] Phase 1: one article page, global paste box, sitekit nav, retire duplicate doors
 - [ ] Phase 2: Talk (chatkit) with Explain / Dig deeper / What's missing chips
 - [ ] Phase 3: source registry, follow sources, Today feed, paywall headline mode

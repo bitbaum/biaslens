@@ -90,12 +90,51 @@ export function unmarkedOwnPast(
   });
 }
 
-const FIRST_SINGULAR = /\b(i|i'm|i've|ich|je)\b|\bj['’]/i;
-const NEGATION =
-  /\b(not|no|never|neither|nor|kein\w*|nicht|nie|niemals|weder|ne|n['’]|pas|jamais|aucun\w*)\b|n['’]t\b/i;
-/** Words for a job, a role, a membership, an involvement, or knowing of something. */
-const ROLE =
-  /\b(executive|employee|employed|officer|director|manager|member|staff|role|position|post|part of|involved|affiliated|work(?:s|ed|ing)? (?:for|at)|aware|knowledge|knew|führungskraft|leitend\w*|funktion|position|rolle|amt|mitglied|angestellt\w*|mitarbeiter\w*|beschäftigt|tätig|beteiligt|eingebunden|teil (?:der|des|von)|arbeite\w* (?:für|bei)|kenntnis|gewusst|wusste|dirigeant\w*|cadre|employé\w*|membre|rôle|fonction|poste|impliqué\w*|travaill\w+ (?:pour|chez)|connaissance|au courant)\b/i;
+/** Roles and ties a person has to an organisation: what a denial of who they are names. */
+const ROLE_EN =
+  '(?:executive|employee|officer|director|manager|member|staff|adviser|advisor|founder|co-?founder|owner|shareholder|investor|chair(?:man|woman|person)?|president|ceo|head|partner|consultant|part of|involved|affiliated|employed|on the board)';
+const ROLE_DE =
+  '(?:führungskraft|manager\\w*|mitarbeiter\\w*|angestellt\\w*|mitglied|teil|beteiligt|eingebunden|tätig|verantwortlich|chef\\w*|leiter\\w*|direktor\\w*|gründer\\w*|berater\\w*|aktionär\\w*|investor\\w*|verwaltungsrat\\w*|vorstand\\w*)';
+const ROLE_FR =
+  '(?:membre|dirigeant\\w*|employé\\w*|cadre|impliqué\\w*|responsable|fondat\\w*|associé\\w*|conseill\\w*|actionnaire|administrat\\w*)';
+
+/**
+ * A speaker denying their own job, role, tie or knowledge, in the shapes that
+ * sentence takes. Narrow on purpose: "my position is…", "Canada's role is
+ * not…" and "I don't know why…" are opinions, not denials of who one is.
+ */
+const DENIALS: RegExp[] = [
+  // English
+  new RegExp(
+    `\\bI(?:'m|’m| am| was)\\s+(?:not|never|no longer)\\b[^.!?,;:]{0,40}\\b${ROLE_EN}\\b`,
+    'i',
+  ),
+  new RegExp(`\\bI\\s+(?:have|had)\\s+never\\s+been\\b[^.!?,;:]{0,40}\\b${ROLE_EN}\\b`, 'i'),
+  /\bI\s+(?:have|had)\s+(?:no|never had any)\s+(?:role|involvement|stake|position|say|knowledge|part)\s+(?:in|at|with|of)\b/i,
+  /\bI\s+(?:have\s+)?never\s+worked\s+(?:for|at|with)\b/i,
+  /\bI\s+(?:knew|know)\s+nothing\s+(?:of|about)\b/i,
+  /\bI\s+(?:was|am)\s+not\s+aware\s+of\b/i,
+  // German
+  new RegExp(
+    `\\bich\\s+(?:bin|war)\\s+(?:kein\\w*|nicht|nie|niemals)\\b[^.!?,;:]{0,60}\\b${ROLE_DE}\\b`,
+    'i',
+  ),
+  new RegExp(
+    `\\bich\\s+(?:nicht|nie|niemals|kein\\w*)\\b[^.!?,;:]{0,60}\\b${ROLE_DE}\\s+(?:bin|war)\\b`,
+    'i',
+  ),
+  /\bich\s+(?:habe|hatte)\s+(?:kein\w*|nie)\b[^.!?,;:]{0,60}\b(?:kenntnis|rolle|funktion|amt|beteiligung|verbindung)\b/i,
+  /\bich\s+(?:habe|hatte)\s+nie\b[^.!?,;:]{0,60}\b(?:gearbeitet|gewusst)\b/i,
+  /\bich\s+wusste\s+nichts\b/i,
+  // French
+  new RegExp(
+    `\\bje\\s+ne\\s+(?:suis|étais)\\s+(?:pas|plus|jamais)\\b[^.!?,;:]{0,40}\\b${ROLE_FR}\\b`,
+    'i',
+  ),
+  /\bje\s+n['’](?:ai|avais)\s+(?:aucun\w*|jamais)\b[^.!?,;:]{0,40}\b(?:rôle|fonction|poste|connaissance|lien|part)\b/i,
+  /\bje\s+n['’](?:ai|avais)\s+jamais\s+travaillé\b/i,
+  /\bje\s+n['’]étais\s+pas\s+au\s+courant\b/i,
+];
 
 /**
  * First-person sentences in which the speaker denies a job, a role, a
@@ -104,9 +143,7 @@ const ROLE =
  * (Seen live: a simulated Palantir executive saying she was no such thing.)
  */
 export function selfDenials(text: string): string[] {
-  return sentences(text).filter(
-    (sentence) => FIRST_SINGULAR.test(sentence) && NEGATION.test(sentence) && ROLE.test(sentence),
-  );
+  return sentences(text).filter((sentence) => DENIALS.some((pattern) => pattern.test(sentence)));
 }
 
 const ORDINAL =
@@ -115,4 +152,20 @@ const ORDINAL =
 /** A rebuttal by numbers ("Erstens… Zweitens… Drittens…"): three paragraphs or more that open with one. */
 export function pointByPoint(text: string): boolean {
   return text.split(/\n+/).filter((paragraph) => ORDINAL.test(paragraph)).length >= 3;
+}
+
+/**
+ * Does the opening of an answer take up the text it answers? Its first
+ * paragraph must name that text's voice and share at least three of its
+ * longer words. (Seen live: a reply that answered the article again and named
+ * the earlier voice once, in passing.)
+ */
+export function engagesEarlier(text: string, earlier: { name: string; text: string }): boolean {
+  const opening = text.split(/\n{2,}/)[0] ?? '';
+  const surname = plainText(earlier.name).split(' ').pop() ?? '';
+  if (!surname || !` ${plainText(opening)} `.includes(` ${surname} `)) return false;
+  const theirs = new Set(contentWords(earlier.text));
+  const shared = new Set(contentWords(opening).filter((word) => theirs.has(word)));
+  shared.delete(surname);
+  return shared.size >= 3;
 }
