@@ -11,7 +11,7 @@ import { RestyleBar } from '@/app/_components/voices/RestyleBar';
 import { getSession } from '@/lib/auth';
 import { isVerifiedOwner } from '@/lib/claims/store';
 import { voiceCopy } from '@/lib/config/voice-copy';
-import { isOutputLanguage, writingLanguage } from '@/lib/config/languages';
+import { isOutputLanguage, OUTPUT_LANGUAGES, writingLanguage } from '@/lib/config/languages';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
@@ -35,16 +35,31 @@ const load = cache(async (qid: string, id: string) => {
   return profile && simulation ? { profile, simulation } : null;
 });
 
+/**
+ * The language the page is in: the simulation's. The text was written for the
+ * source's readers (Swiss spelling for a .ch source), and so is everything
+ * around it, so a German text never sits under English headings.
+ */
+function pageLanguage(simulation: { language: string; reportUrl: string | null }) {
+  return writingLanguage(
+    isOutputLanguage(simulation.language) ? simulation.language : 'en',
+    simulation.reportUrl,
+  );
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { qid, id } = await params;
   const found = await load(qid, id);
-  if (!found) return { title: 'Simulation not found' };
+  // No simulation, so no language to follow: the site's.
+  if (!found) return { title: rewriteCopy('en').page.notFound };
+  const page = rewriteCopy(pageLanguage(found.simulation)).page;
+  const title = `${found.simulation.simulated ? page.titlePrefix : ''}${found.simulation.title || found.profile.label}`;
   return {
-    title: `${found.simulation.simulated ? 'AI simulation: ' : ''}${found.simulation.title || found.profile.label}`,
+    title,
     description: found.simulation.label,
     robots: { index: false },
     openGraph: {
-      title: `${found.simulation.simulated ? 'AI simulation: ' : ''}${found.simulation.title || found.profile.label}`,
+      title,
       description: found.simulation.label,
       type: 'article',
     },
@@ -59,33 +74,34 @@ export default async function SimulationPage({ params }: Props) {
   const { profile, simulation } = found;
   const listed = simulation.visibility === 'public';
   const notes = (simulation.voiceNotes ?? null) as VoiceNotes | null;
-  // The text was written for the source's readers (Swiss spelling for a .ch source); so are its notes.
-  const language = writingLanguage(
-    isOutputLanguage(simulation.language) ? simulation.language : 'en',
-    simulation.reportUrl,
-  );
+  const language = pageLanguage(simulation);
   const copy = rewriteCopy(language);
-  const voice = voiceCopy('en');
+  const voice = voiceCopy(language);
   // An answer the profile's verified holder wrote: their words, not AI's.
   const own = !simulation.simulated;
   const user = (await getSession().catch(() => null))?.user ?? null;
   const holder = !own && !!user && (await isVerifiedOwner(db, profile.qid, user.id));
   return (
-    <main id="main-content" className={`bb-frame ${styles.page}`}>
+    // The page speaks the simulation's language, not the site's.
+    <main
+      id="main-content"
+      className={`bb-frame ${styles.page}`}
+      lang={OUTPUT_LANGUAGES[language].html}
+    >
       <p className={styles.kicker}>
         {own ? (
           <Link href={`${ROUTES.who}/${profile.qid}`}>{voice.ownKicker(profile.label)}</Link>
         ) : (
           <>
-            <Link href={`${ROUTES.who}/${profile.qid}`}>{copy.by.aiName(profile.label)}</Link> · AI
-            simulation
+            <Link href={`${ROUTES.who}/${profile.qid}`}>{copy.by.aiName(profile.label)}</Link> ·{' '}
+            {copy.page.simulation}
           </>
         )}
       </p>
       <p className={styles.simulation}>{simulation.label}</p>
       <h1>{simulation.title}</h1>
       <p className={styles.meta}>
-        {simulation.form === 'response' ? 'A response to' : 'A retelling of'} «
+        {simulation.form === 'response' ? copy.page.responseTo : copy.page.retellingOf} «
         {simulation.reportTitle}» · {zurichTime(simulation.createdAt.toISOString())}
       </p>
       <p className={styles.meta}>
@@ -177,7 +193,7 @@ export default async function SimulationPage({ params }: Props) {
         <div className={styles.channels}>
           {listed && (
             <Link className="bb-button bb-button--primary" href={`/r/${simulation.reportId}`}>
-              See the reading of the article
+              {copy.page.reading}
             </Link>
           )}
           {simulation.reportUrl && (
@@ -187,12 +203,12 @@ export default async function SimulationPage({ params }: Props) {
               target="_blank"
               rel="noreferrer"
             >
-              Read the original
+              {copy.page.original}
             </a>
           )}
           {!own && (
             <Link className="bb-button bb-button--secondary" href={`${ROUTES.who}/${profile.qid}`}>
-              What {profile.label} really wrote
+              {copy.page.really(profile.label)}
             </Link>
           )}
         </div>

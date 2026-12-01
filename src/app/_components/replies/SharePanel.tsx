@@ -90,7 +90,7 @@ export function SharePanel({
             target="_blank"
             rel="noreferrer"
           >
-            {network.name}
+            {network.translated ? copy[network.translated] : network.name}
           </a>
         ))}
       </div>

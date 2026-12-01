@@ -15,9 +15,10 @@ import { profileCopy } from './profile-copy';
 import { replyCopy } from './reply-copy';
 import { reportCopy } from './report-copy';
 import { rewriteCopy } from './rewrite-copy';
+import { voiceCopy } from './voice-copy';
 import type { OutputLanguage } from './languages';
 
-const TABLES = { profileCopy, replyCopy, reportCopy, rewriteCopy } as const;
+const TABLES = { profileCopy, replyCopy, reportCopy, rewriteCopy, voiceCopy } as const;
 const LANGS: OutputLanguage[] = ['en', 'de', 'fr'];
 
 describe.each(Object.entries(TABLES))('%s', (_name, table) => {

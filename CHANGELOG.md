@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — a simulation page is in one language
+
+- **A simulation's page now speaks the simulation's language throughout.** A German simulation sat under English words: "AI simulation", "A response to «…»", "What … really wrote", "See the reading of the article", "Read the original", and the tab title. They now come from the copy tables in en, de, de-CH and fr, and the page's main area is marked with that language (`lang`), so a screen reader reads it as German. The site's header and footer stay in English, as on every page.
+- **The holder's tools and an answer in a person's own words** were English only; `voice-copy.ts` now has German and French, and Swiss German derived from the German.
+- **"Email" in the share list** reads "E-Mail" in German and "E-mail" in French.
+- The rule: a simulation's page follows the simulation's language (which already follows the source: Swiss spelling for a .ch source), not the reader's chosen report language. The text and everything around it then always agree.
+
 ## Unreleased — readings run as queued jobs too
 
 - **Examining an article no longer holds a web request for up to two minutes.** The request checks the input and answers at once. The reading runs as a `Job` in the same worker as simulations, and the page follows it with the same progress line as before ("Reading the source…", "Listing who speaks…"), plus "Waiting for a free reader…" while it is queued.

@@ -85,7 +85,7 @@ export function ShareBar({
                 window.open(network.href(message(), url(), title), '_blank', 'noopener');
               }}
             >
-              {network.name}
+              {network.translated ? copy[network.translated] : network.name}
             </a>
           ))}
         </div>
