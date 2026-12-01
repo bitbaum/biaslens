@@ -110,6 +110,16 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Following (1 Dec 2026)
+
+`Follow` table (migration 0019; kind `profile`, target a QID; unique per
+account). `setFollow`, `followedProfiles`, `feedFor` in
+`src/lib/follows/store.ts`; the feed reads `ProfileLink` rows of followed
+profiles from the last 60 days (public readings, texts not withdrawn).
+`POST /api/follow {qid, follow}`; `FollowButton` on the profile page; the
+feed is a server section on `/desk`. Deleted with the account. Topics are
+not followable yet (no topic table).
+
 ## A voice answers a voice (prompt rewrite@1.13, 1 Dec 2026)
 
 `POST /api/rewrite` takes `inReplyTo` (a rewrite id on the same reading;
