@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — where you land after signing up, in, out or away
+
+From the coordinator's live walk of #265.
+
+- **After signing up, a new account is offered its own profile** ("Welcome. Make your own profile?", with "Go to your desk" if not now), unless it came from somewhere, which it returns to. **After signing in, a reader lands on their desk** (or where they came from), not on the old workspace page. Signing out from the menu goes to the front page.
+- **After signing out or deleting the account, a page says what happened** (`/account/left`): signed out, and, if the account was deleted, everything that went with it. The account package sends both to one address, so the page speaks to both.
+- **A link that is not a full web address** on "Create your profile" or "Add this person" gets the page's own message ("Link 2 is not a full web address…") instead of the browser's bubble.
+- Walked at 390 px and 1280 px: sign-up, the welcome, a bad link, sign-in, deleting an account with an own profile (the profile is gone at once).
+
 ## Unreleased — the AI voice of your own profile
 
 - **An own profile has an AI voice.** On any reading, its holder sees "Let AI <name> answer this". The answer is written in their name, labelled as AI, and is a **draft only they see** until they approve it. It is not on the profile, in anyone's feed, on an argument page, in a link preview or in a count; anyone else opening its address gets "not found". Approving publishes it; taking the approval back hides it again.
