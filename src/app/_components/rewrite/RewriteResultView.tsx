@@ -141,7 +141,17 @@ export function RewriteResultView({
                       ? copy.others.mentioned
                       : copy.others.outside}
                 </strong>
-                <p>{other.why}</p>
+                <p>
+                  {other.why}
+                  {other.source && (
+                    <>
+                      {other.why ? ' · ' : ''}
+                      <a href={other.source} rel="noopener noreferrer" target="_blank">
+                        Wikidata
+                      </a>
+                    </>
+                  )}
+                </p>
                 <button
                   type="button"
                   className={notesStyles.link}

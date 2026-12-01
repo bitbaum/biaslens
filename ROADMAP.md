@@ -130,6 +130,8 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] A simulated person may go beyond their public record; every position is marked as from the article, from their record or assumed, with the reason one tap away
 - [x] A reader can change an assumed position and have the text written again, marked as changed by a reader
 - [x] A person simulation always shows either its notes or a plain line that they could not be made; a cut-off or empty notes answer is tried again
+- [x] A simulated person never denies their own job or role (checked by code, refused if it stays); no rebuttal by numbers; suggested voices checked against Wikidata and described by it
+- [ ] The Rudas and Karp cases of 1 Dec 2026 in the voice eval, with sourced quotes; a simulation refused when the public record is too thin
 - [x] Suggested other voices to answer an article, named in it or not
 - [x] Simulated voices written by the best model allowed: the reader's own key, a capped paid model the server names, or the free chain; the text says which
 - [x] A simulation written in the reader's own AI app from BiasLens's prompt, or by hand: pasted, formatted, checked and published under a label that says so

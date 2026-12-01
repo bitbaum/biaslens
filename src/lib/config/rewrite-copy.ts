@@ -45,6 +45,8 @@ export interface RewriteCopy {
     /** When the pass that marks where each position comes from could not run. */
     missing: string;
     none: string;
+    /** Every marked position is assumed: nothing ties the text to the article or the record. */
+    allAssumed: string;
   };
   /** Who made a simulation: it is written in someone's voice by somebody. */
   by: {
@@ -203,6 +205,8 @@ const en: RewriteCopy = {
     missing:
       'The marks could not be made for this text: nothing here says which positions come from the article, from their record, or were assumed. Anything beyond the article’s facts is unchecked.',
     none: 'No position in this text could be traced. Read it as assumed throughout.',
+    allAssumed:
+      'Every position marked here is assumed. Nothing in this text is tied to the article or to their public record, so read it as a guess.',
   },
   by: {
     aiName: (name) => `AI ${name}`,
@@ -246,7 +250,7 @@ const en: RewriteCopy = {
   },
   others: {
     title: 'Who else could answer?',
-    hint: 'Suggested by AI from the article. Each answer is a labelled simulation.',
+    hint: 'Names suggested by AI from the article. Who each one is comes from Wikidata. Each answer is a labelled simulation.',
     mentioned: 'named in the article',
     outside: 'not in the article',
     historic: 'a voice from history',
@@ -368,6 +372,8 @@ const de: RewriteCopy = {
     missing:
       'Die Markierungen konnten für diesen Text nicht erstellt werden: nichts zeigt, welche Positionen aus dem Artikel oder aus dem öffentlichen Werk stammen oder angenommen sind. Alles über die Fakten des Artikels hinaus ist ungeprüft.',
     none: 'Keine Position in diesem Text ließ sich zuordnen. Lies ihn durchgehend als angenommen.',
+    allAssumed:
+      'Jede hier markierte Position ist angenommen. Nichts in diesem Text ist durch den Artikel oder das öffentliche Werk belegt. Lies ihn als Vermutung.',
   },
   by: {
     aiName: (name) => `KI-${name}`,
@@ -413,7 +419,7 @@ const de: RewriteCopy = {
   },
   others: {
     title: 'Wer könnte noch antworten?',
-    hint: 'Von der KI aus dem Artikel vorgeschlagen. Jede Antwort ist eine gekennzeichnete Simulation.',
+    hint: 'Namen von der KI aus dem Artikel vorgeschlagen. Wer die Person ist, steht so bei Wikidata. Jede Antwort ist eine gekennzeichnete Simulation.',
     mentioned: 'im Artikel genannt',
     outside: 'nicht im Artikel',
     historic: 'eine Stimme aus der Geschichte',
@@ -531,6 +537,8 @@ const fr: RewriteCopy = {
     missing:
       'Les marques n’ont pas pu être faites pour ce texte : rien n’indique quelles positions viennent de l’article ou de son œuvre, ou sont supposées. Tout ce qui dépasse les faits de l’article n’est pas vérifié.',
     none: 'Aucune position de ce texte n’a pu être rattachée. À lire comme supposé d’un bout à l’autre.',
+    allAssumed:
+      'Toutes les positions marquées ici sont supposées. Rien dans ce texte ne s’appuie sur l’article ni sur son œuvre publique : à lire comme une conjecture.',
   },
   by: {
     aiName: (name) => `${name} (IA)`,
@@ -575,7 +583,7 @@ const fr: RewriteCopy = {
   },
   others: {
     title: 'Qui d’autre pourrait répondre ?',
-    hint: 'Suggéré par l’IA à partir de l’article. Chaque réponse est une simulation étiquetée.',
+    hint: 'Noms suggérés par l’IA à partir de l’article. La description de chaque personne vient de Wikidata. Chaque réponse est une simulation étiquetée.',
     mentioned: 'cité dans l’article',
     outside: 'absent de l’article',
     historic: 'une voix de l’histoire',

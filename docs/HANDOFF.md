@@ -94,6 +94,20 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Who the person is (prompt rewrite@1.10, 1 Dec 2026)
+
+`selfDenials` and `pointByPoint` in `src/lib/rewrite/own-record.ts` run in
+`writeRewrite` after the own-record check: a first-person denial of a job,
+role, membership, involvement or knowledge, or a rebuttal by numbers, sends
+the draft back once (`Revision.rules`). A denial that stays throws
+`RewriteFailure`: nothing is published. `checkedOthers`
+(`src/lib/rewrite/others.ts`, called in `execute.ts`) keeps a suggested voice
+only if `checkPublicFigure` finds it, and replaces the model's `why` with the
+Wikidata description and link (`SuggestedVoice.qid`, `.source`). Wikidata has
+no employer for Laura Rudas, so facts from Wikidata alone would not have
+caught her case; the article's own account is the source. Not run on a real
+model.
+
 ## Own record (prompt rewrite@1.9, 30 Nov 2026)
 
 A person simulation may not state figures from the speaker's own record that

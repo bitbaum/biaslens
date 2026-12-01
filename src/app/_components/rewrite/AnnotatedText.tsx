@@ -97,6 +97,11 @@ export function AnnotatedText({
               ))}
             </div>
             <p className={styles.hint}>{copy.hint}</p>
+            {notes.every((note) => note.basis === 'assumed') && (
+              <p className={styles.hint}>
+                <strong>{copy.allAssumed}</strong>
+              </p>
+            )}
           </>
         ) : (
           <p className={styles.hint}>{copy.none}</p>

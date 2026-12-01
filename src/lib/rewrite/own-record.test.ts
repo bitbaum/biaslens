@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { analyzeArticle } from '@/lib/analysis/run';
 import { FIXTURE_ARTICLE, FIXTURE_ASSESSMENT, FIXTURE_READING } from '@/lib/analysis/test-fixture';
 
-import { ownRecordFigures } from './own-record';
+import { ownRecordFigures, pointByPoint, selfDenials } from './own-record';
 import { writeRewrite } from './run';
 
 const article =
@@ -85,5 +85,93 @@ describe('writing a simulated person', () => {
     expect(writes).toBe(2);
     expect(output.text).not.toContain('verdreifacht');
     expect(notesCalls).toBe(2);
+  });
+});
+
+describe('a simulated person who denies their own role', () => {
+  const reading = () =>
+    analyzeArticle(
+      { mode: 'text', url: null, text: FIXTURE_ARTICLE, outputLanguage: 'de-CH' },
+      {
+        readSource: async () => ({ ok: false, url: '', reason: '' }),
+        complete: async (_m, pass) => ({
+          text: JSON.stringify(pass === 'reading' ? FIXTURE_READING : FIXTURE_ASSESSMENT),
+          modelId: null,
+        }),
+      },
+    );
+  const denial =
+    'Der Artikel irrt sich in mir, und das sage ich deutlich. Ich bin keine Führungskraft bei dieser Firma.';
+  const clean =
+    'Der Artikel irrt sich in der Sache, und das muss man in einem freien Land sagen dürfen.';
+  const run = async (second: string) => {
+    const result = await reading();
+    let writes = 0;
+    const complete = vi.fn(async (messages: { role: string; content: string }[], pass: string) => {
+      if (pass === 'write') {
+        writes++;
+        if (writes === 2) {
+          expect(messages[1]!.content).toContain('The draft breaks these rules');
+          expect(messages[1]!.content).toContain('Ich bin keine Führungskraft');
+        }
+        return {
+          text: JSON.stringify({ title: 'Antwort', text: writes === 1 ? denial : second }),
+          modelId: 'm',
+        };
+      }
+      if (pass === 'stance') return { text: '{"signs": true, "problems": []}', modelId: 'm' };
+      return { text: '{"notes": [], "others": []}', modelId: 'm' };
+    });
+    return writeRewrite(
+      {
+        result,
+        text: result.sourceText,
+        form: 'response',
+        voice: { kind: 'person', name: 'Petra Beispiel', qid: 'Q1' },
+        length: 'short',
+      },
+      { complete },
+    );
+  };
+  it('is sent back once with the sentence named', async () => {
+    expect((await run(clean)).text).toBe(clean);
+  });
+  it('is not published when the denial stays', async () => {
+    await expect(run(denial)).rejects.toThrow(/kept denying/);
+  });
+});
+
+describe('a simulation never decides who the person is', () => {
+  // Sentences from a live simulation of a Palantir executive, 1 Dec 2026.
+  it('finds a speaker denying their own job, role or knowledge', () => {
+    const text =
+      'Diese Annahme ist schlichtweg falsch. Ich bin keine Führungskraft bei Palantir, sondern setze mich für Grundrechte ein. ' +
+      'Ich habe keinerlei Kenntnis von einer solchen Absicht. ' +
+      'Solche gibt es nicht, weil ich nicht in der Unternehmensstruktur von Palantir eingebunden bin.';
+    expect(selfDenials(text)).toHaveLength(3);
+    expect(
+      selfDenials('I am not an executive of the company. I never worked for them.'),
+    ).toHaveLength(2);
+    expect(selfDenials('Je ne suis pas membre de ce conseil.')).toHaveLength(1);
+  });
+  it('leaves opinions and other people’s roles alone', () => {
+    expect(
+      selfDenials(
+        'Ich bin nicht überzeugt. Wir entscheiden nicht, wie Regierungen ihre Politik gestalten. ' +
+          'Der Autor ist kein Mitglied der Kommission. I do not think the article is fair.',
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe('a rebuttal by numbers', () => {
+  it('is three paragraphs or more that open with an ordinal', () => {
+    expect(
+      pointByPoint(
+        'Erstens wird behauptet…\n\nZweitens führt der Artikel an…\n\nDrittens wird genannt…',
+      ),
+    ).toBe(true);
+    expect(pointByPoint('First, a point.\n\nSecond, another.\n\nThird, the last.')).toBe(true);
+    expect(pointByPoint('Erstens stimmt das nicht.\n\nDer Rest ist ein Argument.')).toBe(false);
   });
 });

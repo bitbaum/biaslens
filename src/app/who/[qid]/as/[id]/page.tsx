@@ -165,7 +165,17 @@ export default async function SimulationPage({ params }: Props) {
                       ? copy.others.mentioned
                       : copy.others.outside}
                 </strong>
-                <p className={styles.meta}>{other.why}</p>
+                <p className={styles.meta}>
+                  {other.why}
+                  {other.source && (
+                    <>
+                      {other.why ? ' · ' : ''}
+                      <a href={other.source} rel="noopener noreferrer" target="_blank">
+                        Wikidata
+                      </a>
+                    </>
+                  )}
+                </p>
                 <AskVoice reportId={simulation.reportId} name={other.name} language={language} />
               </li>
             ))}

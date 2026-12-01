@@ -16,6 +16,8 @@ import { attachSimulation } from '@/lib/entities/attach';
 import { saveRewrite, type Db } from '@/lib/reports/store';
 import { count } from '@/lib/usage/store';
 
+import { checkedOthers } from './others';
+
 import {
   acceptSupplied,
   RewriteFailure,
@@ -128,6 +130,10 @@ export async function executeRewrite(
   const rewrite = context.supplied
     ? await acceptSupplied(rewriteInput, context.supplied, deps)
     : await writeRewrite(rewriteInput, deps);
+  // Who else could answer: only checked public figures, described by Wikidata.
+  if (rewrite.voiceNotes?.others.length) {
+    rewrite.voiceNotes.others = await checkedOthers(rewrite.voiceNotes.others, result.language);
+  }
   // Changed by the holder: their claim goes with it, and the label says so.
   const claimId = context.correction && context.holderClaimId ? context.holderClaimId : null;
   if (claimId) {

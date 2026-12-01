@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — a simulation does not decide who the person is
+
+From two live simulations on 1 Dec 2026, on Republik's «Palantir, die Schweiz – und der Techno-Faschismus». A simulated Laura Rudas said "Ich bin keine Führungskraft bei Palantir"; a simulated Alex Karp answered "Erstens… Fünftens" like a press office.
+
+- **A simulated person never denies their own job, role or knowledge.** The prompt says what the article reports about the person's role stands (`WHO … IS`, prompt `rewrite@1.10`). Code then checks the draft (`selfDenials`): a first-person sentence that denies a job, role, membership, involvement or knowledge sends the draft back once with the sentence named. If the denial stays, the text is not published and the reader is told why.
+- **No rebuttal by numbers.** The prompt asked the voice to answer "each thing listed", which produced the numbered list. It now asks for one argument about the one or two gravest charges, and a draft with three or more paragraphs opening "Erstens", "First", "Premièrement" goes back once (`pointByPoint`).
+- **"Who else could answer?" is checked by code.** A suggested name stays only if Wikidata shows one public figure with a public voice under it. The line under the name is Wikidata's description with a link, not the model's guess (which had called a Palantir founder its critic and a journalist a politician). Organisations are no longer offered as voices.
+- **When every marked position is assumed, the page says so** in a plain line: nothing ties the text to the article or the record.
+- Tested on the sentences from the two live texts. Not run on a real model; the two cases are not in the voice eval yet, because each needs sourced quotes from the person's record.
+
 ## Unreleased — a simulation keeps its notes
 
 From a live Alex Karp simulation (30 Nov 2026) with no notes at all, so claims such as "Wir bedienen keine Diktaturen" stood unmarked.
