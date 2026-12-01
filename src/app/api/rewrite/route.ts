@@ -31,6 +31,7 @@ import { exportPrompt, voiceName } from '@/lib/rewrite/run';
 import { articleText } from '@/lib/reports/article-text';
 import { getProfile, LOCAL_ID } from '@/lib/entities/store';
 import { resolveProfile } from '@/lib/entities/profile';
+import { personTies, tiesLines } from '@/lib/entities/wikidata';
 import { count } from '@/lib/usage/store';
 
 export const runtime = 'nodejs';
@@ -244,8 +245,14 @@ export async function POST(request: Request) {
   // Who the person is, from the public record: the stored profile, or read now
   // when there is none yet. A failure leaves the writer with the description only.
   let personRecord: string | null = null;
+  let ties: string[] = [];
   if (input.voice.kind === 'person' && input.voice.qid && !LOCAL_ID.test(input.voice.qid)) {
     const qid = input.voice.qid;
+    // What the person founded, runs or chairs: read from those organisations' statements, at most 6 s.
+    const tiesRead = Promise.race([
+      personTies(qid, 'en').then(tiesLines),
+      new Promise<string[]>((resolve) => setTimeout(() => resolve([]), 6_000)),
+    ]).catch(() => [] as string[]);
     const stored = await getProfile(db, qid).catch(() => null);
     const record =
       stored?.record ??
@@ -258,7 +265,8 @@ export async function POST(request: Request) {
       })
         .then((found) => (found.status === 'found' ? found.profile : null))
         .catch(() => null));
-    personRecord = personCard(record);
+    ties = await tiesRead;
+    personRecord = personCard(record, ties);
   }
   // What the person holds, from the person or a cited work: never a reader's change.
   const positions =
@@ -273,6 +281,7 @@ export async function POST(request: Request) {
     text,
     personDescription,
     personRecord,
+    personTies: ties,
     held,
     inReplyToId: answering ? input.inReplyTo : null,
     answering,

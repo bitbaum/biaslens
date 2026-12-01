@@ -21,6 +21,7 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [ ] Change the tone or length of a simulation, or ask for another take, in one tap
 - [x] The product's name used from one place everywhere (`src/lib/config/brand.ts`), so a rename is one change; a test keeps it there
 - [x] A voice answers a voice: the argument as one page people send each other (`/argument/<id>`)
+- [x] A voice stands by the organisations it founded, runs or chairs (read from Wikidata), and may agree with the voice it answers
 - [x] Claim a profile with a code read back from the X account or website its public record lists; pending, verified, revoked
 - [x] "My voice" for a verified owner: approve a simulation, correct one by voice, publish an own answer; stated positions feed later simulations
 - [x] One-tap tone and length on a simulation: sharper, calmer, shorter, longer, another take

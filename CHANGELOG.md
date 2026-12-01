@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — a voice stands by what it founded and runs
+
+From the coordinator's live check of #266: AI Peter Thiel, answering AI Alex Karp, took up Karp's text as asked but attacked Palantir, which Thiel co-founded, in its critics' words.
+
+- **A person's ties are read from Wikidata and given to the writer as facts:** the organisations whose own statements name the person as founder (P112), chief executive (P169), chair (P488), board member (P3320) or owner (P127). Wikidata records these on the organisation, so they are found by searching for the statement. The writer is told these organisations are the person's own: never attacked, distanced from or described in their critics' words, and defended the way the person publicly does. They head the person's public record. A failed or slow lookup (6 seconds) leaves the record as before.
+- **A reply may agree and take the argument further.** The rule for answering another voice no longer pushes towards disagreement: agreeing and extending is as good an answer, and disagreement needs a reason in the voice's own record, ties or thinking.
+- **The stance check flags a voice that turns on its own organisation**, and a reply that disagrees where the person's record, ties or interests would agree; either asks for one revision.
+- **Eval: Thiel answers Karp** (`karp-ice--thiel-replies-karp`), on a CNBC article about Karp and the criticism of Palantir's ICE contracts, with Karp's and Thiel's own texts as sources. The case states the stance it expects ("defends Palantir…") and the judge says whether the text takes it; a "no" fails the run.
+- Prompt version `rewrite@1.15`.
+
 ## Unreleased — where you land after signing up, in, out or away
 
 From the coordinator's live walk of #265.

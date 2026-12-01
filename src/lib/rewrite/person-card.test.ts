@@ -40,4 +40,9 @@ describe('who a simulated person is', () => {
     expect(personCard(record({ kind: 'outlet' }))).toBeNull();
     expect(personCard(record({ facts: [], wikipedia: null }))).toBeNull();
   });
+
+  it('puts what the person founded or chairs first', () => {
+    const card = personCard(record(), ['Chairs (Wikidata): Palantir Technologies']);
+    expect(card?.split('\n')[0]).toBe('Chairs (Wikidata): Palantir Technologies');
+  });
 });

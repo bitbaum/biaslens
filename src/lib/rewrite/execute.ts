@@ -38,6 +38,8 @@ export interface RewriteContext {
   personDescription: string | null;
   /** The person's public record, as `personCard` writes it. Absent on jobs queued before 1 Dec 2026. */
   personRecord?: string | null;
+  /** What the person founded, runs, chairs, sits on the board of or owns (Wikidata), as `tiesLines` writes it. */
+  personTies?: string[];
   /** The simulation this one answers, and what the writer is shown of it. Absent on older jobs. */
   inReplyToId?: string | null;
   answering?: RewriteInput['answering'];
@@ -99,6 +101,7 @@ export async function executeRewrite(
     length: context.length,
     personDescription: context.personDescription,
     personRecord: context.personRecord ?? null,
+    personTies: context.personTies ?? [],
     evidence: context.evidence,
     correction: context.correction,
     correctionByHolder: context.correctionByHolder,

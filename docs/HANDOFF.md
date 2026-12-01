@@ -162,6 +162,10 @@ for items without a label in the reader's languages or `mul`, and takes en,
 de, fr, it, es, then any. `listProfiles` skips rows whose label is a QID;
 `loadFreshProfile` treats such a row as stale.
 
+## Ties (prompt rewrite@1.15, 1 Dec 2026)
+
+`personTies(qid)` (`entities/wikidata.ts`) searches `haswbstatement:P112=Q…|P169=…|P488=…|P3320=…|P127=…` and reads which property each found item names the person in; cached 24 h, empty on any failure. `tiesLines` writes them for the card. The rewrite route reads them (6 s at most) beside the profile; they go into `personCard` (first lines), `RewriteContext.personTies`, the TIES prompt rule and the stance pass. Wikidata rate-limits this container (429), so the lookup is tested with a fake fetch; the live server reaches it. Eval cases may carry `expects` (a stance in plain words); the judge returns `expected` and a `false` fails the run.
+
 ## Replies and denials (prompt rewrite@1.14, 1 Dec 2026)
 
 `engagesEarlier` (`own-record.ts`) checks a reply's first paragraph; a miss

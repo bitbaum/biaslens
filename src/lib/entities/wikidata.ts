@@ -287,3 +287,83 @@ export async function checkPublicFigure(
     return { ok: false, reason: 'lookup_failed' };
   }
 }
+
+/** What a person founded, runs, chairs, sits on the board of or owns: read from those items' statements. */
+export interface PersonTies {
+  founded: string[];
+  leads: string[];
+  chairs: string[];
+  board: string[];
+  owns: string[];
+}
+
+const TIE_PROPERTIES: Record<keyof PersonTies, string> = {
+  founded: 'P112',
+  leads: 'P169',
+  chairs: 'P488',
+  board: 'P3320',
+  owns: 'P127',
+};
+
+const tiesCache = new Map<string, { at: number; ties: PersonTies }>();
+const TIES_TTL_MS = 24 * 60 * 60_000;
+
+/**
+ * The organisations whose own Wikidata statements name this person as
+ * founder, chief executive, chair, board member or owner. Wikidata records
+ * these on the organisation, so one search finds the items (`haswbstatement`)
+ * and their statements say which tie it is. Empty on any failure.
+ */
+export async function personTies(
+  qid: string,
+  language: string,
+  fetchImpl: Fetch = globalThis.fetch,
+): Promise<PersonTies> {
+  const empty: PersonTies = { founded: [], leads: [], chairs: [], board: [], owns: [] };
+  if (!/^Q\d+$/.test(qid)) return empty;
+  const hit = tiesCache.get(qid + language);
+  if (hit && Date.now() - hit.at < TIES_TTL_MS) return hit.ties;
+  try {
+    const search = Object.values(TIE_PROPERTIES)
+      .map((property) => `${property}=${qid}`)
+      .join('|');
+    const data = (await getJson(
+      API +
+        '?action=query&list=search&format=json&origin=*&srlimit=20&srnamespace=0&srsearch=' +
+        encodeURIComponent('haswbstatement:' + search),
+      fetchImpl,
+    )) as { query?: { search?: { title: string }[] } };
+    const ids = (data.query?.search ?? [])
+      .map((item) => item.title)
+      .filter((title) => /^Q\d+$/.test(title));
+    if (!ids.length) return empty;
+    const entities = await getEntities(ids, language, fetchImpl);
+    const ties: PersonTies = { founded: [], leads: [], chairs: [], board: [], owns: [] };
+    for (const entity of entities) {
+      for (const [tie, property] of Object.entries(TIE_PROPERTIES) as [
+        keyof PersonTies,
+        string,
+      ][]) {
+        if ((entity.claims[property] ?? []).includes(qid) && !/^Q\d+$/.test(entity.label))
+          ties[tie].push(entity.label);
+      }
+    }
+    tiesCache.set(qid + language, { at: Date.now(), ties });
+    return ties;
+  } catch {
+    return empty;
+  }
+}
+
+/** The ties as lines for a person's card, each with what it rests on. */
+export function tiesLines(ties: PersonTies): string[] {
+  const line = (words: string, names: string[]) =>
+    names.length ? [`${words} (Wikidata): ${names.slice(0, 6).join(', ')}`] : [];
+  return [
+    ...line('Founded or co-founded', ties.founded),
+    ...line('Chief executive of', ties.leads),
+    ...line('Chairs', ties.chairs),
+    ...line('On the board of', ties.board),
+    ...line('Owns', ties.owns),
+  ];
+}

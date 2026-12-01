@@ -511,6 +511,23 @@ describe('writeRewrite with investigation evidence', () => {
     expect(answer).toContain("not Peter Beispiel's real words");
     expect(answer).toContain('Write the answer to that text, not a new answer to the article');
     expect(named).not.toContain('ANSWERING');
+    // Agreeing and extending is allowed; disagreement needs the voice's own reasons.
+    expect(answer).toContain('Agreeing and extending is as good an answer as disagreeing');
+    // What the person founded or chairs is a fact the text never turns against.
+    const tied = exportPrompt({
+      result,
+      text: 'Der Artikel im Wortlaut.',
+      form: 'response',
+      voice: { kind: 'person', name: 'Erika Beispiel', qid: 'Q100' },
+      length: 'full',
+      answering: { name: 'Peter Beispiel', title: 'Seine Sicht', text: 'Die Firma liefert.' },
+      personTies: ['Founded or co-founded (Wikidata): Beispiel AG'],
+    });
+    expect(tied).toContain(
+      'TIES of Erika Beispiel (Wikidata, facts the text never contradicts):\nFounded or co-founded (Wikidata): Beispiel AG',
+    );
+    expect(tied).toContain('never attacks them');
+    expect(answer).not.toContain('TIES of');
     const base = {
       reportId: 'abcdEFGH23',
       form: 'response',
