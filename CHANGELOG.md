@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — find or add a profile
+
+- **Anyone can look a person or an outlet up on `/who`** and open their profile. The search reads the public record (Wikidata). Every match is shown, the exact name first, with its description, a picture when there is one, and links to Wikipedia and Wikidata. The reader picks; nothing is guessed.
+- **A page is made only for someone with a Wikipedia article.** Matches without one, and things that are not a person or an outlet, are listed apart with the reason. This keeps pages from being made about a private person or the wrong one. The server checks the rule again when a page is made.
+- **Suggest a profile** (signed in) for someone with a public role who is not on Wikipedia. Give their role in one line and one to three links. Each link is opened. It counts only if it opens, is not a social media profile, and names the person in full. A suggestion is stored, never published by itself. Limits: five a day per account; the same person suggested again updates the first suggestion. Deleting the account deletes its suggestions. Migration `0017`.
+- **A picture that cannot be loaded is left out,** with its credit, instead of showing a broken image.
+- Walked locally at 390 px and 1280 px with a recorded Wikidata answer: this container's address is throttled by Wikidata. Making a page from a live search and sending a suggestion were tested in code, not in a browser.
+
 ## Unreleased — a picture on a profile
 
 - **A profile shows the person's picture, or the outlet's logo,** when Wikidata names one. It is shown straight from Wikimedia Commons at the size the page needs; nothing is copied into the database. The credit under it links the file's page on Commons, which names the author and the licence.

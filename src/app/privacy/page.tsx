@@ -122,6 +122,11 @@ export default function PrivacyPage() {
           day to the next. It is used only to count the day&apos;s allowance. The text of an article
           you examine is removed from the job as soon as the reading is done.
         </li>
+        <li>
+          When you suggest a profile, the name, your one line about the person, the links you gave
+          and what the server read from them are stored with your account. A suggestion is not
+          published; it is reviewed first.
+        </li>
       </ul>
 
       <h2>Kept only in your browser</h2>
@@ -136,10 +141,10 @@ export default function PrivacyPage() {
         Under <Link href="/account">Profile &amp; security</Link> you can delete your account and
         your sign-in methods. Deleting it also deletes what you wrote here: your articles (with the
         comments under them), your comments, texts you brought, your claim to a profile with the
-        answers you published under it, the positions you added to any profile, and your queued
-        work. Approvals you gave come off the simulations. Simulations you asked for stay, no longer
-        linked to you. <a href={`mailto:${CONTACT}`}>{CONTACT}</a> answers any question about your
-        data, and requests for a copy of it.
+        answers you published under it, the positions you added to any profile, the profiles you
+        suggested, and your queued work. Approvals you gave come off the simulations. Simulations
+        you asked for stay, no longer linked to you. <a href={`mailto:${CONTACT}`}>{CONTACT}</a>{' '}
+        answers any question about your data, and requests for a copy of it.
       </p>
 
       <div className={styles.actions}>

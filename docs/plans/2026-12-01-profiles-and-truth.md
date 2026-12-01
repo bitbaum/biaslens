@@ -175,7 +175,7 @@ them is a legal and reputational risk in Switzerland and the EU; and reading
 everything about everyone is where the cost would go, for pages nobody asked
 for.
 
-Built in this step:
+**Built:**
 
 - **"Find or add a profile"** on `/who`: type a name. One match on Wikidata:
   the profile opens. Several: pick one from the candidates. None: suggest it.
@@ -281,7 +281,7 @@ and a cache for pictures; search (once works are searchable).
 
 1. Done on `feat/next`: sections 1 to 4 as marked, account deletion, the
    fleet binding fix.
-2. This step: "Find or add a profile" and suggestions (section 5).
+2. Done on `feat/next`: "Find or add a profile" and suggestions (section 5).
 3. Identity card for the writer; thin-record refusal; the two eval cases.
 4. Names link to profiles; "Ask AI about this passage".
 5. Profile layout; works paging; pictures through Cloudflare.

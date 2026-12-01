@@ -618,6 +618,34 @@ export const positions = pgTable(
   ],
 );
 
+/// A profile a signed-in reader asked for, with the public sources that show
+/// who the person is. Stored, never published by itself: a person with no
+/// Wikidata item and no Wikipedia article gets a page only after a human
+/// review (see docs/plans/2026-12-01-profiles-and-truth.md, section 5).
+export const profileSuggestions = pgTable(
+  'ProfileSuggestion',
+  {
+    id: text('id').primaryKey(),
+    /** accountkit user id (no FK: the account tables are the package's). Deleted with the account. */
+    accountId: text('accountId').notNull(),
+    name: text('name').notNull(),
+    /** Who they are, in the suggester's words: one line. */
+    about: text('about').notNull(),
+    /** [{ url, title, namesPerson, readAt }]: each source as the server read it. */
+    sources: jsonb('sources').notNull(),
+    /** received | published | declined — SSOT in `lib/entities/suggest.ts`. */
+    state: text('state').notNull(),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updatedAt', { precision: 3, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('ProfileSuggestion_accountId_createdAt_idx').on(table.accountId, table.createdAt),
+    index('ProfileSuggestion_state_createdAt_idx').on(table.state, table.createdAt),
+  ],
+);
+
+export type ProfileSuggestionRow = typeof profileSuggestions.$inferSelect;
+
 export type ProfileClaimRow = typeof profileClaims.$inferSelect;
 export type PositionRow = typeof positions.$inferSelect;
 

@@ -29,8 +29,8 @@ export const OUTLET_PROPERTIES = ['P127', 'P123', 'P5769', 'P17', 'P407', 'P159'
 export type ProfileProperty =
   (typeof PERSON_PROPERTIES)[number] | (typeof OUTLET_PROPERTIES)[number];
 
-const HUMAN = 'Q5';
-const MEDIA_TYPES = new Set([
+export const HUMAN = 'Q5';
+export const MEDIA_TYPES = new Set([
   'Q11032', // newspaper
   'Q41298', // magazine
   'Q1110794', // daily newspaper
@@ -43,7 +43,7 @@ const MEDIA_TYPES = new Set([
   'Q35127', // website
 ]);
 /** When an outlet's item has an unusual type, its description still says what it is. */
-const MEDIA_WORDS =
+export const MEDIA_WORDS =
   /newspaper|magazine|news|broadcast|publisher|zeitung|magazin|nachrichten|verlag|sender|rundfunk|wochenblatt|journal|quotidien|hebdomadaire|média|radio|télévision|television/i;
 const JOURNALISTIC = new Set([
   'Q1930187',

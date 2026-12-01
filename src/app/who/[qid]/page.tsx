@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
+import { CommonsImage } from '@/app/_components/profile/CommonsImage';
 import { ShareBar } from '@/app/_components/share/ShareBar';
 import { getSession } from '@/lib/auth';
 import { claimOf, verifiedClaim } from '@/lib/claims/store';
@@ -97,23 +98,13 @@ export default async function ProfilePage({ params }: Props) {
         <Link href={ROUTES.who}>Who is speaking</Link> · {person ? 'Person' : 'Outlet'}
       </p>
       {record?.image && (
-        <figure className={styles.portrait}>
-          {/* Served by Wikimedia Commons; nothing is stored here. */}
-          <img
-            src={record.image.src}
-            alt={person ? `Portrait of ${profile.label}` : `Logo of ${profile.label}`}
-            width={240}
-            loading="eager"
-            decoding="async"
-            referrerPolicy="no-referrer"
-          />
-          <figcaption>
-            <a href={record.image.page} target="_blank" rel="noopener noreferrer">
-              Picture: Wikimedia Commons
-            </a>{' '}
-            (author and licence there)
-          </figcaption>
-        </figure>
+        <CommonsImage
+          src={record.image.src}
+          alt={person ? `Portrait of ${profile.label}` : `Logo of ${profile.label}`}
+          width={240}
+          eager
+          credit={{ page: record.image.page, className: styles.portrait }}
+        />
       )}
       <h1>{profile.label}</h1>
       {profile.description && <p className={styles.dek}>{profile.description}</p>}

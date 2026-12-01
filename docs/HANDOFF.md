@@ -94,6 +94,20 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Find or add a profile (1 Dec 2026)
+
+`findProfiles` (`src/lib/entities/find.ts`) searches Wikidata and splits
+matches with `offer`: a person or outlet with a Wikipedia article is offered;
+the rest are listed with a reason. `GET /api/profile/find` searches; `POST`
+re-checks the rule and calls `ensureProfile`, after which the profile page
+fills itself (`loadFreshProfile`). `suggestProfile`
+(`src/lib/entities/suggest.ts`, table `ProfileSuggestion`, migration 0017)
+opens each link with `readSource` and stores what it read; `namesPerson`
+needs every part of the name, in order, as whole words, so "Draeger" does not
+match "Dräger". Nothing publishes a suggestion yet. This container's address
+gets 429 from Wikidata after a few requests; the live server does not.
+Plan with edge cases: `docs/plans/2026-12-01-profiles-and-truth.md`.
+
 ## Profile pictures (1 Dec 2026)
 
 `commonsImage` (`src/lib/entities/commons.ts`) turns Wikidata's P18 (or P154

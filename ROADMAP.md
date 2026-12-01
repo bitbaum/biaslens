@@ -136,6 +136,10 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] The model that wrote a simulation shown on its public page, with a page per model: maker, size, open weights, licence, each with its source
 - [ ] A paid plan with a stronger model, and the path from a free text to it
 - [x] A picture on a profile, from Wikimedia Commons with its credit, never stored here
+- [x] Find a person or outlet on the public record and open their profile; suggest one that is not there, with sources each checked
+- [ ] Review suggestions and publish profiles for people not on Wikipedia (needs the owner's decision)
+- [ ] AI-assisted enrichment of a profile as queued jobs: works, press, facts, each with its source
+- [ ] Profiles for companies, public bodies, countries
 - [ ] Pictures served through Cloudflare (a cache in front of Commons, and object storage for images made here, which are still in the database)
 - [ ] The Rudas and Karp cases of 1 Dec 2026 in the voice eval, with sourced quotes; a simulation refused when the public record is too thin
 - [x] Suggested other voices to answer an article, named in it or not

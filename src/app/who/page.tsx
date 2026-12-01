@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { getSession } from '@/lib/auth';
 import { ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
 import { backfillSimulations, listProfiles, type ProfileListItem } from '@/lib/entities/store';
 
+import { FindProfile } from './FindProfile';
 import styles from './who.module.css';
 import { BRAND } from '@/lib/config/brand';
 
@@ -42,6 +44,7 @@ function Group({ title, items }: { title: string; items: ProfileListItem[] }) {
 
 export default async function WhoIndex() {
   let items: ProfileListItem[] = [];
+  const signedIn = !!(await getSession().catch(() => null))?.user;
   if (process.env.DATABASE_URL) {
     // Simulations written before profiles existed are tied to theirs here, once.
     await backfillSimulations(db).catch(() => 0);
@@ -53,9 +56,11 @@ export default async function WhoIndex() {
       <h1>Profiles</h1>
       <p className={styles.dek}>
         Everyone {BRAND.name} has met gets a page: the author and outlet of each article examined
-        here, and each public figure a reader asked it to simulate. A page shows their public
-        record, their own work, and, kept apart and labelled, what AI wrote in their voice.
+        here, each public figure a reader asked it to simulate, and anyone on the public record a
+        reader looks up. A page shows their public record, their own work, and, kept apart and
+        labelled, what AI wrote in their voice.
       </p>
+      <FindProfile signedIn={signedIn} />
       {items.length === 0 ? (
         <section className={styles.section}>
           <p>No profiles yet. Examine an article and its author and outlet appear here.</p>

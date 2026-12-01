@@ -12,6 +12,7 @@ import {
   jobs,
   positions,
   profileClaims,
+  profileSuggestions,
   rewrites,
   writtenArticles,
 } from '@/lib/db/schema';
@@ -25,6 +26,7 @@ export interface Removed {
   ownTexts: number;
   simulationsUnsigned: number;
   jobs: number;
+  suggestions: number;
 }
 
 export async function removeAccountData(db: Db, accountId: string): Promise<Removed> {
@@ -85,6 +87,11 @@ export async function removeAccountData(db: Db, accountId: string): Promise<Remo
     .where(eq(jobs.requester, 'account:' + accountId))
     .returning({ id: jobs.id });
 
+  const removedSuggestions = await db
+    .delete(profileSuggestions)
+    .where(eq(profileSuggestions.accountId, accountId))
+    .returning({ id: profileSuggestions.id });
+
   return {
     articles: articles.length,
     comments: removedComments.length,
@@ -93,5 +100,6 @@ export async function removeAccountData(db: Db, accountId: string): Promise<Remo
     ownTexts: ownAnswers.length + brought.length,
     simulationsUnsigned: unsigned.length,
     jobs: removedJobs.length,
+    suggestions: removedSuggestions.length,
   };
 }
