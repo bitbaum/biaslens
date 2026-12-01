@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 
 import { CommonsImage } from '@/app/_components/profile/CommonsImage';
@@ -16,9 +16,11 @@ import { inArray } from 'drizzle-orm';
 import { profiles } from '@/lib/db/schema';
 import { FollowButton } from '@/app/_components/follow/FollowButton';
 import { loadFreshProfile } from '@/lib/entities/attach';
+import { aliasOf } from '@/lib/entities/own';
+import { listArticlesByAuthor } from '@/lib/writing/store';
 import { isFollowing } from '@/lib/follows/store';
 import type { ProfileKind } from '@/lib/entities/profile';
-import { profileMaterial, QID } from '@/lib/entities/store';
+import { PROFILE_ID, profileMaterial } from '@/lib/entities/store';
 import type { Work } from '@/lib/entities/works';
 import { zurichTime } from '@/lib/format-time';
 
@@ -30,7 +32,7 @@ export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ qid: string }> };
 
 const load = cache(async (qid: string) =>
-  process.env.DATABASE_URL && QID.test(qid) ? loadFreshProfile(db, qid) : null,
+  process.env.DATABASE_URL && PROFILE_ID.test(qid) ? loadFreshProfile(db, qid) : null,
 );
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -105,8 +107,22 @@ function WorkList({ works }: { works: Work[] }) {
 export default async function ProfilePage({ params }: Props) {
   const { qid } = await params;
   const profile = await load(qid);
-  if (!profile) notFound();
+  if (!profile) {
+    // A profile merged into another (a local one that found its Wikidata item) leads there.
+    const moved = process.env.DATABASE_URL ? await aliasOf(db, qid).catch(() => null) : null;
+    if (moved) redirect(`${ROUTES.who}/${moved}`);
+    notFound();
+  }
   const { readings, simulations, answers } = await profileMaterial(db, qid);
+  const self = profile.origin === 'self';
+  const started = profile.origin === 'reader';
+  // What a profile made by its holder has written here.
+  const written =
+    self && profile.createdBy
+      ? (await listArticlesByAuthor(db, profile.createdBy).catch(() => [])).filter(
+          (article) => article.status === 'published',
+        )
+      : [];
   const copy = profileCopy('en');
   const claims = claimCopy('en');
   const user = (await getSession().catch(() => null))?.user ?? null;
@@ -135,7 +151,7 @@ export default async function ProfilePage({ params }: Props) {
   );
   const person = profile.kind === 'person';
   // People and outlets write and are simulated; organisations and countries are written about.
-  const speaks = person || profile.kind === 'outlet';
+  const speaks = (person || profile.kind === 'outlet') && profile.origin === 'wikidata';
   const country = profile.kind === 'country';
   const report =
     PROJECT_LINKS.challenge +
@@ -164,6 +180,12 @@ export default async function ProfilePage({ params }: Props) {
       )}
       <h1>{profile.label}</h1>
       {profile.description && <p className={styles.dek}>{profile.description}</p>}
+      {started && (
+        <p className={styles.simulation}>
+          Started by a reader from the sources below. Not verified, and not written or approved by{' '}
+          {profile.label}. It says only what those sources were read to say.
+        </p>
+      )}
       <ShareBar
         path={`${ROUTES.who}/${profile.qid}`}
         imagePath={`${ROUTES.who}/${profile.qid}/opengraph-image`}
@@ -183,11 +205,13 @@ export default async function ProfilePage({ params }: Props) {
           {holder ? (
             <>
               <span className={styles.held}>
-                {claims.publicVerified(
-                  profile.label,
-                  holder.address,
-                  zurichTime(holder.verifiedAt.toISOString()),
-                )}
+                {holder.method === 'account' || !holder.address
+                  ? `Made by ${profile.label}’s own account for itself, ${zurichTime(holder.verifiedAt.toISOString())}. The name is theirs to choose: ${BRAND.name} has not checked who is behind it.`
+                  : claims.publicVerified(
+                      profile.label,
+                      holder.address,
+                      zurichTime(holder.verifiedAt.toISOString()),
+                    )}
               </span>{' '}
               {holder.proofUrl && (
                 <a href={holder.proofUrl} target="_blank" rel="noreferrer">
@@ -200,6 +224,12 @@ export default async function ProfilePage({ params }: Props) {
             </>
           ) : mine ? (
             <Link href={claimHref}>{claims.publicPending}</Link>
+          ) : started ? (
+            <>
+              Is this you? Write to <a href={`mailto:${BRAND.contact}`}>{BRAND.contact}</a> to hold
+              this profile or to have it removed. A request to remove it is followed without
+              argument.
+            </>
           ) : (
             <>
               {claims.publicUnclaimed(profile.label)}{' '}
@@ -209,87 +239,135 @@ export default async function ProfilePage({ params }: Props) {
         </p>
       )}
 
-      <section className={styles.section}>
-        <h2>Public record</h2>
-        <p className={styles.note}>{copy.intro}</p>
-        {record ? (
-          <>
-            <dl className={styles.facts}>
-              {record.facts.map((fact) => (
-                <div key={fact.property}>
-                  <dt>{copy.properties[fact.property]}</dt>
-                  <dd>
-                    {fact.values.map((value, index) => (
-                      <span key={value.qid ?? value.label}>
-                        {index > 0 ? ', ' : ''}
-                        {value.qid && LINKED.has(fact.property) ? (
-                          <Link
-                            href={
-                              withPage.has(value.qid)
-                                ? `${ROUTES.who}/${value.qid}`
-                                : `${ROUTES.who}?find=${encodeURIComponent(value.label)}`
-                            }
-                          >
-                            {value.label}
-                          </Link>
-                        ) : (
-                          value.label
-                        )}
-                      </span>
-                    ))}{' '}
-                    <a href={fact.source} target="_blank" rel="noreferrer">
-                      ({copy.source})
-                    </a>
-                  </dd>
-                </div>
-              ))}
-              {record.ownershipChain.length > 0 && (
-                <div>
-                  <dt>{copy.ownedVia}</dt>
-                  <dd>{record.ownershipChain.map((owner) => owner.label).join(' → ')}</dd>
-                </div>
-              )}
-            </dl>
-            {record.wikipedia?.extract && (
-              <blockquote className={styles.wikipedia}>
-                <p>{record.wikipedia.extract}</p>
-                <a href={record.wikipedia.url} target="_blank" rel="noreferrer">
-                  {copy.fromWikipedia}
-                </a>
-              </blockquote>
-            )}
-            <a href={record.wikidataUrl} target="_blank" rel="noreferrer">
-              {copy.wikidata} →
-            </a>
-          </>
-        ) : (
-          <p>{copy.failed}</p>
-        )}
-      </section>
-
-      {answers.length > 0 && (
+      {profile.origin !== 'wikidata' && (
         <section className={styles.section}>
-          <h2>Answers {profile.label} wrote here</h2>
+          <h2>{self ? 'Their links' : 'Sources'}</h2>
           <p className={styles.note}>
-            Written by {profile.label} on {BRAND.name}, from the account that holds this profile
-            with proof. Not written by AI.
+            {self
+              ? `Links ${profile.label} gave for themselves. ${BRAND.name} has not checked them.`
+              : `Each was opened when the profile was started and names ${profile.label} in full.`}
           </p>
-          <ul className={styles.list}>
-            {answers.map((answer) => (
-              <li key={answer.rewriteId} className={styles.item}>
-                <Link href={`${ROUTES.who}/${profile.qid}/as/${answer.rewriteId}`}>
-                  {answer.title || 'Untitled'}
-                </Link>
-                <p className={styles.meta}>
-                  Answering «{answer.about.title}» · {zurichTime(answer.createdAt.toISOString())}
-                </p>
-              </li>
-            ))}
-          </ul>
+          {profile.sources.length ? (
+            <ul className={styles.list}>
+              {profile.sources.map((source) => (
+                <li key={source.url} className={styles.item}>
+                  <a href={source.url} target="_blank" rel="noopener noreferrer">
+                    {source.title || source.url}
+                  </a>
+                  {source.readAt && <p className={styles.meta}>Read {zurichTime(source.readAt)}</p>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.meta}>No links given yet.</p>
+          )}
         </section>
       )}
+      {self && (
+        <section className={styles.section}>
+          <h2>Written here</h2>
+          {written.length ? (
+            <ul className={styles.list}>
+              {written.map((article) => (
+                <li key={article.id} className={styles.item}>
+                  <Link href={`/articles/${article.id}`}>{article.title}</Link>
+                  {article.publishedAt && (
+                    <p className={styles.meta}>{zurichTime(article.publishedAt.toISOString())}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.meta}>Nothing published here yet.</p>
+          )}
+        </section>
+      )}
+      {profile.origin === 'wikidata' && (
+        <>
+          <section className={styles.section}>
+            <h2>Public record</h2>
+            <p className={styles.note}>{copy.intro}</p>
+            {record ? (
+              <>
+                <dl className={styles.facts}>
+                  {record.facts.map((fact) => (
+                    <div key={fact.property}>
+                      <dt>{copy.properties[fact.property]}</dt>
+                      <dd>
+                        {fact.values.map((value, index) => (
+                          <span key={value.qid ?? value.label}>
+                            {index > 0 ? ', ' : ''}
+                            {value.qid && LINKED.has(fact.property) ? (
+                              <Link
+                                href={
+                                  withPage.has(value.qid)
+                                    ? `${ROUTES.who}/${value.qid}`
+                                    : `${ROUTES.who}?find=${encodeURIComponent(value.label)}`
+                                }
+                              >
+                                {value.label}
+                              </Link>
+                            ) : (
+                              value.label
+                            )}
+                          </span>
+                        ))}{' '}
+                        <a href={fact.source} target="_blank" rel="noreferrer">
+                          ({copy.source})
+                        </a>
+                      </dd>
+                    </div>
+                  ))}
+                  {record.ownershipChain.length > 0 && (
+                    <div>
+                      <dt>{copy.ownedVia}</dt>
+                      <dd>{record.ownershipChain.map((owner) => owner.label).join(' → ')}</dd>
+                    </div>
+                  )}
+                </dl>
+                {record.wikipedia?.extract && (
+                  <blockquote className={styles.wikipedia}>
+                    <p>{record.wikipedia.extract}</p>
+                    <a href={record.wikipedia.url} target="_blank" rel="noreferrer">
+                      {copy.fromWikipedia}
+                    </a>
+                  </blockquote>
+                )}
+                <a href={record.wikidataUrl} target="_blank" rel="noreferrer">
+                  {copy.wikidata} →
+                </a>
+              </>
+            ) : (
+              <p>{copy.failed}</p>
+            )}
+          </section>
 
-      {!country && (
+          {answers.length > 0 && (
+            <section className={styles.section}>
+              <h2>Answers {profile.label} wrote here</h2>
+              <p className={styles.note}>
+                Written by {profile.label} on {BRAND.name}, from the account that holds this profile
+                with proof. Not written by AI.
+              </p>
+              <ul className={styles.list}>
+                {answers.map((answer) => (
+                  <li key={answer.rewriteId} className={styles.item}>
+                    <Link href={`${ROUTES.who}/${profile.qid}/as/${answer.rewriteId}`}>
+                      {answer.title || 'Untitled'}
+                    </Link>
+                    <p className={styles.meta}>
+                      Answering «{answer.about.title}» ·{' '}
+                      {zurichTime(answer.createdAt.toISOString())}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
+
+      {!country && profile.origin === 'wikidata' && (
         <section className={styles.section}>
           <h2>{person ? 'In their own words' : 'What it publishes'}</h2>
           <p className={styles.note}>

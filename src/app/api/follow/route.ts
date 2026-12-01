@@ -3,7 +3,7 @@ import { slidingWindow, toHeaders } from '@bitbaum/limitkit';
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { getSession } from '@/lib/auth';
 import { db } from '@/lib/db/client';
-import { QID } from '@/lib/entities/store';
+import { PROFILE_ID } from '@/lib/entities/store';
 import { MAX_FOLLOWS, setFollow } from '@/lib/follows/store';
 
 export const runtime = 'nodejs';
@@ -33,7 +33,11 @@ export async function POST(request: Request) {
       headers,
     );
   }
-  if (typeof body.qid !== 'string' || !QID.test(body.qid) || typeof body.follow !== 'boolean')
+  if (
+    typeof body.qid !== 'string' ||
+    !PROFILE_ID.test(body.qid) ||
+    typeof body.follow !== 'boolean'
+  )
     return fail('Say which profile, and whether to follow it.', 400, headers);
   const result = await setFollow(db, { accountId: user.id, qid: body.qid, follow: body.follow });
   if (!result.ok)

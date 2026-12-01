@@ -1,6 +1,6 @@
 import { publicOrigin } from '@/lib/config/origin';
 import { db } from '@/lib/db/client';
-import { getProfile, profileMaterial, QID } from '@/lib/entities/store';
+import { getProfile, profileMaterial, PROFILE_ID } from '@/lib/entities/store';
 import { CARD_FORMATS, renderCard } from '@/lib/replies/card';
 import { BRAND } from '@/lib/config/brand';
 
@@ -13,7 +13,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 export default async function Image({ params }: { params: Promise<{ qid: string }> }) {
   const { qid } = await params;
   const origin = await publicOrigin();
-  const profile = process.env.DATABASE_URL && QID.test(qid) ? await getProfile(db, qid) : null;
+  const profile =
+    process.env.DATABASE_URL && PROFILE_ID.test(qid) ? await getProfile(db, qid) : null;
   if (!profile) {
     return renderCard(
       {

@@ -159,6 +159,8 @@ export async function loadFreshProfile(
 ): Promise<StoredProfile | null> {
   const stored = await getProfile(db, qid);
   if (!stored) return null;
+  // A profile that did not start on Wikidata has nothing there to read again.
+  if (stored.origin !== 'wikidata' || !QID.test(stored.qid)) return stored;
   // A catalogue that was down is asked again after an hour, not a week.
   const complete = stored.record && stored.works && !stored.works.failed.length;
   // A profile still named by its bare id is read again at once.

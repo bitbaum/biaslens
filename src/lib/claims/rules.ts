@@ -4,7 +4,8 @@
  * server code in here, so the browser can import it; the checks themselves
  * are in `proof.ts`.
  */
-export const CLAIM_METHODS = ['x', 'website', 'none'] as const;
+/** account: a profile an account made for itself (`lib/entities/own.ts`). */
+export const CLAIM_METHODS = ['x', 'website', 'none', 'account'] as const;
 export type ClaimMethod = (typeof CLAIM_METHODS)[number];
 
 export const MIN_LISTED_DAYS = 14;

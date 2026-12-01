@@ -1,6 +1,6 @@
 import { publicOrigin } from '@/lib/config/origin';
 import { db } from '@/lib/db/client';
-import { getProfile, getSimulation, QID } from '@/lib/entities/store';
+import { getProfile, getSimulation, PROFILE_ID } from '@/lib/entities/store';
 import { CARD_FORMATS, renderCard } from '@/lib/replies/card';
 import { PUBLIC_ID } from '@/lib/reports/store';
 import { BRAND } from '@/lib/config/brand';
@@ -21,7 +21,7 @@ function opening(text: string): string {
 export default async function Image({ params }: { params: Promise<{ qid: string; id: string }> }) {
   const { qid, id } = await params;
   const origin = await publicOrigin();
-  const ok = process.env.DATABASE_URL && QID.test(qid) && PUBLIC_ID.test(id);
+  const ok = process.env.DATABASE_URL && PROFILE_ID.test(qid) && PUBLIC_ID.test(id);
   const [profile, simulation] = ok
     ? await Promise.all([getProfile(db, qid), getSimulation(db, qid, id)])
     : [null, null];

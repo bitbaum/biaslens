@@ -475,8 +475,9 @@ export type CommentRow = typeof comments.$inferSelect;
 export const profiles = pgTable(
   'Profile',
   {
+    /** The profile's id: a Wikidata item (`Q123`) or a local id (`L` + 12) — `PROFILE_ID` in `lib/entities/store.ts`. */
     qid: text('qid').primaryKey(),
-    /** person | outlet */
+    /** person | outlet | organisation | country */
     kind: text('kind').notNull(),
     label: text('label').notNull(),
     description: text('description'),
@@ -485,10 +486,27 @@ export const profiles = pgTable(
     /** `Works` from `lib/entities/works.ts` (what they published, with sources). */
     works: jsonb('works'),
     fetchedAt: timestamp('fetchedAt', { precision: 3, mode: 'date' }),
+    /** wikidata | self (an account made it for itself) | reader (started by a reader from sources) */
+    origin: text('origin').notNull().default('wikidata'),
+    /** The account that made a `self` or `reader` profile (no FK: the account tables are the package's). */
+    createdBy: text('createdBy'),
+    /** For `self` and `reader`: [{ url, title, readAt }], what the page may say rests on these. */
+    sources: jsonb('sources'),
     createdAt: createdAt(),
   },
-  (table) => [index('Profile_kind_label_idx').on(table.kind, table.label)],
+  (table) => [
+    index('Profile_kind_label_idx').on(table.kind, table.label),
+    index('Profile_createdBy_idx').on(table.createdBy),
+  ],
 );
+
+/// An id a profile had before it was merged into another (a local profile
+/// that turned out to have a Wikidata item): old links redirect.
+export const profileAliases = pgTable('ProfileAlias', {
+  fromId: text('fromId').primaryKey(),
+  toId: text('toId').notNull(),
+  createdAt: createdAt(),
+});
 
 /// What ties a profile to BiasLens's own material: a reading of an article
 /// they wrote (`author`) or published (`outlet`), or a labelled AI text
