@@ -116,6 +116,18 @@ no employer for Laura Rudas, so facts from Wikidata alone would not have
 caught her case; the article's own account is the source. Not run on a real
 model.
 
+## Account deletion (30 Nov 2026)
+
+`onAccountDeleted` in `src/lib/auth.ts` calls `removeAccountData`
+(`src/lib/accounts/delete.ts`) after AccountKit has deleted the account. It
+takes approvals off with `revokeClaimAsWrong` (labels written again by code),
+deletes own answers (`owner@1`), positions by the account, claims, texts with
+`simulated = false` it brought, comments, written articles (comments under
+them cascade) and `Job` rows with `requester = account:<id>`. Simulations it
+asked for keep their text with `authorId` null. A throw is logged by AccountKit
+and does not undo the deletion; rerunning finishes. Tested on PGlite
+(`auth.integration.test.ts` drives `/delete-user`); not walked in a browser.
+
 ## Own record (prompt rewrite@1.9, 30 Nov 2026)
 
 A person simulation may not state figures from the speaker's own record that

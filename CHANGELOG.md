@@ -32,6 +32,17 @@ From a live Alex Karp simulation (30 Nov 2026) with no notes at all, so claims s
 - **A queued reading uses the shared free-AI cooldown** and, when every free model is at its limit, tells the reader when capacity comes back, as the in-request reading does.
 - Without a database (development without one) a reading still runs in the request as before. Migration `0016` (`Job.stage`).
 
+## Unreleased — deleting an account deletes what it wrote
+
+- **What a person wrote here goes with their account.** AccountKit deletes the account, then calls BiasLens (`onAccountDeleted`), which removes:
+  - their articles, with the comments under them, and their comments elsewhere;
+  - texts they brought to publish here;
+  - a claim to a profile, with the answers they published under it and every position they added to any profile;
+  - their queued work.
+- **What others see changes too:** approvals they gave come off the simulations, and each label is written again by code. Simulations they asked for stay, linked to no one.
+- `removeAccountData` in `src/lib/accounts/delete.ts`. Running it twice finishes what a first run left. `/privacy` says what goes.
+- Tested on PGlite: a real `/delete-user` through AccountKit calls the hook, and `removeAccountData` removes exactly the rows above and leaves everyone else's. Not walked through the account panel in a browser.
+
 ## Unreleased — a simulation stops inventing its own record
 
 From the voice eval's first baseline and a live text the coordinator found ("I avoided Trump in 2015", Karp).

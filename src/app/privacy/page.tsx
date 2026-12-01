@@ -134,10 +134,12 @@ export default function PrivacyPage() {
       <h2>Removing it</h2>
       <p>
         Under <Link href="/account">Profile &amp; security</Link> you can delete your account and
-        your sign-in methods. Articles and comments you published are not deleted with the account
-        yet: delete them from your articles first, or write to{' '}
-        <a href={`mailto:${CONTACT}`}>{CONTACT}</a> and they will be removed for you. The same
-        address answers any question about your data, and requests for a copy of it.
+        your sign-in methods. Deleting it also deletes what you wrote here: your articles (with the
+        comments under them), your comments, texts you brought, your claim to a profile with the
+        answers you published under it, the positions you added to any profile, and your queued
+        work. Approvals you gave come off the simulations. Simulations you asked for stay, no longer
+        linked to you. <a href={`mailto:${CONTACT}`}>{CONTACT}</a> answers any question about your
+        data, and requests for a copy of it.
       </p>
 
       <div className={styles.actions}>
