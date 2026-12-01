@@ -197,12 +197,12 @@
           "symbols": ["defineLanguages", "pickLocale"]
         },
         {
-          "file": "src/lib/config/rewrite-copy.ts",
-          "symbols": ["spellTree"]
+          "file": "src/lib/config/copy.ts",
+          "symbols": ["createMessages"]
         },
         {
           "file": "src/lib/config/copy-parity.test.ts",
-          "symbols": ["checkMessages", "toIcu"]
+          "symbols": ["leaves"]
         }
       ]
     }

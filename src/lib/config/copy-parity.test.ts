@@ -1,41 +1,89 @@
 /**
- * Every language of every copy table says what English says.
+ * The message files and the tables built from them.
  *
- * The tables are typed, so a missing key already fails `tsc`. What the type
- * cannot see is a sentence that drops the name it is given, a broken
- * placeholder, or a "ß" in the Swiss German that a Swiss reader would see.
- * langkit drafts each table as ICU messages (`toIcu`) and checks them
- * (`checkMessages`), as it does for any app's message files.
+ * `langkit check` (in `verify`) holds the files to each other: every key in
+ * every language, the same arguments, the plural forms each language needs.
+ * What it cannot see is `_args.json`, the order the app passes arguments in,
+ * and the Swiss German, which has no file. Those are checked here.
  */
-import { checkMessages, formatProblems } from '@bitbaum/langkit/check';
-import { toIcu } from '@bitbaum/langkit/migrate';
+import { parse, TYPE, type MessageFormatElement } from '@formatjs/icu-messageformat-parser';
+import { leaves } from '@bitbaum/langkit/check';
 import { describe, expect, it } from 'vitest';
 
+import ARGS from '../../../messages/_args.json';
+import en from '../../../messages/en.json';
 import { profileCopy } from './profile-copy';
 import { replyCopy } from './reply-copy';
 import { reportCopy } from './report-copy';
 import { rewriteCopy } from './rewrite-copy';
 import { voiceCopy } from './voice-copy';
-import type { OutputLanguage } from './languages';
 
 const TABLES = { profileCopy, replyCopy, reportCopy, rewriteCopy, voiceCopy } as const;
-const LANGS: OutputLanguage[] = ['en', 'de', 'fr'];
 
-describe.each(Object.entries(TABLES))('%s', (_name, table) => {
-  const drafts = Object.fromEntries(
-    LANGS.map((lang) => [lang, toIcu(table(lang as never) as unknown as Record<string, unknown>)]),
-  );
+/** The arguments a message takes, without the two every message may use. */
+function argumentsOf(message: string): string[] {
+  const names = new Set<string>();
+  const walk = (elements: MessageFormatElement[]) => {
+    for (const el of elements) {
+      if (el.type === TYPE.literal || el.type === TYPE.pound) continue;
+      names.add(el.value.replace(/Given$/, ''));
+      if (el.type === TYPE.plural || el.type === TYPE.select) {
+        for (const option of Object.values(el.options)) walk(option.value);
+      }
+      if (el.type === TYPE.tag) walk(el.children);
+    }
+  };
+  walk(parse(message));
+  names.delete('product');
+  return [...names].sort();
+}
 
-  it('has the same messages, taking the same arguments, in every language', () => {
-    const result = checkMessages({
-      source: 'en',
-      tables: Object.fromEntries(LANGS.map((lang) => [lang, drafts[lang].messages])),
-    });
-    expect(result.ok, formatProblems(result)).toBe(true);
+describe('messages/_args.json', () => {
+  const messages = leaves(en);
+
+  it('names, for every message that takes arguments, exactly those arguments', () => {
+    const wrong: string[] = [];
+    for (const [key, message] of messages) {
+      const used = argumentsOf(message);
+      const named = (ARGS as Record<string, string[]>)[key];
+      if (used.length === 0 && !named) continue;
+      // A function may take an argument its English message does not show.
+      if (!named || !used.every((name) => named.includes(name))) {
+        wrong.push(`${key}: message takes {${used}}, _args lists [${named ?? ''}]`);
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 
-  it('leaves the same entries for a person to check in every language', () => {
-    for (const lang of LANGS) expect(drafts[lang].manual).toEqual(drafts.en.manual);
+  it('names no message that does not exist', () => {
+    expect(Object.keys(ARGS).filter((key) => !messages.has(key))).toEqual([]);
+  });
+});
+
+describe('sentences with a part that may be missing', () => {
+  it('leave the part out when it is empty, as the old tables did', () => {
+    const copy = replyCopy('en');
+    expect(copy.figureNoSample('42%', '')).toBe(
+      'The figure 42% is reported without a sample size or margin of error.',
+    );
+    expect(copy.figureNoSample('42%', 'turnout')).toBe(
+      'The figure 42% (turnout) is reported without a sample size or margin of error.',
+    );
+    expect(copy.sentBy(null)).toBe('Someone sent you a reading of');
+    expect(copy.sentBy('Ada')).toBe('Ada sent you a reading of');
+    expect(copy.readingOf('A title', null)).toBe('A BiasLens reading of “A title”:');
+    expect(replyCopy('fr').replyBack(null)).toBe('Répondre');
+  });
+
+  it('count in the language’s own way', () => {
+    expect(reportCopy('en').glance.voices(3, 2, 1, 0)).toBe(
+      '3 voices heard: 2 support the central claim, 1 opposes it.',
+    );
+    expect(reportCopy('de').glance.voices(1, 1, 0, 0)).toBe('1 Stimme: 1 stützt die Kernaussage.');
+    expect(rewriteCopy('en').by.queued(0)).toBe('Next in the queue…');
+    expect(rewriteCopy('en').by.queued(3)).toBe('In the queue, 3 ahead of you…');
+    // CLDR: French counts zero as singular.
+    expect(reportCopy('fr').glance.detections(0)).toBe('0 passage signalé.');
   });
 });
 
@@ -61,7 +109,15 @@ describe.each(Object.entries(TABLES))('%s in Swiss German', (_name, table) => {
   it('writes ss and «guillemets», never ß or „…“', () => {
     const found = outputs(table('de-CH')).filter(([, text]) => /ß|„/.test(text));
     expect(found).toEqual([]);
-    // And it is German: the same entries as the German table.
     expect(outputs(table('de-CH')).length).toBe(outputs(table('de')).length);
+  });
+});
+
+describe.each(Object.entries(TABLES))('%s', (_name, table) => {
+  it('builds every entry in every language without an error', () => {
+    for (const lang of ['en', 'de', 'de-CH', 'fr'] as const) {
+      const keys = outputs(table(lang)).map(([key]) => key);
+      expect(keys).toEqual(outputs(table('en')).map(([key]) => key));
+    }
   });
 });

@@ -18,6 +18,17 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## Words in message files (1 Dec 2026)
+
+Every word is in `messages/en.json`, `de.json`, `fr.json` (ICU), checked by
+`pnpm run check:messages` in `verify`. `src/lib/config/copy.ts` builds the
+tables the app reads (`reportCopy(language)` …) from them; a function's
+argument names are in `messages/_args.json` (`copy-parity.test.ts` checks
+they match the messages). Write `{product}` for the product's name and
+`{xGiven, select, yes {…} other {}}` for a part that may be empty. A new
+sentence: add it to all three files, and to `_args.json` if it takes
+arguments; the interface in the `*-copy.ts` file gives it its type.
+
 ## A simulation page in one language (1 Dec 2026)
 
 `/who/[qid]/as/[id]` takes its language from the simulation (`pageLanguage`,
@@ -32,10 +43,7 @@ page itself is still English, like the rest of the profile pages.
 `@bitbaum/langkit` (`defineLanguages`, `pickLocale`); `localizeSpelling` and
 the copy tables' `swiss()` are langkit's respelling. The reader's chosen
 report language is `localStorage['biaslens:report-language']`
-(`AnalyzeWorkspace`). Next step, not done: moving the copy tables to ICU
-messages (`toIcu`, langkit README "Migrating"); it changes two things on
-purpose (a name inside a Swiss sentence is no longer respelled; French zero
-is singular), so it wants its own PR.
+(`AnalyzeWorkspace`). The words are in `messages/*.json` (see below).
 
 ## The name in one place (30 Nov 2026)
 
