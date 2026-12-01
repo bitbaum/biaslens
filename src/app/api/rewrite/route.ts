@@ -7,6 +7,8 @@ import { getSession } from '@/lib/auth';
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { parseRewriteRequest, RESTYLE_INSTRUCTIONS } from '@/lib/config/rewrite-modes';
 import { SIMULATION_OPT_OUTS } from '@/lib/config/style-presets';
+import { writingLanguage } from '@/lib/config/languages';
+import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { db } from '@/lib/db/client';
 import { verifiedClaim } from '@/lib/claims/store';
 import { promptPositions } from '@/lib/claims/voice';
@@ -104,6 +106,9 @@ export async function POST(request: Request) {
     );
   }
 
+  // A refusal says why in a sentence, in the reading's language; the code stays as `reason`.
+  const personError = (reason: keyof ReturnType<typeof rewriteCopy>['personErrors']) =>
+    rewriteCopy(writingLanguage(result.language, result.origin.url)).personErrors[reason];
   // A person is simulated only if Wikidata shows a public figure with a public voice.
   let personDescription: string | null = null;
   if (input.voice.kind === 'person') {
@@ -113,26 +118,27 @@ export async function POST(request: Request) {
         (voice.qid && entry.qid === voice.qid) ||
         normalizeName(entry.name) === normalizeName(voice.name),
     );
-    if (optedOut) return fail('opted_out', 422, headers, { reason: 'opted_out' });
+    if (optedOut) return fail(personError('opted_out'), 422, headers, { reason: 'opted_out' });
     if (voice.qid) {
       const [entity] = await getEntities([voice.qid], result.language).catch(() => []);
       const ok =
         entity?.wikipedia &&
         normalizeName(entity.label) === normalizeName(voice.name) &&
         (entity.claims.P106 ?? []).some((occupation) => occupation in PUBLIC_VOICE_OCCUPATIONS);
-      if (!ok) return fail('not_public_voice', 422, headers, { reason: 'not_public_voice' });
+      if (!ok)
+        return fail(personError('not_public_voice'), 422, headers, { reason: 'not_public_voice' });
       personDescription = entity.description;
       voice.died = yearOfDeath(entity);
     } else {
       const check = await checkPublicFigure(voice.name, result.language);
       if (!check.ok) {
-        return fail(check.reason, 422, headers, {
+        return fail(personError(check.reason), 422, headers, {
           reason: check.reason,
           candidates: check.candidates ?? [],
         });
       }
       if (SIMULATION_OPT_OUTS.some((entry) => entry.qid === check.qid)) {
-        return fail('opted_out', 422, headers, { reason: 'opted_out' });
+        return fail(personError('opted_out'), 422, headers, { reason: 'opted_out' });
       }
       voice.qid = check.qid;
       voice.name = check.label;

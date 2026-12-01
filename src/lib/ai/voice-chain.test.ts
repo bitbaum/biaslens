@@ -56,6 +56,22 @@ describe('voiceChain', () => {
     expect(parseOwnModel(null)).toBeNull();
   });
 
+  it('asks the strongest free voices first and the small model last, for voices only', () => {
+    const env = { GROQ_API_KEY: 'g', OPENROUTER_API_KEY: 'o' };
+    const models = (voice: ReturnType<typeof voiceChain>) => voice.chain.map((link) => link.model);
+    const voices = models(voiceChain(env, { simulated: true }));
+    expect(voices[0]).toBe('qwen/qwen3.8-27b');
+    expect(voices.at(-1)).toBe('openai/gpt-oss-20b');
+    expect(voices.indexOf('openai/gpt-oss-120b')).toBeLessThan(
+      voices.indexOf('nvidia/nemotron-3.5-lightning:free'),
+    );
+    // The same models, none lost.
+    const plain = models(voiceChain(env, { simulated: false }));
+    expect([...voices].sort()).toEqual([...plain].sort());
+    // A neutral rewrite keeps ai-kit's own order.
+    expect(plain[0]).toBe('openai/gpt-oss-120b');
+  });
+
   it('reads vendor:model and refuses anything else', () => {
     expect(
       strongProvider({ BIASLENS_VOICE_MODEL: 'openrouter:anthropic/claude-x:beta' }),

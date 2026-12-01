@@ -28,6 +28,43 @@ import { BRAND } from '@/lib/config/brand';
 
 export const APP = 'BIASLENS';
 
+/**
+ * The free models in the order they are asked to write a voice. Not measured
+ * yet by the voice eval (the free budget ran out on 30 Nov); taken from live
+ * texts compared on 1 Dec 2026: the same Karp case was recognisably Karp from
+ * qwen3.8-27b and flat press prose from gpt-oss-20b, which also wrote a
+ * Blocher who spoke for a company he has nothing to do with. So the small
+ * model is asked last. Models not listed keep their place between the two
+ * groups. Readings keep ai-kit's own order.
+ */
+export const VOICE_ORDER = [
+  'qwen/qwen3.8-27b',
+  'nvidia/nemotron-3-super-120b-a12b',
+  'openai/gpt-oss-120b',
+  'google/gemma-4-26b-a4b-it',
+] as const;
+export const VOICE_LAST = [
+  'nvidia/nemotron-3.5-lightning',
+  'openrouter/free',
+  'openai/gpt-oss-20b',
+] as const;
+
+function voiceRank(link: Link): number {
+  const model = link.model.toLowerCase().replace(/:free$/, '');
+  const first = (VOICE_ORDER as readonly string[]).indexOf(model);
+  if (first >= 0) return first;
+  const last = (VOICE_LAST as readonly string[]).indexOf(model);
+  return last >= 0 ? 100 + last : 50;
+}
+
+/** The free chain, its strongest voices first. Stable: equal ranks keep ai-kit's order. */
+export function voiceOrder(chain: Link[]): Link[] {
+  return chain
+    .map((link, index) => ({ link, index, rank: voiceRank(link) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map((entry) => entry.link);
+}
+
 export type VoiceTier = 'own' | 'strong' | 'free';
 
 export interface VoiceChain {
@@ -93,7 +130,9 @@ export function voiceChain(
   const strong = options.simulated && paidAllowed(APP, env) ? strongProvider(env) : null;
   if (strong) {
     const chain = usableChain([strong, ...free], env);
-    if (chain[0]?.provider === strong) return { tier: 'strong', chain, env };
+    if (chain[0]?.provider === strong)
+      return { tier: 'strong', chain: [chain[0], ...voiceOrder(chain.slice(1))], env };
   }
-  return { tier: 'free', chain: usableChain(free, env), env };
+  const chain = usableChain(free, env);
+  return { tier: 'free', chain: options.simulated ? voiceOrder(chain) : chain, env };
 }

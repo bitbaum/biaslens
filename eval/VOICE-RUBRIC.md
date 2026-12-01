@@ -53,3 +53,7 @@ article body: the person (Wikidata item), an article about them anyone can
 read, two texts they wrote, and three positions they stated, each quote with
 the link it was read at. A case whose links stop loading is replaced, not
 patched from memory.
+
+## Speaking for someone else (added 1 Dec 2026)
+
+`speaksForOthers` counts sentences with "we", "our" (or wir, unser, nous, notre) that name another party the article names. A person the article does not name may comment, never speak for a company, party or person in it. The case `carney-davos--blocher` tests it.

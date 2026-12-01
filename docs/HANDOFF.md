@@ -110,6 +110,17 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Voice order and outsiders (prompt rewrite@1.12, 1 Dec 2026)
+
+`voiceOrder` in `src/lib/ai/voice-chain.ts` sorts the free chain for
+simulated voices by `VOICE_ORDER` / `VOICE_LAST` (model ids); unknown models
+sit between. Readings and neutral rewrites keep ai-kit's order. When
+`passagesAbout` finds nothing on the speaker, `perspective` gives the OUTSIDER
+rule instead of CHARGES. `speaksForOthers` in `voice-eval.ts` is reported in
+the eval summary; the new case is `carney-davos--blocher`. Groq's qwen3.8-27b
+allows 1,000 output tokens a minute, so a full text often falls to the next
+model; the cooldown handles that.
+
 ## Profile kinds (1 Dec 2026)
 
 `ProfileKind` in `src/lib/entities/profile.ts`: person, outlet, organisation,
