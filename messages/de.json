@@ -298,7 +298,8 @@
       "asking": "Wird geschrieben…",
       "running": "Wird jetzt geschrieben. Das dauert bis zu einer Minute…",
       "queued": "{ahead, plural, =0 {Als Nächstes an der Reihe…} one {In der Warteschlange, # vor dir…} other {In der Warteschlange, # vor dir…}}",
-      "answerThis": "Antwort von KI-{name} darauf schreiben"
+      "answerThis": "Antwort von KI-{name} darauf schreiben",
+      "waitingForModel": "Einen Moment: Es wird gewartet, bis ein stärkeres kostenloses Modell frei ist, damit es mehr nach der Person klingt…"
     },
     "shareText": "«{title}»: Wie {name} auf «{article}» antworten könnte. Eine KI-Simulation, nicht von {name} geschrieben.",
     "ownApp": {

@@ -54,7 +54,10 @@ export async function claimNextJob(db: Db, now = new Date()): Promise<JobRow | n
       "startedAt" = coalesce("startedAt", ${now.toISOString()}::timestamp)
     where "id" = (
       select "id" from "Job"
-      where ("state" = 'queued' or ("state" = 'running' and "lockedUntil" < ${now.toISOString()}::timestamp))
+      where (
+          ("state" = 'queued' and ("lockedUntil" is null or "lockedUntil" < ${now.toISOString()}::timestamp))
+          or ("state" = 'running' and "lockedUntil" < ${now.toISOString()}::timestamp)
+        )
         and "attempts" < ${MAX_ATTEMPTS}
       order by "createdAt"
       for update skip locked
@@ -85,6 +88,23 @@ export async function finishJob(db: Db, id: string, result: unknown): Promise<vo
       stage: null,
       finishedAt: new Date(),
       lockedUntil: null,
+    })
+    .where(eq(jobs.id, id));
+}
+
+/**
+ * Put a running job back in the queue until `until`, without using up one of
+ * its attempts: the work waits for a moment, it did not fail. The stage says
+ * why, for the page that follows the job.
+ */
+export async function deferJob(db: Db, id: string, until: Date, stage: string): Promise<void> {
+  await db
+    .update(jobs)
+    .set({
+      state: 'queued',
+      lockedUntil: until,
+      stage,
+      attempts: sql`greatest(${jobs.attempts} - 1, 0)`,
     })
     .where(eq(jobs.id, id));
 }

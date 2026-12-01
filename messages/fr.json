@@ -298,7 +298,8 @@
       "asking": "Rédaction…",
       "running": "En cours de rédaction. Cela prend jusqu’à une minute…",
       "queued": "{ahead, plural, =0 {Prochain dans la file…} one {Dans la file, # avant vous…} other {Dans la file, # avant vous…}}",
-      "answerThis": "Écrire la réponse de {name} (IA) à ce texte"
+      "answerThis": "Écrire la réponse de {name} (IA) à ce texte",
+      "waitingForModel": "Un instant : on attend qu’un modèle gratuit plus fort soit libre, pour que le texte ressemble davantage à la personne…"
     },
     "shareText": "« {title} » : comment {name} pourrait répondre à « {article} ». Une simulation par IA, non écrite par {name}.",
     "ownApp": {

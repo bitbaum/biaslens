@@ -8,6 +8,8 @@
  * its lease runs out.
  */
 import type { JobRow } from '@/lib/db/schema';
+import { linkCooldown } from '@/lib/ai/capacity';
+import { strongVoiceAvailable } from '@/lib/ai/voice-chain';
 import { getReport, type Db } from '@/lib/reports/store';
 import {
   executeRewrite,
@@ -23,6 +25,7 @@ import type { AnalyzeInput } from '@/lib/analysis/input';
 import {
   claimNextJob,
   failAbandoned,
+  deferJob,
   failJob,
   finishJob,
   scrubReadings,
@@ -67,6 +70,18 @@ export const HANDLERS: Record<string, JobHandler> = {
     const saved = await getReport(db, context.reportId);
     if (!saved) throw new JobFailure({ status: 404, message: 'Unknown reading.' });
     const voice = serverVoice(context);
+    // A person's voice written by the weakest free model reads like a press
+    // release. When only such models have room, the job waits a little for a
+    // stronger one (and the page says so); after HOLD_MS it is written anyway.
+    if (
+      context.voice.kind === 'person' &&
+      voice.tier === 'free' &&
+      Date.now() - job.createdAt.getTime() < HOLD_MS
+    ) {
+      const open = linkCooldown.filter(voice.chain);
+      if (open.length && !strongVoiceAvailable(open, context.length))
+        throw new JobDeferred(new Date(Date.now() + RETRY_MS), 'waiting_for_model');
+    }
     try {
       return {
         rewrite: await executeRewrite(
@@ -83,6 +98,21 @@ export const HANDLERS: Record<string, JobHandler> = {
   },
 };
 
+/** How long a person's voice may wait for a stronger free model, and how often it looks. */
+export const HOLD_MS = 4 * 60_000;
+const RETRY_MS = 45_000;
+
+/** Thrown by a handler whose work should wait, not fail. */
+export class JobDeferred extends Error {
+  constructor(
+    readonly until: Date,
+    readonly stage: string,
+  ) {
+    super('deferred');
+    this.name = 'JobDeferred';
+  }
+}
+
 /** Take one job and run it. False when there was nothing to do. */
 export async function runOne(
   db: Db,
@@ -98,6 +128,10 @@ export async function runOne(
     if (!handler) throw new JobFailure({ status: 500, message: 'Unknown kind of work.' });
     await finishJob(db, job.id, await handler(db, job));
   } catch (error) {
+    if (error instanceof JobDeferred) {
+      await deferJob(db, job.id, error.until, error.stage);
+      return true;
+    }
     await failJob(
       db,
       job.id,

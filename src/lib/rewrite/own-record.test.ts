@@ -199,6 +199,14 @@ describe('an answer that takes up the text it answers', () => {
       ),
     ).toBe(true);
   });
+  it('fails when the opening talks about how the article treats that voice (seen live, 1 Dec 2026)', () => {
+    expect(
+      engagesEarlier(
+        'Der Artikel zeichnet Karp als Verteidiger einer Firma, die Verträge mit Behörden hat, und übersieht die Bedrohungslage des Westens.\n\nDabei…',
+        earlier,
+      ),
+    ).toBe(false);
+  });
   it('fails when the opening only answers the article, or names the voice in passing', () => {
     expect(
       engagesEarlier(

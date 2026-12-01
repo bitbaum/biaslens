@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { requestRewrite } from '@/lib/client/rewrite-request';
+import { requestRewrite, waitMessage } from '@/lib/client/rewrite-request';
 import { readOwnModel } from '@/lib/client/local';
 import type { OutputLanguage } from '@/lib/config/languages';
 import { RESTYLES, type Restyle } from '@/lib/config/rewrite-modes';
@@ -48,8 +48,7 @@ export function RestyleBar({
           ownModel: readOwnModel(),
         },
         {
-          onWait: (state) =>
-            setWaiting(state.state === 'queued' ? copy.by.queued(state.ahead) : copy.by.running),
+          onWait: (state) => setWaiting(waitMessage(copy, state)),
         },
       );
       if (payload.ok && payload.rewrite) {

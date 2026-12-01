@@ -6,7 +6,7 @@ import { useState } from 'react';
 
 import { AnnotatedText } from '@/app/_components/rewrite/AnnotatedText';
 import type { OutputLanguage } from '@/lib/config/languages';
-import { requestRewrite } from '@/lib/client/rewrite-request';
+import { requestRewrite, waitMessage } from '@/lib/client/rewrite-request';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { voiceCopy } from '@/lib/config/voice-copy';
 import type { VoiceNote } from '@/lib/rewrite/run';
@@ -64,12 +64,7 @@ export function HolderTools({
         url === '/api/rewrite'
           ? (
               await requestRewrite(body, {
-                onWait: (state) =>
-                  setWaiting(
-                    state.state === 'queued'
-                      ? rewriteCopy(language).by.queued(state.ahead)
-                      : rewriteCopy(language).by.running,
-                  ),
+                onWait: (state) => setWaiting(waitMessage(rewriteCopy(language), state)),
               })
             ).payload
           : await (

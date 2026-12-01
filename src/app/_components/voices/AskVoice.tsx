@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import type { OutputLanguage } from '@/lib/config/languages';
 import { readOwnModel } from '@/lib/client/local';
-import { requestRewrite } from '@/lib/client/rewrite-request';
+import { requestRewrite, waitMessage } from '@/lib/client/rewrite-request';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 
 import styles from './voices.module.css';
@@ -48,8 +48,7 @@ export function AskVoice({
           ownModel: readOwnModel(),
         },
         {
-          onWait: (state) =>
-            setWaiting(state.state === 'queued' ? copy.by.queued(state.ahead) : copy.by.running),
+          onWait: (state) => setWaiting(waitMessage(copy, state)),
         },
       );
       if (payload.ok && payload.rewrite?.profileQid) {

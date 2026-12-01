@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — a reply restates what it answers; a person's voice waits for a stronger model
+
+From the coordinator's check after #264: a real Thiel→Karp reply, written by gpt-oss-20b (the better free models were at their limits), opened on how the article portrays Karp, not on anything Karp's text said, and passed the check.
+
+- **The check is stricter.** A reply's first paragraph must name the earlier voice and restate one particular sentence of its text: at least half of that sentence's longer words, and at least three, compared by stem so "liefere" meets "liefern". Naming the voice while talking about the article does not count. The live miss is a test.
+- **A person's voice waits briefly rather than being written by the weakest free model.** When the only free models with room are the ones asked last (gpt-oss-20b and the like, or qwen3.8-27b for a full-length text, which Groq refuses as too large), the job goes back in the queue for 45 seconds at a time, for up to four minutes, without using up an attempt. The page says "Waiting a moment for a stronger free model…". After four minutes it is written with what there is, as before.
+
 ## Unreleased — a profile for everyone: your own, and a person not yet here
 
 - **Create your profile** (`/who/new`, linked from `/who`): any signed-in account makes its own page with the name it goes by, one line, and its links. No Wikidata needed. The account holds it from the start, so stated positions, approving and answering on "My voice" work as for a verified public figure. The page says it was made by the account for itself and that nobody checked the name. It lists what the account published here. One per account; deleting the account deletes it.

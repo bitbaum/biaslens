@@ -110,6 +110,17 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Waiting for a stronger voice (1 Dec 2026)
+
+`strongVoiceAvailable` (`voice-chain.ts`; `VOICE_LAST`, `SHORT_TEXTS_ONLY`)
+decides whether a person's voice may be written now. The rewrite handler in
+`worker.ts` throws `JobDeferred` for up to `HOLD_MS` (4 min) when only weak
+links are out of cooldown; `runOne` calls `deferJob` (queued, `lockedUntil`
+45 s ahead, attempt given back, stage `waiting_for_model`), and
+`claimNextJob` skips queued jobs whose `lockedUntil` is in the future. The
+page shows `by.waitingForModel` through `waitMessage`. `engagesEarlier` now
+matches a sentence of the earlier text by six-letter stems.
+
 ## Own and started profiles (1 Dec 2026)
 
 Plan: `docs/plans/2026-12-01-own-profiles.md`. Ids: `PROFILE_ID` accepts a
