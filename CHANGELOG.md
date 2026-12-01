@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — the writer is told who the person is
+
+- **A simulation of a person starts from their public record,** not from what the model remembers. The writer and the reviewer get a short card written by code: employer, positions, occupation, party and memberships from Wikidata, and the opening of the Wikipedia article, each marked with where it comes from. The prompt says the record may be out of date and that the article stands where it is newer (prompt `rewrite@1.11`).
+- The card comes from the stored profile, or is read once when there is none. If the record cannot be read, the writer has the one-line description, as before.
+- Not run on a real model.
+
 ## Unreleased — find or add a profile
 
 - **Anyone can look a person or an outlet up on `/who`** and open their profile. The search reads the public record (Wikidata). Every match is shown, the exact name first, with its description, a picture when there is one, and links to Wikipedia and Wikidata. The reader picks; nothing is guessed.

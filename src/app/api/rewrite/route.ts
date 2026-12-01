@@ -29,7 +29,10 @@ import { citableFindings } from '@/lib/domain/investigation';
 import { getInvestigation } from '@/lib/investigations/store';
 import { getReport, getRewrite } from '@/lib/reports/store';
 import { executeRewrite, rewriteError, type RewriteContext } from '@/lib/rewrite/execute';
+import { personCard } from '@/lib/rewrite/person-card';
 import { exportPrompt } from '@/lib/rewrite/run';
+import { getProfile } from '@/lib/entities/store';
+import { resolveProfile } from '@/lib/entities/profile';
 import { count } from '@/lib/usage/store';
 
 export const runtime = 'nodejs';
@@ -207,6 +210,25 @@ export async function POST(request: Request) {
   });
   if (voice.chain.length === 0)
     return fail('The rewrite studio is not configured on this server yet.', 503, headers);
+  // Who the person is, from the public record: the stored profile, or read now
+  // when there is none yet. A failure leaves the writer with the description only.
+  let personRecord: string | null = null;
+  if (input.voice.kind === 'person' && input.voice.qid) {
+    const qid = input.voice.qid;
+    const stored = await getProfile(db, qid).catch(() => null);
+    const record =
+      stored?.record ??
+      (await resolveProfile({
+        name: input.voice.name,
+        role: 'voice',
+        context: null,
+        language: 'en',
+        qid,
+      })
+        .then((found) => (found.status === 'found' ? found.profile : null))
+        .catch(() => null));
+    personRecord = personCard(record);
+  }
   // What the person holds, from the person or a cited work: never a reader's change.
   const positions =
     input.voice.kind === 'person' && input.voice.qid
@@ -219,6 +241,7 @@ export async function POST(request: Request) {
     length: input.length,
     text,
     personDescription,
+    personRecord,
     evidence,
     correction,
     correctionByHolder: !!(correction && holderClaim),

@@ -94,6 +94,15 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Person card (prompt rewrite@1.11, 1 Dec 2026)
+
+`personCard` (`src/lib/rewrite/person-card.ts`) writes the public record of a
+person from a stored `Profile` (P108, P39, P106, P102, P463 and the Wikipedia
+opening). The rewrite route reads it from the stored profile or, when there is
+none, with `resolveProfile`, and puts it on the job's `RewriteContext` as
+`personRecord`; `writeMessages` and the stance pass show it as data. Jobs
+queued before this have no `personRecord` and run as before.
+
 ## Find or add a profile (1 Dec 2026)
 
 `findProfiles` (`src/lib/entities/find.ts`) searches Wikidata and splits

@@ -47,7 +47,9 @@ Planned:
 - **Identity card for the writer.** Wikidata employer, position, party
   (with labels), the Wikipedia introduction, and the article's own sentences
   about the person, given to the writer as "who this is", each with its link.
-- **Thin-record refusal.** If the works catalogue has nothing by the person
+- **Built: identity card for the writer** (`personCard`, prompt `rewrite@1.11`): Wikidata facts and the Wikipedia opening, marked as possibly out of date.
+- **Thin-record refusal: not built, on purpose.** A simulation already needs a Wikipedia article, so the record is never empty, and Rudas's problem was an out-of-date record, not a thin one. The line shown when every position is assumed does the warning. Revisit with the eval.
+- (Was planned:) **Thin-record refusal.** If the works catalogue has nothing by the person
   and the article quotes nothing from them, refuse with a plain line and show
   what is on record instead.
 - **Real sources for "from their record".** A note marked "known" must cite a
@@ -282,7 +284,7 @@ and a cache for pictures; search (once works are searchable).
 1. Done on `feat/next`: sections 1 to 4 as marked, account deletion, the
    fleet binding fix.
 2. Done on `feat/next`: "Find or add a profile" and suggestions (section 5).
-3. Identity card for the writer; thin-record refusal; the two eval cases.
+3. Done on `feat/next`: identity card for the writer. Open: the two eval cases.
 4. Names link to profiles; "Ask AI about this passage".
 5. Profile layout; works paging; pictures through Cloudflare.
 6. Companies, public bodies, countries.

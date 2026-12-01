@@ -36,6 +36,8 @@ export interface RewriteContext {
   /** The article text the request established (re-read or the reader's matching copy). */
   text: string | null;
   personDescription: string | null;
+  /** The person's public record, as `personCard` writes it. Absent on jobs queued before 1 Dec 2026. */
+  personRecord?: string | null;
   evidence: RewriteInput['evidence'];
   correction: RewriteInput['correction'];
   correctionByHolder: boolean;
@@ -89,6 +91,7 @@ export async function executeRewrite(
     voice: context.voice,
     length: context.length,
     personDescription: context.personDescription,
+    personRecord: context.personRecord ?? null,
     evidence: context.evidence,
     correction: context.correction,
     correctionByHolder: context.correctionByHolder,
