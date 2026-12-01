@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — follow a profile; what came in, on your desk
+
+- **Follow any profile** (person, outlet, organisation, country) with one button on its page. Signed out, the button says what following does and asks to sign in.
+- **My desk shows what came in about the profiles you follow** in the last 60 days, newest first: new readings of their articles, new AI texts in their voice (marked when one answers another voice), and their own answers. Only what is public: unlisted readings and withdrawn texts stay out.
+- **Whom you follow is private.** It is kept with your account, shown only to you, and no follower count exists anywhere. Deleting the account deletes it. At most 300 follows per account. Migration `0019`.
+
 ## Unreleased — a voice answers a voice
 
 - **A simulation can answer another simulation** on the same reading, not only the article. On a simulation's page, each suggested voice now offers "Write AI … 's answer to this". The writer gets the earlier text as data to answer, is told it is a simulation and not the person's real words (so it is never quoted as theirs), and the article stays the only source of facts (prompt `rewrite@1.13`). Only AI texts can be answered this way; a person's own answer is theirs. A voice does not answer itself.

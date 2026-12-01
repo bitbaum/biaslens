@@ -26,7 +26,8 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [x] One-tap tone and length on a simulation: sharper, calmer, shorter, longer, another take
 - [ ] The rest of the data model in `docs/architecture/voices-system.md`: one table for every published piece (jobs with a worker: done)
 - [x] One languages package for the fleet (`@bitbaum/langkit`), with BiasLens as its first user; the report language a reader chose is remembered
-- [ ] Follow a person, an outlet or a topic; a feed of what they published and what was written here
+- [x] Follow a person, an outlet, an organisation or a country; a feed on My desk of what was read and written here about them
+- [ ] Follow a topic; what they published elsewhere (feeds of their outlets and authors)
 - [x] Simulations and rewrites run as queued jobs, off the web request, with a daily allowance per account (per address when not signed in)
 - [x] Readings run as queued jobs too, with their own daily allowance; the article text is cleared once read
 - [ ] Accounts that keep a reader's work across devices; account deletion
