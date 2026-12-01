@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — ask AI about a passage, and names that lead somewhere
+
+- **"Ask AI about this" on every note of a simulation** whose article has an address. The question is written out ("What in the article supports or contradicts this: «…»?") and can be changed before it is sent. The answer uses only the article's own text, which the server reads again from its link and uses only if it is still the same text; otherwise the reader is told so. It quotes the passage it rests on and says it can be wrong.
+- **The article chat works on saved readings** without the browser holding the article: it takes the reading's id and reads the article again (`articleText`, shared with simulations).
+- **Suggested voices are links:** to their profile when there is one, else to a search for them on `/who` (`/who?find=…` searches at once).
+- Walked locally at 390 px: the title link, the note links, the question, and the message when the article cannot be read again. An answer from a real model was not seen.
+
 ## Unreleased — the writer is told who the person is
 
 - **A simulation of a person starts from their public record,** not from what the model remembers. The writer and the reviewer get a short card written by code: employer, positions, occupation, party and memberships from Wikidata, and the opening of the Wikipedia article, each marked with where it comes from. The prompt says the record may be out of date and that the article stands where it is newer (prompt `rewrite@1.11`).

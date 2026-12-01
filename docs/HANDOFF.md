@@ -94,6 +94,15 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Ask about a passage (1 Dec 2026)
+
+`/api/article-chat` takes either `{text, sourceDigest}` (the analysis page) or
+`{reportId}`; with an id it calls `articleText` (`src/lib/reports/article-text.ts`),
+which re-reads the article and accepts it only if its sha256 matches the
+reading's. The rewrite route uses the same helper. `AskPassage` sits in an
+opened note when `AnnotatedText` gets `askReportId` (the simulation page sets
+it when the reading has a URL). `/who?find=` pre-fills and runs the search.
+
 ## Person card (prompt rewrite@1.11, 1 Dec 2026)
 
 `personCard` (`src/lib/rewrite/person-card.ts`) writes the public record of a

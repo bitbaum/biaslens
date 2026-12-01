@@ -42,7 +42,10 @@ function Group({ title, items }: { title: string; items: ProfileListItem[] }) {
   );
 }
 
-export default async function WhoIndex() {
+type Props = { searchParams: Promise<{ find?: string }> };
+
+export default async function WhoIndex({ searchParams }: Props) {
+  const find = (await searchParams).find?.trim().slice(0, 120) ?? '';
   let items: ProfileListItem[] = [];
   const signedIn = !!(await getSession().catch(() => null))?.user;
   if (process.env.DATABASE_URL) {
@@ -60,7 +63,7 @@ export default async function WhoIndex() {
         reader looks up. A page shows their public record, their own work, and, kept apart and
         labelled, what AI wrote in their voice.
       </p>
-      <FindProfile signedIn={signedIn} />
+      <FindProfile signedIn={signedIn} initial={find} />
       {items.length === 0 ? (
         <section className={styles.section}>
           <p>No profiles yet. Examine an article and its author and outlet appear here.</p>

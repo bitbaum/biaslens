@@ -12,7 +12,10 @@ import { getSession } from '@/lib/auth';
 import { isVerifiedOwner } from '@/lib/claims/store';
 import { voiceCopy } from '@/lib/config/voice-copy';
 import { isOutputLanguage, writingLanguage } from '@/lib/config/languages';
+import { inArray } from 'drizzle-orm';
+
 import { modelProfile } from '@/lib/config/models';
+import { profiles } from '@/lib/db/schema';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
@@ -70,6 +73,21 @@ export default async function SimulationPage({ params }: Props) {
   // An answer the profile's verified holder wrote: their words, not AI's.
   const own = !simulation.simulated;
   const model = modelProfile(simulation.modelId);
+  // Suggested voices that already have a page here link to it; the rest to a search.
+  const otherQids = (notes?.others ?? [])
+    .map((other) => other.qid)
+    .filter((qid): qid is string => !!qid);
+  const withPage = new Set(
+    otherQids.length
+      ? (
+          await db
+            .select({ qid: profiles.qid })
+            .from(profiles)
+            .where(inArray(profiles.qid, otherQids))
+            .catch(() => [])
+        ).map((row) => row.qid)
+      : [],
+  );
   const user = (await getSession().catch(() => null))?.user ?? null;
   const holder = !own && !!user && (await isVerifiedOwner(db, profile.qid, user.id));
   return (
@@ -150,6 +168,7 @@ export default async function SimulationPage({ params }: Props) {
               speaker={profile.label}
               articleUrl={simulation.reportUrl}
               readingPath={listed ? `/r/${simulation.reportId}` : null}
+              askReportId={simulation.reportUrl ? simulation.reportId : null}
             />
           ) : (
             simulation.text
@@ -184,7 +203,16 @@ export default async function SimulationPage({ params }: Props) {
             {notes.others.map((other) => (
               <li key={other.name} className={styles.item}>
                 <strong>
-                  {other.name} ·{' '}
+                  <Link
+                    href={
+                      other.qid && withPage.has(other.qid)
+                        ? `${ROUTES.who}/${other.qid}`
+                        : `${ROUTES.who}?find=${encodeURIComponent(other.name)}`
+                    }
+                  >
+                    {other.name}
+                  </Link>{' '}
+                  ·{' '}
                   {other.historic
                     ? copy.others.historic
                     : other.mentioned

@@ -285,7 +285,7 @@ and a cache for pictures; search (once works are searchable).
    fleet binding fix.
 2. Done on `feat/next`: "Find or add a profile" and suggestions (section 5).
 3. Done on `feat/next`: identity card for the writer. Open: the two eval cases.
-4. Names link to profiles; "Ask AI about this passage".
+4. Done on `feat/next`: "Ask AI about this passage"; suggested voices link to profiles. Open: every name in a reading.
 5. Profile layout; works paging; pictures through Cloudflare.
 6. Companies, public bodies, countries.
 7. Paid plan, once the owner switches it on.

@@ -132,7 +132,9 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] A person simulation always shows either its notes or a plain line that they could not be made; a cut-off or empty notes answer is tried again
 - [x] A simulated person never denies their own job or role (checked by code, refused if it stays); no rebuttal by numbers; suggested voices checked against Wikidata and described by it
 - [x] The article a simulation answers is a link; each note links to a web search for the passage, the article and its reading
-- [ ] Ask AI about a passage, from the passage; every name on a page links to its profile
+- [x] Ask AI about a passage, from the passage, answered from the article's own text
+- [x] Suggested voices link to their profile or to a search for them
+- [ ] Every name in a reading links to its profile
 - [x] The model that wrote a simulation shown on its public page, with a page per model: maker, size, open weights, licence, each with its source
 - [ ] A paid plan with a stronger model, and the path from a free text to it
 - [x] A picture on a profile, from Wikimedia Commons with its credit, never stored here

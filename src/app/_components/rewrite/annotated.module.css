@@ -190,3 +190,38 @@
   color: var(--color-text-muted);
   font: var(--type-meta);
 }
+
+.ask {
+  display: grid;
+  gap: 8px;
+}
+.askLabel input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.askQuote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-border);
+}
+.askQuote p {
+  margin: 0;
+}
+.askQuote cite {
+  font: var(--type-label);
+  color: var(--color-text-muted);
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

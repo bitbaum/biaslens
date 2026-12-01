@@ -3,7 +3,7 @@
 import { DictationField } from '@bitbaum/chatkit/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { CommonsImage } from '@/app/_components/profile/CommonsImage';
 
@@ -34,9 +34,9 @@ const PROBLEM: Record<string, string> = {
  * Find a person or outlet on the public record and open their page, or
  * suggest one that is not there. The reader always picks; nothing is guessed.
  */
-export function FindProfile({ signedIn }: { signedIn: boolean }) {
+export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; initial?: string }) {
   const router = useRouter();
-  const [name, setName] = useState('');
+  const [name, setName] = useState(initial);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ found: Found[]; notOffered: NotOffered[] } | null>(null);
@@ -46,8 +46,8 @@ export function FindProfile({ signedIn }: { signedIn: boolean }) {
   const [sources, setSources] = useState<Source[] | null>(null);
   const [sent, setSent] = useState(false);
 
-  const search = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const search = async (event?: React.FormEvent) => {
+    event?.preventDefault();
     const typed = name.trim();
     if (typed.length < 2) return;
     setBusy('search');
@@ -65,6 +65,16 @@ export function FindProfile({ signedIn }: { signedIn: boolean }) {
     }
     setBusy(null);
   };
+
+  // Arriving from a name elsewhere (?find=…): search for it once, straight away.
+  const started = useRef(false);
+  useEffect(() => {
+    if (initial && !started.current) {
+      started.current = true;
+      void search();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const open = async (item: Found) => {
     if (item.exists) return router.push(`/who/${item.qid}`);

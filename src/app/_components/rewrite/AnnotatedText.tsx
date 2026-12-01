@@ -7,6 +7,7 @@ import type { OutputLanguage } from '@/lib/config/languages';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import type { NoteBasis, VoiceNote } from '@/lib/rewrite/run';
 
+import { AskPassage } from './AskPassage';
 import styles from './annotated.module.css';
 
 const ORDER: NoteBasis[] = ['assumed', 'known', 'article'];
@@ -57,6 +58,7 @@ export function AnnotatedText({
   speaker,
   articleUrl,
   readingPath,
+  askReportId,
 }: {
   text: string;
   notes: VoiceNote[];
@@ -67,6 +69,8 @@ export function AnnotatedText({
   articleUrl?: string | null;
   /** The public reading of that article here, when there is one. */
   readingPath?: string | null;
+  /** A saved reading whose article can be read again: offers "Ask AI about this" on each note. */
+  askReportId?: string | null;
   onCorrect?: (note: VoiceNote, instead: string) => void;
   busy?: boolean;
 }) {
@@ -190,6 +194,14 @@ export function AnnotatedText({
                   )}
                   {readingPath && <a href={readingPath}>{copy.seeReading}</a>}
                 </p>
+                {askReportId && (
+                  <AskPassage
+                    key={note.quote}
+                    reportId={askReportId}
+                    quote={note.quote}
+                    language={language}
+                  />
+                )}
                 {onCorrect && note.basis !== 'article' && !changing && (
                   <button type="button" className={styles.link} onClick={() => setChanging(true)}>
                     {copy.change}

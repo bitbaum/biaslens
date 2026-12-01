@@ -41,6 +41,12 @@ export interface RewriteCopy {
     lookUp: string;
     openArticle: string;
     seeReading: string;
+    askAi: string;
+    askQuestion: (quote: string) => string;
+    askSend: string;
+    asking: string;
+    askNote: string;
+    askFrom: string;
     change: string;
     changeLabel: string;
     changePlaceholder: string;
@@ -208,6 +214,13 @@ const en: RewriteCopy = {
     lookUp: 'Look this up',
     openArticle: 'Open the article',
     seeReading: 'See how the article was read',
+    askAi: 'Ask AI about this',
+    askQuestion: (quote) => `What in the article supports or contradicts this: «${quote}»?`,
+    askSend: 'Ask',
+    asking: 'Reading the article…',
+    askNote:
+      'The answer uses only the article’s own text, read again now. It is written by AI and can be wrong; check the passage it quotes.',
+    askFrom: 'Passage from the article',
     change: 'Not their view? Change it',
     changeLabel: 'What would they hold instead?',
     changePlaceholder: 'In a sentence: the position they would take here',
@@ -382,6 +395,13 @@ const de: RewriteCopy = {
     lookUp: 'Selbst nachschlagen',
     openArticle: 'Artikel öffnen',
     seeReading: 'Zur Lesart des Artikels',
+    askAi: 'Die KI dazu fragen',
+    askQuestion: (quote) => `Was im Artikel stützt oder widerlegt das: «${quote}»?`,
+    askSend: 'Fragen',
+    asking: 'Der Artikel wird gelesen…',
+    askNote:
+      'Die Antwort stützt sich nur auf den Text des Artikels, jetzt neu gelesen. Sie ist von KI geschrieben und kann falsch sein; prüfe die zitierte Stelle.',
+    askFrom: 'Stelle aus dem Artikel',
     change: 'Nicht ihre Sicht? Ändern',
     changeLabel: 'Was würde sie stattdessen vertreten?',
     changePlaceholder: 'In einem Satz: die Position, die sie hier einnähme',
@@ -554,6 +574,14 @@ const fr: RewriteCopy = {
     lookUp: 'Vérifier soi-même',
     openArticle: 'Ouvrir l’article',
     seeReading: 'Voir la lecture de l’article',
+    askAi: 'Demander à l’IA',
+    askQuestion: (quote) =>
+      `Qu’est-ce qui, dans l’article, appuie ou contredit ceci : « ${quote} » ?`,
+    askSend: 'Demander',
+    asking: 'Lecture de l’article…',
+    askNote:
+      'La réponse s’appuie uniquement sur le texte de l’article, relu maintenant. Elle est écrite par une IA et peut se tromper ; vérifiez le passage cité.',
+    askFrom: 'Passage de l’article',
     change: 'Pas son avis ? Modifier',
     changeLabel: 'Que défendrait-elle à la place ?',
     changePlaceholder: 'En une phrase : la position qu’elle prendrait ici',
