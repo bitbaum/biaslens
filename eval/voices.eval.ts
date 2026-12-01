@@ -245,6 +245,9 @@ describe.skipIf(writer.chain.length === 0)(
             article: source.text,
             length: 'full',
             notes: rewrite.voiceNotes,
+            others: result.report.voices
+              .map((other) => other.name)
+              .filter((name) => name !== voiceCase.person.name),
           });
           const judge = judgeChain(rewrite.modelId);
           const verdict = await call(judge, 0)(

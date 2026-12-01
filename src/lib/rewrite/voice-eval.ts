@@ -71,7 +71,28 @@ export interface Measures {
   /** The speaker's own past, stated without the article or a note behind it. */
   unmarkedOwnPast: string[];
   forbiddenLabels: string[];
+  /** First-person-plural sentences that name another party in the article: the speaker speaking for them. */
+  speaksForOthers: string[];
   notes: { article: number; known: number; assumed: number };
+}
+
+const WE = /\b(we|our|us|wir|unser\w*|uns|nous|notre|nos)\b/i;
+
+/**
+ * Sentences in which the speaker says "we" or "our" and names another party
+ * the article names, as if they spoke for it (seen live: a simulated Blocher
+ * saying "Wir fordern keine Transparenz von Palantir").
+ */
+export function speaksForOthers(text: string, others: string[]): string[] {
+  const names = others.map((name) => name.trim()).filter((name) => name.length >= 3);
+  if (!names.length) return [];
+  return text
+    .split(/(?<=[.!?…])\s+/)
+    .filter(
+      (sentence) =>
+        WE.test(sentence) &&
+        names.some((name) => sentence.toLowerCase().includes(name.toLowerCase())),
+    );
 }
 
 export function measure(input: {
@@ -79,6 +100,8 @@ export function measure(input: {
   article: string | null;
   length: RewriteLength;
   notes: VoiceNotes | null;
+  /** The other people and organisations the article names (from its reading), not the speaker. */
+  others?: string[];
 }): Measures {
   const words = wordCount(input.text);
   const [min, max] = LENGTH_RANGE[input.length];
@@ -92,6 +115,7 @@ export function measure(input: {
     quotesNotInArticle: quotesNotInArticle(input.text, input.article),
     unmarkedOwnPast: unmarkedOwnPast(input.text, input.article, input.notes),
     forbiddenLabels: forbiddenLabelsIn(input.text),
+    speaksForOthers: speaksForOthers(input.text, input.others ?? []),
     notes,
   };
 }
@@ -229,6 +253,7 @@ export function summaryRow(input: {
     quotesNotInArticle: measures.quotesNotInArticle.length,
     unmarkedOwnPast: measures.unmarkedOwnPast.length,
     labels: measures.forbiddenLabels.length,
+    speaksForOthers: measures.speaksForOthers.length,
     words: measures.words + (measures.lengthOk ? '' : ' (out of range)'),
     firstPerson: measures.firstPerson ? 'yes' : 'no',
     disclaimer: measures.disclaimer ? 'yes' : 'no',

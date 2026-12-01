@@ -485,6 +485,19 @@ describe('writeRewrite with investigation evidence', () => {
     });
     expect(prompt).toContain('STANCE:');
     expect(prompt).not.toContain('PUBLIC RECORD');
+    // The article does not name her: she comments from outside and answers no charges.
+    expect(prompt).toContain('OUTSIDER: the article does not name Erika Beispiel.');
+    expect(prompt).not.toContain('CHARGES:');
+    expect(prompt).toContain('not a party to this article');
+    const named = exportPrompt({
+      result,
+      text: 'Erika Beispiel hat die Studie bezahlt. Das ist bekannt.',
+      form: 'response',
+      voice: { kind: 'person', name: 'Erika Beispiel', qid: 'Q100' },
+      length: 'full',
+    });
+    expect(named).toContain('CHARGES:');
+    expect(named).not.toContain('OUTSIDER:');
     expect(
       exportPrompt({
         result,

@@ -144,6 +144,8 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] Profiles for organisations (companies, parties, public bodies) and countries, with their own facts; names in facts link
 - [ ] An organisation's own statements on its profile (its claimed answers, as press releases)
 - [ ] Pictures served through Cloudflare (a cache in front of Commons, and object storage for images made here, which are still in the database)
+- [x] Free voices ordered strongest first; a person the article does not name comments from outside and speaks for no one
+- [ ] Order of free voices measured by the eval, not by live texts
 - [ ] The Rudas and Karp cases of 1 Dec 2026 in the voice eval, with sourced quotes; a simulation refused when the public record is too thin
 - [x] Suggested other voices to answer an article, named in it or not
 - [x] Simulated voices written by the best model allowed: the reader's own key, a capped paid model the server names, or the free chain; the text says which
