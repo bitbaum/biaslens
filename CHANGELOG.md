@@ -7,6 +7,7 @@ From the coordinator's live run on 1 Dec 2026.
 - **Voices ask the strongest free models first.** The same Karp case was recognisably Karp from qwen3.8-27b and flat press prose from gpt-oss-20b. For simulations the free chain now asks qwen3.8-27b, then Nemotron 3 Super, gpt-oss-120b and Gemma 4, and the small models last (`voiceOrder`). Readings keep ai-kit's own order. The order rests on those live texts, not yet on a measured eval run.
 - **A person the article does not name comments from outside** (prompt `rewrite@1.12`). They do not speak for, defend or deny on behalf of a company, party or person in the article; "we" is only for what is their own. The writer used to be told to "answer what the article implies about them", which made a simulated Blocher deny facts about Palantir as if he were the company. The reviewer now counts speaking for someone else as a fault, which sends the draft back.
 - **The eval gains that case,** Blocher on Carney's Davos speech, where he is not named, and a measure (`speaksForOthers`) for "we" next to another party the article names.
+- **Suggestions saved before names were checked no longer show the model's guess at who someone is** (it had called a Palantir founder its critic). They show the name, linked to a search for it.
 - **A refused simulation answers with a sentence,** in the reading's language, as well as its code (`reason`), so other clients and the own-app flow can show it.
 
 ## Unreleased — profiles for organisations and countries
