@@ -295,7 +295,8 @@
       "ask": "Write AI {name}’s answer",
       "asking": "Writing…",
       "running": "Writing it now. This takes up to a minute…",
-      "queued": "{ahead, plural, =0 {Next in the queue…} one {In the queue, # ahead of you…} other {In the queue, # ahead of you…}}"
+      "queued": "{ahead, plural, =0 {Next in the queue…} one {In the queue, # ahead of you…} other {In the queue, # ahead of you…}}",
+      "answerThis": "Write AI {name}’s answer to this"
     },
     "shareText": "“{title}”: how {name} might answer “{article}”. An AI simulation, not written by {name}.",
     "ownApp": {
@@ -368,7 +369,17 @@
       "retellingOf": "A retelling of",
       "reading": "See the reading of the article",
       "original": "Read the original",
-      "really": "What {name} really wrote"
+      "really": "What {name} really wrote",
+      "inReplyTo": "In reply to AI {name}: «{title}»",
+      "answers": "Answers to this text",
+      "wholeArgument": "See the whole argument",
+      "argumentKicker": "An argument between AI voices",
+      "argumentTitle": "The argument about «{article}»",
+      "argumentIntro": "Each text is a labelled AI simulation and answers the one it is placed under. None was written or approved by the person whose voice it is in. The facts come from the article only.",
+      "answersArticle": "Answers the article",
+      "answersText": "Answers AI {name}",
+      "writtenBy": "Written by {model}",
+      "readText": "Open this text"
     },
     "labels": {
       "neutral": "Neutral version, written by AI from the same facts",

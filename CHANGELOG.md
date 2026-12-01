@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased — a voice answers a voice
+
+- **A simulation can answer another simulation** on the same reading, not only the article. On a simulation's page, each suggested voice now offers "Write AI … 's answer to this". The writer gets the earlier text as data to answer, is told it is a simulation and not the person's real words (so it is never quoted as theirs), and the article stays the only source of facts (prompt `rewrite@1.13`). Only AI texts can be answered this way; a person's own answer is theirs. A voice does not answer itself.
+- **The argument as one page:** `/argument/<id>` shows the article, the first answer, and each answer under the text it answers, every text with its label, the voice's profile and the model that wrote it. Shareable; any text in the thread leads to it.
+- **On each simulation:** what it answers ("In reply to AI …"), the answers to it, and a link to the whole argument.
+- Stored as `Rewrite.inReplyToId` (migration `0018`). A deleted text leaves its answers standing as new starts; a withdrawn one hides the answers under it. A page shows at most 60 texts, 12 levels deep.
+- Tested end to end locally on the free chain: AI Peter Thiel answered an earlier simulation through the queue (written by qwen3.8-27b, the first voice in the new order). Walked at 390 px and 1280 px.
+
+## Unreleased — the strongest free voice first; a bystander speaks for no one
+
+From the coordinator's live run on 1 Dec 2026.
+
+- **Voices ask the strongest free models first.** The same Karp case was recognisably Karp from qwen3.8-27b and flat press prose from gpt-oss-20b. For simulations the free chain now asks qwen3.8-27b, then Nemotron 3 Super, gpt-oss-120b and Gemma 4, and the small models last (`voiceOrder`). Readings keep ai-kit's own order. The order rests on those live texts, not yet on a measured eval run.
+- **A person the article does not name comments from outside** (prompt `rewrite@1.12`). They do not speak for, defend or deny on behalf of a company, party or person in the article; "we" is only for what is their own. The writer used to be told to "answer what the article implies about them", which made a simulated Blocher deny facts about Palantir as if he were the company. The reviewer now counts speaking for someone else as a fault, which sends the draft back.
+- **The eval gains that case,** Blocher on Carney's Davos speech, where he is not named, and a measure (`speaksForOthers`) for "we" next to another party the article names.
+- **Suggestions saved before names were checked no longer show the model's guess at who someone is** (it had called a Palantir founder its critic). They show the name, linked to a search for it.
+- **A refused simulation answers with a sentence,** in the reading's language, as well as its code (`reason`), so other clients and the own-app flow can show it.
+
 ## Unreleased — profiles for organisations and countries
 
 - **Companies, parties, public bodies, unions and other organisations, and countries, can have a profile** (found and opened from `/who`, like people and outlets). The kind comes from the item's type on Wikidata. An organisation shows its industry, founders, chief executive, chair, owner, headquarters, country and founding year; a country shows its capital, head of state and of government, official language, currency and memberships. Each fact has its source. The picture is the logo, or for a country the flag.

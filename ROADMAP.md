@@ -20,7 +20,7 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [x] Journal posts can be posted on OrangeCat in one tap (bip-kit cross-post)
 - [ ] Change the tone or length of a simulation, or ask for another take, in one tap
 - [x] The product's name used from one place everywhere (`src/lib/config/brand.ts`), so a rename is one change; a test keeps it there
-- [ ] A voice answers a voice: the argument as one page people send each other
+- [x] A voice answers a voice: the argument as one page people send each other (`/argument/<id>`)
 - [x] Claim a profile with a code read back from the X account or website its public record lists; pending, verified, revoked
 - [x] "My voice" for a verified owner: approve a simulation, correct one by voice, publish an own answer; stated positions feed later simulations
 - [x] One-tap tone and length on a simulation: sharper, calmer, shorter, longer, another take
@@ -144,13 +144,15 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] Profiles for organisations (companies, parties, public bodies) and countries, with their own facts; names in facts link
 - [ ] An organisation's own statements on its profile (its claimed answers, as press releases)
 - [ ] Pictures served through Cloudflare (a cache in front of Commons, and object storage for images made here, which are still in the database)
+- [x] Free voices ordered strongest first; a person the article does not name comments from outside and speaks for no one
+- [ ] Order of free voices measured by the eval, not by live texts
 - [ ] The Rudas and Karp cases of 1 Dec 2026 in the voice eval, with sourced quotes; a simulation refused when the public record is too thin
 - [x] Suggested other voices to answer an article, named in it or not
 - [x] Simulated voices written by the best model allowed: the reader's own key, a capped paid model the server names, or the free chain; the text says which
 - [x] A simulation written in the reader's own AI app from BiasLens's prompt, or by hand: pasted, formatted, checked and published under a label that says so
 - [ ] A stance eval: a set of articles that target the simulated person, scored by a judge pass, run before prompt changes
 - [ ] "From their record" notes checked against the profile's catalogue, with the work attached
-- [ ] A voice answers a voice: chains of labelled responses on one page
+- [x] A voice answers a voice: chains of labelled responses on one page (`/argument/<id>`)
 - [x] Claiming a profile with proof through an address on the person's public record (X account or website, listed for 14 days)
 - [x] Approving, correcting or publishing under their own name once the profile is held
 - [ ] Proof by mail at an outlet's domain for a journalist, and a person's review for claims no address can carry

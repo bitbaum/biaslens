@@ -7,6 +7,8 @@ import { getSession } from '@/lib/auth';
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { parseRewriteRequest, RESTYLE_INSTRUCTIONS } from '@/lib/config/rewrite-modes';
 import { SIMULATION_OPT_OUTS } from '@/lib/config/style-presets';
+import { writingLanguage } from '@/lib/config/languages';
+import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { db } from '@/lib/db/client';
 import { verifiedClaim } from '@/lib/claims/store';
 import { promptPositions } from '@/lib/claims/voice';
@@ -25,7 +27,7 @@ import { getInvestigation } from '@/lib/investigations/store';
 import { getReport, getRewrite } from '@/lib/reports/store';
 import { executeRewrite, rewriteError, type RewriteContext } from '@/lib/rewrite/execute';
 import { personCard } from '@/lib/rewrite/person-card';
-import { exportPrompt } from '@/lib/rewrite/run';
+import { exportPrompt, voiceName } from '@/lib/rewrite/run';
 import { articleText } from '@/lib/reports/article-text';
 import { getProfile } from '@/lib/entities/store';
 import { resolveProfile } from '@/lib/entities/profile';
@@ -76,6 +78,28 @@ export async function POST(request: Request) {
   // Written again in another tone or length: the same voice and form as the
   // earlier text on the same reading, whatever the request said.
   let restyle: { draft: string; instruction: string } | null = null;
+  // Answering another simulation on the same reading: the argument goes on.
+  let answering: RewriteContext['answering'] = null;
+  if (input.inReplyTo) {
+    const earlier = await getRewrite(db, input.inReplyTo);
+    const earlierName = earlier ? voiceName(earlier.voice) : null;
+    // Only an AI text is answered here; a person's own answer is theirs, not material for a voice.
+    if (
+      !earlier ||
+      earlier.reportId !== saved.id ||
+      earlier.withdrawnAt ||
+      !earlier.simulated ||
+      !earlierName
+    )
+      return fail('That text is not on this reading.', 422, headers);
+    const sameVoice =
+      earlier.voice.kind === input.voice.kind &&
+      voiceName(earlier.voice) ===
+        (input.voice.kind === 'person' ? input.voice.name : voiceName(input.voice));
+    if (sameVoice)
+      return fail('A voice does not answer itself here. Pick another voice.', 422, headers);
+    answering = { name: earlierName, title: earlier.title, text: earlier.text };
+  }
   if (input.restyle) {
     const earlier = await getRewrite(db, input.restyle.rewriteId);
     if (!earlier || earlier.reportId !== saved.id)
@@ -104,6 +128,9 @@ export async function POST(request: Request) {
     );
   }
 
+  // A refusal says why in a sentence, in the reading's language; the code stays as `reason`.
+  const personError = (reason: keyof ReturnType<typeof rewriteCopy>['personErrors']) =>
+    rewriteCopy(writingLanguage(result.language, result.origin.url)).personErrors[reason];
   // A person is simulated only if Wikidata shows a public figure with a public voice.
   let personDescription: string | null = null;
   if (input.voice.kind === 'person') {
@@ -113,26 +140,27 @@ export async function POST(request: Request) {
         (voice.qid && entry.qid === voice.qid) ||
         normalizeName(entry.name) === normalizeName(voice.name),
     );
-    if (optedOut) return fail('opted_out', 422, headers, { reason: 'opted_out' });
+    if (optedOut) return fail(personError('opted_out'), 422, headers, { reason: 'opted_out' });
     if (voice.qid) {
       const [entity] = await getEntities([voice.qid], result.language).catch(() => []);
       const ok =
         entity?.wikipedia &&
         normalizeName(entity.label) === normalizeName(voice.name) &&
         (entity.claims.P106 ?? []).some((occupation) => occupation in PUBLIC_VOICE_OCCUPATIONS);
-      if (!ok) return fail('not_public_voice', 422, headers, { reason: 'not_public_voice' });
+      if (!ok)
+        return fail(personError('not_public_voice'), 422, headers, { reason: 'not_public_voice' });
       personDescription = entity.description;
       voice.died = yearOfDeath(entity);
     } else {
       const check = await checkPublicFigure(voice.name, result.language);
       if (!check.ok) {
-        return fail(check.reason, 422, headers, {
+        return fail(personError(check.reason), 422, headers, {
           reason: check.reason,
           candidates: check.candidates ?? [],
         });
       }
       if (SIMULATION_OPT_OUTS.some((entry) => entry.qid === check.qid)) {
-        return fail('opted_out', 422, headers, { reason: 'opted_out' });
+        return fail(personError('opted_out'), 422, headers, { reason: 'opted_out' });
       }
       voice.qid = check.qid;
       voice.name = check.label;
@@ -225,6 +253,8 @@ export async function POST(request: Request) {
     text,
     personDescription,
     personRecord,
+    inReplyToId: answering ? input.inReplyTo : null,
+    answering,
     evidence,
     correction,
     correctionByHolder: !!(correction && holderClaim),

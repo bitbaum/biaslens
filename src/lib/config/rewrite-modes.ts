@@ -85,6 +85,8 @@ export type ParsedRewriteRequest = {
   supplied: string | null;
   /** Write an earlier text again in another tone or length: which text, and how. */
   restyle: { rewriteId: string; how: Restyle } | null;
+  /** Answer another simulation on the same reading instead of the article alone: the argument goes on. */
+  inReplyTo: string | null;
 };
 
 /** Validate a studio request at the boundary. */
@@ -186,12 +188,27 @@ export function parseRewriteRequest(
       return { ok: false, error: 'Say which text to write again, and how.' };
     restyle = { rewriteId: r.rewriteId, how: r.how as Restyle };
   }
+  let inReplyTo: string | null = null;
+  if (raw.inReplyTo !== undefined && raw.inReplyTo !== null) {
+    if (
+      typeof raw.inReplyTo !== 'string' ||
+      !/^[a-zA-Z0-9]{8,16}$/.test(raw.inReplyTo) ||
+      form !== 'response' ||
+      (voice.kind !== 'person' && voice.kind !== 'outlet') ||
+      correction ||
+      restyle ||
+      supplied !== null
+    )
+      return { ok: false, error: 'Only a person or an outlet answers another text.' };
+    inReplyTo = raw.inReplyTo;
+  }
   return {
     ok: true,
     data: {
       exportPrompt: raw.exportPrompt === true,
       supplied,
       restyle,
+      inReplyTo,
       correction,
       ownModel: raw.ownModel ?? null,
       reportId: raw.reportId,

@@ -38,6 +38,9 @@ export interface RewriteContext {
   personDescription: string | null;
   /** The person's public record, as `personCard` writes it. Absent on jobs queued before 1 Dec 2026. */
   personRecord?: string | null;
+  /** The simulation this one answers, and what the writer is shown of it. Absent on older jobs. */
+  inReplyToId?: string | null;
+  answering?: RewriteInput['answering'];
   evidence: RewriteInput['evidence'];
   correction: RewriteInput['correction'];
   correctionByHolder: boolean;
@@ -97,6 +100,7 @@ export async function executeRewrite(
     correctionByHolder: context.correctionByHolder,
     positions: context.positions,
     restyle: context.restyle ?? null,
+    answering: context.answering ?? null,
   };
   const deps: RewriteDeps = {
     complete: async (messages, pass) => {
@@ -159,6 +163,7 @@ export async function executeRewrite(
       voice: context.voice,
       length: context.length,
       revisesId: context.revisesId,
+      inReplyToId: context.inReplyToId ?? null,
       authorId: context.authorId,
       claimId,
     },

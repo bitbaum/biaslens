@@ -144,5 +144,5 @@ of two or three candidates against the fleet's server-rendered apps.
    release, then read from `Piece`, then the old tables kept read-only.
 4. `Job` and the worker; limits per account (done for simulations and
    rewrites, migration 0015; readings still run in the request).
-5. `inReplyTo` between pieces; the argument as one page.
+5. `inReplyTo` between pieces; the argument as one page (done on `Rewrite`, migration 0018; moves with the `Piece` table).
 6. `langkit` in the kits repository; BiasLens as its first user.

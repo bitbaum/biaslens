@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  speaksForOthers,
   judgeMessages,
   measure,
   parseJudgement,
@@ -86,6 +87,20 @@ describe("the speaker's own past", () => {
         others: [],
       }),
     ).toEqual([]);
+  });
+});
+
+describe('a speaker who speaks for someone else', () => {
+  it('finds "we" next to another party the article names', () => {
+    const others = ['Palantir', 'Alex Karp', 'ICE'];
+    expect(
+      speaksForOthers(
+        'Das ist eine Kampagne. Wir fordern keine Transparenz von Palantir. Unsere Schweiz bleibt neutral.',
+        others,
+      ),
+    ).toEqual(['Wir fordern keine Transparenz von Palantir.']);
+    expect(speaksForOthers('Palantir should explain itself. I think so.', others)).toEqual([]);
+    expect(speaksForOthers('We need ICE.', [])).toEqual([]);
   });
 });
 

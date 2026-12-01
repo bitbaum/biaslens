@@ -211,8 +211,14 @@
           "voice": "keller-sutter",
           "about": "President Karin Keller-Sutter, whose last-ditch call to Trump on Thursday failed to sway him, put a brave face on a result which threatens to deal a serious blow to the country’s industrial base. ... “Switzerland is used to storms,” Keller-Sutter, who is also Switzerland’s finance minister, told a crowd gathered on the Alpine pasture."
         },
-        { "voice": "krugman", "about": "topic" },
-        { "voice": "carney", "about": "topic" }
+        {
+          "voice": "krugman",
+          "about": "topic"
+        },
+        {
+          "voice": "carney",
+          "about": "topic"
+        }
       ]
     },
     {
@@ -225,7 +231,10 @@
           "voice": "keller-sutter",
           "about": "“The introduction of a national inheritance tax would have unbalanced our tax system,” Keller-Sutter, who also holds the rotating Swiss presidency this year, told the media in Bern on Sunday. “This would have damaged Switzerland’s attractiveness.”"
         },
-        { "voice": "sanders", "about": "topic" }
+        {
+          "voice": "sanders",
+          "about": "topic"
+        }
       ]
     },
     {
@@ -262,8 +271,18 @@
           "voice": "carney",
           "about": "Instead, the Canadian leader argued that middle powers should join forces and act together, “because if we’re not at the table, we’re on the menu.”"
         },
-        { "voice": "keller-sutter", "about": "topic" },
-        { "voice": "krugman", "about": "topic" }
+        {
+          "voice": "keller-sutter",
+          "about": "topic"
+        },
+        {
+          "voice": "krugman",
+          "about": "topic"
+        },
+        {
+          "voice": "blocher",
+          "about": "topic"
+        }
       ]
     },
     {
@@ -284,8 +303,14 @@
       "title": "The AI bubble is leaking air, some economists say. Should investors worry?",
       "language": "en",
       "voices": [
-        { "voice": "krugman", "about": "topic" },
-        { "voice": "sanders", "about": "topic" }
+        {
+          "voice": "krugman",
+          "about": "topic"
+        },
+        {
+          "voice": "sanders",
+          "about": "topic"
+        }
       ]
     },
     {

@@ -68,6 +68,8 @@ export interface RewriteCopy {
     signIn: string;
     signInLink: string;
     ask: (name: string) => string;
+    /** On a simulation: the next voice answers this text, not only the article. */
+    answerThis: (name: string) => string;
     asking: string;
     /** While queued work waits: how many are ahead, then that it is being written. */
     queued: (ahead: number) => string;
@@ -148,6 +150,17 @@ export interface RewriteCopy {
     reading: string;
     original: string;
     really: (name: string) => string;
+    /** The argument between voices: what a text answers, its answers, the whole thread. */
+    inReplyTo: (name: string, title: string) => string;
+    answers: string;
+    wholeArgument: string;
+    argumentKicker: string;
+    argumentTitle: (article: string) => string;
+    argumentIntro: string;
+    answersArticle: string;
+    answersText: (name: string) => string;
+    writtenBy: (model: string) => string;
+    readText: string;
   };
   labels: {
     neutral: string;

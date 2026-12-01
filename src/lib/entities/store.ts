@@ -350,3 +350,132 @@ export async function backfillSimulations(db: Db): Promise<number> {
   }
   return tied;
 }
+
+export interface ArgumentItem {
+  id: string;
+  title: string;
+  text: string;
+  label: string;
+  voice: Voice;
+  modelId: string | null;
+  createdAt: Date;
+  inReplyToId: string | null;
+  /** Whose profile the text is on, when it is a person's. */
+  profileQid: string | null;
+  depth: number;
+}
+
+export interface Argument {
+  report: { id: string; title: string; url: string | null; listed: boolean; language: string };
+  /** In reading order: each text, then the answers to it, oldest first. */
+  items: ArgumentItem[];
+}
+
+/** At most this many texts and levels: an argument page stays a page. */
+const ARGUMENT_MAX_ITEMS = 60;
+const ARGUMENT_MAX_DEPTH = 12;
+
+/**
+ * The argument a simulation belongs to: up its chain of answers to the first
+ * text, then every answer below it. Withdrawn texts are left out, and so are
+ * the answers under them.
+ */
+export async function argumentOf(db: Db, rewriteId: string): Promise<Argument | null> {
+  const columns = {
+    id: rewrites.id,
+    title: rewrites.title,
+    text: rewrites.text,
+    label: rewrites.label,
+    voice: rewrites.voice,
+    modelId: rewrites.modelId,
+    createdAt: rewrites.createdAt,
+    inReplyToId: rewrites.inReplyToId,
+    reportId: rewrites.reportId,
+    withdrawnAt: rewrites.withdrawnAt,
+  };
+  const one = async (id: string) =>
+    (await db.select(columns).from(rewrites).where(eq(rewrites.id, id)).limit(1))[0] ?? null;
+  let root = await one(rewriteId);
+  if (!root || root.withdrawnAt) return null;
+  for (let step = 0; root.inReplyToId && step < ARGUMENT_MAX_DEPTH; step++) {
+    const up = await one(root.inReplyToId);
+    if (!up || up.withdrawnAt) break;
+    root = up;
+  }
+  const [report] = await db
+    .select({
+      id: savedReports.id,
+      title: savedReports.title,
+      url: savedReports.url,
+      visibility: savedReports.visibility,
+      language: savedReports.language,
+    })
+    .from(savedReports)
+    .where(eq(savedReports.id, root.reportId))
+    .limit(1);
+  if (!report) return null;
+
+  type Row = typeof root;
+  const children = new Map<string, Row[]>();
+  let frontier = [root.id];
+  let count = 1;
+  for (let depth = 0; frontier.length && depth < ARGUMENT_MAX_DEPTH; depth++) {
+    const rows = await db
+      .select(columns)
+      .from(rewrites)
+      .where(and(inArray(rewrites.inReplyToId, frontier), isNull(rewrites.withdrawnAt)))
+      .orderBy(rewrites.createdAt)
+      .limit(ARGUMENT_MAX_ITEMS);
+    frontier = [];
+    for (const row of rows) {
+      if (count >= ARGUMENT_MAX_ITEMS) break;
+      count++;
+      const list = children.get(row.inReplyToId!) ?? [];
+      list.push(row);
+      children.set(row.inReplyToId!, list);
+      frontier.push(row.id);
+    }
+  }
+
+  const ordered: { row: Row; depth: number }[] = [];
+  const walk = (row: Row, depth: number) => {
+    ordered.push({ row, depth });
+    for (const child of children.get(row.id) ?? []) walk(child, depth + 1);
+  };
+  walk(root, 0);
+
+  const links = await db
+    .select({ rewriteId: profileLinks.rewriteId, qid: profileLinks.qid })
+    .from(profileLinks)
+    .where(
+      and(
+        inArray(
+          profileLinks.rewriteId,
+          ordered.map(({ row }) => row.id),
+        ),
+        eq(profileLinks.relation, 'simulated'),
+      ),
+    );
+  const qidOf = new Map(links.map((link) => [link.rewriteId, link.qid]));
+  return {
+    report: {
+      id: report.id,
+      title: report.title,
+      url: report.url,
+      listed: report.visibility === 'public',
+      language: report.language,
+    },
+    items: ordered.map(({ row, depth }) => ({
+      id: row.id,
+      title: row.title,
+      text: row.text,
+      label: row.label,
+      voice: row.voice as Voice,
+      modelId: row.modelId,
+      createdAt: row.createdAt,
+      inReplyToId: row.inReplyToId,
+      profileQid: qidOf.get(row.id) ?? null,
+      depth,
+    })),
+  };
+}
