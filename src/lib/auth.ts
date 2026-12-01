@@ -1,5 +1,6 @@
 import { createAuthRuntime } from '@bitbaum/accountkit/auth/next';
 import { createAuthMailer } from '@bitbaum/accountkit/auth/mail';
+import { removeAccountData } from '@/lib/accounts/delete';
 import { db } from '@/lib/db/client';
 import { BRAND } from '@/lib/config/brand';
 
@@ -18,4 +19,8 @@ export const { GET, POST, getSession, sessionFor, requireUser, authStatus, getAu
     isDatabaseConfigured: (env) => Boolean(env.DATABASE_URL),
     getDatabase: () => db,
     mail: authMail,
+    // AccountKit deletes the account, then BiasLens removes what it held for it.
+    onAccountDeleted: async ({ userId }) => {
+      await removeAccountData(db, userId);
+    },
   });
