@@ -12,17 +12,21 @@ import styles from './voices.module.css';
 
 /**
  * "Write AI Alex Karp's answer": the next voice in the argument, one tap from
- * the one just read. The answer is made from the same reading, published on
+ * the one just read. With `inReplyTo` it answers that text, so the argument
+ * becomes a thread (see `/argument/<id>`). The answer is made from the same reading, published on
  * that person's profile under its label, and opened.
  */
 export function AskVoice({
   reportId,
   name,
   language,
+  inReplyTo = null,
 }: {
   reportId: string;
   name: string;
   language: OutputLanguage;
+  /** The simulation this answer replies to; without it the voice answers the article. */
+  inReplyTo?: string | null;
 }) {
   const copy = rewriteCopy(language);
   const router = useRouter();
@@ -40,6 +44,7 @@ export function AskVoice({
           form: 'response',
           voice: { kind: 'person', name, qid: null },
           length: 'full',
+          inReplyTo,
           ownModel: readOwnModel(),
         },
         {
@@ -72,7 +77,7 @@ export function AskVoice({
         disabled={busy}
         onClick={() => void ask()}
       >
-        {busy ? copy.by.asking : copy.by.ask(name)}
+        {busy ? copy.by.asking : inReplyTo ? copy.by.answerThis(name) : copy.by.ask(name)}
       </button>
       {busy && waiting && (
         <p className={styles.error} aria-live="polite">

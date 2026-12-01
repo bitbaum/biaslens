@@ -19,10 +19,16 @@ import { profiles } from '@/lib/db/schema';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
-import { getProfile, getSimulation, QID } from '@/lib/entities/store';
+import {
+  argumentOf,
+  getProfile,
+  getSimulation,
+  QID,
+  type ArgumentItem,
+} from '@/lib/entities/store';
 import { PUBLIC_ID } from '@/lib/reports/store';
 import { zurichTime } from '@/lib/format-time';
-import type { VoiceNotes } from '@/lib/rewrite/run';
+import { voiceName, type VoiceNotes } from '@/lib/rewrite/run';
 
 import styles from '../../../who.module.css';
 
@@ -78,6 +84,17 @@ export default async function SimulationPage({ params }: Props) {
   const { profile, simulation } = found;
   const listed = simulation.visibility === 'public';
   const notes = (simulation.voiceNotes ?? null) as VoiceNotes | null;
+  // The argument this text is part of: what it answers, and what answers it.
+  const argument = await argumentOf(db, simulation.id).catch(() => null);
+  const items = argument?.items ?? [];
+  const self = items.find((item) => item.id === simulation.id);
+  const parent = self?.inReplyToId ? items.find((item) => item.id === self.inReplyToId) : null;
+  const answers = items.filter((item) => item.inReplyToId === simulation.id);
+  const rootId = items[0]?.id ?? simulation.id;
+  const itemHref = (item: ArgumentItem) =>
+    item.profileQid
+      ? `${ROUTES.who}/${item.profileQid}/as/${item.id}`
+      : `/argument/${rootId}#${item.id}`;
   const language = pageLanguage(simulation);
   const copy = rewriteCopy(language);
   const voice = voiceCopy(language);
@@ -133,6 +150,13 @@ export default async function SimulationPage({ params }: Props) {
         )}
         » · {zurichTime(simulation.createdAt.toISOString())}
       </p>
+      {parent && (
+        <p className={styles.meta}>
+          <Link href={itemHref(parent)}>
+            {copy.page.inReplyTo(voiceName(parent.voice) ?? '', parent.title)}
+          </Link>
+        </p>
+      )}
       <p className={styles.meta}>
         {own
           ? voice.ownBy(profile.label)
@@ -211,6 +235,30 @@ export default async function SimulationPage({ params }: Props) {
           </Link>
         </p>
       )}
+      {(answers.length > 0 || items.length > 1) && (
+        <section className={styles.section}>
+          {answers.length > 0 && (
+            <>
+              <h2>{copy.page.answers}</h2>
+              <ul className={styles.list}>
+                {answers.map((answer) => (
+                  <li key={answer.id} className={styles.item}>
+                    <Link href={itemHref(answer)}>{answer.title || copy.page.readText}</Link>
+                    <p className={styles.meta}>{answer.label}</p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {items.length > 1 && (
+            <p>
+              <Link className="bb-button bb-button--secondary" href={`/argument/${rootId}`}>
+                {copy.page.wholeArgument}
+              </Link>
+            </p>
+          )}
+        </section>
+      )}
       {notes && notes.others.length > 0 && (
         <section className={styles.section}>
           <h2>{rewriteCopy(language).others.title}</h2>
@@ -247,7 +295,12 @@ export default async function SimulationPage({ params }: Props) {
                     </>
                   )}
                 </p>
-                <AskVoice reportId={simulation.reportId} name={other.name} language={language} />
+                <AskVoice
+                  reportId={simulation.reportId}
+                  name={other.name}
+                  language={language}
+                  inReplyTo={own ? null : simulation.id}
+                />
               </li>
             ))}
           </ul>

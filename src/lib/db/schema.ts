@@ -332,6 +332,8 @@ export const rewrites = pgTable(
     approvedAt: timestamp('approvedAt', { precision: 3, mode: 'date' }),
     /** Taken down (an own answer under a claim found to be wrong). Never listed again. */
     withdrawnAt: timestamp('withdrawnAt', { precision: 3, mode: 'date' }),
+    /** The simulation this one answers, on the same reading: the argument as a thread. Null: it answers the article. */
+    inReplyToId: text('inReplyToId'),
     modelId: text('modelId'),
     promptVersion: text('promptVersion').notNull(),
     createdAt: createdAt(),
@@ -339,6 +341,14 @@ export const rewrites = pgTable(
   (table) => [
     index('Rewrite_reportId_idx').on(table.reportId),
     index('Rewrite_authorId_idx').on(table.authorId),
+    index('Rewrite_inReplyToId_idx').on(table.inReplyToId),
+    foreignKey({
+      columns: [table.inReplyToId],
+      foreignColumns: [table.id],
+      name: 'Rewrite_inReplyToId_fkey',
+    })
+      .onDelete('set null')
+      .onUpdate('cascade'),
     foreignKey({
       columns: [table.reportId],
       foreignColumns: [savedReports.id],

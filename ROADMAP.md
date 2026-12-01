@@ -152,7 +152,7 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] A simulation written in the reader's own AI app from BiasLens's prompt, or by hand: pasted, formatted, checked and published under a label that says so
 - [ ] A stance eval: a set of articles that target the simulated person, scored by a judge pass, run before prompt changes
 - [ ] "From their record" notes checked against the profile's catalogue, with the work attached
-- [ ] A voice answers a voice: chains of labelled responses on one page
+- [x] A voice answers a voice: chains of labelled responses on one page (`/argument/<id>`)
 - [x] Claiming a profile with proof through an address on the person's public record (X account or website, listed for 14 days)
 - [x] Approving, correcting or publishing under their own name once the profile is held
 - [ ] Proof by mail at an outlet's domain for a journalist, and a person's review for claims no address can carry

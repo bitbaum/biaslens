@@ -295,7 +295,8 @@
       "ask": "Écrire la réponse de {name} (IA)",
       "asking": "Rédaction…",
       "running": "En cours de rédaction. Cela prend jusqu’à une minute…",
-      "queued": "{ahead, plural, =0 {Prochain dans la file…} one {Dans la file, # avant vous…} other {Dans la file, # avant vous…}}"
+      "queued": "{ahead, plural, =0 {Prochain dans la file…} one {Dans la file, # avant vous…} other {Dans la file, # avant vous…}}",
+      "answerThis": "Écrire la réponse de {name} (IA) à ce texte"
     },
     "shareText": "« {title} » : comment {name} pourrait répondre à « {article} ». Une simulation par IA, non écrite par {name}.",
     "ownApp": {
@@ -368,7 +369,17 @@
       "retellingOf": "Une réécriture de",
       "reading": "Voir la lecture de l’article",
       "original": "Lire l’original",
-      "really": "Ce que {name} a vraiment écrit"
+      "really": "Ce que {name} a vraiment écrit",
+      "inReplyTo": "En réponse à {name} (IA) : « {title} »",
+      "answers": "Réponses à ce texte",
+      "wholeArgument": "Voir tout l’échange",
+      "argumentKicker": "Un échange entre voix d’IA",
+      "argumentTitle": "L’échange sur « {article} »",
+      "argumentIntro": "Chaque texte est une simulation par IA étiquetée et répond à celui sous lequel il est placé. Aucun n’a été écrit ni approuvé par la personne dont il prend la voix. Les faits viennent uniquement de l’article.",
+      "answersArticle": "Répond à l’article",
+      "answersText": "Répond à {name} (IA)",
+      "writtenBy": "Écrit par {model}",
+      "readText": "Ouvrir ce texte"
     },
     "labels": {
       "neutral": "Version neutre, écrite par une IA à partir des mêmes faits",

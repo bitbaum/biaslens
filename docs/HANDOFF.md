@@ -110,6 +110,18 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## A voice answers a voice (prompt rewrite@1.13, 1 Dec 2026)
+
+`POST /api/rewrite` takes `inReplyTo` (a rewrite id on the same reading;
+response form; person or outlet voice). The route refuses a withdrawn, own
+(non-simulated) or same-voice target, and puts `answering` ({name, title,
+text}) and `inReplyToId` on the job's context; `writeMessages` shows the text
+between `<<<ANSWERING` markers. `argumentOf` (`src/lib/entities/store.ts`)
+walks up to the first text and collects answers breadth-first (60 texts, 12
+levels). Pages: the simulation page (reply line, answers, link) and
+`/argument/[id]`. `AskVoice` takes `inReplyTo`. Step 5 of
+`docs/architecture/voices-system.md`, on `Rewrite` until the `Piece` table.
+
 ## Voice order and outsiders (prompt rewrite@1.12, 1 Dec 2026)
 
 `voiceOrder` in `src/lib/ai/voice-chain.ts` sorts the free chain for

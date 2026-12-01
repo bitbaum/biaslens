@@ -159,6 +159,9 @@ export interface SavedRewrite extends RewriteResult {
   voice: Voice;
   length: RewriteLength;
   createdAt: Date;
+  /** Taken down: never answered or listed. */
+  withdrawnAt?: Date | null;
+  inReplyToId?: string | null;
 }
 
 export async function saveRewrite(
@@ -169,6 +172,8 @@ export async function saveRewrite(
     voice: Voice;
     length: RewriteLength;
     revisesId?: string | null;
+    /** The simulation this one answers. */
+    inReplyToId?: string | null;
     authorId?: string | null;
     /** The verified claim of the profile's holder, when the holder changed this text. */
     claimId?: string | null;
@@ -190,6 +195,7 @@ export async function saveRewrite(
     evidence: result.evidence,
     voiceNotes: result.voiceNotes,
     revisesId: input.revisesId ?? null,
+    inReplyToId: input.inReplyToId ?? null,
     authorId: input.authorId ?? null,
     claimId: input.claimId ?? null,
     modelId: result.modelId,

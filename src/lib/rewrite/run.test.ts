@@ -498,6 +498,42 @@ describe('writeRewrite with investigation evidence', () => {
     });
     expect(named).toContain('CHARGES:');
     expect(named).not.toContain('OUTSIDER:');
+    // Answering another voice: its text is data to answer, never quoted as the person's words.
+    const answer = exportPrompt({
+      result,
+      text: 'Erika Beispiel hat die Studie bezahlt. Das ist bekannt.',
+      form: 'response',
+      voice: { kind: 'person', name: 'Erika Beispiel', qid: 'Q100' },
+      length: 'full',
+      answering: { name: 'Peter Beispiel', title: 'Seine Sicht', text: 'Die Studie ist gekauft.' },
+    });
+    expect(answer).toContain('<<<ANSWERING\nDie Studie ist gekauft.\nANSWERING>>>');
+    expect(answer).toContain("not Peter Beispiel's real words");
+    expect(answer).toContain('Write the answer to that text, not a new answer to the article');
+    expect(named).not.toContain('ANSWERING');
+    const base = {
+      reportId: 'abcdEFGH23',
+      form: 'response',
+      voice: { kind: 'person', name: 'Erika Beispiel' },
+      length: 'full',
+    };
+    const parsed = parseRewriteRequest({ ...base, inReplyTo: 'abcdEFGH24' });
+    expect(parsed.ok && parsed.data.inReplyTo).toBe('abcdEFGH24');
+    // Only a person or an outlet answers, only as a response, and never with a correction or a restyle.
+    expect(parseRewriteRequest({ ...base, form: 'rewrite', inReplyTo: 'abcdEFGH24' }).ok).toBe(
+      false,
+    );
+    expect(
+      parseRewriteRequest({ ...base, voice: { kind: 'biaslens' }, inReplyTo: 'abcdEFGH24' }).ok,
+    ).toBe(false);
+    expect(
+      parseRewriteRequest({
+        ...base,
+        inReplyTo: 'abcdEFGH24',
+        restyle: { rewriteId: 'abcdEFGH24', how: 'shorter' },
+      }).ok,
+    ).toBe(false);
+    expect(parseRewriteRequest({ ...base, inReplyTo: 'x' }).ok).toBe(false);
     expect(
       exportPrompt({
         result,

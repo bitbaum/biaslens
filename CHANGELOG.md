@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — a voice answers a voice
+
+- **A simulation can answer another simulation** on the same reading, not only the article. On a simulation's page, each suggested voice now offers "Write AI … 's answer to this". The writer gets the earlier text as data to answer, is told it is a simulation and not the person's real words (so it is never quoted as theirs), and the article stays the only source of facts (prompt `rewrite@1.13`). Only AI texts can be answered this way; a person's own answer is theirs. A voice does not answer itself.
+- **The argument as one page:** `/argument/<id>` shows the article, the first answer, and each answer under the text it answers, every text with its label, the voice's profile and the model that wrote it. Shareable; any text in the thread leads to it.
+- **On each simulation:** what it answers ("In reply to AI …"), the answers to it, and a link to the whole argument.
+- Stored as `Rewrite.inReplyToId` (migration `0018`). A deleted text leaves its answers standing as new starts; a withdrawn one hides the answers under it. A page shows at most 60 texts, 12 levels deep.
+- Tested end to end locally on the free chain: AI Peter Thiel answered an earlier simulation through the queue (written by qwen3.8-27b, the first voice in the new order). Walked at 390 px and 1280 px.
+
 ## Unreleased — the strongest free voice first; a bystander speaks for no one
 
 From the coordinator's live run on 1 Dec 2026.

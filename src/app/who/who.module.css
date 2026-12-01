@@ -245,3 +245,18 @@
   color: var(--color-text);
   font-weight: 600;
 }
+
+.thread {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 24px;
+}
+.turn {
+  padding: 16px 0 0 12px;
+  border-left: 3px solid var(--color-border);
+}
+.turn h2 {
+  margin: 4px 0 8px;
+}
