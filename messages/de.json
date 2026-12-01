@@ -505,5 +505,18 @@
     },
     "ownKicker": "{name} · in eigenen Worten",
     "ownBy": "Geschrieben von {name}, mit Nachweis Inhaber oder Inhaberin dieses Profils."
+  },
+  "account": {
+    "left": {
+      "kicker": "Dein Konto",
+      "signedOutTitle": "Du bist abgemeldet",
+      "signedOut": "Melde dich jederzeit wieder an, um weiterzumachen, wo du warst.",
+      "deletedTitle": "Dein Konto wurde gelöscht",
+      "deleted": "Es ist weg, und alles darin mit ihm: dein eigenes Profil, die Artikel und Kommentare, die du geschrieben hast, die Texte, die du gebracht hast, die Profile, denen du gefolgt bist, deine Aufträge in der Warteschlange. Freigaben, die du erteilt hast, wurden zurückgenommen. Simulationen, die du bestellt hast, bleiben, mit niemandem verknüpft.",
+      "back": "Zurück zu {product}",
+      "signIn": "Wieder anmelden",
+      "signUp": "Neues Konto erstellen",
+      "question": "Eine Frage zu deinen Daten:"
+    }
   }
 }

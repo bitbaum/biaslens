@@ -164,7 +164,7 @@ de, fr, it, es, then any. `listProfiles` skips rows whose label is a QID;
 
 ## Own AI voice and reading language (1 Dec 2026)
 
-`RewriteContext.privateVoice` (set by the rewrite route for an own profile) swaps the person rules for "not a public figure, only these positions" and skips `stanceCheck`; `privateVoiceReady` refuses the request (`no_positions`) until the holder stated one. The positions used are kept in `voiceNotes.from` and listed on the draft. `analysis/language-check.ts` (`wrongLanguage`) is the second check in `askValidated`, after the vocabulary; a false positive or miss seen live goes into `language-check.test.ts`.
+`RewriteContext.privateVoice` (set by the rewrite route for an own profile) swaps the person rules for "not a public figure, only these positions" and skips `stanceCheck`; `privateVoiceReady` refuses the request (`no_positions`) until the holder stated one. The positions used are kept in `voiceNotes.from` and listed on the draft. After the account page: sign-out goes to `/account/left`, deletion to `/account/left?deleted=1` (accountkit `homePath` and `deletedPath`). `analysis/language-check.ts` (`wrongLanguage`) is the second check in `askValidated`, after the vocabulary; a false positive or miss seen live goes into `language-check.test.ts`.
 
 ## Ties (prompt rewrite@1.15, 1 Dec 2026)
 

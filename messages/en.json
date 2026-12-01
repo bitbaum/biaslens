@@ -505,5 +505,18 @@
     },
     "ownKicker": "{name} · in their own words",
     "ownBy": "Written by {name}, who holds this profile with proof."
+  },
+  "account": {
+    "left": {
+      "kicker": "Your account",
+      "signedOutTitle": "You are signed out",
+      "signedOut": "Sign in again any time to pick up where you left off.",
+      "deletedTitle": "Your account was deleted",
+      "deleted": "It is gone, and everything in it with it: your own profile, the articles and comments you wrote, the texts you brought, the profiles you followed, your queued work. Approvals you gave were taken off. Simulations you asked for stay, linked to no one.",
+      "back": "Back to {product}",
+      "signIn": "Sign in again",
+      "signUp": "Make a new account",
+      "question": "A question about your data:"
+    }
   }
 }

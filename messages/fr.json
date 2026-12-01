@@ -505,5 +505,18 @@
     },
     "ownKicker": "{name} · dans ses propres mots",
     "ownBy": "Écrit par {name}, titulaire vérifié de ce profil."
+  },
+  "account": {
+    "left": {
+      "kicker": "Votre compte",
+      "signedOutTitle": "Vous êtes déconnecté",
+      "signedOut": "Reconnectez-vous quand vous voulez pour reprendre là où vous en étiez.",
+      "deletedTitle": "Votre compte a été supprimé",
+      "deleted": "Il n’existe plus, et tout ce qu’il contenait avec lui : votre propre profil, les articles et commentaires que vous avez écrits, les textes que vous avez apportés, les profils que vous suiviez, vos travaux en attente. Les approbations que vous aviez données ont été retirées. Les simulations que vous avez demandées restent, liées à personne.",
+      "back": "Retour à {product}",
+      "signIn": "Se reconnecter",
+      "signUp": "Créer un nouveau compte",
+      "question": "Une question sur vos données :"
+    }
   }
 }

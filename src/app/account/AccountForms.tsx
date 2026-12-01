@@ -31,8 +31,9 @@ export function AccountForms({
         user={{ ...user, role: user.role || 'member', twoFactorEnabled: !!user.twoFactorEnabled }}
         linked={linked}
         accountPath="/account"
-        // After signing out or deleting the account: a page that says which happened.
+        // After signing out, and after deleting the account: a page that says which happened.
         homePath="/account/left"
+        deletedPath="/account/left?deleted=1"
       />
     );
   if (mode === 'sign-up')
