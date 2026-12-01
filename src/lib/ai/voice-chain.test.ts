@@ -1,7 +1,13 @@
 import { walkChain } from '@bitbaum/ai-kit';
 import { describe, expect, it } from 'vitest';
 
-import { APP, parseOwnModel, strongProvider, voiceChain } from './voice-chain';
+import {
+  APP,
+  parseOwnModel,
+  strongProvider,
+  strongVoiceAvailable,
+  voiceChain,
+} from './voice-chain';
 
 const keys = { GROQ_API_KEY: 'g', ANTHROPIC_API_KEY: 'a' };
 const on = { ...keys, AI_PAID_DISABLED: '0', BIASLENS_AI_PAID_OK: '1' };
@@ -70,6 +76,25 @@ describe('voiceChain', () => {
     expect([...voices].sort()).toEqual([...plain].sort());
     // A neutral rewrite keeps ai-kit's own order.
     expect(plain[0]).toBe('openai/gpt-oss-120b');
+  });
+
+  it('knows when only the weakest free models are left for a person’s voice', () => {
+    const chain = voiceChain(
+      { GROQ_API_KEY: 'g', OPENROUTER_API_KEY: 'o' },
+      { simulated: true },
+    ).chain;
+    const only = (...models: string[]) => chain.filter((link) => models.includes(link.model));
+    expect(strongVoiceAvailable(chain, 'full')).toBe(true);
+    expect(strongVoiceAvailable(only('openai/gpt-oss-20b'), 'full')).toBe(false);
+    // qwen on Groq writes short texts, not full ones.
+    expect(strongVoiceAvailable(only('qwen/qwen3.8-27b', 'openai/gpt-oss-20b'), 'short')).toBe(
+      true,
+    );
+    expect(strongVoiceAvailable(only('qwen/qwen3.8-27b', 'openai/gpt-oss-20b'), 'full')).toBe(
+      false,
+    );
+    expect(strongVoiceAvailable(only('openai/gpt-oss-120b'), 'full')).toBe(true);
+    expect(strongVoiceAvailable([], 'full')).toBe(false);
   });
 
   it('reads vendor:model and refuses anything else', () => {

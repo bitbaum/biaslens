@@ -298,7 +298,8 @@
       "asking": "Writing…",
       "running": "Writing it now. This takes up to a minute…",
       "queued": "{ahead, plural, =0 {Next in the queue…} one {In the queue, # ahead of you…} other {In the queue, # ahead of you…}}",
-      "answerThis": "Write AI {name}’s answer to this"
+      "answerThis": "Write AI {name}’s answer to this",
+      "waitingForModel": "Waiting a moment for a stronger free model to be free, so it sounds more like the person…"
     },
     "shareText": "“{title}”: how {name} might answer “{article}”. An AI simulation, not written by {name}.",
     "ownApp": {

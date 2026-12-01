@@ -4,7 +4,8 @@
  * (queued with how many ahead, or running with its stage).
  */
 export type JobUpdate =
-  { state: 'queued'; ahead: number } | { state: 'running'; stage: string | null };
+  | { state: 'queued'; ahead: number; stage: string | null }
+  | { state: 'running'; stage: string | null };
 
 export type JobOutcome<T> =
   | { ok: true; value: T }
@@ -33,7 +34,7 @@ export async function followJob<T>(
       return { ok: false, status: state.status ?? poll.status, error: state.error ?? {} };
     options.onUpdate?.(
       state.state === 'queued'
-        ? { state: 'queued', ahead: state.ahead ?? 0 }
+        ? { state: 'queued', ahead: state.ahead ?? 0, stage: state.stage ?? null }
         : { state: 'running', stage: state.stage ?? null },
     );
   }

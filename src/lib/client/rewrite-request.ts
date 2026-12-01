@@ -4,6 +4,8 @@
  * until it is done and returns the same payload a waiting request would have,
  * so every caller reads one shape. `onWait` hears where the job stands.
  */
+import type { RewriteCopy } from '@/lib/config/rewrite-copy';
+
 import { followJob } from './jobs';
 
 export type RewritePayload = {
@@ -13,7 +15,16 @@ export type RewritePayload = {
   error?: { message?: string; reason?: string } & Record<string, unknown>;
 };
 
-export type WaitState = { state: 'queued'; ahead: number } | { state: 'running' };
+export type WaitState =
+  { state: 'queued'; ahead: number; stage?: string | null } | { state: 'running' };
+
+/** What a reader is told while the work waits. */
+export function waitMessage(copy: RewriteCopy, state: WaitState): string {
+  if (state.state === 'running') return copy.by.running;
+  // Held for a moment so a stronger free model can write it (see the worker).
+  if (state.stage === 'waiting_for_model') return copy.by.waitingForModel;
+  return copy.by.queued(state.ahead);
+}
 
 export async function requestRewrite(
   body: unknown,
@@ -31,7 +42,9 @@ export async function requestRewrite(
     signal: options.signal,
     onUpdate: (update) =>
       options.onWait?.(
-        update.state === 'queued' ? { state: 'queued', ahead: update.ahead } : { state: 'running' },
+        update.state === 'queued'
+          ? { state: 'queued', ahead: update.ahead, stage: update.stage }
+          : { state: 'running' },
       ),
   });
   return outcome.ok

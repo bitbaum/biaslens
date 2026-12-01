@@ -156,16 +156,24 @@ export function pointByPoint(text: string): boolean {
 
 /**
  * Does the opening of an answer take up the text it answers? Its first
- * paragraph must name that text's voice and share at least three of its
- * longer words. (Seen live: a reply that answered the article again and named
- * the earlier voice once, in passing.)
+ * paragraph must name that voice and restate one particular sentence of that
+ * text: at least half of that sentence's longer words, and at least three.
+ * Naming the voice and talking about the article does not count. (Seen live:
+ * replies that answered the article again, naming the earlier voice in passing.)
  */
 export function engagesEarlier(text: string, earlier: { name: string; text: string }): boolean {
   const opening = text.split(/\n{2,}/)[0] ?? '';
   const surname = plainText(earlier.name).split(' ').pop() ?? '';
   if (!surname || !` ${plainText(opening)} `.includes(` ${surname} `)) return false;
-  const theirs = new Set(contentWords(earlier.text));
-  const shared = new Set(contentWords(opening).filter((word) => theirs.has(word)));
-  shared.delete(surname);
-  return shared.size >= 3;
+  // Word stems by their first six letters, so "liefere" meets "liefern".
+  const stem = (word: string) => word.slice(0, 6);
+  const said = new Set(contentWords(opening).map(stem));
+  return sentences(earlier.text).some((sentence) => {
+    const words = [...new Set(contentWords(sentence).map(stem))].filter(
+      (word) => word !== stem(surname),
+    );
+    if (words.length < 3) return false;
+    const shared = words.filter((word) => said.has(word)).length;
+    return shared >= 3 && shared >= words.length / 2;
+  });
 }
