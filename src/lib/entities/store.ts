@@ -36,6 +36,8 @@ export interface StoredProfile {
   createdBy: string | null;
   /** For self and reader profiles: the links it rests on. */
   sources: { url: string; title: string | null; readAt?: string }[];
+  /** For an own profile: its AI voice publishes without asking first. */
+  autoPublish: boolean;
 }
 
 export const PROFILE_ORIGINS = ['wikidata', 'self', 'reader'] as const;
@@ -59,7 +61,7 @@ export async function ensureProfile(
   db: Db,
   input: { qid: string; kind: ProfileKind; label: string; description: string | null },
 ): Promise<void> {
-  if (!QID.test(input.qid)) throw new Error('Not a Wikidata item id.');
+  if (!PROFILE_ID.test(input.qid)) throw new Error('Not a profile id.');
   await db
     .insert(profiles)
     .values({
@@ -148,11 +150,12 @@ export async function listProfiles(db: Db): Promise<ProfileListItem[]> {
       label: profiles.label,
       description: profiles.description,
       readings: sql<number>`count(*) filter (where ${profileLinks.relation} <> 'simulated' and ${savedReports.visibility} = 'public')::int`,
-      simulations: sql<number>`count(*) filter (where ${profileLinks.relation} = 'simulated')::int`,
+      simulations: sql<number>`count(*) filter (where ${profileLinks.relation} = 'simulated' and not coalesce(${rewrites.held}, false))::int`,
     })
     .from(profiles)
     .leftJoin(profileLinks, eq(profileLinks.qid, profiles.qid))
     .leftJoin(savedReports, eq(savedReports.id, profileLinks.reportId))
+    .leftJoin(rewrites, eq(rewrites.id, profileLinks.rewriteId))
     .groupBy(profiles.qid)
     .orderBy(profiles.label)
     .limit(500);
@@ -199,7 +202,7 @@ export async function profileMaterial(
   simulations: ProfileSimulation[];
   answers: ProfileSimulation[];
 }> {
-  if (!QID.test(qid)) return { readings: [], simulations: [], answers: [] };
+  if (!PROFILE_ID.test(qid)) return { readings: [], simulations: [], answers: [] };
   const readings = await db
     .select({
       relation: profileLinks.relation,
@@ -244,6 +247,7 @@ export async function profileMaterial(
         eq(profileLinks.qid, qid),
         inArray(profileLinks.relation, ['simulated', 'answered']),
         isNull(rewrites.withdrawnAt),
+        eq(rewrites.held, false),
       ),
     )
     .orderBy(desc(rewrites.createdAt))
@@ -289,7 +293,7 @@ function splitTexts(rows: (ProfileSimulation & { relation: string })[]) {
 
 /** One labelled simulation, only through the profile it belongs to. */
 export async function getSimulation(db: Db, qid: string, rewriteId: string) {
-  if (!QID.test(qid)) return null;
+  if (!PROFILE_ID.test(qid)) return null;
   const [row] = await db
     .select({
       id: rewrites.id,
@@ -312,6 +316,7 @@ export async function getSimulation(db: Db, qid: string, rewriteId: string) {
       approvedAt: rewrites.approvedAt,
       claimId: rewrites.claimId,
       voice: rewrites.voice,
+      held: rewrites.held,
     })
     .from(profileLinks)
     .innerJoin(rewrites, eq(rewrites.id, profileLinks.rewriteId))
@@ -410,14 +415,15 @@ export async function argumentOf(db: Db, rewriteId: string): Promise<Argument | 
     inReplyToId: rewrites.inReplyToId,
     reportId: rewrites.reportId,
     withdrawnAt: rewrites.withdrawnAt,
+    held: rewrites.held,
   };
   const one = async (id: string) =>
     (await db.select(columns).from(rewrites).where(eq(rewrites.id, id)).limit(1))[0] ?? null;
   let root = await one(rewriteId);
-  if (!root || root.withdrawnAt) return null;
+  if (!root || root.withdrawnAt || root.held) return null;
   for (let step = 0; root.inReplyToId && step < ARGUMENT_MAX_DEPTH; step++) {
     const up = await one(root.inReplyToId);
-    if (!up || up.withdrawnAt) break;
+    if (!up || up.withdrawnAt || up.held) break;
     root = up;
   }
   const [report] = await db
@@ -441,7 +447,13 @@ export async function argumentOf(db: Db, rewriteId: string): Promise<Argument | 
     const rows = await db
       .select(columns)
       .from(rewrites)
-      .where(and(inArray(rewrites.inReplyToId, frontier), isNull(rewrites.withdrawnAt)))
+      .where(
+        and(
+          inArray(rewrites.inReplyToId, frontier),
+          isNull(rewrites.withdrawnAt),
+          eq(rewrites.held, false),
+        ),
+      )
       .orderBy(rewrites.createdAt)
       .limit(ARGUMENT_MAX_ITEMS);
     frontier = [];

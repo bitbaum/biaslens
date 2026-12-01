@@ -41,6 +41,8 @@ export interface RewriteContext {
   /** The simulation this one answers, and what the writer is shown of it. Absent on older jobs. */
   inReplyToId?: string | null;
   answering?: RewriteInput['answering'];
+  /** A draft its profile's holder approves before anyone else sees it. */
+  held?: boolean;
   evidence: RewriteInput['evidence'];
   correction: RewriteInput['correction'];
   correctionByHolder: boolean;
@@ -166,6 +168,7 @@ export async function executeRewrite(
       length: context.length,
       revisesId: context.revisesId,
       inReplyToId: context.inReplyToId ?? null,
+      held: context.held ?? false,
       authorId: context.authorId,
       claimId,
     },

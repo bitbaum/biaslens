@@ -14,7 +14,14 @@ import { and, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { isOutputLanguage, writingLanguage, type OutputLanguage } from '@/lib/config/languages';
 import type { Voice } from '@/lib/config/rewrite-modes';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
-import { positions, profileClaims, profileLinks, rewrites, savedReports } from '@/lib/db/schema';
+import {
+  positions,
+  profileClaims,
+  profileLinks,
+  profiles,
+  rewrites,
+  savedReports,
+} from '@/lib/db/schema';
 import { linkProfile, PROFILE_ID } from '@/lib/entities/store';
 import { newPublicId, type Db } from '@/lib/reports/store';
 import { PUBLIC_ID } from '@/lib/reports/public-id';
@@ -136,11 +143,35 @@ export async function setApproval(
     claimId: input.approved ? claim.id : text.revisesId && text.claimId ? text.claimId : null,
   };
   const label = labelFor({ ...text, ...state }, readingLanguage(text));
+  // On an own profile, approving a draft publishes it; taking the approval
+  // back hides it again, unless the holder lets its AI voice publish freely.
+  const [profile] = await db
+    .select({ origin: profiles.origin, autoPublish: profiles.autoPublish })
+    .from(profiles)
+    .where(eq(profiles.qid, text.qid))
+    .limit(1);
+  const own = profile?.origin === 'self';
   await db
     .update(rewrites)
-    .set({ ...state, label })
+    .set({
+      ...state,
+      label,
+      ...(own ? { held: input.approved ? false : !profile.autoPublish } : {}),
+    })
     .where(eq(rewrites.id, text.id));
   return label;
+}
+
+/** Whether an own profile's AI voice publishes without asking its holder first. */
+export async function setAutoPublish(
+  db: Db,
+  input: { accountId: string; qid: string; on: boolean },
+): Promise<void> {
+  await ownClaim(db, input.qid, input.accountId);
+  await db
+    .update(profiles)
+    .set({ autoPublish: input.on })
+    .where(and(eq(profiles.qid, input.qid), eq(profiles.origin, 'self')));
 }
 
 export interface StoredPosition {
@@ -363,6 +394,8 @@ export interface VoiceItem {
   createdAt: Date;
   /** yours: written by the holder; approved; changed: changed by the holder, not yet approved; open. */
   state: 'yours' | 'approved' | 'changed' | 'open';
+  /** A draft of an own profile's AI voice: not published until approved. */
+  held: boolean;
 }
 
 /** Everything in this person's voice, newest first, with where the holder stands on each. */
@@ -378,6 +411,7 @@ export async function voiceItems(db: Db, qid: string): Promise<VoiceItem[]> {
       approvedAt: rewrites.approvedAt,
       claimId: rewrites.claimId,
       revisesId: rewrites.revisesId,
+      held: rewrites.held,
     })
     .from(profileLinks)
     .innerJoin(rewrites, eq(rewrites.id, profileLinks.rewriteId))
@@ -396,6 +430,7 @@ export async function voiceItems(db: Db, qid: string): Promise<VoiceItem[]> {
     title: row.title,
     reportTitle: row.reportTitle,
     createdAt: row.createdAt,
+    held: row.held,
     state:
       row.promptVersion === OWNER_PROMPT_VERSION
         ? 'yours'

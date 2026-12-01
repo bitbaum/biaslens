@@ -1,6 +1,6 @@
 # Profiles for everyone: your own, and a person not yet here (plan of 1 Dec 2026)
 
-Status: plan. Slice 1 is being built on `feat/own-profiles`. Owner's pitch, relayed by the
+Status: slice 1 live (#265); the AI voice of an own profile built on `feat/own-voice`. Claiming a reader-started profile is next. Owner's pitch, relayed by the
 coordinator: "a profile for every human, a PR department for every human".
 
 ## What exists

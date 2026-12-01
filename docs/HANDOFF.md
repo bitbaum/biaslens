@@ -110,6 +110,17 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Own AI voice (1 Dec 2026)
+
+The rewrite route accepts a voice whose `qid` is a local id only for an own
+profile and only from its holder; it sets `RewriteContext.held` unless
+`Profile.autoPublish`. `Rewrite.held` texts are excluded by
+`profileMaterial`, `feedFor`, `argumentOf` and the `/who` counts, and the
+simulation page, its metadata and its share image answer not found to anyone
+but the holder. `setApproval` flips `held` for own profiles; `setAutoPublish`
+(voice API action `autopublish`). `/r/[id]` offers `AskVoice` with the own
+profile's qid. Migration 0021.
+
 ## Waiting for a stronger voice (1 Dec 2026)
 
 `strongVoiceAvailable` (`voice-chain.ts`; `VOICE_LAST`, `SHORT_TEXTS_ONLY`)
