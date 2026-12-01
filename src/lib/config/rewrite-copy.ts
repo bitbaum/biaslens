@@ -122,6 +122,18 @@ export interface RewriteCopy {
     hint: string;
     from: string;
   };
+  /** The page a simulation lives on, in the simulation's language. */
+  page: {
+    simulation: string;
+    /** Before the page title in the browser tab and link previews. */
+    titlePrefix: string;
+    notFound: string;
+    responseTo: string;
+    retellingOf: string;
+    reading: string;
+    original: string;
+    really: (name: string) => string;
+  };
   labels: {
     neutral: string;
     perspective: (premises: string) => string;
@@ -278,6 +290,16 @@ const en: RewriteCopy = {
     },
     hint: 'Same positions, another tone or length. The new text gets its own page and the same label.',
     from: 'Written again from an earlier version',
+  },
+  page: {
+    simulation: 'AI simulation',
+    titlePrefix: 'AI simulation: ',
+    notFound: 'Simulation not found',
+    responseTo: 'A response to',
+    retellingOf: 'A retelling of',
+    reading: 'See the reading of the article',
+    original: 'Read the original',
+    really: (name) => `What ${name} really wrote`,
   },
   labels: {
     neutral: 'Neutral version, written by AI from the same facts',
@@ -447,6 +469,16 @@ const de: RewriteCopy = {
     hint: 'Dieselben Positionen, ein anderer Ton oder eine andere Länge. Der neue Text bekommt eine eigene Seite und dieselbe Kennzeichnung.',
     from: 'Neu geschrieben aus einer früheren Fassung',
   },
+  page: {
+    simulation: 'KI-Simulation',
+    titlePrefix: 'KI-Simulation: ',
+    notFound: 'Simulation nicht gefunden',
+    responseTo: 'Eine Antwort auf',
+    retellingOf: 'Eine Neufassung von',
+    reading: 'Die Lesart des Artikels ansehen',
+    original: 'Das Original lesen',
+    really: (name) => `Was ${name} wirklich geschrieben hat`,
+  },
   labels: {
     neutral: 'Neutrale Fassung, von KI aus denselben Fakten geschrieben',
     perspective: (premises) => `Von KI aus diesen Wertehaltungen geschrieben: ${premises}`,
@@ -608,6 +640,16 @@ const fr: RewriteCopy = {
     },
     hint: 'Les mêmes positions, un autre ton ou une autre longueur. Le nouveau texte a sa propre page et la même étiquette.',
     from: 'Réécrit à partir d’une version antérieure',
+  },
+  page: {
+    simulation: 'Simulation par IA',
+    titlePrefix: 'Simulation par IA : ',
+    notFound: 'Simulation introuvable',
+    responseTo: 'Une réponse à',
+    retellingOf: 'Une réécriture de',
+    reading: 'Voir la lecture de l’article',
+    original: 'Lire l’original',
+    really: (name) => `Ce que ${name} a vraiment écrit`,
   },
   labels: {
     neutral: 'Version neutre, écrite par une IA à partir des mêmes faits',

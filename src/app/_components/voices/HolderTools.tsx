@@ -46,7 +46,7 @@ export function HolderTools({
   approved: boolean;
   language: OutputLanguage;
 }) {
-  const copy = voiceCopy('en');
+  const copy = voiceCopy(language);
   const router = useRouter();
   const [mode, setMode] = useState<'idle' | 'change' | 'answer'>('idle');
   const [instead, setInstead] = useState('');

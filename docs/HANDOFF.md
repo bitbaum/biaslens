@@ -18,6 +18,14 @@ with the behaviour. The sign-in button grouping is accountkit's (`OidcButtons`)
 and the consent links are OrangeCat's client spec (`scripts/oauth/client-specs.ts`
 in `bitbaum/orangecat`); both are separate pull requests in those repos.
 
+## A simulation page in one language (1 Dec 2026)
+
+`/who/[qid]/as/[id]` takes its language from the simulation (`pageLanguage`,
+same rule as the text: Swiss spelling for a .ch source) for every word on it,
+its metadata and `<main lang>`. Its words are `rewriteCopy(...).page`; the
+holder's tools are `voiceCopy(language)`, now en/de/de-CH/fr. The `/voice`
+page itself is still English, like the rest of the profile pages.
+
 ## Languages on langkit (30 Nov 2026)
 
 `src/lib/config/languages.ts` builds the language list with

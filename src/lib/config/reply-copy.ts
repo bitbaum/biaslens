@@ -31,6 +31,8 @@ export interface ReplyCopy {
   downloadImage: string;
   openPage: string;
   sendVia: string;
+  /** The mail channel in the share list. */
+  email: string;
   failed: string;
   open: string;
   // Finding sentences
@@ -98,6 +100,7 @@ const en: ReplyCopy = {
   downloadImage: 'Download the image',
   openPage: 'Open the reply page',
   sendVia: 'Send with',
+  email: 'Email',
   failed: 'The reply could not be created. Try again.',
   open: 'Send a reply',
   attribution: (claim, voice) =>
@@ -170,6 +173,7 @@ const de: ReplyCopy = {
   downloadImage: 'Bild herunterladen',
   openPage: 'Antwortseite öffnen',
   sendVia: 'Senden mit',
+  email: 'E-Mail',
   failed: 'Die Antwort konnte nicht erstellt werden. Bitte erneut versuchen.',
   open: 'Antwort senden',
   attribution: (claim, voice) =>
@@ -248,6 +252,7 @@ const fr: ReplyCopy = {
   downloadImage: 'Télécharger l’image',
   openPage: 'Ouvrir la page de réponse',
   sendVia: 'Envoyer avec',
+  email: 'E-mail',
   failed: 'La réponse n’a pas pu être créée. Réessayez.',
   open: 'Envoyer une réponse',
   attribution: (claim, voice) =>
