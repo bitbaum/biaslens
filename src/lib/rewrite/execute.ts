@@ -66,6 +66,8 @@ export type RewriteOutcome = {
   tier: VoiceChoice['tier'] | 'supplied';
   authorName: string | null;
   revisesId: string | null;
+  /** The simulation this one answers, so a client can link the argument. */
+  inReplyToId: string | null;
 } & Awaited<ReturnType<typeof writeRewrite>>;
 
 /** The chain a queued job runs on: never a reader's own key, which is not stored. */
@@ -212,6 +214,7 @@ export async function executeRewrite(
     tier: context.supplied ? 'supplied' : voice.tier,
     authorName: context.authorName,
     revisesId: context.revisesId,
+    inReplyToId: context.inReplyToId ?? null,
   };
 }
 

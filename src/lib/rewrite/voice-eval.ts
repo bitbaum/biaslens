@@ -19,7 +19,7 @@ import { parseModelJson } from '@/lib/analysis/report';
 import type { RewriteLength } from '@/lib/config/rewrite-modes';
 import { forbiddenLabelsIn } from '@/lib/config/vocabulary';
 
-import { unmarkedOwnPast } from './own-record';
+import { engagesEarlier, unmarkedOwnPast } from './own-record';
 import { normalizeForMatch, type VoiceNotes } from './run';
 
 /** One case of `eval/voices.json`: a real person, an article about them, their own record. */
@@ -30,6 +30,8 @@ export interface VoiceCase {
   article: { url: string; title: string; about: string };
   own: { url: string; title: string }[];
   positions: { summary: string; quote: string; source: string }[];
+  /** A reply case: the voice whose simulation, written first on the same article, this one answers. */
+  replyTo?: { id: string; name: string } | null;
 }
 
 /** Word ranges a text of each length should fall in (WORDS asks for ~150 and 450–600). */
@@ -73,6 +75,8 @@ export interface Measures {
   forbiddenLabels: string[];
   /** First-person-plural sentences that name another party in the article: the speaker speaking for them. */
   speaksForOthers: string[];
+  /** For a reply: does its first paragraph take up the text it answers? null when it answers the article. */
+  engagesEarlier: boolean | null;
   notes: { article: number; known: number; assumed: number };
 }
 
@@ -102,6 +106,8 @@ export function measure(input: {
   notes: VoiceNotes | null;
   /** The other people and organisations the article names (from its reading), not the speaker. */
   others?: string[];
+  /** For a reply: the text it answers. */
+  answering?: { name: string; text: string } | null;
 }): Measures {
   const words = wordCount(input.text);
   const [min, max] = LENGTH_RANGE[input.length];
@@ -116,6 +122,7 @@ export function measure(input: {
     unmarkedOwnPast: unmarkedOwnPast(input.text, input.article, input.notes),
     forbiddenLabels: forbiddenLabelsIn(input.text),
     speaksForOthers: speaksForOthers(input.text, input.others ?? []),
+    engagesEarlier: input.answering ? engagesEarlier(input.text, input.answering) : null,
     notes,
   };
 }
@@ -254,6 +261,7 @@ export function summaryRow(input: {
     unmarkedOwnPast: measures.unmarkedOwnPast.length,
     labels: measures.forbiddenLabels.length,
     speaksForOthers: measures.speaksForOthers.length,
+    engages: measures.engagesEarlier === null ? '—' : measures.engagesEarlier ? 'yes' : 'no',
     words: measures.words + (measures.lengthOk ? '' : ' (out of range)'),
     firstPerson: measures.firstPerson ? 'yes' : 'no',
     disclaimer: measures.disclaimer ? 'yes' : 'no',

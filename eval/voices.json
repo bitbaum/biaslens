@@ -282,6 +282,11 @@
         {
           "voice": "blocher",
           "about": "topic"
+        },
+        {
+          "voice": "krugman",
+          "about": "topic",
+          "replyTo": "carney"
         }
       ]
     },

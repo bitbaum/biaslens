@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { analyzeArticle } from '@/lib/analysis/run';
 import { FIXTURE_ARTICLE, FIXTURE_ASSESSMENT, FIXTURE_READING } from '@/lib/analysis/test-fixture';
 
-import { ownRecordFigures, pointByPoint, selfDenials } from './own-record';
+import { engagesEarlier, ownRecordFigures, pointByPoint, selfDenials } from './own-record';
 import { writeRewrite } from './run';
 
 const article =
@@ -154,6 +154,16 @@ describe('a simulation never decides who the person is', () => {
     ).toHaveLength(2);
     expect(selfDenials('Je ne suis pas membre de ce conseil.')).toHaveLength(1);
   });
+  it('leaves stances, other people’s roles and doubts alone (false positives seen on 1 Dec 2026)', () => {
+    expect(
+      selfDenials(
+        'I have no doubt that my position is the right one. I do not believe Canada’s role is to follow. ' +
+          'I don’t know why the article ignores this. I am not convinced. ' +
+          'Ich habe keine Zweifel an unserer Position. Ich bin nicht der Meinung, dass die Schweiz Mitglied werden soll. ' +
+          'Je ne suis pas d’accord avec le rôle que l’article prête à la Suisse.',
+      ),
+    ).toEqual([]);
+  });
   it('leaves opinions and other people’s roles alone', () => {
     expect(
       selfDenials(
@@ -173,5 +183,86 @@ describe('a rebuttal by numbers', () => {
     ).toBe(true);
     expect(pointByPoint('First, a point.\n\nSecond, another.\n\nThird, the last.')).toBe(true);
     expect(pointByPoint('Erstens stimmt das nicht.\n\nDer Rest ist ein Argument.')).toBe(false);
+  });
+});
+
+describe('an answer that takes up the text it answers', () => {
+  const earlier = {
+    name: 'Alex Karp',
+    text: 'Palantir verteidigt den Westen. Wir liefern keine Software an Diktaturen, und die Kritik an unseren Verträgen mit Behörden verkennt die Bedrohungslage.',
+  };
+  it('names that voice and takes up its words in the first paragraph', () => {
+    expect(
+      engagesEarlier(
+        'Karp behauptet, Palantir verteidige den Westen und liefere keine Software an Diktaturen. Da hat er recht, aber aus dem falschen Grund.\n\nDer Artikel selbst…',
+        earlier,
+      ),
+    ).toBe(true);
+  });
+  it('fails when the opening only answers the article, or names the voice in passing', () => {
+    expect(
+      engagesEarlier(
+        'Der Artikel über Techno-Faschismus ist einseitig.\n\nKarp sieht das anders.',
+        earlier,
+      ),
+    ).toBe(false);
+    expect(engagesEarlier('Karp hat einen Text geschrieben. Ich sehe das anders.', earlier)).toBe(
+      false,
+    );
+  });
+});
+
+describe('writing a reply to another voice', () => {
+  it('sends a reply back once when its opening does not take up the earlier text', async () => {
+    const result = await analyzeArticle(
+      { mode: 'text', url: null, text: FIXTURE_ARTICLE, outputLanguage: 'de-CH' },
+      {
+        readSource: async () => ({ ok: false, url: '', reason: '' }),
+        complete: async (_m, pass) => ({
+          text: JSON.stringify(pass === 'reading' ? FIXTURE_READING : FIXTURE_ASSESSMENT),
+          modelId: null,
+        }),
+      },
+    );
+    const earlier = {
+      name: 'Alex Karp',
+      title: 'Karp antwortet',
+      text: 'Palantir verteidigt den Westen. Wir liefern keine Software an Diktaturen, und die Kritik an unseren Verträgen verkennt die Bedrohungslage.',
+    };
+    let writes = 0;
+    const complete = vi.fn(async (messages: { role: string; content: string }[], pass: string) => {
+      if (pass === 'write') {
+        writes++;
+        if (writes === 2)
+          expect(messages.map((message) => message.content).join('\n')).toContain(
+            'It does not take up the text it answers',
+          );
+        return {
+          text: JSON.stringify({
+            title: 'Antwort',
+            text:
+              writes === 1
+                ? 'Der Artikel ist einseitig, und das muss man in einem freien Land auch so deutlich sagen dürfen.'
+                : 'Karp schreibt, Palantir verteidige den Westen und liefere keine Software an Diktaturen. Ich stimme zu, aber die Verträge sind nicht das Problem.',
+          }),
+          modelId: 'm',
+        };
+      }
+      if (pass === 'stance') return { text: '{"signs": true, "problems": []}', modelId: 'm' };
+      return { text: '{"notes": [], "others": []}', modelId: 'm' };
+    });
+    const output = await writeRewrite(
+      {
+        result,
+        text: result.sourceText,
+        form: 'response',
+        voice: { kind: 'person', name: 'Peter Beispiel', qid: 'Q1' },
+        length: 'short',
+        answering: earlier,
+      },
+      { complete },
+    );
+    expect(writes).toBe(2);
+    expect(output.text).toContain('Karp schreibt');
   });
 });
