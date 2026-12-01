@@ -29,6 +29,12 @@ export function authPurpose(next: string): AuthPurpose {
       signIn: 'Sign in to claim this profile. The claim is kept on your account.',
       signUp: `${SIGN_UP} Then claim the profile.`,
     };
+  if (path === '/who/new')
+    return {
+      signIn:
+        'Sign in to make your own profile: what you write, the positions you hold, your answers.',
+      signUp: `${SIGN_UP} Then make your own profile, if you like.`,
+    };
   if (path === '/desk')
     return {
       signIn: 'Sign in to see the articles and drafts on your account.',

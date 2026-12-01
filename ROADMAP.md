@@ -142,7 +142,7 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] A picture on a profile, from Wikimedia Commons with its credit, never stored here
 - [x] Find a person or outlet on the public record and open their profile; suggest one that is not there, with sources each checked
 - [x] Create your own profile (held by your account); start a profile for a public person not on Wikipedia, from links that name them
-- [ ] The AI voice of your own profile: drafts you approve, or published without asking if you turn that on
+- [x] The AI voice of your own profile: drafts you approve, or published without asking if you turn that on
 - [ ] Proving a claim on a profile a reader started
 - [ ] AI-assisted enrichment of a profile as queued jobs: works, press, facts, each with its source
 - [x] Profiles for organisations (companies, parties, public bodies) and countries, with their own facts; names in facts link

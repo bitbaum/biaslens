@@ -62,6 +62,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = await load(qid, id);
   // No simulation, so no language to follow: the site's.
   if (!found) return { title: rewriteCopy('en').page.notFound };
+  // A draft's title is not told to a link preview or a search engine.
+  if (found.simulation.held)
+    return { title: rewriteCopy('en').page.notFound, robots: { index: false } };
   const page = rewriteCopy(pageLanguage(found.simulation)).page;
   const title = `${found.simulation.simulated ? page.titlePrefix : ''}${found.simulation.title || found.profile.label}`;
   return {
@@ -118,6 +121,8 @@ export default async function SimulationPage({ params }: Props) {
   );
   const user = (await getSession().catch(() => null))?.user ?? null;
   const holder = !own && !!user && (await isVerifiedOwner(db, profile.qid, user.id));
+  // A draft of an own profile's AI voice: only its holder sees it, until they approve it.
+  if (simulation.held && !holder) notFound();
   return (
     // The page speaks the simulation's language, not the site's.
     <main
@@ -135,6 +140,12 @@ export default async function SimulationPage({ params }: Props) {
           </>
         )}
       </p>
+      {simulation.held && (
+        <p className={styles.claim}>
+          <strong>Draft.</strong> Only you see this. Approve it below to publish it on your profile
+          under your AI voice&apos;s label, change what it says, or leave it.
+        </p>
+      )}
       <p className={styles.simulation}>{simulation.label}</p>
       <h1>{simulation.title}</h1>
       <p className={styles.meta}>

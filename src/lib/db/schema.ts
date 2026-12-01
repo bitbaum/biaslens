@@ -334,6 +334,8 @@ export const rewrites = pgTable(
     withdrawnAt: timestamp('withdrawnAt', { precision: 3, mode: 'date' }),
     /** The simulation this one answers, on the same reading: the argument as a thread. Null: it answers the article. */
     inReplyToId: text('inReplyToId'),
+    /** A draft only the profile's holder sees until they approve it (the AI voice of an own profile). */
+    held: boolean('held').notNull().default(false),
     modelId: text('modelId'),
     promptVersion: text('promptVersion').notNull(),
     createdAt: createdAt(),
@@ -492,6 +494,8 @@ export const profiles = pgTable(
     createdBy: text('createdBy'),
     /** For `self` and `reader`: [{ url, title, readAt }], what the page may say rests on these. */
     sources: jsonb('sources'),
+    /** For an own profile: publish its AI voice's texts without asking the holder first. */
+    autoPublish: boolean('autoPublish').notNull().default(false),
     createdAt: createdAt(),
   },
   (table) => [

@@ -10,7 +10,7 @@ import { SIMULATION_OPT_OUTS } from '@/lib/config/style-presets';
 import { writingLanguage } from '@/lib/config/languages';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { db } from '@/lib/db/client';
-import { verifiedClaim } from '@/lib/claims/store';
+import { isVerifiedOwner, verifiedClaim } from '@/lib/claims/store';
 import { promptPositions } from '@/lib/claims/voice';
 import { checkAllowance, requesterKey } from '@/lib/jobs/allowance';
 import { enqueueJob } from '@/lib/jobs/store';
@@ -29,7 +29,7 @@ import { executeRewrite, rewriteError, type RewriteContext } from '@/lib/rewrite
 import { personCard } from '@/lib/rewrite/person-card';
 import { exportPrompt, voiceName } from '@/lib/rewrite/run';
 import { articleText } from '@/lib/reports/article-text';
-import { getProfile } from '@/lib/entities/store';
+import { getProfile, LOCAL_ID } from '@/lib/entities/store';
 import { resolveProfile } from '@/lib/entities/profile';
 import { count } from '@/lib/usage/store';
 
@@ -133,6 +133,8 @@ export async function POST(request: Request) {
     rewriteCopy(writingLanguage(result.language, result.origin.url)).personErrors[reason];
   // A person is simulated only if Wikidata shows a public figure with a public voice.
   let personDescription: string | null = null;
+  // An own profile's AI voice is held for its holder's approval unless they turned that off.
+  let held = false;
   if (input.voice.kind === 'person') {
     const voice = input.voice;
     const optedOut = SIMULATION_OPT_OUTS.some(
@@ -141,7 +143,25 @@ export async function POST(request: Request) {
         normalizeName(entry.name) === normalizeName(voice.name),
     );
     if (optedOut) return fail(personError('opted_out'), 422, headers, { reason: 'opted_out' });
-    if (voice.qid) {
+    if (voice.qid && LOCAL_ID.test(voice.qid)) {
+      // A profile not on Wikidata: only an own profile has an AI voice, and
+      // only its holder asks for it; the text is a draft until they approve.
+      const own = await getProfile(db, voice.qid);
+      if (!own || own.origin !== 'self')
+        return fail(
+          'A profile started by a reader has no AI voice until the person holds it.',
+          422,
+          headers,
+          { reason: 'not_public_voice' },
+        );
+      if (!author || !(await isVerifiedOwner(db, own.qid, author.id)))
+        return fail(`Only ${own.label} can ask for their AI voice.`, 403, headers, {
+          reason: 'not_holder',
+        });
+      voice.name = own.label;
+      personDescription = own.description;
+      held = !own.autoPublish;
+    } else if (voice.qid) {
       const [entity] = await getEntities([voice.qid], result.language).catch(() => []);
       const ok =
         entity?.wikipedia &&
@@ -224,7 +244,7 @@ export async function POST(request: Request) {
   // Who the person is, from the public record: the stored profile, or read now
   // when there is none yet. A failure leaves the writer with the description only.
   let personRecord: string | null = null;
-  if (input.voice.kind === 'person' && input.voice.qid) {
+  if (input.voice.kind === 'person' && input.voice.qid && !LOCAL_ID.test(input.voice.qid)) {
     const qid = input.voice.qid;
     const stored = await getProfile(db, qid).catch(() => null);
     const record =
@@ -253,6 +273,7 @@ export async function POST(request: Request) {
     text,
     personDescription,
     personRecord,
+    held,
     inReplyToId: answering ? input.inReplyTo : null,
     answering,
     evidence,

@@ -2,7 +2,13 @@ import { slidingWindow, toHeaders } from '@bitbaum/limitkit';
 
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { getSession } from '@/lib/auth';
-import { NotOwner, publishOwnAnswer, setApproval, withdrawPosition } from '@/lib/claims/voice';
+import {
+  NotOwner,
+  publishOwnAnswer,
+  setApproval,
+  setAutoPublish,
+  withdrawPosition,
+} from '@/lib/claims/voice';
 import { db } from '@/lib/db/client';
 import { getProfile, PROFILE_ID } from '@/lib/entities/store';
 import { PUBLIC_ID } from '@/lib/reports/public-id';
@@ -18,6 +24,7 @@ const fail = (message: string, status: number, headers?: HeadersInit) =>
 /**
  * POST /api/profile/voice — what the verified holder of a profile does with it.
  *   { action: 'approve' | 'unapprove', rewriteId }
+ *   { action: 'autopublish', qid, on }   (an own profile: its AI voice publishes without asking)
  *   { action: 'answer', qid, reportId, title, text }   their own answer, no model
  *   { action: 'withdraw-position', positionId }
  * Every effect is checked against the holder's verified claim in `lib/claims/voice.ts`.
@@ -53,6 +60,13 @@ export async function POST(request: Request) {
         approved: body.action === 'approve',
       });
       return Response.json({ ok: true, label }, { headers });
+    }
+    if (body.action === 'autopublish') {
+      const qid = text(body.qid, 20);
+      if (!qid || !PROFILE_ID.test(qid) || typeof body.on !== 'boolean')
+        return fail('Say which profile, and whether to publish without asking.', 400, headers);
+      await setAutoPublish(db, { accountId: user.id, qid, on: body.on });
+      return Response.json({ ok: true, autoPublish: body.on }, { headers });
     }
     if (body.action === 'answer') {
       const qid = text(body.qid, 20);

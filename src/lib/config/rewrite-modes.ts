@@ -134,7 +134,9 @@ export function parseRewriteRequest(
       const name = typeof v.name === 'string' ? v.name.trim().replace(/\s+/g, ' ') : '';
       if (name.length < 3 || name.length > 80)
         return { ok: false, error: 'Enter the person’s full name.' };
-      const qid = typeof v.qid === 'string' && /^Q\d+$/.test(v.qid) ? v.qid : null;
+      // A Wikidata item, or the local id of a profile an account made for itself.
+      const qid =
+        typeof v.qid === 'string' && /^(?:Q\d+|L[a-z][a-z0-9]{11})$/.test(v.qid) ? v.qid : null;
       voice = { kind: 'person', name, qid };
       break;
     }
