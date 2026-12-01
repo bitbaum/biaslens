@@ -25,7 +25,9 @@
       "show": "Show the passage",
       "answer": "How would they answer?",
       "answerHint": "Each answer is written by AI in that person’s voice, labelled as a simulation and kept on their profile, apart from what they really said.",
-      "fullReading": "The full reading"
+      "fullReading": "The full reading",
+      "moreHint": "The article with its marked passages, every voice, figure, claim and argument, and how sure the reading is.",
+      "showFull": "Show the full reading"
     },
     "sections": {
       "glance": "At a glance",

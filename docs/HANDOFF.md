@@ -110,6 +110,14 @@ input `{}` and result scrubbed. A reading on a real model through the queue
 was not seen (the free budget was spent that day; the walked reading was a
 cache hit).
 
+## Shorter reading (1 Dec 2026)
+
+`ReportView` keeps `full` state: closed until the button, `show()` (a
+finding's passage) or a hash starting `#full-reading` / `#report-` opens it
+(also on `hashchange`). The folded part is `#full-reading-body`; the heading
+`#full-reading` stays so the first screen's link works. Words:
+`report.first.moreHint`, `report.first.showFull`.
+
 ## Following (1 Dec 2026)
 
 `Follow` table (migration 0019; kind `profile`, target a QID; unique per

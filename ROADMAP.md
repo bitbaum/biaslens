@@ -41,6 +41,7 @@ See `docs/plans/2026-11-one-loop.md`. BiasLens becomes one simple loop: a feed f
 
 - [x] Grouped descriptive navigation through SiteKit, with keyboard and four-width acceptance
 - [x] A reading's first screen: its three main findings, then "How would X answer?" for the people it names, before the long report
+- [x] The long report folded behind one button; passage links and deep links open it
 - [ ] Phase 1: one article page, global paste box, sitekit nav, retire duplicate doors
 - [ ] Phase 2: Talk (chatkit) with Explain / Dig deeper / What's missing chips
 - [ ] Phase 3: source registry, follow sources, Today feed, paywall headline mode
