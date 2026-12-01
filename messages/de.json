@@ -1,0 +1,451 @@
+{
+  "report": {
+    "aiNote": "KI-Lesart des Textes · kein Faktencheck",
+    "genre": {
+      "news_report": "Nachricht",
+      "opinion": "Meinung",
+      "analysis": "Analyse",
+      "interview": "Interview",
+      "press_release": "Medienmitteilung",
+      "feature": "Reportage",
+      "other": "Text"
+    },
+    "origin": {
+      "page": "Text von der verlinkten Seite gelesen",
+      "pdf": "Text aus dem verlinkten PDF gelesen",
+      "pastedWithUrl": "Text eingefügt; der Link wurde nicht damit abgeglichen",
+      "pasted": "Text eingefügt; kein Quelllink angegeben"
+    },
+    "openSource": "Original öffnen",
+    "truncated": "Nur der erste Teil des Textes wurde geprüft. Der Rest kann die Lesart ändern.",
+    "bylineFromPage": "Autorenzeile von der Seite des Verlags",
+    "jump": "Springen zu",
+    "first": {
+      "findings": "Drei Dinge, die man wissen muss",
+      "show": "Stelle zeigen",
+      "answer": "Wie würden sie antworten?",
+      "answerHint": "Jede Antwort schreibt KI in der Stimme dieser Person, als Simulation gekennzeichnet und auf ihrem Profil abgelegt, getrennt von dem, was sie wirklich gesagt hat.",
+      "fullReading": "Die ganze Lesart"
+    },
+    "sections": {
+      "glance": "Auf einen Blick",
+      "keyAssumption": "Der Schritt, auf dem das Argument ruht",
+      "assumption": "Unausgesprochene Annahme",
+      "test": "So lässt es sich prüfen",
+      "article": "Der Text, markiert",
+      "techniques": "Markierte Stellen",
+      "voices": "Wer spricht",
+      "figures": "Die Zahlen",
+      "claims": "Was behauptet wird, und von wem",
+      "strongestCase": "Das stärkste Argument dafür",
+      "strongestObjection": "Der stärkste Einwand",
+      "missingVoices": "Wer nicht zu Wort kommt",
+      "questions": "Fragen an die Autorin oder den Autor",
+      "whatWouldChange": "Was das Bild ändern würde",
+      "ask": "Fragen zu diesem Text",
+      "provenance": "Wie diese Lesart entstand"
+    },
+    "nav": {
+      "article": "Text",
+      "voices": "Stimmen",
+      "figures": "Zahlen",
+      "claims": "Aussagen",
+      "arguments": "Argumente"
+    },
+    "filters": {
+      "detection": "Techniken",
+      "voice": "Stimmen",
+      "claim": "Aussagen",
+      "figure": "Zahlen"
+    },
+    "articleHint": "Tippen Sie auf eine markierte Stelle, um zu sehen, warum sie markiert ist.",
+    "claimType": {
+      "factual": "Prüfbare Tatsache",
+      "normative": "Werturteil",
+      "causal": "Ursache und Wirkung"
+    },
+    "support": {
+      "data": "Mit Zahlen im Text belegt",
+      "citation": "Mit benannter Quelle belegt",
+      "quoted_view": "Eine Meinung",
+      "none": "Ohne Beleg"
+    },
+    "stance": {
+      "supports": "Stützt",
+      "opposes": "Widerspricht",
+      "mixed": "Gemischt",
+      "neutral": "Neutral",
+      "unclear": "Unklar"
+    },
+    "stanceToClaim": "Haltung zur Kernaussage",
+    "author": "Autor/in",
+    "quoted": "zitiert",
+    "anonymous": "anonym",
+    "noPassage": "Keine wörtliche Stelle im Text gefunden.",
+    "showInText": "Im Text zeigen",
+    "close": "Schliessen",
+    "why": "Warum markiert",
+    "neutralWording": "Eine neutrale Formulierung",
+    "definition": "Definition",
+    "figureFlags": {
+      "noSource": "Keine Quelle genannt",
+      "noSample": "Keine Stichprobengrösse",
+      "noComparison": "Kein Vergleich",
+      "source": "Quelle"
+    },
+    "empty": {
+      "detections": "Im Text wurden keine Techniken aus dem Katalog gefunden.",
+      "voices": "Niemand sonst wird zitiert oder genannt.",
+      "figures": "Keine Zahlen tragen das Argument."
+    },
+    "quotedWords": "{words} Wörter zitiert",
+    "glance": {
+      "genre": "{genre}.",
+      "noVoices": "Niemand sonst kommt zu Wort; der Text spricht mit der Stimme des Autors.",
+      "oneSided": "Fast alle Stimmen mit einer Haltung stehen auf einer Seite.",
+      "missingResponse": "Die Stellungnahme einer kritisierten Seite fehlt.",
+      "sameSource": "{a} und {b} stammen aus derselben Quelle; prüfen Sie, ob sie dasselbe messen.",
+      "noDetections": "Keine Stellen markiert.",
+      "voicesTotal": "{total, plural, one {# Stimme} other {# Stimmen}}: ",
+      "voicesSupport": "{count, plural, one {# stützt} other {# stützen}} die Kernaussage",
+      "voicesOppose": "{count, plural, one {# widerspricht} other {# widersprechen}}",
+      "voicesOther": "{count, plural, one {# bezieht} other {# beziehen}} keine Seite",
+      "anonymous": "{count, plural, one {# Stimme ist} other {# Stimmen sind}} anonym.",
+      "figures": "{total, plural, one {# Zahl} other {# Zahlen}}, {unsourced, plural, =0 {jede mit genannter Quelle.} one {# ohne genannte Quelle.} other {# ohne genannte Quelle.}}",
+      "polls": "{count, plural, one {# Umfrageergebnis} other {# Umfrageergebnisse}} ohne Stichprobengrösse.",
+      "detections": "{count, plural, one {# Stelle} other {# Stellen}} markiert."
+    },
+    "provenance": {
+      "grounded": "{found} von {proposed} Stellen, die das Modell zitierte, stehen wörtlich im Text; die übrigen wurden verworfen.",
+      "dropped": "{count} unvollständige Einträge wurden verworfen.",
+      "digest": "SHA-256 des geprüften Textes",
+      "notStored": "Der Hashwert bezeichnet den geprüften Text, nicht seine Echtheit.",
+      "download": "Bericht herunterladen (JSON)",
+      "challenge": "Die Methode anfechten"
+    }
+  },
+  "reply": {
+    "composerTitle": "Eine Antwort senden",
+    "composerIntro": "Wählen Sie, für wen sie ist. {product} wählt die drei Befunde, die sich in Sekunden prüfen lassen; Sie wählen, was dazukommt.",
+    "occasionLabel": "Für wen ist sie?",
+    "occasions": {
+      "friend": {
+        "label": "Jemand hat ihn mir geschickt",
+        "hint": "Kurz und neugierig. Beginnt mit einer Frage."
+      },
+      "group": {
+        "label": "Ein Gruppenchat",
+        "hint": "Nur die Befunde, kein Urteil."
+      },
+      "author": {
+        "label": "Autor oder Zeitung",
+        "hint": "Konkrete Fragen, höflich gestellt."
+      },
+      "public": {
+        "label": "Ein öffentlicher Post",
+        "hint": "Ein Bild und die Befunde."
+      },
+      "disagree": {
+        "label": "Ich widerspreche",
+        "hint": "Der stärkste Einwand, fair formuliert."
+      },
+      "teach": {
+        "label": "Eine Klasse",
+        "hint": "Alles, mit einer Frage zu jedem Befund."
+      }
+    },
+    "lengthLabel": "Länge",
+    "lengths": {
+      "line": "Eine Zeile",
+      "brief": "Kurzfassung",
+      "page": "Ganze Seite"
+    },
+    "blocksLabel": "Mitsenden",
+    "blocks": {
+      "findings": "Drei Befunde",
+      "guess": "Erst raten",
+      "voices": "Wer spricht",
+      "figures": "Die Zahlen",
+      "assumption": "Der tragende Schritt",
+      "arguments": "Stärkstes Argument und Einwand",
+      "questions": "Fragen an die Autorin oder den Autor"
+    },
+    "nameLabel": "Ihr Name (freiwillig)",
+    "namePlaceholder": "Wird als Absender gezeigt",
+    "noteLabel": "Eine Notiz (freiwillig)",
+    "notePlaceholder": "Ihre eigenen Worte, mit der Antwort gesendet",
+    "preview": "Was ankommt",
+    "create": "Antwort-Link erstellen",
+    "creating": "Wird erstellt…",
+    "share": "Teilen",
+    "copyText": "Text kopieren",
+    "copyLink": "Link kopieren",
+    "copied": "Kopiert",
+    "downloadImage": "Bild herunterladen",
+    "openPage": "Antwortseite öffnen",
+    "sendVia": "Senden mit",
+    "email": "E-Mail",
+    "failed": "Die Antwort konnte nicht erstellt werden. Bitte erneut versuchen.",
+    "open": "Antwort senden",
+    "attribution": "«{claim}» ist die Erklärung von {voice}, im Text zitiert – nicht etwas, das die Belege des Artikels selbst zeigen.",
+    "oneSided": "{supports} von {known} Stimmen mit einer Haltung stützen die Kernaussage des Artikels.",
+    "questionForAuthor": "Eine Frage an die Autorin oder den Autor:",
+    "sentNote": "Die Notiz dazu",
+    "threeThings": "Drei Dinge in diesem Text",
+    "guessTitle": "Erst raten",
+    "guessRight": "Richtig.",
+    "guessWrong": "Nicht ganz: Es ist {answer}.",
+    "guessSkip": "Überspringen",
+    "disagree": "Widersprechen",
+    "fullReading": "Die ganze Lesart ansehen",
+    "examineAny": "Einen beliebigen Artikel prüfen",
+    "author": "die Autorin oder der Autor",
+    "aiNote": "KI-Lesart des Textes · kein Faktencheck",
+    "figureNoSample": "Die Zahl {value}{aboutGiven, select, yes { ({about})} other {}} steht ohne Stichprobengrösse oder Fehlerbereich da.",
+    "figureNoSource": "Die Zahl {value}{aboutGiven, select, yes { ({about})} other {}} steht ohne genannte Quelle da.",
+    "notHeard": "Nicht zu Wort kommt: {who}{whyGiven, select, yes { – {why}} other {}}",
+    "readingOf": "Eine {product}-Lesart von «{title}»{publicationGiven, select, yes { ({publication})} other {}}:",
+    "sentBy": "{nameGiven, select, yes {{name} hat Ihnen eine Lesart geschickt von} other {Jemand hat Ihnen eine Lesart geschickt von}}",
+    "cardSent": "{nameGiven, select, yes {{name} hat Ihnen das geschickt} other {Mit Ihnen geteilt}}",
+    "guessQuestion": "Wer sagt im Text: «{claim}»?",
+    "replyBack": "{nameGiven, select, yes {{name} antworten} other {Antworten}}"
+  },
+  "rewrite": {
+    "requestFailed": "Die Neufassung konnte nicht geschrieben werden. Prüfe deine Verbindung und versuche es erneut.",
+    "stopWaiting": "Nicht weiter warten",
+    "stoppingHint": "Das Beenden des Wartens macht eine bereits auf dem Server gespeicherte Neufassung nicht rückgängig.",
+    "optionsChanged": "Quelle oder Optionen haben sich während des Schreibens geändert. Deine Auswahl bleibt erhalten. Versuche es erneut.",
+    "investigationLabel": "Belege aus einer Untersuchung (optional)",
+    "investigationHint": "Link einer gespeicherten Untersuchung einfügen. Die Fassung darf dann deren verknüpfte Studienbefunde zitieren, jeweils markiert [E1], [E2]…",
+    "omitted": "Was das Original weglässt",
+    "title": "Umschreib-Studio",
+    "intro": "Dieselben Fakten, anders erzählt – oder eine Antwort auf den Artikel. Jedes Ergebnis sagt, wer es schrieb: KI, aus den Fakten dieses Artikels.",
+    "formLabel": "Was schreiben",
+    "forms": {
+      "rewrite": "Artikel umschreiben",
+      "response": "Antwort schreiben"
+    },
+    "voiceLabel": "In welcher Stimme",
+    "voices": {
+      "neutral": "Neutral",
+      "perspective": "Aus genannten Werten",
+      "outlet": "Wie ein Medium",
+      "person": "Wie eine öffentliche Person",
+      "biaslens": "{product}",
+      "letter": "Leserbrief",
+      "me": "Meine Antwort"
+    },
+    "lengthLabel": "Länge",
+    "lengths": {
+      "short": "Kurz",
+      "full": "Lang"
+    },
+    "axesLabel": "Eine oder zwei Wertehaltungen wählen",
+    "outletLabel": "Medium",
+    "personLabel": "Öffentliche Person",
+    "personPlaceholder": "Voller Name, z. B. eine Kolumnistin oder ein Politiker",
+    "personHint": "Nur Personen mit öffentlichem Werk (auf Wikidata geprüft). Der Text ist als Simulation gekennzeichnet, die sie nicht geschrieben haben.",
+    "write": "Schreiben",
+    "writing": "Wird geschrieben…",
+    "original": "Original",
+    "result": "Umschrieben",
+    "copy": "Text kopieren",
+    "copied": "Kopiert",
+    "onProfile": "Steht im Profil, neben den eigenen Werken",
+    "notes": {
+      "title": "Warum es so geschrieben ist",
+      "hint": "Tippe auf eine markierte Stelle, um zu sehen, woher die Position kommt.",
+      "basis": {
+        "assumed": "Angenommen",
+        "known": "Aus dem öffentlichen Werk",
+        "article": "Aus dem Artikel"
+      },
+      "explain": {
+        "assumed": "Von der KI angenommen. Soweit {product} weiß, hat die Person das nicht gesagt. Darum steht es hier:",
+        "known": "Laut KI öffentlich belegt. {product} hat die Angabe nicht geprüft:",
+        "article": "Der Artikel selbst schreibt ihr das zu:"
+      },
+      "close": "Schließen",
+      "change": "Nicht ihre Sicht? Ändern",
+      "changeLabel": "Was würde sie stattdessen vertreten?",
+      "changePlaceholder": "In einem Satz: die Position, die sie hier einnähme",
+      "changeSubmit": "Mit dieser Änderung neu schreiben",
+      "corrected": "Neu geschrieben, nachdem jemand eine angenommene Position geändert hat.",
+      "missing": "Die Markierungen konnten für diesen Text nicht erstellt werden: nichts zeigt, welche Positionen aus dem Artikel oder aus dem öffentlichen Werk stammen oder angenommen sind. Alles über die Fakten des Artikels hinaus ist ungeprüft.",
+      "none": "Keine Position in diesem Text ließ sich zuordnen. Lies ihn durchgehend als angenommen."
+    },
+    "by": {
+      "aiName": "KI-{name}",
+      "wrote": "Angefragt von {author}. Von KI in der Stimme von {voice} geschrieben.",
+      "brought": "Eingebracht von {author}: außerhalb von {product} geschrieben, selbst oder mit eigener KI, in der Stimme von {voice}.",
+      "anonymous": "Angefragt von einer Leserin oder einem Leser ohne Anmeldung.",
+      "yours": "Mit deinem Namen veröffentlicht: {author}.",
+      "signIn": "Du bist nicht angemeldet, darum erscheint das ohne deinen Namen.",
+      "signInLink": "Anmelden, damit dein Name dabeisteht",
+      "ask": "Antwort von KI-{name} schreiben",
+      "asking": "Wird geschrieben…",
+      "running": "Wird jetzt geschrieben. Das dauert bis zu einer Minute…",
+      "queued": "{ahead, plural, =0 {Als Nächstes an der Reihe…} one {In der Warteschlange, # vor dir…} other {In der Warteschlange, # vor dir…}}"
+    },
+    "shareText": "«{title}»: Wie {name} auf «{article}» antworten könnte. Eine KI-Simulation, nicht von {name} geschrieben.",
+    "ownApp": {
+      "summary": "In deiner eigenen KI-App schreiben, oder selbst",
+      "intro": "Du zahlst schon für ChatGPT, Claude oder einen anderen Assistenten? Nimm den Prompt von {product} mit und bring die Antwort zurück. Oder schreib die Antwort von Hand. {product} formatiert sie, prüft sie, markiert, woher jede Position kommt, und veröffentlicht sie mit dem Simulations-Hinweis.",
+      "step1": "1. Prompt kopieren",
+      "copyPrompt": "Prompt kopieren",
+      "copied": "Kopiert. Füge ihn in deine KI-App ein.",
+      "openIn": "{app} öffnen",
+      "step2": "2. Antwort einfügen oder selbst schreiben",
+      "pasteLabel": "Die Antwort",
+      "pastePlaceholder": "Füge ein, was deine KI-App geschrieben hat, oder schreib hier",
+      "step3": "3. Veröffentlichen",
+      "publish": "Formatieren, prüfen und veröffentlichen",
+      "checking": "Wird geprüft…",
+      "refused": "So kann es nicht veröffentlicht werden. Ändere diese Stellen und versuch es erneut:",
+      "supplied": "Außerhalb von {product} geschrieben und hier eingefügt; vor der Veröffentlichung geprüft."
+    },
+    "model": {
+      "free": "Von einem kostenlosen KI-Modell geschrieben. Ein stärkeres Modell klingt deutlich mehr nach der Person.",
+      "own": "Von deinem eigenen Modell geschrieben ({label}).",
+      "add": "Eigenes Modell verwenden",
+      "change": "Ändern",
+      "wrote": "Modell: {model}.",
+      "weak": "Ein kostenloses Modell: Es beantwortet die Punkte, klingt aber selten nach der Person."
+    },
+    "others": {
+      "title": "Wer könnte noch antworten?",
+      "hint": "Von der KI aus dem Artikel vorgeschlagen. Jede Antwort ist eine gekennzeichnete Simulation.",
+      "mentioned": "im Artikel genannt",
+      "outside": "nicht im Artikel",
+      "historic": "eine Stimme aus der Geschichte",
+      "ask": "Antwort von {name} schreiben"
+    },
+    "send": "Mit einer Antwort senden",
+    "again": "Noch eine Version",
+    "facts": "{kept} von {total} Fakten aus dem Original übernommen.",
+    "changed": "Verändert",
+    "dropped": "Weggelassen",
+    "added": "Hinzugefügt – nicht im Original",
+    "noAdded": "Es wurden keine Fakten hinzugefügt, die das Original nicht enthält.",
+    "pickPerson": "Welche Person meinen Sie?",
+    "personErrors": {
+      "not_found": "Auf Wikidata wurde keine öffentliche Person mit diesem Namen gefunden.",
+      "not_public_voice": "Diese Person hat kein öffentliches Werk, das {product} simulieren kann. Privatpersonen werden nie simuliert.",
+      "ambiguous": "Mehrere öffentliche Personen tragen diesen Namen.",
+      "lookup_failed": "Wikidata war nicht erreichbar, um den Namen zu prüfen. Bitte gleich nochmals versuchen.",
+      "opted_out": "Diese Person hat gebeten, nicht simuliert zu werden."
+    },
+    "restyle": {
+      "title": "Neu schreiben",
+      "options": {
+        "sharper": "Schärfer",
+        "calmer": "Ruhiger",
+        "shorter": "Kürzer",
+        "longer": "Länger",
+        "another": "Andere Fassung"
+      },
+      "hint": "Dieselben Positionen, ein anderer Ton oder eine andere Länge. Der neue Text bekommt eine eigene Seite und dieselbe Kennzeichnung.",
+      "from": "Neu geschrieben aus einer früheren Fassung"
+    },
+    "page": {
+      "simulation": "KI-Simulation",
+      "titlePrefix": "KI-Simulation: ",
+      "notFound": "Simulation nicht gefunden",
+      "responseTo": "Eine Antwort auf",
+      "retellingOf": "Eine Neufassung von",
+      "reading": "Die Lesart des Artikels ansehen",
+      "original": "Das Original lesen",
+      "really": "Was {name} wirklich geschrieben hat"
+    },
+    "labels": {
+      "neutral": "Neutrale Fassung, von KI aus denselben Fakten geschrieben",
+      "perspective": "Von KI aus diesen Wertehaltungen geschrieben: {premises}",
+      "outlet": "Simulation · nicht von {name} geschrieben. Von KI aus den Fakten dieses Artikels verfasst.",
+      "person": "Simulation · nicht von {name} geschrieben oder freigegeben. Von KI im Stil des öffentlichen Werks verfasst, aus den Fakten dieses Artikels.",
+      "personHistoric": "Simulation · {name} starb {died} und hat nichts davon geschrieben. Ein Gedankenexperiment, von KI aus dem Werk und den Fakten dieses Artikels verfasst.",
+      "personSupplied": "Simulation · nicht von {name} geschrieben oder freigegeben. Außerhalb von {product} verfasst, von einer Leserin, einem Leser oder deren KI, und hier eingefügt.",
+      "personApproved": "Simulation · von {name} am {date} freigegeben. Von KI geschrieben, nicht von {name}; {name} hat sie gelesen und freigegeben.",
+      "personChangedByHolder": "Simulation · von {name} geändert. Von KI neu geschrieben nach dem, was {name} ändern wollte; noch nicht freigegeben.",
+      "personOwn": "Geschrieben von {name}, dem dieses Profil gehört. Nicht von KI geschrieben.",
+      "biaslens": "Antwort von {product}-KI",
+      "letter": "Entwurf eines Leserbriefs, von KI geschrieben",
+      "me": "Entwurf mit {product} geschrieben – vor dem Senden bearbeiten"
+    },
+    "evidence": "Zitiert {count, plural, one {# Befund} other {# Befunde}} aus verknüpften Studien; jeder ist im Text markiert."
+  },
+  "profile": {
+    "open": "Über {name}",
+    "loading": "Öffentliche Einträge werden gesucht…",
+    "intro": "Öffentliche Fakten aus Wikidata und Wikipedia, jeweils mit Quelle. {product} fügt keine eigene Bewertung hinzu.",
+    "properties": {
+      "P106": "Beruf",
+      "P108": "Arbeitgeber",
+      "P39": "Amt",
+      "P102": "Mitglied der Partei",
+      "P463": "Mitglied von",
+      "P27": "Staatsangehörigkeit",
+      "P127": "Eigentümer",
+      "P123": "Verlag",
+      "P5769": "Chefredaktion",
+      "P17": "Land",
+      "P407": "Sprache",
+      "P159": "Sitz",
+      "P571": "Gegründet"
+    },
+    "ownedVia": "Dieser wiederum gehört",
+    "fromWikipedia": "Aus Wikipedia",
+    "source": "Quelle",
+    "wikidata": "Alle Fakten auf Wikidata",
+    "fullProfile": "Ganzes Profil: ihre Arbeit und was {product} dazu hat",
+    "notFound": "Kein öffentlicher Eintrag passt zu diesem Namen und dieser Beschreibung. {product} zeigt nur Fakten mit Quelle.",
+    "ambiguous": "Mehrere Personen oder Organisationen passen. Welche ist gemeint?",
+    "failed": "Öffentliche Einträge sind gerade nicht erreichbar.",
+    "wrong": "Stimmt hier etwas nicht? Sagen Sie es uns",
+    "close": "Schliessen",
+    "retry": "Erneut versuchen"
+  },
+  "voice": {
+    "yours": "Du hältst das Profil von {name}",
+    "openHint": "Lies es, als hättest du es geschrieben. Gib es frei, wie es ist, ändere, was es sagt, oder antworte selbst auf den Artikel.",
+    "approvedHint": "Du hast das freigegeben. Die Kennzeichnung sagt es, mit Datum, und sagt weiterhin, dass KI es geschrieben hat. Du kannst die Freigabe zurücknehmen.",
+    "approve": "Freigeben, wie es ist",
+    "unapprove": "Meine Freigabe zurücknehmen",
+    "change": "Ändern, was es sagt",
+    "changeLabel": "Was würdest du stattdessen sagen?",
+    "changePlaceholder": "Sprich oder tippe es, in deinen eigenen Worten.",
+    "changeHint": "Wird als deine Position festgehalten. Der Text wird darum herum neu geschrieben, als von {name} geändert gekennzeichnet, und jede spätere Simulation von dir bekommt sie. Du kannst oben auch auf eine markierte Stelle tippen, um nur diese zu ändern.",
+    "changeSubmit": "Neu schreiben",
+    "changing": "Wird neu geschrieben…",
+    "changingHint": "Das dauert bis zu einer Minute.",
+    "answer": "Selbst antworten",
+    "answerLabel": "Deine Antwort",
+    "answerPlaceholder": "Sprich oder tippe es. Absätze bleiben erhalten.",
+    "answerHint": "Erscheint auf deinem Profil als von {name} geschrieben, getrennt von allem, was KI geschrieben hat. Nichts wird von KI geändert.",
+    "answerSubmit": "Meine Antwort veröffentlichen",
+    "answerTitle": "{name} antwortet: {title}",
+    "publishing": "Wird veröffentlicht…",
+    "failed": "Das hat nicht geklappt. Versuche es noch einmal.",
+    "page": {
+      "title": "Meine Stimme: {name}",
+      "intro": "Alles, was hier in der Stimme von {name} geschrieben wurde, das Neueste zuerst. Öffne einen Text, um ihn freizugeben, zu ändern, was er sagt, oder selbst auf den Artikel zu antworten.",
+      "texts": "In deiner Stimme",
+      "none": "In der Stimme von {name} ist noch nichts geschrieben. Wenn jemand fragt, wie du auf einen Artikel antworten würdest, erscheint es hier.",
+      "states": {
+        "yours": "Von dir geschrieben",
+        "approved": "Von dir freigegeben",
+        "changed": "Von dir geändert, noch nicht freigegeben",
+        "open": "Nicht geprüft"
+      },
+      "answering": "Antwort auf «{title}»",
+      "review": "Öffnen",
+      "positions": "Was du festgehalten hast",
+      "positionsIntro": "Jede spätere Simulation von {name} bekommt diese, in deinen Worten. Was eine Leserin oder ein Leser ändert, wird nie weitergegeben.",
+      "noPositions": "Noch nichts. Wenn du änderst, was eine Simulation sagt, wird es hier festgehalten.",
+      "withdraw": "Zurücknehmen",
+      "withdrawn": "Zurückgenommen",
+      "fromText": "gesagt zu"
+    },
+    "ownKicker": "{name} · in eigenen Worten",
+    "ownBy": "Geschrieben von {name}, mit Nachweis Inhaber oder Inhaberin dieses Profils."
+  }
+}

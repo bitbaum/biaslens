@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — every word in message files
+
+- **The words now live in `messages/en.json`, `de.json` and `fr.json`** (359 each), as ICU messages, instead of five hand-written TypeScript tables. `langkit check` runs in `verify`: a missing or extra key, a broken placeholder or a missing plural form fails the build. Swiss Standard German still has no file; it is the German respelled.
+- **Nothing the app reads changed shape.** `reportCopy(language)` and the other four are built from the messages (`src/lib/config/copy.ts`); a sentence with a name or number in it is still a function, its argument names in `messages/_args.json`. Compared before and after, every entry in all four languages says the same, with two changes on purpose:
+  - **French counts zero as singular**, as French does: "0 passage signalé", no longer "0 passages signalés" (five sentences).
+  - **A name inside a Swiss German sentence is left as written.** The old respelling also changed what was put into a sentence, so a person called Weiß became Weiss; now only BiasLens's own words are respelled.
+- The product's name is `{product}` in the messages, filled from `brand.ts`, so a rename is still one file.
+
 ## Unreleased — a simulation page is in one language
 
 - **A simulation's page now speaks the simulation's language throughout.** A German simulation sat under English words: "AI simulation", "A response to «…»", "What … really wrote", "See the reading of the article", "Read the original", and the tab title. They now come from the copy tables in en, de, de-CH and fr, and the page's main area is marked with that language (`lang`), so a screen reader reads it as German. The site's header and footer stay in English, as on every page.

@@ -13,7 +13,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "verify": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run design:check && pnpm run test",
+    "verify": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run design:check && pnpm run check:messages && pnpm run test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "format": "prettier --write .",
@@ -22,7 +22,8 @@
     "browser:smoke": "bash scripts/browser-smoke.sh",
     "eval:reports": "vitest run --config vitest.eval.config.ts eval/reports.eval.ts",
     "eval:voices": "vitest run --config vitest.eval.config.ts eval/voices.eval.ts",
-    "test:writing-browser": "node scripts/writingkit-browser-check.mjs"
+    "test:writing-browser": "node scripts/writingkit-browser-check.mjs",
+    "check:messages": "langkit check messages --source en"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.20",
@@ -49,6 +50,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.16",
+    "@formatjs/icu-messageformat-parser": "^3.5.23",
     "@types/node": "^26.6.6",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
