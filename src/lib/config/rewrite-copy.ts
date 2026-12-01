@@ -74,6 +74,8 @@ export interface RewriteCopy {
     /** While queued work waits: how many are ahead, then that it is being written. */
     queued: (ahead: number) => string;
     running: string;
+    /** Held back briefly so a stronger free model, not the weakest, writes a person's voice. */
+    waitingForModel: string;
   };
   /** What goes with a shared simulation's link: it must carry the label by itself. */
   shareText: (title: string, name: string, article: string) => string;

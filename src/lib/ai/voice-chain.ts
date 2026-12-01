@@ -57,6 +57,30 @@ function voiceRank(link: Link): number {
   return last >= 0 ? 100 + last : 50;
 }
 
+/**
+ * Links that cannot write a full-length text: Groq allows qwen3.8-27b 1,000
+ * output tokens a minute, below the 2,400 a full text asks for, and refuses
+ * such a request as too large.
+ */
+export const SHORT_TEXTS_ONLY = ['groq:qwen/qwen3.8-27b'] as const;
+
+/**
+ * Is a link among these strong enough to write a person's voice at this
+ * length? False when only the models asked last are left (or none).
+ */
+export function strongVoiceAvailable(links: Link[], length: 'short' | 'full'): boolean {
+  return links.some((link) => {
+    const model = link.model.toLowerCase().replace(/:free$/, '');
+    if ((VOICE_LAST as readonly string[]).includes(model)) return false;
+    if (
+      length === 'full' &&
+      (SHORT_TEXTS_ONLY as readonly string[]).includes(`${link.provider.id}:${model}`)
+    )
+      return false;
+    return true;
+  });
+}
+
 /** The free chain, its strongest voices first. Stable: equal ranks keep ai-kit's order. */
 export function voiceOrder(chain: Link[]): Link[] {
   return chain

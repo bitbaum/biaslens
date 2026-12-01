@@ -20,7 +20,7 @@ import {
   scrubReadings,
   setStage,
 } from './store';
-import { JobFailure, runOne } from './worker';
+import { JobDeferred, JobFailure, runOne } from './worker';
 
 const pg = new PGlite();
 const db = drizzle(pg, { schema }) as unknown as Db;
@@ -104,6 +104,30 @@ describe('the worker', () => {
     const job = await getJob(db, id);
     expect(job?.state).toBe('failed');
     expect(JSON.stringify(job?.error)).not.toContain('10.0.0.3');
+  });
+});
+
+describe('a job that waits', () => {
+  it('goes back in the queue until its time, without using up an attempt, and says why', async () => {
+    const id = await enqueueJob(db, { kind: 'rewrite', requester: 'account:a', input: {} });
+    let runs = 0;
+    const handlers = {
+      rewrite: async () => {
+        runs++;
+        if (runs === 1) throw new JobDeferred(new Date(Date.now() + 60_000), 'waiting_for_model');
+        return { ok: true };
+      },
+    };
+    expect(await runOne(db, handlers)).toBe(true);
+    const waiting = await getJob(db, id);
+    expect(waiting).toMatchObject({ state: 'queued', stage: 'waiting_for_model', attempts: 0 });
+    // Not taken again before its time.
+    expect(await claimNextJob(db)).toBeNull();
+    // After it, taken and finished.
+    const later = new Date(Date.now() + 61_000);
+    expect((await claimNextJob(db, later))?.id).toBe(id);
+    await finishJob(db, id, { ok: true });
+    expect((await getJob(db, id))?.state).toBe('done');
   });
 });
 

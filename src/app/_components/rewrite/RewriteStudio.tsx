@@ -9,7 +9,7 @@ import type { ReportResult } from '@/lib/analysis/run';
 import { localized, PERSPECTIVES, type PerspectiveId } from '@/lib/config/perspectives';
 import { writingLanguage } from '@/lib/config/languages';
 import { readOwnModel } from '@/lib/client/local';
-import { requestRewrite } from '@/lib/client/rewrite-request';
+import { requestRewrite, waitMessage } from '@/lib/client/rewrite-request';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import {
   REWRITE_LENGTHS,
@@ -179,8 +179,7 @@ function RewriteWorkspace({ reportId, result }: Props) {
           },
           {
             signal,
-            onWait: (state) =>
-              setWaiting(state.state === 'queued' ? copy.by.queued(state.ahead) : copy.by.running),
+            onWait: (state) => setWaiting(waitMessage(copy, state)),
           },
         )
           .then(({ payload }) => payload)
