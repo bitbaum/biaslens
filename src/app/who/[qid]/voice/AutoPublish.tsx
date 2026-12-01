@@ -2,8 +2,11 @@
 
 import { useState } from 'react';
 
+import { voiceCopy } from '@/lib/config/voice-copy';
+
 /** The holder's switch: does their AI voice publish without asking first? Off by default. */
 export function AutoPublish({ qid, initial }: { qid: string; initial: boolean }) {
+  const copy = voiceCopy('en').page;
   const [on, setOn] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,9 +22,9 @@ export function AutoPublish({ qid, initial }: { qid: string; initial: boolean })
       });
       const payload = (await response.json()) as { ok?: boolean; error?: { message?: string } };
       if (payload.ok) setOn(next);
-      else setError(payload.error?.message ?? 'That did not work. Please try again.');
+      else setError(payload.error?.message ?? copy.failed);
     } catch {
-      setError('Could not reach the service. Check your connection and try again.');
+      setError(copy.offline);
     }
     setBusy(false);
   };
@@ -35,12 +38,10 @@ export function AutoPublish({ qid, initial }: { qid: string; initial: boolean })
           disabled={busy}
           onChange={(event) => void toggle(event.target.checked)}
         />{' '}
-        Publish my AI voice&apos;s answers without asking me first
+        {copy.autoPublish}
       </label>
       <p aria-live="polite">
-        {on
-          ? 'New answers appear on your profile at once, labelled as AI. You can still take any back.'
-          : 'New answers wait as drafts until you approve them.'}
+        {on ? copy.autoOn : copy.autoOff}
         {error && <> {error}</>}
       </p>
     </div>

@@ -19,8 +19,9 @@ export type Relation = (typeof RELATIONS)[number];
 
 export const QID = /^Q\d{1,12}$/;
 /** A profile's id: a Wikidata item, or a local id (`L`, a letter, 11 letters or digits) that can never look like one. */
-export const PROFILE_ID = /^(?:Q\d{1,12}|L[a-z][a-z0-9]{11})$/;
-export const LOCAL_ID = /^L[a-z][a-z0-9]{11}$/;
+import { LOCAL_ID, PROFILE_ID } from './ids';
+
+export { LOCAL_ID, PROFILE_ID };
 
 export interface StoredProfile {
   qid: string;
@@ -317,6 +318,7 @@ export async function getSimulation(db: Db, qid: string, rewriteId: string) {
       claimId: rewrites.claimId,
       voice: rewrites.voice,
       held: rewrites.held,
+      signedIn: isNotNull(rewrites.authorId),
     })
     .from(profileLinks)
     .innerJoin(rewrites, eq(rewrites.id, profileLinks.rewriteId))

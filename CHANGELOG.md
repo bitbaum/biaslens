@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased — your AI voice never guesses what you think; a reading stays in one language
+
+From the coordinator's live walk of #267.
+
+- **An own profile's AI voice writes only from the positions its holder stated.** With none, it guessed: a live draft called an article "das Wunschbild eines bestimmten linken Narrativs" for a person who had said nothing about politics. Now "Let AI <name> answer this" asks first ("Your AI voice knows only what you tell it…", with a link to add positions on My voice). With positions, the writer is told the person is not a public figure, that it knows nothing of them but those positions, and that it never gives them, the article or anyone in it a political lean or camp the positions do not name; where none bears on a point it takes no side. The public-record review is not run on it. The draft lists the positions it was written from.
+- **State a position on My voice**, written or dictated ("Keep this position"). Until now a position could only come from changing a passage of a simulation, so a new own profile had no way to give its AI voice anything. The refusal links there.
+- **An own profile's AI voice has its own label:** "AI voice of <name> · not written by <name>. Written by AI from the positions <name> stated and this article's facts." It said "in the style of their public work", which a private person does not have. Its page says the holder asked for it, not "a reader who was not signed in"; a signed-in account without a display name is now "a signed-in reader" everywhere, not "not signed in".
+- The words of the draft notice and of My voice's own-voice section are in the message files now.
+- **A reading is asked again when a field comes back in another language.** A German reading showed "Keine Stellungnahme der Gegenseite: The text criticises Karp's past…". Each text field (never a quote) of either pass is checked by the short words every sentence of a language needs; a clearly English field in a German or French reading, or the reverse, asks the model once more, as a forbidden label does. Readings already saved stay as they are; the reading version is `report@4.2`, so the same article read again gets a new reading rather than the stored one.
+
 ## Unreleased — a voice stands by what it founded and runs
 
 From the coordinator's live check of #266: AI Peter Thiel, answering AI Alex Karp, took up Karp's text as asked but attacked Palantir, which Thiel co-founded, in its critics' words.

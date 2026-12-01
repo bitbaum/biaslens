@@ -26,6 +26,7 @@ import { forbiddenLabelsIn, stripForbiddenSentences } from '@/lib/config/vocabul
 
 import { engagesEarlier, ownRecordFigures, pointByPoint, selfDenials } from './own-record';
 import { rankFindings } from '@/lib/replies/findings';
+import { LOCAL_ID } from '@/lib/entities/ids';
 import { BRAND } from '@/lib/config/brand';
 
 export const REWRITE_PROMPT_VERSION = 'rewrite@1.15' as const;
@@ -77,6 +78,8 @@ export interface SuggestedVoice {
 export interface VoiceNotes {
   notes: VoiceNote[];
   others: SuggestedVoice[];
+  /** For an own profile's AI voice: the positions its holder stated that it was written from. */
+  from?: string[];
 }
 
 export interface RewriteResult {
@@ -114,6 +117,12 @@ export interface RewriteInput {
   personRecord?: string | null;
   /** What the person founded, runs, chairs, sits on the board of or owns, one line per tie with its source. */
   personTies?: string[];
+  /**
+   * The AI voice of an own profile: a person who is not a public figure. The
+   * model knows nothing of them but the positions they stated, so it argues
+   * from those alone and never guesses their politics.
+   */
+  privateVoice?: boolean;
   /** Another simulation on the same reading that this text answers: who it is in the voice of, and what it says. */
   answering?: { name: string; title: string; text: string } | null;
   /**
@@ -170,7 +179,10 @@ export function rewriteLabel(voice: Voice, language: OutputLanguage, supplied = 
     case 'outlet':
       return labels.outlet(stylePreset(voice.outlet)!.name);
     case 'person':
-      return labels.person(voice.name);
+      // A profile not on Wikidata has an AI voice only when it is its holder's own.
+      return voice.qid && LOCAL_ID.test(voice.qid)
+        ? labels.personAiVoice(voice.name)
+        : labels.person(voice.name);
     default:
       return labels[voice.kind];
   }
@@ -202,6 +214,24 @@ function voiceInstruction(input: RewriteInput): string {
     }
     case 'person': {
       const name = voice.name;
+      // Where the person stands towards this article: named in it, or commenting from outside.
+      const situation = [
+        `WHO ${name} IS: what the article reports about ${name}'s job, role and dealings is who ${name} is in this text, even where the short description above is older or says less. Never deny, correct or confirm ${name}'s own job, role, membership, involvement or knowledge ("I am not an executive of…", "I knew nothing of…"): that is a fact about a real person, not a position.`,
+        ...(passagesAbout(input.text, name).length === 0
+          ? [
+              `OUTSIDER: the article does not name ${name}. ${name} comments on it from outside, with their own view. ${name} never speaks for, defends or denies on behalf of a company, party, government or person in the article that ${name} does not lead, found or belong to (see TIES) ("we", "our" only for what is ${name}'s own), and never disputes a fact about them as if ${name} were concerned. There are no charges against ${name} to answer.`,
+            ]
+          : [
+              `CHARGES: answer, in the first person, what is listed under "What the article says about ${name}": the gravest one or two, as one continuous argument in ${name}'s way of arguing. Never a rebuttal by numbers ("First… Second…", "Erstens… Zweitens…") and never one paragraph per charge. Where ${name} would dispute a fact in the article, say plainly that it is disputed and what would settle it (a date, a contract, a document), without stating a counter-fact the article does not contain.`,
+            ]),
+      ];
+      if (input.privateVoice)
+        return [
+          `Write as ${name}${input.personDescription ? ` (${input.personDescription})` : ''}, who holds this profile and is not a public figure. This is a labelled AI voice. You know nothing about ${name}'s views, politics, background or life except the positions ${name} stated, listed below. Do not invent quotations, biography, private facts or experiences of ${name}.`,
+          `ONLY THEIR POSITIONS: argue from the positions ${name} stated and the article's facts, nothing else. Never give ${name} a political lean, party, ideology or camp, and never sort the article, its author or anyone in it into one ("a left narrative", "the right-wing press"), unless a stated position does so in those words. Where no stated position bears on a point, take no side on it: say what ${name} would want to know, or leave the point out.`,
+          `OWN RECORD: never state a figure, date or event of ${name}'s own life or work that the article does not report.`,
+          ...situation,
+        ].join('\n');
       return [
         `Write as ${name}${input.personDescription ? ` (${input.personDescription})` : ''} might, in the style of their public writing and the positions they are publicly known for. This is a labelled simulation. Do not invent quotations, biography, private facts or experiences of ${name}; do not write lines like "as I said in my book".`,
         `STANCE: write from ${name}'s own position and interests, a text ${name} would put their name to. If the article criticizes ${name}, an organisation ${name} founded or leads, or people and ideas ${name} publicly stands with, answer the way ${name} publicly does: contest the framing, make the strongest counter-argument, concede only what ${name} would concede. Never adopt the article's thesis against ${name}, never call for action against ${name}'s own companies or allies, and never close on generic both-sides phrases ("a balance between security and freedom", "we need an open debate") unless ${name} is known for them. ${name} argues; ${name} does not audit: do not fill the text with requests for documents, dates and contract numbers, and never demand disclosure from ${name}'s own companies. At most one disputed fact gets a "what would settle it".`,
@@ -223,14 +253,7 @@ function voiceInstruction(input: RewriteInput): string {
               `TIES of ${name} (Wikidata, facts the text never contradicts):\n${input.personTies.join('\n')}\nThese organisations are ${name}'s own. ${name} never attacks them, distances themself from them or calls for action against them, and never describes their work in the words of their critics. Where the article or the text being answered concerns one of them, ${name} speaks as its founder, leader, chair, board member or owner and defends it the way ${name} publicly does.`,
             ]
           : []),
-        `WHO ${name} IS: what the article reports about ${name}'s job, role and dealings is who ${name} is in this text, even where the short description above is older or says less. Never deny, correct or confirm ${name}'s own job, role, membership, involvement or knowledge ("I am not an executive of…", "I knew nothing of…"): that is a fact about a real person, not a position.`,
-        ...(passagesAbout(input.text, name).length === 0
-          ? [
-              `OUTSIDER: the article does not name ${name}. ${name} comments on it from outside, with their own view. ${name} never speaks for, defends or denies on behalf of a company, party, government or person in the article that ${name} does not lead, found or belong to (see TIES) ("we", "our" only for what is ${name}'s own), and never disputes a fact about them as if ${name} were concerned. There are no charges against ${name} to answer.`,
-            ]
-          : [
-              `CHARGES: answer, in the first person, what is listed under "What the article says about ${name}": the gravest one or two, as one continuous argument in ${name}'s way of arguing. Never a rebuttal by numbers ("First… Second…", "Erstens… Zweitens…") and never one paragraph per charge. Where ${name} would dispute a fact in the article, say plainly that it is disputed and what would settle it (a date, a contract, a document), without stating a counter-fact the article does not contain.`,
-            ]),
+        ...situation,
       ].join('\n');
     }
     case 'biaslens':
@@ -417,7 +440,8 @@ export async function stanceCheck(
   text: string,
   deps: RewriteDeps,
 ): Promise<string[]> {
-  if (input.voice.kind !== 'person') return [];
+  // A private voice has no public record to be judged against; its positions are its holder's own.
+  if (input.voice.kind !== 'person' || input.privateVoice) return [];
   const name = input.voice.name;
   const response = await deps.complete(
     [

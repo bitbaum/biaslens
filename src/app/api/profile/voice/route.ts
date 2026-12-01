@@ -7,6 +7,7 @@ import {
   publishOwnAnswer,
   setApproval,
   setAutoPublish,
+  statePosition,
   withdrawPosition,
 } from '@/lib/claims/voice';
 import { db } from '@/lib/db/client';
@@ -27,6 +28,7 @@ const fail = (message: string, status: number, headers?: HeadersInit) =>
  *   { action: 'autopublish', qid, on }   (an own profile: its AI voice publishes without asking)
  *   { action: 'answer', qid, reportId, title, text }   their own answer, no model
  *   { action: 'withdraw-position', positionId }
+ *   { action: 'state', qid, text }   a position in their own words, written or dictated
  * Every effect is checked against the holder's verified claim in `lib/claims/voice.ts`.
  * Changing a simulation by voice goes through `POST /api/rewrite` (`correction`).
  */
@@ -88,6 +90,14 @@ export async function POST(request: Request) {
         text: answer,
       });
       return Response.json({ ok: true, id, path: `/who/${qid}/as/${id}` }, { headers });
+    }
+    if (body.action === 'state') {
+      const qid = text(body.qid, 20);
+      const position = text(body.text, 600)?.replace(/\s+/g, ' ') ?? '';
+      if (!qid || !PROFILE_ID.test(qid)) return fail('Unknown profile.', 400, headers);
+      if (position.length < 8) return fail('Say a little more: a whole sentence.', 400, headers);
+      const id = await statePosition(db, { accountId: user.id, qid, text: position });
+      return Response.json({ ok: true, id }, { headers });
     }
     if (body.action === 'withdraw-position') {
       const positionId = text(body.positionId, 40);

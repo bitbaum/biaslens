@@ -43,6 +43,23 @@ export interface VoiceCopy {
     withdraw: string;
     withdrawn: string;
     fromText: string;
+    kicker: string;
+    /** An own profile's AI voice: what it does and the switch to publish without asking. */
+    ownTitle: string;
+    ownNote: (name: string) => string;
+    autoPublish: string;
+    autoOn: string;
+    autoOff: string;
+    draftOnly: string;
+    untitled: string;
+    /** Stating a position directly, written or dictated. */
+    stateLabel: string;
+    statePlaceholder: string;
+    stateHint: string;
+    stateSubmit: string;
+    stating: string;
+    failed: string;
+    offline: string;
   };
   ownKicker: (name: string) => string;
   ownBy: (name: string) => string;

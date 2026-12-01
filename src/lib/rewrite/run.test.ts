@@ -528,6 +528,22 @@ describe('writeRewrite with investigation evidence', () => {
     );
     expect(tied).toContain('never attacks them');
     expect(answer).not.toContain('TIES of');
+    // An own profile's AI voice: not a public figure, so no guessed politics, only what they stated.
+    const own = exportPrompt({
+      result,
+      text: 'Der Artikel im Wortlaut.',
+      form: 'response',
+      voice: { kind: 'person', name: 'Erika Beispiel', qid: 'Lk3j9x0a2m1qz' },
+      length: 'full',
+      privateVoice: true,
+      positions: [{ origin: 'stated', text: 'Mieten müssen bezahlbar sein.', source: null }],
+    });
+    expect(own).toContain('is not a public figure');
+    expect(own).toContain('Never give Erika Beispiel a political lean');
+    expect(own).toContain('- [stated by them] Mieten müssen bezahlbar sein.');
+    expect(own).not.toContain('IDEAS:');
+    expect(own).not.toContain('BEYOND THE RECORD');
+    expect(own).not.toContain('publicly known for');
     const base = {
       reportId: 'abcdEFGH23',
       form: 'response',
@@ -776,5 +792,28 @@ describe('writeRewrite with investigation evidence', () => {
       name: 'Erika Beispiel',
       qid: 'Q100',
     });
+  });
+});
+
+describe("an own profile's AI voice", () => {
+  it('is refused until its holder stated a position; a cited one does not count', async () => {
+    const { privateVoiceReady } = await import('./execute');
+    expect(privateVoiceReady([])).toBe(false);
+    expect(privateVoiceReady([{ origin: 'cited', text: 'x', source: 'Ein Buch' }])).toBe(false);
+    expect(
+      privateVoiceReady([{ origin: 'stated', text: 'Ich bin für tiefere Mieten.', source: null }]),
+    ).toBe(true);
+  });
+});
+
+describe('the label of an AI voice', () => {
+  it("says an own profile's AI voice writes from what its holder stated, not from public work", async () => {
+    const { rewriteLabel } = await import('./run');
+    const own = rewriteLabel({ kind: 'person', name: 'Vera Muster', qid: 'Lk3j9x0a2m1qz' }, 'en');
+    expect(own).toContain('from the positions Vera Muster stated');
+    expect(own).not.toContain('public work');
+    expect(rewriteLabel({ kind: 'person', name: 'Erika Beispiel', qid: 'Q100' }, 'en')).toContain(
+      'public work',
+    );
   });
 });

@@ -299,7 +299,10 @@
       "running": "Writing it now. This takes up to a minute…",
       "queued": "{ahead, plural, =0 {Next in the queue…} one {In the queue, # ahead of you…} other {In the queue, # ahead of you…}}",
       "answerThis": "Write AI {name}’s answer to this",
-      "waitingForModel": "Waiting a moment for a stronger free model to be free, so it sounds more like the person…"
+      "waitingForModel": "Waiting a moment for a stronger free model to be free, so it sounds more like the person…",
+      "statePositions": "Add your positions",
+      "unnamed": "Asked for by a signed-in reader. Written by AI in the voice of {voice}.",
+      "ownVoice": "Asked for by {name} for their own AI voice."
     },
     "shareText": "“{title}”: how {name} might answer “{article}”. An AI simulation, not written by {name}.",
     "ownApp": {
@@ -350,7 +353,8 @@
       "not_public_voice": "This person has no public body of work that {product} can simulate. Private people are never simulated.",
       "ambiguous": "Several public figures share that name.",
       "lookup_failed": "Wikidata could not be reached to check the name. Try again shortly.",
-      "opted_out": "This person asked not to be simulated."
+      "opted_out": "This person asked not to be simulated.",
+      "no_positions": "Your AI voice knows only what you tell it. Add at least one position on My voice first: what you think, in a line or two."
     },
     "restyle": {
       "title": "Write it again",
@@ -382,7 +386,9 @@
       "answersArticle": "Answers the article",
       "answersText": "Answers AI {name}",
       "writtenBy": "Written by {model}",
-      "readText": "Open this text"
+      "readText": "Open this text",
+      "draft": "Draft. Only you see this. Approve it below to publish it on your profile under your AI voice’s label, change what it says, or leave it.",
+      "draftFrom": "Written only from these positions you stated:"
     },
     "labels": {
       "neutral": "Neutral version, written by AI from the same facts",
@@ -396,7 +402,8 @@
       "personOwn": "Written by {name}, who holds this profile. Not written by AI.",
       "biaslens": "Response written by {product} AI",
       "letter": "Draft letter to the editor, written by AI",
-      "me": "Draft reply written with {product} — edit it before you send it"
+      "me": "Draft reply written with {product} — edit it before you send it",
+      "personAiVoice": "AI voice of {name} · not written by {name}. Written by AI from the positions {name} stated and this article’s facts."
     },
     "evidence": "Cites {count, plural, one {# finding} other {# findings}} from linked studies; each is marked in the text."
   },
@@ -476,10 +483,25 @@
       "review": "Open",
       "positions": "What you stated",
       "positionsIntro": "Every later simulation of {name} is given these, in your words. What a reader changes is never given.",
-      "noPositions": "Nothing yet. When you change what a simulation says, it is kept here.",
+      "noPositions": "Nothing yet. State one below, or change what a simulation says.",
       "withdraw": "Take it back",
       "withdrawn": "Taken back",
-      "fromText": "said about"
+      "fromText": "said about",
+      "kicker": "My voice",
+      "ownTitle": "Your AI voice",
+      "ownNote": "On any reading, “Let AI {name} answer this” writes an answer in your name, labelled as AI, from the positions you state below and nothing else. It is a draft only you see until you approve it, unless you let it publish without asking.",
+      "autoPublish": "Publish my AI voice’s answers without asking me first",
+      "autoOn": "New answers appear on your profile at once, labelled as AI. You can still take any back.",
+      "autoOff": "New answers wait as drafts until you approve them.",
+      "draftOnly": "Draft: only you see it",
+      "untitled": "Untitled",
+      "stateLabel": "State a position",
+      "statePlaceholder": "What you think about something, in a line or two. For example: “Schools need smaller classes more than new devices.”",
+      "stateHint": "Write or dictate it. It is kept here in your words, and every AI text in your voice is given it.",
+      "stateSubmit": "Keep this position",
+      "stating": "Keeping…",
+      "failed": "That did not work. Please try again.",
+      "offline": "Could not reach the service. Check your connection and try again."
     },
     "ownKicker": "{name} · in their own words",
     "ownBy": "Written by {name}, who holds this profile with proof."

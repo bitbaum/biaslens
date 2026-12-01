@@ -25,7 +25,12 @@ import {
 import { citableFindings } from '@/lib/domain/investigation';
 import { getInvestigation } from '@/lib/investigations/store';
 import { getReport, getRewrite } from '@/lib/reports/store';
-import { executeRewrite, rewriteError, type RewriteContext } from '@/lib/rewrite/execute';
+import {
+  executeRewrite,
+  privateVoiceReady,
+  rewriteError,
+  type RewriteContext,
+} from '@/lib/rewrite/execute';
 import { personCard } from '@/lib/rewrite/person-card';
 import { exportPrompt, voiceName } from '@/lib/rewrite/run';
 import { articleText } from '@/lib/reports/article-text';
@@ -136,6 +141,8 @@ export async function POST(request: Request) {
   let personDescription: string | null = null;
   // An own profile's AI voice is held for its holder's approval unless they turned that off.
   let held = false;
+  // An own profile is not a public figure: its AI voice knows only what its holder stated.
+  let privateVoice = false;
   if (input.voice.kind === 'person') {
     const voice = input.voice;
     const optedOut = SIMULATION_OPT_OUTS.some(
@@ -162,6 +169,7 @@ export async function POST(request: Request) {
       voice.name = own.label;
       personDescription = own.description;
       held = !own.autoPublish;
+      privateVoice = true;
     } else if (voice.qid) {
       const [entity] = await getEntities([voice.qid], result.language).catch(() => []);
       const ok =
@@ -273,6 +281,9 @@ export async function POST(request: Request) {
     input.voice.kind === 'person' && input.voice.qid
       ? await promptPositions(db, input.voice.qid).catch(() => [])
       : [];
+  // It never guesses what a person who is not a public figure thinks: it asks them first.
+  if (privateVoice && !input.supplied && !privateVoiceReady(positions))
+    return fail(personError('no_positions'), 422, headers, { reason: 'no_positions' });
   const context: RewriteContext = {
     reportId: saved.id,
     form: input.form,
@@ -282,6 +293,7 @@ export async function POST(request: Request) {
     personDescription,
     personRecord,
     personTies: ties,
+    privateVoice,
     held,
     inReplyToId: answering ? input.inReplyTo : null,
     answering,

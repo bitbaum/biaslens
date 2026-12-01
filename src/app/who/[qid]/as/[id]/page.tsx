@@ -140,11 +140,16 @@ export default async function SimulationPage({ params }: Props) {
           </>
         )}
       </p>
-      {simulation.held && (
-        <p className={styles.claim}>
-          <strong>Draft.</strong> Only you see this. Approve it below to publish it on your profile
-          under your AI voice&apos;s label, change what it says, or leave it.
-        </p>
+      {simulation.held && <p className={styles.claim}>{copy.page.draft}</p>}
+      {notes?.from && notes.from.length > 0 && (
+        <div className={styles.claim}>
+          <p>{copy.page.draftFrom}</p>
+          <ul>
+            {notes.from.map((position) => (
+              <li key={position}>{position}</li>
+            ))}
+          </ul>
+        </div>
       )}
       <p className={styles.simulation}>{simulation.label}</p>
       <h1>{simulation.title}</h1>
@@ -171,11 +176,15 @@ export default async function SimulationPage({ params }: Props) {
       <p className={styles.meta}>
         {own
           ? voice.ownBy(profile.label)
-          : simulation.authorName?.trim()
-            ? simulation.promptVersion.startsWith('supplied')
-              ? copy.by.brought(simulation.authorName.trim(), profile.label)
-              : copy.by.wrote(simulation.authorName.trim(), profile.label)
-            : copy.by.anonymous}
+          : profile.origin === 'self'
+            ? copy.by.ownVoice(profile.label)
+            : simulation.authorName?.trim()
+              ? simulation.promptVersion.startsWith('supplied')
+                ? copy.by.brought(simulation.authorName.trim(), profile.label)
+                : copy.by.wrote(simulation.authorName.trim(), profile.label)
+              : simulation.signedIn
+                ? copy.by.unnamed(profile.label)
+                : copy.by.anonymous}
       </p>
       {!own && simulation.modelId && (
         <p className={styles.meta}>

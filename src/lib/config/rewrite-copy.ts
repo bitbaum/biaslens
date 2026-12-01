@@ -59,6 +59,12 @@ export interface RewriteCopy {
   };
   /** Who made a simulation: it is written in someone's voice by somebody. */
   by: {
+    /** After an own AI voice was refused for want of stated positions: the link to state them. */
+    statePositions: string;
+    /** Asked for by an account with no display name. */
+    unnamed: (voice: string) => string;
+    /** An own profile's AI voice, asked for by its holder. */
+    ownVoice: (name: string) => string;
     /** "AI Peter Thiel": how a simulated voice is named everywhere. */
     aiName: (name: string) => string;
     wrote: (author: string, voice: string) => string;
@@ -131,7 +137,7 @@ export interface RewriteCopy {
   investigationLabel: string;
   investigationHint: string;
   personErrors: Record<
-    'not_found' | 'not_public_voice' | 'ambiguous' | 'lookup_failed' | 'opted_out',
+    'not_found' | 'not_public_voice' | 'ambiguous' | 'lookup_failed' | 'opted_out' | 'no_positions',
     string
   >;
   /** One-tap ways to write a text again. */
@@ -163,12 +169,18 @@ export interface RewriteCopy {
     answersText: (name: string) => string;
     writtenBy: (model: string) => string;
     readText: string;
+    /** Over a draft of an own profile's AI voice, which only its holder sees. */
+    draft: string;
+    /** Before the positions an own profile's AI voice was written from. */
+    draftFrom: string;
   };
   labels: {
     neutral: string;
     perspective: (premises: string) => string;
     outlet: (name: string) => string;
     person: (name: string) => string;
+    /** An own profile's AI voice: written from what its holder stated, not from a public record. */
+    personAiVoice: (name: string) => string;
     /** A simulation of someone who has died: a thought experiment, and it says so. */
     personHistoric: (name: string, died: string) => string;
     /** A simulation written outside BiasLens and pasted in. */

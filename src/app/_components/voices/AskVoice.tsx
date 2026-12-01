@@ -38,6 +38,7 @@ export function AskVoice({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsPositions, setNeedsPositions] = useState(false);
   const [waiting, setWaiting] = useState<string | null>(null);
 
   const ask = async () => {
@@ -62,6 +63,7 @@ export function AskVoice({
         return;
       }
       const reason = payload.error?.reason as keyof typeof copy.personErrors | undefined;
+      setNeedsPositions(reason === 'no_positions');
       setError(
         reason && reason in copy.personErrors
           ? copy.personErrors[reason]
@@ -94,6 +96,12 @@ export function AskVoice({
       {error && (
         <p role="alert" className={styles.error}>
           {error}
+          {needsPositions && qid && (
+            <>
+              {' '}
+              <a href={`/who/${qid}/voice`}>{copy.by.statePositions}</a>
+            </>
+          )}
         </p>
       )}
     </div>

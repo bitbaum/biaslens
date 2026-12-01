@@ -62,5 +62,9 @@
   "rewrite.page.argumentTitle": ["article"],
   "rewrite.page.answersText": ["name"],
   "rewrite.page.writtenBy": ["model"],
-  "rewrite.by.answerThis": ["name"]
+  "rewrite.by.answerThis": ["name"],
+  "voice.page.ownNote": ["name"],
+  "rewrite.labels.personAiVoice": ["name"],
+  "rewrite.by.unnamed": ["voice"],
+  "rewrite.by.ownVoice": ["name"]
 }
