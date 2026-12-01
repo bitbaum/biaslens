@@ -14,6 +14,7 @@ import { zurichTime } from '@/lib/format-time';
 import styles from '../../who.module.css';
 import { AutoPublish } from './AutoPublish';
 import { Positions } from './Positions';
+import { StatePosition } from './StatePosition';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'My voice', robots: { index: false } };
@@ -37,19 +38,15 @@ export default async function VoicePage({ params }: Props) {
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
       <p className={styles.kicker}>
-        <Link href={`${ROUTES.who}/${qid}`}>{profile.label}</Link> · My voice
+        <Link href={`${ROUTES.who}/${qid}`}>{profile.label}</Link> · {copy.kicker}
       </p>
       <h1>{copy.title(profile.label)}</h1>
       <p className={styles.dek}>{copy.intro(profile.label)}</p>
 
       {profile.origin === 'self' && (
         <section className={styles.section}>
-          <h2>Your AI voice</h2>
-          <p className={styles.note}>
-            On any reading, &ldquo;Let AI {profile.label} answer this&rdquo; writes an answer in
-            your name, labelled as AI. It is a draft only you see until you approve it, unless you
-            let it publish without asking.
-          </p>
+          <h2>{copy.ownTitle}</h2>
+          <p className={styles.note}>{copy.ownNote(profile.label)}</p>
           <AutoPublish qid={qid} initial={profile.autoPublish} />
         </section>
       )}
@@ -61,9 +58,11 @@ export default async function VoicePage({ params }: Props) {
             {items.map((item) => (
               <li key={item.id} className={styles.item}>
                 <span className={item.state === 'open' ? styles.tag : styles.tagDone}>
-                  {item.held ? 'Draft: only you see it' : copy.states[item.state]}
+                  {item.held ? copy.draftOnly : copy.states[item.state]}
                 </span>
-                <Link href={`${ROUTES.who}/${qid}/as/${item.id}`}>{item.title || 'Untitled'}</Link>
+                <Link href={`${ROUTES.who}/${qid}/as/${item.id}`}>
+                  {item.title || copy.untitled}
+                </Link>
                 <p className={styles.meta}>
                   {copy.answering(item.reportTitle)} · {zurichTime(item.createdAt.toISOString())}
                 </p>
@@ -88,6 +87,7 @@ export default async function VoicePage({ params }: Props) {
             createdAt: position.createdAt.toISOString(),
           }))}
         />
+        <StatePosition qid={qid} />
       </section>
     </main>
   );

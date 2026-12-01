@@ -261,6 +261,29 @@ export async function statedPositions(db: Db, qid: string): Promise<StoredPositi
 }
 
 /** The holder takes back something they stated; later simulations no longer get it. */
+/**
+ * A position the holder states directly, written or dictated on My voice: kept
+ * in their words as `stated`, under their claim. Returns its id.
+ */
+export async function statePosition(
+  db: Db,
+  input: { accountId: string; qid: string; text: string },
+): Promise<string> {
+  const claim = await ownClaim(db, input.qid, input.accountId);
+  const id = createId();
+  await db.insert(positions).values({
+    id,
+    qid: input.qid,
+    origin: 'stated',
+    text: input.text.slice(0, 600),
+    authorId: input.accountId,
+    claimId: claim.id,
+    rewriteId: null,
+    passage: null,
+  });
+  return id;
+}
+
 export async function withdrawPosition(
   db: Db,
   input: { accountId: string; positionId: string },

@@ -14,9 +14,10 @@ const LINES: [string, string][] = [
   ['P463', 'Member of'],
 ];
 
-export function personCard(record: Profile | null | undefined): string | null {
+export function personCard(record: Profile | null | undefined, ties: string[] = []): string | null {
   if (!record || record.kind !== 'person') return null;
-  const lines: string[] = [];
+  // Ties first: what the person founded, runs or chairs decides whose side they are on.
+  const lines: string[] = [...ties];
   for (const [property, label] of LINES) {
     const fact = record.facts.find((item) => item.property === property);
     const values = fact?.values.map((value) => value.label).slice(0, 4) ?? [];

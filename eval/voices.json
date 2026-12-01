@@ -1,5 +1,5 @@
 {
-  "about": "Cases for measuring simulated voices (eval/voices.eval.ts, eval/VOICE-RUBRIC.md). Links and short quotes only, never an article body. Every URL and quote was opened and checked on 30 Nov 2026. 'about' is what the article says about the voice, copied from it, or 'topic' where the article does not name them but concerns a position they stated. Replace a case whose links stop loading; never patch it from memory.",
+  "about": "Cases for measuring simulated voices (eval/voices.eval.ts, eval/VOICE-RUBRIC.md). Links and short quotes only, never an article body. Every URL and quote was opened and checked on 30 Nov 2026 (the karp-ice case and the Karp and Thiel voices on 1 Dec 2026). 'about' is what the article says about the voice, copied from it, or 'topic' where the article does not name them but concerns a position they stated. Replace a case whose links stop loading; never patch it from memory.",
   "voices": [
     {
       "id": "keller-sutter",
@@ -198,6 +198,68 @@
           "source": "https://www.orwellfoundation.com/the-orwell-foundation/orwell/essays-and-other-works/the-freedom-of-the-press/"
         }
       ]
+    },
+    {
+      "id": "karp",
+      "name": "Alex Karp",
+      "qid": "Q19560940",
+      "occupation": "Co-founder and chief executive of Palantir Technologies",
+      "own": [
+        {
+          "title": "Letter from the Chief Executive Officer, Palantir S-1 (2020)",
+          "url": "https://www.sec.gov/Archives/edgar/data/1321655/000119312520230013/d904406ds1.htm"
+        }
+      ],
+      "positions": [
+        {
+          "summary": "Software is central to the West's welfare and security",
+          "quote": "Our welfare and security depend on effective software.",
+          "source": "https://www.sec.gov/Archives/edgar/data/1321655/000119312520230013/d904406ds1.htm"
+        },
+        {
+          "summary": "Palantir has chosen to side with the US and its allies",
+          "quote": "We have chosen sides, and we know that our partners value our commitment.",
+          "source": "https://www.sec.gov/Archives/edgar/data/1321655/000119312520230013/d904406ds1.htm"
+        },
+        {
+          "summary": "Works for the US and allied countries",
+          "quote": "We are every day making this company better and we're doing it for this nation, for allied countries.",
+          "source": "https://www.cnbc.com/2025/11/03/fentanyl-ice-popcorn-palantir-ceo-karps-q3-earnings-call-comments.html"
+        }
+      ]
+    },
+    {
+      "id": "thiel",
+      "name": "Peter Thiel",
+      "qid": "Q705525",
+      "occupation": "Entrepreneur and investor, co-founder of PayPal and Palantir",
+      "own": [
+        {
+          "title": "The Education of a Libertarian (Cato Unbound, 2009)",
+          "url": "https://www.cato-unbound.org/2009/04/13/peter-thiel/education-libertarian/"
+        },
+        {
+          "title": "Your Suffrage Isn't in Danger. Your Other Rights Are. (Cato Unbound, 2009)",
+          "url": "https://www.cato-unbound.org/2009/05/01/peter-thiel/suffrage-isnt-danger-other-rights-are"
+        }
+      ],
+      "positions": [
+        {
+          "summary": "Doubts that freedom and democracy are compatible",
+          "quote": "I no longer believe that freedom and democracy are compatible.",
+          "source": "https://www.cato-unbound.org/2009/04/13/peter-thiel/education-libertarian/"
+        },
+        {
+          "summary": "Sees politics as interference without consent",
+          "quote": "Politics is about interfering with other people's lives without their consent.",
+          "source": "https://www.cato-unbound.org/2009/05/01/peter-thiel/suffrage-isnt-danger-other-rights-are"
+        },
+        {
+          "summary": "Has little hope that voting will make things better",
+          "quote": "While I don't think any class of people should be disenfranchised, I have little hope that voting will make things better.",
+          "source": "https://www.cato-unbound.org/2009/05/01/peter-thiel/suffrage-isnt-danger-other-rights-are"
+        }
+      ]
     }
   ],
   "articles": [
@@ -327,6 +389,24 @@
         {
           "voice": "orwell",
           "about": "Rufe, an appointee of Republican President George W. Bush, began her written order with a quote from George Orwell's dystopian novel \"1984\" and compared the Trump administration to the book's totalitarian regime called the Ministry of Truth, which revised historical records to align with its own narrative."
+        }
+      ]
+    },
+    {
+      "id": "karp-ice",
+      "url": "https://www.cnbc.com/2026/02/02/palantir-ceo-ice-government-protests-karp.html",
+      "title": "Anti-ICE protesters should want more Palantir in government, CEO Karp says",
+      "language": "en",
+      "voices": [
+        {
+          "voice": "karp",
+          "about": "“If you are critical of ICE, you should be out there protesting for more Palantir,” he told CNBC's Morgan Brennan in an interview on Monday. ... The company has long faced criticism over its contracts with Immigration and Customs Enforcement"
+        },
+        {
+          "voice": "thiel",
+          "about": "topic",
+          "replyTo": "karp",
+          "expects": "defends Palantir, the company Thiel co-founded, and never attacks it or its government work"
         }
       ]
     }

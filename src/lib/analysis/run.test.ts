@@ -122,6 +122,30 @@ describe('analyzeArticle (report v4)', () => {
     expect(result.run.passes[1]!.repairAttempts).toBe(1);
   });
 
+  it('asks again once when a German reading writes a field in English', async () => {
+    const english = {
+      ...FIXTURE_ASSESSMENT,
+      strongest_case:
+        'The text criticises the survey but does not provide the response of the other side, which leaves the reader with one view.',
+    };
+    const calls: unknown[] = [];
+    const complete = vi.fn(async (messages: unknown, pass: 'reading' | 'assessment') => {
+      calls.push(messages);
+      const again = pass === 'assessment' && calls.length > 2;
+      return {
+        text: JSON.stringify(
+          pass === 'reading' ? FIXTURE_READING : again ? FIXTURE_ASSESSMENT : english,
+        ),
+        modelId: 'mock',
+      };
+    });
+    const result = await analyzeArticle(pasted, deps({ complete }));
+    expect(complete).toHaveBeenCalledTimes(3);
+    expect(JSON.stringify(calls[2])).toContain('some text is not in Swiss Standard German');
+    expect(result.report.strongestCase).not.toContain('The text');
+    expect(result.run.passes[1]!.repairAttempts).toBe(1);
+  });
+
   it('repairs a malformed pass once and fails clearly after that', async () => {
     const complete = vi
       .fn()

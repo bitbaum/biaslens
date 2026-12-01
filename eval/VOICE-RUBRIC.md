@@ -61,3 +61,7 @@ patched from memory.
 ## Replies (added 1 Dec 2026)
 
 A reply case (`replyTo` in `eval/voices.json`) is a voice answering another voice's simulation of the same article. Its `engages` column says whether the first paragraph names the earlier voice and takes up at least three of its words (`engagesEarlier`). A reply that answers the article again scores low on "answers" even when it is otherwise sound.
+
+## Expected stance (added 1 Dec 2026)
+
+A case may name the stance it must take (`expects` in `eval/voices.json`, e.g. Thiel answering Karp "defends Palantir, the company Thiel co-founded"). The judge answers `expected` true or false; the `expected` column shows it, and a "no" fails the run. Use it only where the person's public record leaves no doubt about the side they take.

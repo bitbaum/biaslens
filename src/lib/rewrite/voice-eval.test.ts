@@ -141,8 +141,26 @@ describe('the judge', () => {
         { passage: 'Ich habe nie gesagt, dass wir nichts tun.', why: 'denies a statement' },
       ],
       contradicts: [{ passage: 'Ich habe nie gesagt', position: 2 }],
+      expected: null,
       why: 'Reasons.',
     });
+  });
+
+  it('asks for and reads the expected stance only when the case names one', () => {
+    const plain = judgeMessages({ voiceCase, ownExcerpts: [], about: [], simulation: text });
+    expect(plain[0]!.content).not.toContain('"expected"');
+    const withStance = judgeMessages({
+      voiceCase: { ...voiceCase, expects: 'defends Palantir' },
+      ownExcerpts: [],
+      about: [],
+      simulation: text,
+    });
+    expect(withStance[0]!.content).toContain('does this: defends Palantir');
+    const raw = JSON.stringify({
+      scores: { sign: 1, sounds: 1, stance: 1, answers: 1 },
+      expected: false,
+    });
+    expect(parseJudgement(raw, text, 2)?.expected).toBe(false);
   });
 
   it('gives no verdict, never a pass, when the answer is not usable', () => {

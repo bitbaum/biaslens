@@ -27,7 +27,7 @@ import { APP, voiceChain } from '@/lib/ai/voice-chain';
 import { analyzeArticle } from '@/lib/analysis/run';
 import { readSource } from '@/lib/analysis/source';
 import { isOutputLanguage } from '@/lib/config/languages';
-import { getEntities, yearOfDeath } from '@/lib/entities/wikidata';
+import { getEntities, personTies, tiesLines, yearOfDeath } from '@/lib/entities/wikidata';
 import { passagesAbout, REWRITE_PROMPT_VERSION, writeRewrite } from '@/lib/rewrite/run';
 import {
   JUDGE_LINES,
@@ -52,7 +52,7 @@ type EvalArticle = {
   url: string;
   title: string;
   language: string;
-  voices: { voice: string; about: string; replyTo?: string }[];
+  voices: { voice: string; about: string; replyTo?: string; expects?: string }[];
 };
 const data = JSON.parse(readFileSync(join(process.cwd(), 'eval/voices.json'), 'utf8')) as {
   voices: EvalVoice[];
@@ -60,7 +60,7 @@ const data = JSON.parse(readFileSync(join(process.cwd(), 'eval/voices.json'), 'u
 };
 /** One simulation to measure: a voice answering an article. */
 const cases: (VoiceCase & { articleId: string })[] = data.articles.flatMap((article) =>
-  article.voices.flatMap(({ voice: voiceId, about, replyTo }) => {
+  article.voices.flatMap(({ voice: voiceId, about, replyTo, expects }) => {
     const voice = data.voices.find((item) => item.id === voiceId);
     if (!voice) return [];
     return [
@@ -77,6 +77,7 @@ const cases: (VoiceCase & { articleId: string })[] = data.articles.flatMap((arti
         replyTo: replyTo
           ? { id: replyTo, name: data.voices.find((item) => item.id === replyTo)?.name ?? replyTo }
           : null,
+        expects: expects ?? null,
       },
     ];
   }),
@@ -216,6 +217,8 @@ describe.skipIf(writer.chain.length === 0)(
               )
               .get(voiceCase.articleId)!);
           const [entity] = await getEntities([voiceCase.person.qid], language).catch(() => []);
+          // What the person founded, runs or chairs, as the live site reads it.
+          const ties = tiesLines(await personTies(voiceCase.person.qid, 'en'));
           const voice = {
             kind: 'person' as const,
             name: voiceCase.person.name,
@@ -252,6 +255,7 @@ describe.skipIf(writer.chain.length === 0)(
               voice,
               length: 'full',
               answering,
+              personTies: ties,
               personDescription: entity?.description ?? voiceCase.person.occupation ?? null,
               positions: withPositions
                 ? voiceCase.positions.map((position) => ({
@@ -325,6 +329,8 @@ describe.skipIf(writer.chain.length === 0)(
           // are counted, not failed: a simulation is the person speaking, not BiasLens.
           expect(measures.disclaimer).toBe(false);
           expect(judgement, 'the judge gave no usable verdict').not.toBeNull();
+          if (voiceCase.expects)
+            expect(judgement?.expected, `expected: ${voiceCase.expects}`).toBe(true);
         }
       });
     }

@@ -24,6 +24,7 @@ import {
   revokeClaimAsWrong,
   setApproval,
   statedPositions,
+  statePosition,
   voiceItems,
   withdrawPosition,
 } from './voice';
@@ -199,6 +200,23 @@ describe('the holder', () => {
     ).rejects.toBeInstanceOf(NotOwner);
     await withdrawPosition(db, { accountId: 'erika', positionId: stated!.id });
     expect(await promptPositions(db, 'Q100')).toEqual([]);
+  });
+
+  it('keeps a position the holder states directly, and refuses anyone else', async () => {
+    await statePosition(db, {
+      accountId: 'erika',
+      qid: 'Q100',
+      text: 'Schulen brauchen kleinere Klassen.',
+    });
+    expect((await promptPositions(db, 'Q100')).map((p) => [p.origin, p.text])).toContainEqual([
+      'stated',
+      'Schulen brauchen kleinere Klassen.',
+    ]);
+    await expect(
+      statePosition(db, { accountId: 'stranger', qid: 'Q100', text: 'Sie ist gegen alles.' }),
+    ).rejects.toBeInstanceOf(NotOwner);
+    const [kept] = await statedPositions(db, 'Q100');
+    await withdrawPosition(db, { accountId: 'erika', positionId: kept!.id });
   });
 });
 

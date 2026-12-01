@@ -38,6 +38,10 @@ export interface RewriteContext {
   personDescription: string | null;
   /** The person's public record, as `personCard` writes it. Absent on jobs queued before 1 Dec 2026. */
   personRecord?: string | null;
+  /** What the person founded, runs, chairs, sits on the board of or owns (Wikidata), as `tiesLines` writes it. */
+  personTies?: string[];
+  /** An own profile's AI voice: written only from the positions its holder stated. */
+  privateVoice?: boolean;
   /** The simulation this one answers, and what the writer is shown of it. Absent on older jobs. */
   inReplyToId?: string | null;
   answering?: RewriteInput['answering'];
@@ -99,6 +103,8 @@ export async function executeRewrite(
     length: context.length,
     personDescription: context.personDescription,
     personRecord: context.personRecord ?? null,
+    personTies: context.personTies ?? [],
+    privateVoice: context.privateVoice ?? false,
     evidence: context.evidence,
     correction: context.correction,
     correctionByHolder: context.correctionByHolder,
@@ -144,6 +150,15 @@ export async function executeRewrite(
   // Who else could answer: only checked public figures, described by Wikidata.
   if (rewrite.voiceNotes?.others.length) {
     rewrite.voiceNotes.others = await checkedOthers(rewrite.voiceNotes.others, result.language);
+  }
+  // An own profile's AI voice says which of its holder's positions it was given.
+  if (context.privateVoice) {
+    rewrite.voiceNotes = {
+      ...(rewrite.voiceNotes ?? { notes: [], others: [] }),
+      from: context.positions
+        .filter((position) => position.origin === 'stated')
+        .map((position) => position.text),
+    };
   }
   // Changed by the holder: their claim goes with it, and the label says so.
   const claimId = context.correction && context.holderClaimId ? context.holderClaimId : null;
@@ -251,4 +266,13 @@ export function rewriteError(
     };
   console.error('BiasLens rewrite failed', error instanceof Error ? error.name : '');
   return { status: 503, message: 'The rewrite could not be written. Please try again.' };
+}
+
+/**
+ * Whether an own profile's AI voice has something to argue from: at least one
+ * position its holder stated. Without one it would have to guess what a
+ * person who is not a public figure thinks, so the request is refused.
+ */
+export function privateVoiceReady(positions: RewriteContext['positions']): boolean {
+  return positions.some((position) => position.origin === 'stated');
 }

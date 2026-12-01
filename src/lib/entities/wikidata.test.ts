@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkPublicFigure, getEntities, type Fetch } from './wikidata';
+import { checkPublicFigure, getEntities, personTies, tiesLines, type Fetch } from './wikidata';
 
 function fakeFetch(routes: Record<string, unknown>): Fetch {
   return (async (input: string | URL | Request) => {
@@ -159,5 +159,63 @@ describe('an item with no name in the reader’s languages', () => {
     const [entity] = await getEntities(['Q139586319'], 'de', fetchImpl);
     expect(entity?.label).toBe('Taro Yamada');
     expect(calls).toHaveLength(2);
+  });
+});
+
+describe('personTies', () => {
+  const org = (id: string, label: string, claims: Record<string, string>) => ({
+    id,
+    labels: { en: { value: label } },
+    claims: Object.fromEntries(
+      Object.entries(claims).map(([property, value]) => [
+        property,
+        [{ mainsnak: { datavalue: { value: { id: value } } }, rank: 'normal' }],
+      ]),
+    ),
+    sitelinks: {},
+  });
+
+  it('reads which tie each organisation records, from its own statements', async () => {
+    let searched = '';
+    const ties = await personTies(
+      'Q705525',
+      'en',
+      fakeFetch({
+        query: (url: string) => {
+          searched = new URL(url).searchParams.get('srsearch')!;
+          return { query: { search: [{ title: 'Q2047336' }, { title: 'Q1' }, { title: 'Q3' }] } };
+        },
+        wbgetentities: {
+          entities: {
+            Q2047336: org('Q2047336', 'Palantir Technologies', {
+              P112: 'Q705525',
+              P488: 'Q705525',
+            }),
+            Q1: org('Q1', 'Founders Fund', { P112: 'Q705525' }),
+            Q3: org('Q3', 'Unrelated', { P112: 'Q9' }),
+          },
+        },
+      }),
+    );
+    expect(searched).toBe(
+      'haswbstatement:P112=Q705525|P169=Q705525|P488=Q705525|P3320=Q705525|P127=Q705525',
+    );
+    expect(ties).toEqual({
+      founded: ['Palantir Technologies', 'Founders Fund'],
+      leads: [],
+      chairs: ['Palantir Technologies'],
+      board: [],
+      owns: [],
+    });
+    expect(tiesLines(ties)).toEqual([
+      'Founded or co-founded (Wikidata): Palantir Technologies, Founders Fund',
+      'Chairs (Wikidata): Palantir Technologies',
+    ]);
+  });
+
+  it('is empty when Wikidata fails or the id is not an item', async () => {
+    const failing = (async () => new Response('slow down', { status: 429 })) as Fetch;
+    expect(tiesLines(await personTies('Q999999', 'en', failing))).toEqual([]);
+    expect(tiesLines(await personTies('Lk3j9x0a2m1q', 'en', failing))).toEqual([]);
   });
 });

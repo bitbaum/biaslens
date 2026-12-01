@@ -299,7 +299,10 @@
       "running": "Wird jetzt geschrieben. Das dauert bis zu einer Minute…",
       "queued": "{ahead, plural, =0 {Als Nächstes an der Reihe…} one {In der Warteschlange, # vor dir…} other {In der Warteschlange, # vor dir…}}",
       "answerThis": "Antwort von KI-{name} darauf schreiben",
-      "waitingForModel": "Einen Moment: Es wird gewartet, bis ein stärkeres kostenloses Modell frei ist, damit es mehr nach der Person klingt…"
+      "waitingForModel": "Einen Moment: Es wird gewartet, bis ein stärkeres kostenloses Modell frei ist, damit es mehr nach der Person klingt…",
+      "statePositions": "Positionen festhalten",
+      "unnamed": "Von einer angemeldeten Leserin oder einem angemeldeten Leser bestellt. Von KI in der Stimme von {voice} geschrieben.",
+      "ownVoice": "Von {name} für die eigene KI-Stimme bestellt."
     },
     "shareText": "«{title}»: Wie {name} auf «{article}» antworten könnte. Eine KI-Simulation, nicht von {name} geschrieben.",
     "ownApp": {
@@ -350,7 +353,8 @@
       "not_public_voice": "Diese Person hat kein öffentliches Werk, das {product} simulieren kann. Privatpersonen werden nie simuliert.",
       "ambiguous": "Mehrere öffentliche Personen tragen diesen Namen.",
       "lookup_failed": "Wikidata war nicht erreichbar, um den Namen zu prüfen. Bitte gleich nochmals versuchen.",
-      "opted_out": "Diese Person hat gebeten, nicht simuliert zu werden."
+      "opted_out": "Diese Person hat gebeten, nicht simuliert zu werden.",
+      "no_positions": "Deine KI-Stimme weiss nur, was du ihr sagst. Halte zuerst unter «Meine Stimme» mindestens eine Position fest: was du denkst, in ein, zwei Zeilen."
     },
     "restyle": {
       "title": "Neu schreiben",
@@ -382,7 +386,9 @@
       "answersArticle": "Antwortet auf den Artikel",
       "answersText": "Antwortet KI-{name}",
       "writtenBy": "Geschrieben von {model}",
-      "readText": "Diesen Text öffnen"
+      "readText": "Diesen Text öffnen",
+      "draft": "Entwurf. Nur du siehst ihn. Gib ihn unten frei, um ihn unter dem Label deiner KI-Stimme auf deinem Profil zu veröffentlichen, ändere, was er sagt, oder lass ihn liegen.",
+      "draftFrom": "Nur aus diesen Positionen geschrieben, die du festgehalten hast:"
     },
     "labels": {
       "neutral": "Neutrale Fassung, von KI aus denselben Fakten geschrieben",
@@ -396,7 +402,8 @@
       "personOwn": "Geschrieben von {name}, dem dieses Profil gehört. Nicht von KI geschrieben.",
       "biaslens": "Antwort von {product}-KI",
       "letter": "Entwurf eines Leserbriefs, von KI geschrieben",
-      "me": "Entwurf mit {product} geschrieben – vor dem Senden bearbeiten"
+      "me": "Entwurf mit {product} geschrieben – vor dem Senden bearbeiten",
+      "personAiVoice": "KI-Stimme von {name} · nicht von {name} geschrieben. Von KI geschrieben, aus den Positionen, die {name} festgehalten hat, und den Fakten dieses Artikels."
     },
     "evidence": "Zitiert {count, plural, one {# Befund} other {# Befunde}} aus verknüpften Studien; jeder ist im Text markiert."
   },
@@ -476,12 +483,40 @@
       "review": "Öffnen",
       "positions": "Was du festgehalten hast",
       "positionsIntro": "Jede spätere Simulation von {name} bekommt diese, in deinen Worten. Was eine Leserin oder ein Leser ändert, wird nie weitergegeben.",
-      "noPositions": "Noch nichts. Wenn du änderst, was eine Simulation sagt, wird es hier festgehalten.",
+      "noPositions": "Noch nichts. Halte unten eine fest, oder ändere, was eine Simulation sagt.",
       "withdraw": "Zurücknehmen",
       "withdrawn": "Zurückgenommen",
-      "fromText": "gesagt zu"
+      "fromText": "gesagt zu",
+      "kicker": "Meine Stimme",
+      "ownTitle": "Deine KI-Stimme",
+      "ownNote": "Auf jeder Lektüre schreibt «KI {name} antworten lassen» eine Antwort in deinem Namen, als KI gekennzeichnet, nur aus den Positionen, die du unten festhältst. Sie ist ein Entwurf, den nur du siehst, bis du ihn freigibst, ausser du lässt sie ohne Nachfrage veröffentlichen.",
+      "autoPublish": "Antworten meiner KI-Stimme veröffentlichen, ohne mich zuerst zu fragen",
+      "autoOn": "Neue Antworten erscheinen sofort auf deinem Profil, als KI gekennzeichnet. Du kannst jede wieder zurückziehen.",
+      "autoOff": "Neue Antworten warten als Entwürfe, bis du sie freigibst.",
+      "draftOnly": "Entwurf: nur du siehst ihn",
+      "untitled": "Ohne Titel",
+      "stateLabel": "Eine Position festhalten",
+      "statePlaceholder": "Was du über etwas denkst, in ein, zwei Zeilen. Zum Beispiel: «Schulen brauchen kleinere Klassen mehr als neue Geräte.»",
+      "stateHint": "Schreib oder diktiere sie. Sie bleibt hier in deinen Worten, und jeder KI-Text in deiner Stimme bekommt sie.",
+      "stateSubmit": "Position festhalten",
+      "stating": "Wird festgehalten…",
+      "failed": "Das hat nicht geklappt. Bitte nochmals versuchen.",
+      "offline": "Der Dienst war nicht erreichbar. Prüfe die Verbindung und versuche es nochmals."
     },
     "ownKicker": "{name} · in eigenen Worten",
     "ownBy": "Geschrieben von {name}, mit Nachweis Inhaber oder Inhaberin dieses Profils."
+  },
+  "account": {
+    "left": {
+      "kicker": "Dein Konto",
+      "signedOutTitle": "Du bist abgemeldet",
+      "signedOut": "Melde dich jederzeit wieder an, um weiterzumachen, wo du warst.",
+      "deletedTitle": "Dein Konto wurde gelöscht",
+      "deleted": "Es ist weg, und alles darin mit ihm: dein eigenes Profil, die Artikel und Kommentare, die du geschrieben hast, die Texte, die du gebracht hast, die Profile, denen du gefolgt bist, deine Aufträge in der Warteschlange. Freigaben, die du erteilt hast, wurden zurückgenommen. Simulationen, die du bestellt hast, bleiben, mit niemandem verknüpft.",
+      "back": "Zurück zu {product}",
+      "signIn": "Wieder anmelden",
+      "signUp": "Neues Konto erstellen",
+      "question": "Eine Frage zu deinen Daten:"
+    }
   }
 }

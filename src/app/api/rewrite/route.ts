@@ -25,12 +25,18 @@ import {
 import { citableFindings } from '@/lib/domain/investigation';
 import { getInvestigation } from '@/lib/investigations/store';
 import { getReport, getRewrite } from '@/lib/reports/store';
-import { executeRewrite, rewriteError, type RewriteContext } from '@/lib/rewrite/execute';
+import {
+  executeRewrite,
+  privateVoiceReady,
+  rewriteError,
+  type RewriteContext,
+} from '@/lib/rewrite/execute';
 import { personCard } from '@/lib/rewrite/person-card';
 import { exportPrompt, voiceName } from '@/lib/rewrite/run';
 import { articleText } from '@/lib/reports/article-text';
 import { getProfile, LOCAL_ID } from '@/lib/entities/store';
 import { resolveProfile } from '@/lib/entities/profile';
+import { personTies, tiesLines } from '@/lib/entities/wikidata';
 import { count } from '@/lib/usage/store';
 
 export const runtime = 'nodejs';
@@ -135,6 +141,8 @@ export async function POST(request: Request) {
   let personDescription: string | null = null;
   // An own profile's AI voice is held for its holder's approval unless they turned that off.
   let held = false;
+  // An own profile is not a public figure: its AI voice knows only what its holder stated.
+  let privateVoice = false;
   if (input.voice.kind === 'person') {
     const voice = input.voice;
     const optedOut = SIMULATION_OPT_OUTS.some(
@@ -161,6 +169,7 @@ export async function POST(request: Request) {
       voice.name = own.label;
       personDescription = own.description;
       held = !own.autoPublish;
+      privateVoice = true;
     } else if (voice.qid) {
       const [entity] = await getEntities([voice.qid], result.language).catch(() => []);
       const ok =
@@ -244,8 +253,14 @@ export async function POST(request: Request) {
   // Who the person is, from the public record: the stored profile, or read now
   // when there is none yet. A failure leaves the writer with the description only.
   let personRecord: string | null = null;
+  let ties: string[] = [];
   if (input.voice.kind === 'person' && input.voice.qid && !LOCAL_ID.test(input.voice.qid)) {
     const qid = input.voice.qid;
+    // What the person founded, runs or chairs: read from those organisations' statements, at most 6 s.
+    const tiesRead = Promise.race([
+      personTies(qid, 'en').then(tiesLines),
+      new Promise<string[]>((resolve) => setTimeout(() => resolve([]), 6_000)),
+    ]).catch(() => [] as string[]);
     const stored = await getProfile(db, qid).catch(() => null);
     const record =
       stored?.record ??
@@ -258,13 +273,17 @@ export async function POST(request: Request) {
       })
         .then((found) => (found.status === 'found' ? found.profile : null))
         .catch(() => null));
-    personRecord = personCard(record);
+    ties = await tiesRead;
+    personRecord = personCard(record, ties);
   }
   // What the person holds, from the person or a cited work: never a reader's change.
   const positions =
     input.voice.kind === 'person' && input.voice.qid
       ? await promptPositions(db, input.voice.qid).catch(() => [])
       : [];
+  // It never guesses what a person who is not a public figure thinks: it asks them first.
+  if (privateVoice && !input.supplied && !privateVoiceReady(positions))
+    return fail(personError('no_positions'), 422, headers, { reason: 'no_positions' });
   const context: RewriteContext = {
     reportId: saved.id,
     form: input.form,
@@ -273,6 +292,8 @@ export async function POST(request: Request) {
     text,
     personDescription,
     personRecord,
+    personTies: ties,
+    privateVoice,
     held,
     inReplyToId: answering ? input.inReplyTo : null,
     answering,

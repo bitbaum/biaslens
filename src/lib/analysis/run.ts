@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 
-import { localizeSpelling, type OutputLanguage } from '@/lib/config/languages';
+import { localizeSpelling, OUTPUT_LANGUAGES, type OutputLanguage } from '@/lib/config/languages';
+import { wrongLanguage } from './language-check';
 import { forbiddenLabelsIn, stripForbiddenSentences } from '@/lib/config/vocabulary';
 import { METHOD_VERSION } from '@/lib/domain/epistemic-graph';
 
@@ -186,6 +187,16 @@ function vocabularyIssue(value: unknown): string | null {
     : null;
 }
 
+/** Model-written text in another language than the reading's: asked once more, as for labels. */
+function languageIssue(value: unknown, language: OutputLanguage): string | null {
+  const found = wrongLanguage(generatedStrings(value), language);
+  return found.length
+    ? `some text is not in ${OUTPUT_LANGUAGES[language].model} (` +
+        found.map((text) => `"${text}"`).join(', ') +
+        `); write every text field in ${OUTPUT_LANGUAGES[language].model}, only quotes stay as the article has them`
+    : null;
+}
+
 /** Final pass over generated text: forbidden labels removed, Swiss spelling. */
 function polish(text: string, language: OutputLanguage): string {
   return localizeSpelling(stripForbiddenSentences(text), language);
@@ -279,7 +290,7 @@ export async function analyzeArticle(
       { role: 'user', content: article },
     ],
     parseReading,
-    vocabularyIssue,
+    (data) => vocabularyIssue(data) ?? languageIssue(data, language),
   );
 
   let proposedQuotes = 0;
@@ -377,7 +388,7 @@ export async function analyzeArticle(
       },
     ],
     parseAssessment,
-    vocabularyIssue,
+    (data) => vocabularyIssue(data) ?? languageIssue(data, language),
   );
 
   deps.onStage?.('checking');
