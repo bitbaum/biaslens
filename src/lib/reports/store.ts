@@ -13,6 +13,7 @@ import { randomBytes } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 
+import { cleanByline } from '@/lib/analysis/byline';
 import type { ArticleAnalysisResult, ReportResult } from '@/lib/analysis/run';
 import * as schema from '@/lib/db/schema';
 import { replies, rewrites, savedReports } from '@/lib/db/schema';
@@ -49,7 +50,12 @@ export interface SavedReport {
 }
 
 function toSaved(row: typeof savedReports.$inferSelect): SavedReport {
-  return { id: row.id, createdAt: row.createdAt, result: row.result as ReportResult };
+  const result = row.result as ReportResult;
+  // Readings stored before the byline was cleaned may say "unknown" for a missing part.
+  const report = result.report?.byline
+    ? { ...result.report, byline: cleanByline(result.report.byline) }
+    : result.report;
+  return { id: row.id, createdAt: row.createdAt, result: { ...result, report } };
 }
 
 export async function findCachedReport(

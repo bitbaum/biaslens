@@ -6,6 +6,7 @@ import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } f
 import { ProfileName } from '@/app/_components/profile/ProfileName';
 
 import { reportAnnotations, type AnnotationKind } from '@/lib/analysis/annotations';
+import { bylineDay, bylineParts } from '@/lib/analysis/byline';
 import { glanceSentences } from '@/lib/analysis/glance';
 import type { ReportResult } from '@/lib/analysis/run';
 import { OUTPUT_LANGUAGES } from '@/lib/config/languages';
@@ -89,26 +90,34 @@ export function ReportView({
         : result.origin.url
           ? copy.origin.pastedWithUrl
           : copy.origin.pasted;
-  const bylineParts: ReactNode[] = [
-    ...report.byline.authors.map((author) => (
+  const locale = OUTPUT_LANGUAGES[language].html;
+  // Missing parts are left out with their separator: never "unknown · Al Jazeera · unknown".
+  const byline = bylineParts(report.byline, locale);
+  const bylineDate = bylineDay(report.byline.date);
+  const bylineNodes: ReactNode[] = [
+    ...byline.authors.map((author) => (
       <ProfileName
         key={'a-' + author}
         name={author}
         role="author"
-        context={report.byline.publication}
+        context={byline.publication}
         language={language}
       />
     )),
-    report.byline.publication && (
+    byline.publication && (
       <ProfileName
         key="publication"
-        name={report.byline.publication}
+        name={byline.publication}
         role="outlet"
         context={null}
         language={language}
       />
     ),
-    formatDate(report.byline.date),
+    byline.date && bylineDate && (
+      <time key="date" dateTime={bylineDate} suppressHydrationWarning>
+        {byline.date}
+      </time>
+    ),
   ].filter(Boolean);
 
   return (
@@ -121,9 +130,9 @@ export function ReportView({
         <p className={styles.note}>{copy.aiNote}</p>
         <p className={styles.genre}>{copy.genre[report.genre]}</p>
         <h2 className={styles.title}>{report.title}</h2>
-        {bylineParts.length > 0 && (
+        {bylineNodes.length > 0 && (
           <p className={styles.byline}>
-            {bylineParts.map((part, index) => (
+            {bylineNodes.map((part, index) => (
               <Fragment key={index}>
                 {index > 0 && ' · '}
                 {part}
@@ -282,10 +291,4 @@ export function ReportView({
       </details>
     </article>
   );
-}
-
-function formatDate(value: string | null): string | null {
-  if (!value) return null;
-  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return match ? `${match[3]}.${match[2]}.${match[1]}` : value;
 }

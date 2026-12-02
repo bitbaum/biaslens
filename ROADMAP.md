@@ -233,6 +233,7 @@ interruption, and a speaker label is not independently verified.
 - [x] Ask questions about the article, answered from its text only
 - [x] Choose the language of the analysis
 - [x] Download a report with the method version and a digest of the examined text
+- [x] Examine answers the moment it is pressed; a byline shows only what the page states (Dec 2026)
 
 ### Foundations
 

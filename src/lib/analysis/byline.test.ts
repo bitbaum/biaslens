@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+
+import { bylineDay, cleanByline, formatByline, formatBylineDate } from './byline';
+
+const empty = { authors: [], publication: null, date: null };
+
+describe('formatByline', () => {
+  it('drops the parts that are "unknown", with their separators', () => {
+    expect(
+      formatByline({ authors: ['unknown'], publication: 'Al Jazeera', date: 'unknown' }, 'en-GB'),
+    ).toBe('Al Jazeera');
+  });
+
+  it('shows author, outlet and date in that order', () => {
+    expect(
+      formatByline(
+        { authors: ['Jane Doe'], publication: 'Al Jazeera', date: '2026-12-02T10:00:00Z' },
+        'en-GB',
+      ),
+    ).toBe('Jane Doe · Al Jazeera · 2 Dec 2026');
+  });
+
+  it('is empty when nothing is known, never a lone separator', () => {
+    expect(formatByline(empty, 'en-GB')).toBe('');
+    expect(formatByline({ authors: ['', ' '], publication: 'N/A', date: '—' }, 'en-GB')).toBe('');
+  });
+
+  it('drops an unreadable date instead of printing "Invalid Date"', () => {
+    const line = formatByline({ authors: [], publication: 'Example', date: 'sometime' }, 'en-GB');
+    expect(line).toBe('Example');
+    expect(line).not.toMatch(/invalid/i);
+  });
+
+  it('writes the date in the reading’s language', () => {
+    expect(formatByline({ authors: [], publication: 'NZZ', date: '2026-12-02' }, 'de-CH')).toMatch(
+      /^NZZ · 2\. Dez\.? 2026$/,
+    );
+  });
+});
+
+describe('cleanByline', () => {
+  it('removes placeholders in several languages and repeated authors', () => {
+    expect(
+      cleanByline({
+        authors: ['Unknown', 'unbekannt', 'Anna Muster', 'anna muster', 'Unknown author'],
+        publication: '  Unknown ',
+        date: 'not stated',
+        source: 'model' as const,
+      }),
+    ).toEqual({ authors: ['Anna Muster'], publication: null, date: null, source: 'model' });
+  });
+
+  it('keeps a readable date in the form it was stored', () => {
+    expect(cleanByline({ ...empty, date: '2026-11-14T14:49:37' }).date).toBe('2026-11-14T14:49:37');
+  });
+
+  it('keeps real names that merely contain a placeholder word', () => {
+    expect(cleanByline({ ...empty, authors: ['Nadia Unknownova'] }).authors).toEqual([
+      'Nadia Unknownova',
+    ]);
+  });
+});
+
+describe('bylineDay', () => {
+  it('keeps the day the publisher wrote, whatever the offset', () => {
+    expect(bylineDay('2026-12-02T00:30:00+01:00')).toBe('2026-12-02');
+  });
+
+  it('reads European and written-out dates', () => {
+    expect(bylineDay('2.12.2026')).toBe('2026-12-02');
+    expect(bylineDay('December 2, 2026')).toBe('2026-12-02');
+  });
+
+  it('refuses impossible and meaningless dates', () => {
+    expect(bylineDay('2026-02-30')).toBeNull();
+    expect(bylineDay('Invalid Date')).toBeNull();
+    expect(bylineDay('12345')).toBeNull();
+    expect(bylineDay(null)).toBeNull();
+    expect(bylineDay(42)).toBeNull();
+  });
+});
+
+describe('formatBylineDate', () => {
+  it('is null for a missing or unreadable date', () => {
+    expect(formatBylineDate('unknown', 'en-GB')).toBeNull();
+    expect(formatBylineDate('', 'en-GB')).toBeNull();
+  });
+});

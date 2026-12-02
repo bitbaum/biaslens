@@ -6,6 +6,7 @@ import { forbiddenLabelsIn, stripForbiddenSentences } from '@/lib/config/vocabul
 import { METHOD_VERSION } from '@/lib/domain/epistemic-graph';
 
 import type { AnalyzeInput } from './input';
+import { cleanByline } from './byline';
 import { computeMetrics } from './metrics';
 import {
   articleBlock,
@@ -304,11 +305,18 @@ export async function analyzeArticle(
   };
 
   // Byline: the publisher's metadata wins; the model fills gaps.
+  // Neither side may contribute a placeholder: the model once answered "unknown".
+  const fromPage = cleanByline({
+    authors: metadata?.authors ?? [],
+    publication: metadata?.publication ?? null,
+    date: metadata?.date ?? null,
+  });
+  const fromModel = cleanByline(reading.data.byline);
   const byline = {
-    authors: metadata?.authors.length ? metadata.authors : reading.data.byline.authors,
-    publication: metadata?.publication ?? reading.data.byline.publication,
-    date: metadata?.date ?? reading.data.byline.date,
-    source: metadata?.authors.length ? ('page-metadata' as const) : ('model' as const),
+    authors: fromPage.authors.length ? fromPage.authors : fromModel.authors,
+    publication: fromPage.publication ?? fromModel.publication,
+    date: fromPage.date ?? fromModel.date,
+    source: fromPage.authors.length ? ('page-metadata' as const) : ('model' as const),
   };
   const authorKeys = new Set(byline.authors.map(nameKey));
 

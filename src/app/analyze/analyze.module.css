@@ -379,3 +379,10 @@
   font-weight: 600;
   overflow-wrap: anywhere;
 }
+
+.opening {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 28px;
+}

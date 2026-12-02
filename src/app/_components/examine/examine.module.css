@@ -1,0 +1,53 @@
+/* The one pending shape for "Examine": a small ring beside the label. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.button[aria-busy='true'] {
+  cursor: progress;
+}
+
+.spinner {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Always there, so the line never shifts; visible only while the page opens. */
+.hint {
+  width: 0.85em;
+  height: 0.85em;
+  opacity: 0;
+  animation: none;
+}
+
+.hintPending {
+  opacity: 1;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .hintPending {
+    animation-duration: 2.4s;
+  }
+}

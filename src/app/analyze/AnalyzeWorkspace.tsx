@@ -21,6 +21,7 @@ import { RewriteStudio } from '@/app/_components/rewrite/RewriteStudio';
 import { ArticleConversation } from './ArticleConversation';
 import { SavedLink } from './SavedLink';
 import { ReportView, type ReportResult } from './report/ReportView';
+import { ANALYZE_HERO } from './hero';
 import { useAnalysis } from './useAnalysis';
 import styles from './analyze.module.css';
 
@@ -154,17 +155,7 @@ export function AnalyzeWorkspace({
 
   return (
     <main id="main-content" className={`${styles.page} bb-frame`}>
-      <HeroSection
-        appearance="application"
-        section={{
-          kind: 'hero',
-          eyebrow: 'Source examination',
-          statement: 'Examine text.',
-          lead: [
-            'See who speaks, which claims rest on what, and which passages shape your conclusion.',
-          ],
-        }}
-      />
+      <HeroSection appearance="application" section={ANALYZE_HERO} />
 
       <div className={styles.inputGrid}>
         <section className={styles.tool} aria-label="Examine a source">
