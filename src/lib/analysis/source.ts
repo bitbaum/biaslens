@@ -196,10 +196,15 @@ function metaContent(html: string, key: string): string | null {
   return value || null;
 }
 
-function firstMeta(html: string, keys: readonly string[]): string | null {
+/** The first of these tags that holds a usable value (an author URL is not a name). */
+function firstMeta(
+  html: string,
+  keys: readonly string[],
+  usable: (value: string) => boolean,
+): string | null {
   for (const key of keys) {
     const value = metaContent(html, key);
-    if (value) return value;
+    if (value && usable(value)) return value;
   }
   return null;
 }
@@ -269,12 +274,16 @@ export function pageMetadata(html: string): PageMetadata | null {
     }
   }
   if (!authors.length) {
-    const author = firstMeta(html, AUTHOR_META);
-    if (author && !/^https?:\/\//.test(author)) authors = author.split(/\s*(?:,|;| und | and )\s*/);
+    const author = firstMeta(
+      html,
+      AUTHOR_META,
+      (value) => !/^https?:\/\//.test(value) && !!bylineText(value),
+    );
+    if (author) authors = author.split(/\s*(?:,|;| und | and )\s*/);
   }
   publication ??= metaContent(html, 'og:site_name');
   // A date that cannot be read is no date: it would show as "Invalid Date".
-  date ??= DATE_META.map((key) => metaContent(html, key)).find((value) => bylineDay(value)) ?? null;
+  date ??= firstMeta(html, DATE_META, (value) => !!bylineDay(value));
   headline ??= metaContent(html, 'og:title');
   const clean = cleanByline({ authors, publication, date });
   if (!clean.authors.length && !clean.publication && !clean.date && !headline) return null;

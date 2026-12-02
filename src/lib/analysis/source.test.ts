@@ -82,6 +82,12 @@ describe('pageMetadata', () => {
     });
   });
 
+  it('passes over an author URL to the next author tag', () => {
+    const html =
+      '<meta property="article:author" content="https://x.example/ann"><meta name="parsely-author" content="Ann Lee">';
+    expect(pageMetadata(html)).toMatchObject({ authors: ['Ann Lee'] });
+  });
+
   it('skips unreadable dates and placeholder authors', () => {
     const html =
       '<script type="application/ld+json">{"@type":"NewsArticle","author":"unknown","datePublished":"not a date"}</script>' +
