@@ -11,6 +11,8 @@ import {
 import { loadWire } from '@/lib/wire/load';
 import { trendingTopics } from '@/lib/writing/trending';
 
+import { ExamineForm } from './_components/examine/ExamineForm';
+import { ExamineLink } from './_components/examine/ExamineLink';
 import { SinceLastVisit } from './_components/SinceLastVisit';
 import { EvidenceVerifier } from './EvidenceVerifier';
 import { QuestionLab } from './QuestionLab';
@@ -92,30 +94,14 @@ export default async function Today() {
             ],
           }}
         />
-        {/* A plain GET form: it works before the page's scripts load, and on a share from any app. */}
-        <form className={styles.paste} action="/analyze" method="get" role="search">
-          <label htmlFor="home-link">Link to an article</label>
-          <div className={styles.pasteRow}>
-            <input
-              id="home-link"
-              className="bb-control"
-              type="url"
-              name="u"
-              required
-              inputMode="url"
-              autoComplete="off"
-              placeholder="https://…"
-            />
-            <button type="submit" className="bb-button bb-button--primary">
-              Examine
-            </button>
-          </div>
+        {/* A plain GET form before scripts load (and from any share sheet); then it opens the examination at once. */}
+        <ExamineForm action="/analyze" className={styles.paste} rowClassName={styles.pasteRow}>
           <p className={styles.meta}>
             Free, no account needed. Behind a paywall or on paper?{' '}
             <Link href="/analyze">Paste the text or upload a PDF</Link>. New here?{' '}
             <Link href="/about">What {BRAND.name} is</Link>.
           </p>
-        </form>
+        </ExamineForm>
       </header>
 
       <section className={styles.wireSection} aria-labelledby="wire-heading">
@@ -163,7 +149,7 @@ export default async function Today() {
                     {item.source}
                     {item.published ? ` · ${zurichTime(item.published)}` : ''}
                     {' · '}
-                    <Link href={`/analyze?u=${encodeURIComponent(item.link)}`}>Examine</Link>
+                    <ExamineLink url={item.link} />
                     {' · '}
                     <Link href={writeAbout(item)}>Write about it</Link>
                   </p>

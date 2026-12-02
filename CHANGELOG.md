@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — Examine answers at once; a byline never says "unknown"
+
+From a visitor's walk of the live site.
+
+- **Pressing Examine shows at once that it is on its way.** The home page's link box sat still for about a second and a half before the examination opened, and looked broken. The button now shows a small spinner and is busy (`aria-busy`, `aria-disabled`: a second press does nothing, focus stays), and the box opens the examination page without a full page load (`next/form`). A headline's "Examine" link shows the same spinner beside it. The examination page has a loading state (`/analyze/loading.tsx`, its own heading and "Opening…"), so the switch happens on the press, not when the server has answered. Without scripts the box is still a plain form.
+- **A byline leaves out what it does not know.** A reading of an Al Jazeera video page said "unknown · Al Jazeera · unknown": the page gave no author, so the model was shown "authors=unknown" and wrote it back. Missing parts are now left out with their separator ("Al Jazeera", or "Jane Doe · Al Jazeera · 2 Dec 2026"); placeholders ("unknown", "n/a", "unbekannt"…) and unreadable dates are dropped when a reading is made, when a saved one is loaded and when it is shown, so readings stored with "unknown" read cleanly too. The date is written in the reading's language.
+- **More bylines from the publisher's page:** the date of a video page (JSON-LD `VideoObject` `uploadDate`, Al Jazeera's `publishedDate` meta), and `itemprop`, Parse.ly, Dublin Core and Sailthru author and date tags. An unreadable date is skipped, not kept.
+
 ## Unreleased — your AI voice never guesses what you think; a reading stays in one language
 
 From the coordinator's live walk of #267.

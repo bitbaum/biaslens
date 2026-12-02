@@ -181,6 +181,18 @@ positive or miss seen live. Eval reply cases: `replyTo` on a voice in
 first. Groq's qwen3.8-27b: 1,000 output tokens a minute, below a full text's
 2,400, so `VOICE_ORDER` puts it first only to the benefit of short texts.
 
+## Examine pending state and byline (2 Dec 2026)
+
+Home link box: `src/app/_components/examine/ExamineForm.tsx` (`next/form`,
+own `pending` state, `shouldSubmit` refuses a second submit) with
+`ExamineButton` (spinner, `aria-busy`/`aria-disabled`); headline links are
+`ExamineLink` (`useLinkStatus`). `src/app/analyze/loading.tsx` makes the
+switch to `/analyze` immediate; the heading both share is `analyze/hero.ts`.
+Byline: `src/lib/analysis/byline.ts` (`cleanByline`, `bylineDay`,
+`formatByline`) runs in `analyzeArticle`, in `toSaved` (every stored reading
+loaded, so old "unknown" values are cleaned on read) and in `ReportView`.
+`pageMetadata` reads VideoObject `uploadDate` and more date/author tags.
+
 ## Shorter reading (1 Dec 2026)
 
 `ReportView` keeps `full` state: closed until the button, `show()` (a
