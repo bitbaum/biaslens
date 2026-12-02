@@ -76,6 +76,42 @@ describe('saved reports', () => {
     expect(stored?.result.report.detections).toHaveLength(3);
   });
 
+  it('serves a reading stored with "unknown" bylines without it, on every path that loads one', async () => {
+    const made = await analyzeArticle({ ...input, outputLanguage: 'fr' }, deps());
+    const id = made.saved!.id;
+    // As older readings were stored: the model's placeholder, in any case.
+    await pg.query(
+      `update "SavedReport" set "result" = jsonb_set("result", '{report,byline}', $1::jsonb) where "id" = $2`,
+      [
+        JSON.stringify({
+          authors: ['Unknown'],
+          publication: ' UNKNOWN ',
+          date: 'unknown',
+          source: 'model',
+        }),
+        id,
+      ],
+    );
+    const byline = (await getReport(db, id))?.result.report.byline;
+    expect(byline).toMatchObject({ authors: [], publication: null, date: null });
+    const reply = await createReply(db, {
+      reportId: id,
+      parentReplyId: null,
+      occasion: 'x',
+      length: 'short',
+      blocks: ['a'],
+      senderName: null,
+      note: null,
+    });
+    expect((await getReply(db, reply))?.report.result.report.byline.authors).toEqual([]);
+    const cached = await findCachedReport(db, {
+      textSha256: made.origin.textSha256,
+      promptVersion: made.run.promptVersion,
+      language: 'fr',
+    });
+    expect(cached?.result.report.byline.publication).toBeNull();
+  });
+
   it('keeps languages apart and refuses malformed ids', async () => {
     const english = await analyzeArticle({ ...input, outputLanguage: 'en' }, deps());
     const german = await analyzeArticle(input, deps());

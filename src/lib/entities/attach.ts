@@ -7,6 +7,7 @@
  * All of this runs after the reader has their answer; a failed lookup costs
  * nothing but the tie, and the next reading tries again.
  */
+import { cleanByline } from '@/lib/analysis/byline';
 import type { ReportResult } from '@/lib/analysis/run';
 import type { Voice } from '@/lib/config/rewrite-modes';
 import { stylePreset } from '@/lib/config/style-presets';
@@ -73,7 +74,7 @@ export async function attachReportProfiles(
   result: Pick<ReportResult, 'report'>,
   fetchImpl: Fetch = globalThis.fetch,
 ): Promise<string[]> {
-  const { authors, publication } = result.report.byline;
+  const { authors, publication } = cleanByline(result.report.byline);
   const attached: string[] = [];
   // Tied before (a reading served from the cache): nothing to look up again.
   if (await reportHasProfiles(db, reportId)) return attached;
