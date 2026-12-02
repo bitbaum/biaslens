@@ -7,6 +7,7 @@ From the coordinator's live walk of #269.
 - **At phone width the bottom tab bar covered the end of the page**: the source-link help text and the Examine button on `/analyze`, the "Your articles" card on My desk. Below 48rem the page now keeps the tab bar's height plus the phone's home-indicator inset at its end, and anything scrolled or focused into view stops above the bar. One rule for every page (`globals.css`), guarded by the design check.
 - **No placeholder byline anywhere a reading is shown.** The shared reading page, a reply's page and its card now clean the byline as well, and so does the profile attach step, so "Unknown" can no longer become an author or an outlet, in any case or as a list ("Unknown, unknown"). Readings loaded from the database were already cleaned; a test now stores one with `UNKNOWN` and loads it through the reading, the reply and the cache.
 - A test pins that the "Examine" link beside a headline has its own spinner slot.
+- AGENTS.md: Verify points at the `verify` script, names how a change ships (forge, merge bridge, deploy), and lists `eval/`, `content/`, `messages/`, `scripts/`.
 
 ## Unreleased — Examine answers at once; a byline never says "unknown"
 
