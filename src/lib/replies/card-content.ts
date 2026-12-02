@@ -1,3 +1,4 @@
+import { bylineSource } from '@/lib/analysis/byline';
 import type { ReportResult } from '@/lib/analysis/run';
 import { reportCopy } from '@/lib/config/report-copy';
 import { replyCopy } from '@/lib/config/reply-copy';
@@ -18,9 +19,7 @@ export function cardContent(
   return {
     kicker: sender ? copy.cardSent(sender.name) : reportCopy(language).genre[report.genre],
     title: report.title,
-    source: [report.byline.publication, report.byline.authors.join(', ')]
-      .filter(Boolean)
-      .join(' · '),
+    source: bylineSource(report.byline),
     finding: top?.text ?? report.insight.headline,
     passage: top?.passage?.text ?? null,
     more: findings.slice(1, 3).map((finding) => finding.text),

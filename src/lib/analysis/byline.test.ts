@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bylineDay, cleanByline, formatByline, formatBylineDate } from './byline';
+import { bylineDay, bylineSource, cleanByline, formatByline, formatBylineDate } from './byline';
 
 const empty = { authors: [], publication: null, date: null };
 
@@ -84,5 +84,32 @@ describe('formatBylineDate', () => {
   it('is null for a missing or unreadable date', () => {
     expect(formatBylineDate('unknown', 'en-GB')).toBeNull();
     expect(formatBylineDate('', 'en-GB')).toBeNull();
+  });
+});
+
+describe('placeholders in any case, in lists and on cards', () => {
+  it('drops "UNKNOWN", " unknown ", and lists made only of placeholders', () => {
+    const clean = cleanByline({
+      authors: ['UNKNOWN', ' unknown ', 'Unknown, unknown', 'n/a; N/A'],
+      publication: 'Unknown',
+      date: 'UNKNOWN',
+    });
+    expect(clean).toEqual({ authors: [], publication: null, date: null });
+  });
+
+  it('keeps a list that contains a real name', () => {
+    expect(cleanByline({ ...empty, authors: ['Ann Lee, unknown'] }).authors).toEqual([
+      'Ann Lee, unknown',
+    ]);
+  });
+
+  it('writes the card and page meta line without placeholders', () => {
+    expect(bylineSource({ authors: ['unknown'], publication: 'Al Jazeera', date: null })).toBe(
+      'Al Jazeera',
+    );
+    expect(bylineSource({ authors: ['Jane Doe'], publication: 'Al Jazeera', date: null })).toBe(
+      'Al Jazeera · Jane Doe',
+    );
+    expect(bylineSource({ authors: ['unknown'], publication: 'UNKNOWN', date: null })).toBe('');
   });
 });

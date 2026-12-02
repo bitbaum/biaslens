@@ -83,10 +83,9 @@ References:
 - `src/lib/analysis/` and `src/app/api/analyze/route.ts` for the URL/paste
   workflow; `src/app/analyze/` for the browser report
 
-The first on-demand slice was integrated in
-[PR #49](https://github.com/bitbaum/biaslens/pull/49), superseding the older
-integration draft #46. Do **not** redo that migration, and keep historical
-Truth Seeker code intact until production parity and rollback checks succeed.
+The first on-demand slice is integrated. Do **not** redo that migration, and
+keep historical Truth Seeker code intact until production parity and rollback
+checks succeed.
 
 ## Handoff
 
@@ -109,14 +108,16 @@ pnpm run db:generate         # drizzle-kit generate — new migration from schem
 pnpm run db:migrate          # drizzle-kit migrate (needs a live Postgres)
 pnpm run dev                 # local dev server
 pnpm run build               # next build (production compile; no live DB needed)
-pnpm run verify              # SSOT gate: format:check + lint + typecheck + test
+pnpm run verify              # SSOT gate: see the `verify` script in package.json
 ```
 
 ## Verify (definition of done)
 
-`pnpm run verify` runs `format:check && lint && typecheck && test` — the single source of truth for
-"green". CI calls it verbatim; run it locally before declaring any change done.
-`next build` also runs in CI after verify to catch build-only breakage.
+The `verify` script in `package.json` is the single source of truth for "green"
+(it also runs `design:check` and `check:messages`); run it locally before
+declaring any change done. GitHub Actions are off. A pushed branch ships through
+`forge/verify` on git.orangecat.ch, then the merge bridge, then the deploy
+reconciler.
 
 Drizzle has no codegen: types derive from `src/lib/db/schema.ts` at typecheck
 time, so `pnpm install` is the only prerequisite for `typecheck`/`build`.
@@ -133,6 +134,10 @@ src/lib/domain/        pure scoring logic (explainable, reproducible) + tests
 src/lib/db/client.ts   the single Drizzle client (SSOT for DB access)
 src/lib/api/           HTTP result shape
 src/lib/config/        verification config
+eval/                  rubric-graded model-output evals, run on demand (vitest.eval.config.ts)
+content/               blog and research articles
+messages/              UI strings per language (checked by check:messages)
+scripts/               design check, browser smoke checks, one-off SQL
 ```
 
 ## Principles

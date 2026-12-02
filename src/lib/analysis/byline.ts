@@ -16,6 +16,12 @@ export function bylineText(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const text = value.replace(/\s+/g, ' ').trim();
   if (!text || PLACEHOLDER.test(text)) return null;
+  // "Unknown, unknown" is a list of placeholders, not a name.
+  if (
+    text.split(/\s*[,;·|&]\s*|\s+\/\s+|\s+and\s+/i).every((part) => !part || PLACEHOLDER.test(part))
+  ) {
+    return null;
+  }
   return text;
 }
 
@@ -114,4 +120,10 @@ export function bylineParts(
 export function formatByline(byline: BylineFields, locale: string): string {
   const parts = bylineParts(byline, locale);
   return [...parts.authors, parts.publication, parts.date].filter(Boolean).join(' · ');
+}
+
+/** "Al Jazeera · Jane Doe" for a card or a page's meta line; empty parts and placeholders left out. */
+export function bylineSource(byline: BylineFields): string {
+  const clean = cleanByline(byline);
+  return [clean.publication, clean.authors.join(', ')].filter(Boolean).join(' · ');
 }

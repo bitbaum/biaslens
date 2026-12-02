@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { ArgumentsSection, FiguresSection, VoicesSection } from '@/app/analyze/report/Sections';
+import { bylineSource } from '@/lib/analysis/byline';
 import { OUTPUT_LANGUAGES } from '@/lib/config/languages';
 import { reportCopy } from '@/lib/config/report-copy';
 import { replyCopy } from '@/lib/config/reply-copy';
@@ -84,11 +85,7 @@ export default async function ReplyPage({ params }: Props) {
           <p className={styles.note}>{copy.aiNote}</p>
           <p className={styles.sentBy}>{copy.sentBy(reply.senderName)}</p>
           <h1 className={styles.title}>{report.title}</h1>
-          <p className={styles.meta}>
-            {[report.byline.publication, report.byline.authors.join(', ')]
-              .filter(Boolean)
-              .join(' · ')}
-          </p>
+          <p className={styles.meta}>{bylineSource(report.byline)}</p>
           {origin.url && (
             <a className={styles.textLink} href={origin.url} target="_blank" rel="noreferrer">
               {rcopy.openSource} →

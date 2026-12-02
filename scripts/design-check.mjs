@@ -169,3 +169,13 @@ test('a link drawn as a button keeps the button text colour over the link reset'
   assert.match(plain, /a\.bb-button--primary[^{]*\{\s*color: var\(--bb-action-fg/);
   assert.match(plain, /a\.bb-button--secondary[^{]*\{\s*color: var\(--bb-action-bg/);
 });
+
+test('the fixed bottom tab bar never covers the end of a page or a focused control', () => {
+  const rule = globals.match(/@media \(max-width: 47\.999rem\)\s*\{[\s\S]*?\n\}\n/);
+  assert.ok(rule, 'a rule below the tab bar breakpoint (48rem)');
+  assert.match(
+    rule[0],
+    /body\s*\{[^}]*padding-bottom:[^;]*--sk-tabbar-height[^;]*safe-area-inset-bottom/,
+  );
+  assert.match(rule[0], /scroll-padding-bottom:[^;]*safe-area-inset-bottom/);
+});
