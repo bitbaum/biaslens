@@ -102,6 +102,20 @@ export interface PageMetadata {
   headline: string | null;
 }
 
+/**
+ * Only what the page states. A missing field is left out, never written as
+ * "unknown": the model copied that word into the byline it returned.
+ */
+function pageMetadataLine(meta: PageMetadata | null): string {
+  if (!meta) return '';
+  const fields = [
+    meta.authors.length ? 'authors=' + meta.authors.join('; ') : '',
+    meta.publication ? 'publication=' + meta.publication : '',
+    meta.date ? 'date=' + meta.date : '',
+  ].filter(Boolean);
+  return fields.length ? 'Page metadata (from the publisher’s page): ' + fields.join('; ') : '';
+}
+
 export function articleBlock(input: {
   url: string | null;
   title: string | null;
@@ -113,14 +127,7 @@ export function articleBlock(input: {
   return [
     'URL: ' + (input.url ?? 'none (pasted text, origin not verified)'),
     input.title ? 'Page title: ' + input.title : '',
-    meta && (meta.authors.length || meta.publication || meta.date)
-      ? 'Page metadata (from the publisher’s page): authors=' +
-        (meta.authors.join('; ') || 'unknown') +
-        '; publication=' +
-        (meta.publication ?? 'unknown') +
-        '; date=' +
-        (meta.date ?? 'unknown')
-      : '',
+    pageMetadataLine(meta),
     'Article text:',
     '<<<ARTICLE',
     input.text + (input.truncated ? '\n[text truncated before analysis]' : ''),

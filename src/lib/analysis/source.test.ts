@@ -55,6 +55,45 @@ describe('pageMetadata', () => {
       publication: 'Example & Co',
     });
   });
+
+  it('reads the date of a video page (VideoObject uploadDate, publishedDate meta)', () => {
+    const html =
+      '<meta data-rh="true" name="publishedDate" content="2026-11-14T14:49:37"/>' +
+      '<meta property="og:site_name" content="Al Jazeera"/>' +
+      '<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Empower conference","uploadDate":"2026-11-14T14:49:37Z"}</script>';
+    expect(pageMetadata(html)).toMatchObject({
+      authors: [],
+      publication: 'Al Jazeera',
+      date: '2026-11-14T14:49:37Z',
+    });
+    expect(
+      pageMetadata(
+        '<meta name="publishedDate" content="2026-11-14T14:49:37"/><meta property="og:site_name" content="Al Jazeera"/>',
+      ),
+    ).toMatchObject({ date: '2026-11-14T14:49:37' });
+  });
+
+  it('takes author.name and datePublished from a NewsArticle', () => {
+    const html =
+      '<script type="application/ld+json">{"@type":"NewsArticle","author":{"@type":"Person","name":"Jane Doe","url":"https://x.example/jane"},"datePublished":"2026-12-02T08:00:00Z"}</script>';
+    expect(pageMetadata(html)).toMatchObject({
+      authors: ['Jane Doe'],
+      date: '2026-12-02T08:00:00Z',
+    });
+  });
+
+  it('skips unreadable dates and placeholder authors', () => {
+    const html =
+      '<script type="application/ld+json">{"@type":"NewsArticle","author":"unknown","datePublished":"not a date"}</script>' +
+      '<meta property="article:published_time" content="Invalid Date">' +
+      '<meta itemprop="datePublished" content="2026-12-01">' +
+      '<meta property="og:site_name" content="Example">';
+    expect(pageMetadata(html)).toMatchObject({
+      authors: [],
+      publication: 'Example',
+      date: '2026-12-01',
+    });
+  });
 });
 
 describe('readSource', () => {

@@ -10,6 +10,7 @@
  */
 import { extractReadableText, validateFetchTarget } from '@bitbaum/ai-kit/web';
 
+import { bylineDay, bylineText, cleanByline } from './byline';
 import type { PageMetadata } from './prompts';
 import { cleanSourceText } from './quote-locate';
 import { BRAND, userAgent } from '@/lib/config/brand';
@@ -186,7 +187,7 @@ function decode(value: string): string {
 
 function metaContent(html: string, key: string): string | null {
   const pattern = new RegExp(
-    `<meta[^>]+(?:name|property)\\s*=\\s*["']${key.replace(/[:.]/g, '\\$&')}["'][^>]*>`,
+    `<meta[^>]+(?:name|property|itemprop)\\s*=\\s*["']${key.replace(/[:.]/g, '\\$&')}["'][^>]*>`,
     'i',
   );
   const tag = html.match(pattern)?.[0];
@@ -194,6 +195,29 @@ function metaContent(html: string, key: string): string | null {
   const value = content ? decode(content[1] ?? content[2] ?? '') : '';
   return value || null;
 }
+
+function firstMeta(html: string, keys: readonly string[]): string | null {
+  for (const key of keys) {
+    const value = metaContent(html, key);
+    if (value) return value;
+  }
+  return null;
+}
+
+/** Where publishers state the author and the publication date, most specific first. */
+const AUTHOR_META = ['author', 'article:author', 'parsely-author', 'dc.creator', 'sailthru.author'];
+const DATE_META = [
+  'article:published_time',
+  'og:article:published_time',
+  'publishedDate',
+  'datePublished',
+  'parsely-pub-date',
+  'pubdate',
+  'publish-date',
+  'dc.date',
+  'sailthru.date',
+  'date',
+];
 
 type Json = Record<string, unknown>;
 
@@ -218,7 +242,10 @@ function articleNodes(value: unknown): Json[] {
   const graph = node['@graph'] ? articleNodes(node['@graph']) : [];
   const type = node['@type'];
   const types = (Array.isArray(type) ? type : [type]).map(String);
-  return types.some((item) => /Article|Posting|Report/i.test(item)) ? [node, ...graph] : graph;
+  // A video page (Al Jazeera's /video/…) describes itself as a VideoObject.
+  return types.some((item) => /Article|Posting|Report|VideoObject/i.test(item))
+    ? [node, ...graph]
+    : graph;
 }
 
 export function pageMetadata(html: string): PageMetadata | null {
@@ -231,9 +258,10 @@ export function pageMetadata(html: string): PageMetadata | null {
   )) {
     try {
       for (const node of articleNodes(JSON.parse(match[1]!))) {
-        if (!authors.length) authors = names(node.author);
+        if (!authors.length) authors = names(node.author).filter((name) => bylineText(name));
         if (!publication) publication = names(node.publisher)[0] ?? null;
-        if (!date && typeof node.datePublished === 'string') date = node.datePublished;
+        if (!date) date = bylineDay(node.datePublished) ? (node.datePublished as string) : null;
+        if (!date) date = bylineDay(node.uploadDate) ? (node.uploadDate as string) : null;
         if (!headline && typeof node.headline === 'string') headline = decode(node.headline);
       }
     } catch {
@@ -241,14 +269,21 @@ export function pageMetadata(html: string): PageMetadata | null {
     }
   }
   if (!authors.length) {
-    const author = metaContent(html, 'author') ?? metaContent(html, 'article:author');
+    const author = firstMeta(html, AUTHOR_META);
     if (author && !/^https?:\/\//.test(author)) authors = author.split(/\s*(?:,|;| und | and )\s*/);
   }
   publication ??= metaContent(html, 'og:site_name');
-  date ??= metaContent(html, 'article:published_time') ?? metaContent(html, 'date');
+  // A date that cannot be read is no date: it would show as "Invalid Date".
+  date ??= DATE_META.map((key) => metaContent(html, key)).find((value) => bylineDay(value)) ?? null;
   headline ??= metaContent(html, 'og:title');
-  if (!authors.length && !publication && !date && !headline) return null;
-  return { authors: authors.slice(0, 6), publication, date, headline };
+  const clean = cleanByline({ authors, publication, date });
+  if (!clean.authors.length && !clean.publication && !clean.date && !headline) return null;
+  return {
+    authors: clean.authors.slice(0, 6),
+    publication: clean.publication,
+    date: clean.date,
+    headline,
+  };
 }
 
 // ————— PDF —————
