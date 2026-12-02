@@ -17,7 +17,9 @@ export function bylineText(value: unknown): string | null {
   const text = value.replace(/\s+/g, ' ').trim();
   if (!text || PLACEHOLDER.test(text)) return null;
   // "Unknown, unknown" is a list of placeholders, not a name.
-  if (text.split(/\s*[,;·|/&]\s*|\s+and\s+/i).every((part) => !part || PLACEHOLDER.test(part))) {
+  if (
+    text.split(/\s*[,;·|&]\s*|\s+\/\s+|\s+and\s+/i).every((part) => !part || PLACEHOLDER.test(part))
+  ) {
     return null;
   }
   return text;
