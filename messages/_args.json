@@ -76,5 +76,19 @@
   "errors.capacity": ["minutes"],
   "errors.allowance": ["hours", "signedIn"],
   "errors.sourceUnavailable": ["cause"],
-  "errors.pdfUnreadable": ["cause"]
+  "errors.pdfUnreadable": ["cause"],
+  "site.home.features.voices.text": ["tag"],
+  "site.credit": ["title", "author", "year", "license"],
+  "site.home.more": ["count"],
+  "site.home.minutesAgo": ["count"],
+  "site.home.hoursAgo": ["count"],
+  "pages.about.write": ["contact"],
+  "pages.method.eyebrow": ["version"],
+  "pages.method.measures.oneSidedText": ["min", "share"],
+  "pages.method.catalogueIntro": ["count"],
+  "pages.numbers.capacityLine": ["available", "total"],
+  "pages.numbers.cooling": ["time"],
+  "pages.models.freeNow": ["available", "total"],
+  "pages.models.fallback": ["date"],
+  "pages.journal.minutes": ["count"]
 }

@@ -12,3 +12,48 @@
 .mark circle:last-child {
   stroke: var(--color-brand);
 }
+
+/* The name beside the lens: the display face of the page around it. */
+.wordmark {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+/* "My desk" beside the account chip, from 48rem up (the tab bar has it below). */
+.desk {
+  display: none;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 10px;
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.desk:hover,
+.desk[aria-current='page'] {
+  background: var(--color-surface-muted);
+}
+@media (min-width: 48rem) {
+  .desk {
+    display: inline-flex;
+  }
+}
+
+/* The last row of the page: what every reading is, the legal pages, the languages. */
+.closingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+.legal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 4px;
+}

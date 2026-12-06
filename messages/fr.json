@@ -554,7 +554,8 @@
       "offline": "Le service n’a pas pu être joint. Vérifiez la connexion et réessayez."
     },
     "ownKicker": "{name} · dans ses propres mots",
-    "ownBy": "Écrit par {name}, titulaire vérifié de ce profil."
+    "ownBy": "Écrit par {name}, titulaire vérifié de ce profil.",
+    "simulatedTag": "simulation"
   },
   "account": {
     "left": {
@@ -571,7 +572,6 @@
   },
   "site": {
     "nav": {
-      "today": "Aujourd’hui",
       "examine": "Examiner",
       "voices": "Voix",
       "write": "Écrire",
@@ -579,46 +579,80 @@
       "signIn": "Se connecter",
       "skip": "Aller au contenu",
       "main": "Navigation principale",
-      "menu": "Menu"
+      "menu": "Menu",
+      "home": "Accueil",
+      "method": "Méthode",
+      "journal": "Journal"
     },
-    "beta": "Bêta",
     "tagline": "Les preuves avant les conclusions",
     "footer": {
       "note": "Voir comment un article argumente. Une méthode ouverte et révisable ; chaque lecture est faite par IA et indiquée comme telle.",
-      "group": "{product}",
-      "examine": "Examiner un article",
-      "method": "Notre méthode",
-      "about": "Ce qu’est {product}",
       "journal": "Journal",
       "privacy": "Confidentialité",
       "terms": "Conditions",
       "source": "Code source",
-      "beta": "Logiciel de recherche en bêta"
+      "product": "Produit",
+      "methodGroup": "Méthode",
+      "project": "Projet",
+      "examine": "Examiner",
+      "voices": "Voix",
+      "write": "Écrire",
+      "desk": "Mon bureau",
+      "how": "Comment ça marche",
+      "methodology": "Méthodologie",
+      "whitepaper": "Livre blanc",
+      "numbers": "Chiffres",
+      "models": "Modèles",
+      "about": "À propos",
+      "roadmap": "Feuille de route",
+      "changelog": "Nouveautés",
+      "tools": "Autres outils",
+      "betaLine": "Bêta · chaque lecture est faite par une IA et signalée comme telle."
     },
     "home": {
-      "statement": "Voir comment un article argumente.",
-      "lead": "Collez un lien. {product} montre qui parle, sur quoi repose chaque affirmation et ce qui manque.",
+      "statement": "Questionnez l’actualité.",
+      "lead": "Collez n’importe quel article. Voyez qui parle, sur quoi repose chaque affirmation et ce qui manque.",
       "linkLabel": "Lien vers un article",
       "placeholder": "Collez le lien de n’importe quel article",
       "examine": "Examiner",
-      "alternative": "Pas de lien ? Collez le texte ou importez un PDF",
+      "alternative": "ou collez le texte",
       "promise": "Gratuit, sans compte. Une lecture du texte par IA, pas une vérification des faits.",
-      "stepsLabel": "Ce que montre une lecture",
-      "steps": {
-        "who": "Qui parle",
-        "whoText": "Chaque voix citée, et si elle soutient l’affirmation principale.",
-        "rests": "Sur quoi cela repose",
-        "restsText": "Chaque affirmation, chaque chiffre et l’étape dont dépend l’argument.",
-        "missing": "Ce qui manque",
-        "missingText": "Les voix absentes et l’objection la plus forte."
-      },
-      "headlines": "Les titres du jour",
-      "headlinesNote": "Issus d’agences de presse publiques, les plus récents d’abord. L’original reste chez l’éditeur.",
       "examineIt": "Examiner",
       "writeAbout": "Écrire à ce sujet",
       "noWire": "Les agences de presse sont injoignables pour le moment. Collez un lien ci-dessus.",
       "investigation": "Une enquête complète",
-      "investigationOpen": "Ouvrir l’enquête"
+      "investigationOpen": "Ouvrir l’enquête",
+      "eyebrow": "Gratuit · sans compte · une lecture par IA, pas une vérification des faits",
+      "today": "L’actualité du jour",
+      "todayNote": "Le plus récent des fils d’information publics. L’original reste chez l’éditeur.",
+      "forYou": "Pour vous",
+      "forYouNote": "Des médias et des personnes que vous suivez, puis le plus récent.",
+      "more": "{count, plural, one {# autre titre} other {# autres titres}}",
+      "minutesAgo": "{count, plural, one {il y a # minute} other {il y a # minutes}}",
+      "hoursAgo": "{count, plural, one {il y a # heure} other {il y a # heures}}",
+      "featuresTitle": "Il y a bien plus à faire ici",
+      "features": {
+        "voices": {
+          "title": "Voix",
+          "text": "Des personnalités publiques répondent à un article. Chaque voix porte la mention « {tag} » et son avertissement complet.",
+          "link": "Découvrir les voix"
+        },
+        "write": {
+          "title": "Écrire",
+          "text": "Écrivez votre propre texte, puis faites-le examiner de la même façon.",
+          "link": "Commencer à écrire"
+        },
+        "investigations": {
+          "title": "Enquêtes",
+          "text": "Une question, de nombreuses sources, chaque lien entre elles vérifié.",
+          "link": "Ouvrir une enquête"
+        },
+        "desk": {
+          "title": "Mon bureau",
+          "text": "Vos lectures, vos brouillons et les personnes que vous suivez, au même endroit.",
+          "link": "Ouvrir mon bureau"
+        }
+      }
     },
     "examine": {
       "eyebrow": "Examen de source",
@@ -683,6 +717,22 @@
       "signOutFailed": "La déconnexion a échoué. Réessayez.",
       "menu": "Compte",
       "trigger": "Compte : {name}"
+    },
+    "lang": {
+      "label": "Langue",
+      "en": "English",
+      "de": "Deutsch",
+      "fr": "Français",
+      "englishOnly": "Cette page est en anglais."
+    },
+    "credit": "Photo : {title}, {author}, {year}. {license}.",
+    "photos": {
+      "pressRoom": "La salle des presses du New York Herald en 1902 : rotatives et piles de journaux frais",
+      "linotype": "Rangées de machines à composer Linotype dans l’atelier d’impression du New York World, 1909",
+      "readingRoom": "La grande salle de lecture à coupole de la Library of Congress, vue d’en haut",
+      "subscribers": "Une lithographie d’Honoré Daumier : des abonnés ensevelis sous d’immenses feuilles des journaux La Presse et Les Débats",
+      "newspaperReader": "Un tableau représentant un homme absorbé par la lecture d’un journal",
+      "monkBySea": "Le tableau de Caspar David Friedrich : une silhouette seule devant une mer sombre sous un ciel immense"
     }
   },
   "errors": {
@@ -720,5 +770,196 @@
     "pastePersonOnly": "Un texte collé n’est publié que comme réponse d’une personne simulée.",
     "pasteTooShort": "C’est trop court pour être publié. Collez la réponse entière.",
     "pasteTooLong": "C’est trop long pour être publié ici. Raccourcissez-le à environ 1200 mots."
+  },
+  "pages": {
+    "about": {
+      "eyebrow": "À propos",
+      "title": "Ce qu’est {product}",
+      "dek": "Un outil pour lire l’actualité en connaissance de cause. Donnez-lui un article : il montre comment l’article argumente, et laisse le débat se poursuivre.",
+      "doTitle": "Ce que vous pouvez faire",
+      "do": {
+        "examine": "Examiner un article.",
+        "examineText": "Qui parle et qui se tait, sur quoi repose chaque affirmation, quels chiffres n’ont pas de source, et les passages qui orientent votre conclusion, chacun marqué dans le texte.",
+        "hear": "Entendre l’autre côté.",
+        "hearText": "Demandez comment une personne citée par l’article y répondrait. La réponse est une simulation écrite par une IA, signalée comme telle au-dessus et au-dessous du texte, et chaque position indique si elle vient de l’article, de ses déclarations publiques, ou si elle a été supposée, et pourquoi.",
+        "who": "Voir qui parle.",
+        "whoText": "Auteurs, médias et voix simulées ont un profil : leurs déclarations publiques et leurs propres travaux, chaque ligne avec sa source, et le texte d’IA écrit avec leur voix tenu à part.",
+        "answer": "Répondre.",
+        "answerText": "Envoyez à la personne qui a partagé l’article une réponse qui mérite d’être lue, ou écrivez votre propre texte et faites-le examiner de la même façon."
+      },
+      "notTitle": "Ce que ce n’est pas",
+      "notText": "Ni une vérification des faits, ni une note de biais. Une lecture est la lecture par une IA d’un seul texte, vérifiée par du code contre ce texte et par personne contre le monde ; chaque page le dit. {product} ne colle jamais, de sa propre voix, d’étiquette politique sur un article ou une personne. La méthode est publique et peut être contestée.",
+      "notLink": "Comment fonctionne la méthode",
+      "costTitle": "Ce que ça coûte",
+      "costText": "Lire et examiner sont gratuits, dans une limite horaire, et ne demandent pas de compte. Les voix simulées sont écrites par des modèles d’IA gratuits ; avec votre propre clé d’IA, elles le sont par le modèle de votre choix, au prix de votre fournisseur.",
+      "costLink": "Utiliser votre propre modèle",
+      "teamsTitle": "Pour les rédactions, les écoles et les équipes",
+      "teamsText": "Si vous utiliseriez {product} avec une classe, une rédaction ou un service de communication, dites ce dont vous avez besoin : cela décide de ce qui sera construit ensuite.",
+      "write": "Écrire à {contact}",
+      "mailSubject": "{product} pour une équipe",
+      "openTitle": "Ouvert",
+      "openText": "La méthode, la feuille de route, les changements et les chiffres d’utilisation sont publics.",
+      "creditsTitle": "Images",
+      "creditsText": "Chaque photographie de ce site est dans le domaine public. Qui l’a faite, et où elle a été trouvée :",
+      "next": "Examiner un article"
+    },
+    "method": {
+      "eyebrow": "Méthode publique · version {version} · provisoire",
+      "title": "Comment {product} lit un article.",
+      "dek": "Chaque affirmation vérifiable, chaque preuve avec son origine, chaque conclusion contestable.",
+      "challenge": "Contester la méthode",
+      "caveat": "Une méthode de recherche en évolution, pas un arbitre automatique de la vérité.",
+      "quickTitle": "En 60 secondes",
+      "quick": {
+        "one": "Inventaire",
+        "oneText": "Un premier passage de l’IA relève qui parle, ce qui est affirmé et quels chiffres portent l’argument.",
+        "two": "Évaluation",
+        "twoText": "Un second passage marque les passages qui correspondent à une technique connue et nomme l’étape sur laquelle repose l’argument.",
+        "three": "Ancrage",
+        "threeText": "Du code vérifie chaque passage cité dans le texte. Un passage qui n’y figure pas est écarté."
+      },
+      "readTitle": "Comment un article est lu",
+      "readIntro": "Une lecture se fait en deux passages du modèle et une vérification par du code. Rien n’y est un verdict sur la vérité de l’article.",
+      "read": {
+        "one": "Inventaire",
+        "oneText": "Un premier passage relève qui est cité ou mentionné (jamais l’auteur), comment le texte décrit ces personnes, ce que le texte affirme et qui l’affirme, et chaque chiffre qui porte l’argument. Une explication avancée par un expert cité appartient à cet expert.",
+        "two": "Évaluation",
+        "twoText": "Un second passage reçoit l’inventaire vérifié, marque les passages qui correspondent à une technique du catalogue ci-dessous, nomme l’étape sur laquelle repose l’argument, et expose le meilleur argument en sa faveur et la plus forte objection.",
+        "three": "Ancrage",
+        "threeText": "Chaque passage cité par le modèle est recherché dans le texte. Les différences de guillemets, de tirets, d’espaces et de retours à la ligne sont ignorées ; un mot changé ne l’est pas. Un passage introuvable est écarté, et la lecture dit combien l’ont été."
+      },
+      "measuresTitle": "Les mesures, calculées par du code",
+      "measures": {
+        "voices": "Voix et positions",
+        "voicesText": "Chaque voix est comptée une fois avec sa position sur l’affirmation centrale de l’article : pour, contre, mitigée, neutre ou incertaine.",
+        "oneSided": "Presque toutes les voix d’un même côté",
+        "oneSidedText": "Affiché quand au moins {min} voix prennent position et qu’au moins {share} % d’entre elles prennent la même.",
+        "quoted": "Part citée",
+        "quotedText": "La part des caractères entre guillemets.",
+        "unsourced": "Chiffres sans source",
+        "unsourcedText": "Les chiffres pour lesquels le texte ne nomme ni personne, ni document, ni jeu de données, ni lien.",
+        "sameSource": "Chiffres d’une même source",
+        "sameSourceText": "Deux chiffres de même nature attribués à la même source nommée, avec des valeurs différentes. Pas une contradiction en soi : une invitation à vérifier s’ils mesurent la même chose.",
+        "polls": "Sondages sans taille d’échantillon",
+        "pollsText": "Des résultats de sondage rapportés sans nombre de personnes interrogées ni marge d’erreur."
+      },
+      "labelsTitle": "Pas d’étiquettes politiques",
+      "labelsText": "{product} ne place jamais un article, un média ou une personne sur un axe politique et ne rend jamais de verdict de biais. Il décrit ce que fait un texte et laisse les lecteurs tirer leurs conclusions. Ces mots sont exclus de sa propre voix ; ils ne peuvent apparaître que dans une citation du texte :",
+      "catalogueTitle": "Pourquoi un passage peut être marqué",
+      "catalogueIntro": "{count} techniques. Une technique est un trait observable d’un texte, pas un jugement sur son auteur. Une tribune est censée argumenter ; c’est pourquoi chaque lecture indique le genre du texte.",
+      "rulesSummary": "Les règles exactes que reçoit le modèle (en anglais, telles qu’il les reçoit)",
+      "counts": "Compte quand",
+      "notCounts": "Ne compte pas quand",
+      "matters": "Pourquoi c’est important",
+      "wideTitle": "La méthode plus large",
+      "wideIntro": "Un article de presse, un manuscrit ancien et une théorie économique demandent des enquêtes différentes, mais partagent les mêmes exigences d’origine et de critique.",
+      "steps": {
+        "capture": "Consigner",
+        "captureText": "Garder ce qui a réellement été dit, par qui, quand et où.",
+        "decompose": "Décomposer",
+        "decomposeText": "Séparer les affirmations historiques, empiriques, causales, prédictives et de valeur.",
+        "test": "Tester",
+        "testText": "Dire ce qui réfuterait chaque proposition ou mécanisme.",
+        "attribute": "Attribuer",
+        "attributeText": "Retracer chaque source, extrait, méthode et relation.",
+        "compare": "Comparer",
+        "compareText": "Peser les preuves indépendantes, les récits concurrents et le contexte manquant.",
+        "challenge": "Contester",
+        "challengeText": "Inviter contre-exemples, critiques et corrections, et y répondre ouvertement."
+      },
+      "wrongTitle": "La méthode peut se tromper aussi",
+      "wrongText": "Contestez les règles. Proposez des contre-exemples. Citez des sources originales. Le désaccord et les raisons d’une décision sont conservés, y compris quand une conclusion est révisée.",
+      "principles": {
+        "history": "L’histoire se révise",
+        "historyText": "Manuscrits, artefacts, récits ultérieurs et intérêts politiques doivent être distingués.",
+        "bias": "Le biais n’est pas le mensonge",
+        "biasText": "Une affirmation exacte peut être présentée de manière sélective. Les deux méritent examen.",
+        "people": "On peut contester l’IA",
+        "peopleText": "Les réponses des modèles sont signalées, sourcées et ouvertes à la correction humaine."
+      },
+      "next": "Examiner un article"
+    },
+    "numbers": {
+      "eyebrow": "Ouvert",
+      "title": "{product} en chiffres",
+      "dek": "Ce qui a été fait ici ces 30 derniers jours. Un décompte par jour et par type d’action ; rien sur qui l’a fait, d’où, ni sur quel article.",
+      "capacityTitle": "Capacité d’IA gratuite, maintenant",
+      "capacityText": "Les lectures et les simulations tournent sur des modèles d’IA gratuits, qui autorisent un certain nombre de mots par jour. Voici ce que le serveur a vu depuis son dernier démarrage ; ce n’est pas une promesse.",
+      "capacityNone": "Aucun modèle d’IA gratuit n’est configuré sur ce serveur.",
+      "capacityLine": "{available} modèles gratuits disponibles sur {total}",
+      "cooling": "À sa limite jusqu’à {time}",
+      "unavailable": "Les chiffres ne peuvent pas être lus pour le moment.",
+      "totalsTitle": "30 derniers jours",
+      "totalsNote": "Le décompte a commencé le 29 novembre 2026 ; l’utilisation antérieure n’y figure pas. Jours en UTC.",
+      "daysTitle": "Par jour",
+      "nothing": "Rien de compté pour l’instant.",
+      "events": {
+        "reading": "Articles examinés",
+        "reading_again": "Lectures enregistrées rouvertes",
+        "rewrite": "Réécritures et réponses écrites",
+        "simulation": "Simulations signalées écrites",
+        "simulation_own_model": "Simulations sur le modèle d’un lecteur",
+        "simulation_supplied": "Simulations écrites ailleurs et collées",
+        "prompt_copied": "Prompts emportés vers une autre app d’IA",
+        "correction": "Simulations modifiées par un lecteur",
+        "reply": "Réponses préparées pour l’envoi",
+        "article": "Articles publiés par des auteurs"
+      },
+      "next": "Examiner un article"
+    },
+    "models": {
+      "eyebrow": "Ouvert",
+      "title": "Les modèles d’IA qui écrivent ici",
+      "dek": "Chaque simulation et chaque lecture dit quel modèle l’a écrite. Voici ces modèles, qui les a faits, et où chaque information à leur sujet a été lue.",
+      "freeTitle": "Modèles gratuits",
+      "freeText": "Sans modèle à vous, un texte est écrit par l’un de ceux-ci, celui qui a de la capacité. Ils ne coûtent rien et sont partagés par tous les lecteurs. Ce ne sont pas les modèles les plus puissants : ils répondent aux points d’un article, mais un modèle plus puissant ressemble bien davantage à la personne.",
+      "freeNow": "En ce moment, {available} modèles gratuits sur {total} sont disponibles sur ce serveur.",
+      "model": "Modèle",
+      "developer": "Conçu par",
+      "size": "Taille",
+      "weights": "Poids",
+      "licence": "Licence",
+      "open": "ouverts",
+      "closed": "non publiés",
+      "unknown": "non indiqué",
+      "fallback": "Quand tous ces modèles sont occupés, un routeur gratuit choisit un autre modèle gratuit ; le texte nomme alors ce modèle, qui n’a peut-être pas encore de page ici. Informations lues le {date}.",
+      "strongerTitle": "Un modèle plus puissant",
+      "strongerText": "Vous pouvez dès aujourd’hui faire écrire vos textes par un modèle plus puissant en ajoutant votre propre clé de modèle. Elle ne sert qu’à vos demandes, et le texte dit quel modèle l’a écrit.",
+      "strongerLink": "Utiliser votre propre modèle",
+      "noPlan": "Une offre payante incluant un modèle plus puissant n’est pas encore proposée."
+    },
+    "journal": {
+      "eyebrow": "Journal",
+      "title": "Le journal de {product}",
+      "dek": "Essais, enquêtes et notes de recherche. Les affirmations publiques sont mises à l’épreuve, les nôtres comprises, et les constats documentés restent séparés des hypothèses et des opinions.",
+      "empty": "Aucun article n’a encore été publié.",
+      "minutes": "{count} min",
+      "latest": "Le plus récent",
+      "back": "Tous les articles du journal",
+      "next": "Examiner un article",
+      "crossPost": "Publier sur OrangeCat",
+      "editorialDesk": "Rédaction",
+      "method": "Lire et contester la méthode"
+    },
+    "tools": {
+      "eyebrow": "Autres outils",
+      "title": "Des outils pour un travail plus long",
+      "dek": "Pour les questions qui demandent plus d’un article. Ils sont récents, et leurs pages sont en anglais.",
+      "explore": "Carnet de recherche",
+      "exploreText": "Garder les sources, les explications concurrentes et les objections ouvertes à côté de la question que vous explorez. Enregistré dans ce navigateur.",
+      "investigations": "Enquêtes",
+      "investigationsText": "Confronter les affirmations d’un article aux résultats précis d’études : protocole, horizon, solidité et ce qui réfuterait chaque affirmation.",
+      "debates": "Débats",
+      "debatesText": "Voir qui a parlé, combien de temps et où les intervenants se sont chevauchés, à partir d’une transcription horodatée.",
+      "next": "Examiner un article"
+    },
+    "notFound": {
+      "title": "Cette page n’est pas ici.",
+      "text": "L’adresse est peut-être ancienne ou mal saisie.",
+      "home": "Retour à la une"
+    },
+    "legal": {
+      "eyebrow": "Mentions légales"
+    }
   }
 }

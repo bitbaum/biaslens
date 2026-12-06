@@ -554,7 +554,8 @@
       "offline": "Could not reach the service. Check your connection and try again."
     },
     "ownKicker": "{name} · in their own words",
-    "ownBy": "Written by {name}, who holds this profile with proof."
+    "ownBy": "Written by {name}, who holds this profile with proof.",
+    "simulatedTag": "simulated"
   },
   "account": {
     "left": {
@@ -571,7 +572,6 @@
   },
   "site": {
     "nav": {
-      "today": "Today",
       "examine": "Examine",
       "voices": "Voices",
       "write": "Write",
@@ -579,46 +579,80 @@
       "signIn": "Sign in",
       "skip": "Skip to content",
       "main": "Main navigation",
-      "menu": "Menu"
+      "menu": "Menu",
+      "home": "Home",
+      "method": "Method",
+      "journal": "Journal"
     },
-    "beta": "Beta",
     "tagline": "Evidence before conclusions",
     "footer": {
       "note": "See how an article argues. An open, revisable method; every reading is AI and labelled as such.",
-      "group": "{product}",
-      "examine": "Examine an article",
-      "method": "Our method",
-      "about": "What {product} is",
       "journal": "Journal",
       "privacy": "Privacy",
       "terms": "Terms",
       "source": "Source code",
-      "beta": "Beta research software"
+      "product": "Product",
+      "methodGroup": "Method",
+      "project": "Project",
+      "examine": "Examine",
+      "voices": "Voices",
+      "write": "Write",
+      "desk": "My desk",
+      "how": "How it works",
+      "methodology": "Methodology",
+      "whitepaper": "White paper",
+      "numbers": "Numbers",
+      "models": "Models",
+      "about": "About",
+      "roadmap": "Roadmap",
+      "changelog": "Changelog",
+      "tools": "More tools",
+      "betaLine": "Beta · every reading is AI and labelled as such."
     },
     "home": {
-      "statement": "See how an article argues.",
-      "lead": "Paste a link. {product} shows who speaks, what each claim rests on and what is missing.",
+      "statement": "Question the news.",
+      "lead": "Paste any article. See who speaks, what each claim rests on, and what’s missing.",
       "linkLabel": "Link to an article",
       "placeholder": "Paste a link to any article",
       "examine": "Examine",
-      "alternative": "No link? Paste the text or upload a PDF",
+      "alternative": "or paste the text",
       "promise": "Free, no account needed. An AI reading of the text, not a fact check.",
-      "stepsLabel": "What a reading shows",
-      "steps": {
-        "who": "Who speaks",
-        "whoText": "Every quoted voice, and whether they back the main claim.",
-        "rests": "What it rests on",
-        "restsText": "Each claim, figure and the one step the argument hinges on.",
-        "missing": "What is missing",
-        "missingText": "The voices not heard and the strongest objection."
-      },
-      "headlines": "Today’s headlines",
-      "headlinesNote": "From public news wires, newest first. The original stays with the publisher.",
       "examineIt": "Examine",
       "writeAbout": "Write about it",
       "noWire": "The news wires could not be read just now. Paste any link above.",
       "investigation": "A full investigation",
-      "investigationOpen": "Open the investigation"
+      "investigationOpen": "Open the investigation",
+      "eyebrow": "Free · no account · an AI reading, not a fact check",
+      "today": "Today’s news",
+      "todayNote": "The newest from public news wires. The original stays with the publisher.",
+      "forYou": "For you",
+      "forYouNote": "From the outlets and people you follow, then the newest news.",
+      "more": "{count, plural, one {# more headline} other {# more headlines}}",
+      "minutesAgo": "{count, plural, one {# minute ago} other {# minutes ago}}",
+      "hoursAgo": "{count, plural, one {# hour ago} other {# hours ago}}",
+      "featuresTitle": "There is more to do here",
+      "features": {
+        "voices": {
+          "title": "Voices",
+          "text": "Public figures answer an article. Every voice is marked “{tag}” and keeps its full notice.",
+          "link": "Meet the voices"
+        },
+        "write": {
+          "title": "Write",
+          "text": "Write your own piece, then have it examined the same way.",
+          "link": "Start writing"
+        },
+        "investigations": {
+          "title": "Investigations",
+          "text": "One question, many sources, every link between them audited.",
+          "link": "Open an investigation"
+        },
+        "desk": {
+          "title": "My desk",
+          "text": "Your readings, your drafts and the people you follow, in one place.",
+          "link": "Open my desk"
+        }
+      }
     },
     "examine": {
       "eyebrow": "Source examination",
@@ -683,6 +717,22 @@
       "signOutFailed": "Sign-out could not be completed. Try again.",
       "menu": "Account",
       "trigger": "Account: {name}"
+    },
+    "lang": {
+      "label": "Language",
+      "en": "English",
+      "de": "Deutsch",
+      "fr": "Français",
+      "englishOnly": "This page is in English."
+    },
+    "credit": "Photo: {title}, {author}, {year}. {license}.",
+    "photos": {
+      "pressRoom": "The press room of the New York Herald in 1902: rotary presses and stacks of fresh newspapers",
+      "linotype": "Rows of Linotype typesetting machines in the printing room of the New York World, 1909",
+      "readingRoom": "The domed Main Reading Room of the Library of Congress, seen from above",
+      "subscribers": "A lithograph by Honoré Daumier: subscribers buried under giant sheets of the newspapers La Presse and Les Débats",
+      "newspaperReader": "A painting of a man absorbed in reading a newspaper",
+      "monkBySea": "Caspar David Friedrich’s painting of a lone figure standing before a dark sea under a wide sky"
     }
   },
   "errors": {
@@ -720,5 +770,196 @@
     "pastePersonOnly": "A pasted text is published only as a simulated person’s answer.",
     "pasteTooShort": "That is too short to publish. Paste the whole answer.",
     "pasteTooLong": "That is too long to publish here. Shorten it to about 1,200 words."
+  },
+  "pages": {
+    "about": {
+      "eyebrow": "About",
+      "title": "What {product} is",
+      "dek": "A tool for reading the news on purpose. Give it an article; it shows how the article argues, and lets the argument continue.",
+      "doTitle": "What you can do",
+      "do": {
+        "examine": "Examine an article.",
+        "examineText": "Who speaks and who does not, which claims rest on what, which figures have no source, and the passages that shape your conclusion, each one marked in the text.",
+        "hear": "Hear the other side.",
+        "hearText": "Ask how a person the article names would answer it. The answer is a simulation written by AI, labelled as one above and below the text, and every position in it says whether it comes from the article, from their record, or was assumed, and why.",
+        "who": "See who is speaking.",
+        "whoText": "Authors, outlets and simulated voices have a profile: their public record and their own work, each line with its source, and AI text in their voice kept apart from it.",
+        "answer": "Answer.",
+        "answerText": "Send a reply worth reading to whoever shared the article, or write your own piece and have it examined the same way."
+      },
+      "notTitle": "What it is not",
+      "notText": "Not a fact-check and not a bias score. A reading is an AI reading of one text, checked by code against that text and by nobody against the world; it says so on every page. {product} never puts a political label on an article or a person in its own voice. The method is public and can be challenged.",
+      "notLink": "How the method works",
+      "costTitle": "What it costs",
+      "costText": "Reading and examining are free, within an hourly limit, and need no account. Simulated voices are written by free AI models; with your own AI key they are written by the model you choose, at your vendor’s price.",
+      "costLink": "Use your own model",
+      "teamsTitle": "For newsrooms, schools and teams",
+      "teamsText": "If you would use {product} with a class, an editorial team or a communications desk, say what you need: it decides what is built next.",
+      "write": "Write to {contact}",
+      "mailSubject": "{product} for a team",
+      "openTitle": "Open",
+      "openText": "The method, the roadmap, the changes and the usage numbers are public.",
+      "creditsTitle": "Pictures",
+      "creditsText": "Every photograph on this site is in the public domain. Who made it, and where it was found:",
+      "next": "Examine an article"
+    },
+    "method": {
+      "eyebrow": "Public method · version {version} · provisional",
+      "title": "How {product} reads an article.",
+      "dek": "Every claim open to inspection, every piece of evidence with an origin, every conclusion open to challenge.",
+      "challenge": "Challenge the method",
+      "caveat": "An evolving research method, not an automated arbiter of truth.",
+      "quickTitle": "In 60 seconds",
+      "quick": {
+        "one": "Inventory",
+        "oneText": "A first AI pass lists who speaks, what is claimed and which figures carry the argument.",
+        "two": "Assessment",
+        "twoText": "A second pass marks passages that match a known technique and names the step the argument rests on.",
+        "three": "Grounding",
+        "threeText": "Code checks every cited passage against the text. A passage that is not there is thrown out."
+      },
+      "readTitle": "How an article is read",
+      "readIntro": "A reading is made in two model passes and one check in code. Nothing in it is a verdict on whether the article is true.",
+      "read": {
+        "one": "Inventory",
+        "oneText": "A first pass lists who is quoted or cited (never the author), how the text describes them, what the text claims and who claims it, and every figure that carries the argument. An explanation offered by a quoted expert belongs to the expert.",
+        "two": "Assessment",
+        "twoText": "A second pass receives the checked inventory and marks passages that match a technique in the catalogue below, names the step the argument rests on, and states the strongest case for it and the strongest objection to it.",
+        "three": "Grounding",
+        "threeText": "Every passage the model cites is searched for in the text. Differences in quotation marks, dashes, spaces and line breaks are ignored; a changed word is not. A passage that is not found is discarded, and the reading says how many were."
+      },
+      "measuresTitle": "The measurements, computed in code",
+      "measures": {
+        "voices": "Voices and positions",
+        "voicesText": "Each voice is counted once with its position on the article’s central claim: supports, opposes, mixed, neutral or unclear.",
+        "oneSided": "Nearly every voice on one side",
+        "oneSidedText": "Shown when at least {min} voices take a position and at least {share} % of them take the same one.",
+        "quoted": "Quoted share",
+        "quotedText": "The share of characters inside quotation marks.",
+        "unsourced": "Figures without a source",
+        "unsourcedText": "Figures for which the text names no person, document, data set or link.",
+        "sameSource": "Figures from the same source",
+        "sameSourceText": "Two figures of the same kind attributed to the same named source with different values. Not a contradiction by itself: a prompt to check whether they measure the same thing.",
+        "polls": "Poll results without a sample size",
+        "pollsText": "Poll figures reported with neither a number of respondents nor a margin of error."
+      },
+      "labelsTitle": "No political labels",
+      "labelsText": "{product} never places an article, an outlet or a person on a political axis, and never hands down a bias verdict. It describes what a text does and lets readers draw their own conclusions. These words are refused in its own voice; they can appear only inside a quotation from the text:",
+      "catalogueTitle": "What a passage can be marked for",
+      "catalogueIntro": "{count} techniques. A technique is an observable feature of a text, not a judgement of its author. Opinion pieces are expected to argue, which is why every reading states the text’s genre.",
+      "rulesSummary": "The exact rules the model receives (in English, as it receives them)",
+      "counts": "Counts when",
+      "notCounts": "Does not count when",
+      "matters": "Why it matters",
+      "wideTitle": "The wider method",
+      "wideIntro": "A news article, an old manuscript and an economic theory need different kinds of investigation, but share the same standards of origin and criticism.",
+      "steps": {
+        "capture": "Capture",
+        "captureText": "Keep what was actually said, by whom, when and where.",
+        "decompose": "Decompose",
+        "decomposeText": "Separate historical, empirical, causal, predictive and value claims.",
+        "test": "Test",
+        "testText": "Say what would disprove each proposition or mechanism.",
+        "attribute": "Attribute",
+        "attributeText": "Trace every source, excerpt, method and relationship.",
+        "compare": "Compare",
+        "compareText": "Weigh independent evidence, rival accounts and missing context.",
+        "challenge": "Challenge",
+        "challengeText": "Invite counterexamples, criticism and corrections, and answer them openly."
+      },
+      "wrongTitle": "The method can be wrong too",
+      "wrongText": "Challenge the rules. Propose counterexamples. Cite original records. Dissent and the reasons for a decision are kept, including when a conclusion is revised.",
+      "principles": {
+        "history": "Histories are revisable",
+        "historyText": "Manuscripts, artefacts, later accounts and political incentives must be told apart.",
+        "bias": "Bias is not falsehood",
+        "biasText": "An accurate claim can be presented selectively. Both deserve inspection.",
+        "people": "People can challenge AI",
+        "peopleText": "Model answers are labelled, sourced and open to human correction."
+      },
+      "next": "Examine an article"
+    },
+    "numbers": {
+      "eyebrow": "Open",
+      "title": "{product} in numbers",
+      "dek": "What was done here in the last 30 days. One count per day and kind of action; nothing about who did it, from where, or on which article.",
+      "capacityTitle": "Free AI capacity, now",
+      "capacityText": "Readings and simulations run on free AI models, which allow a number of words a day. This is what the server has seen since it last started; it is not a promise.",
+      "capacityNone": "No free AI model is configured on this server.",
+      "capacityLine": "{available} of {total} free models available",
+      "cooling": "At its limit until {time}",
+      "unavailable": "The numbers cannot be read right now.",
+      "totalsTitle": "Last 30 days",
+      "totalsNote": "Counting started on 29 November 2026; earlier use is not in these numbers. Days are UTC.",
+      "daysTitle": "By day",
+      "nothing": "Nothing counted yet.",
+      "events": {
+        "reading": "Articles examined",
+        "reading_again": "Saved readings opened again",
+        "rewrite": "Rewrites and responses written",
+        "simulation": "Labelled simulations written",
+        "simulation_own_model": "Simulations on a reader’s own model",
+        "simulation_supplied": "Simulations written elsewhere and pasted in",
+        "prompt_copied": "Prompts taken to another AI app",
+        "correction": "Simulations changed by a reader",
+        "reply": "Replies made to send",
+        "article": "Articles published by writers"
+      },
+      "next": "Examine an article"
+    },
+    "models": {
+      "eyebrow": "Open",
+      "title": "The AI models that write here",
+      "dek": "Every simulation and reading says which model wrote it. These are the models, who made them, and where each fact about them was read.",
+      "freeTitle": "Free models",
+      "freeText": "Without a model of your own, a text is written by one of these, whichever has capacity. They cost nothing and are shared by every reader. They are not the strongest models: they answer the points of an article, but a stronger model sounds far more like the person.",
+      "freeNow": "Right now {available} of {total} free models are available on this server.",
+      "model": "Model",
+      "developer": "Made by",
+      "size": "Size",
+      "weights": "Weights",
+      "licence": "Licence",
+      "open": "open",
+      "closed": "not published",
+      "unknown": "not stated",
+      "fallback": "When all of these are busy, a free router picks any other free model; the text then names that model, and it may have no page here yet. Facts read {date}.",
+      "strongerTitle": "A stronger model",
+      "strongerText": "You can have your texts written by a stronger model today by adding your own model key. It is used for your requests only, and the text says which model wrote it.",
+      "strongerLink": "Use your own model",
+      "noPlan": "A paid plan with a stronger model included is not offered yet."
+    },
+    "journal": {
+      "eyebrow": "Journal",
+      "title": "The {product} journal",
+      "dek": "Essays, investigations and research notes. Public claims are challenged, our own included, and documented findings are kept apart from hypotheses and opinion.",
+      "empty": "No articles have been published yet.",
+      "minutes": "{count} min",
+      "latest": "Latest",
+      "back": "All journal articles",
+      "next": "Examine an article",
+      "crossPost": "Post this on OrangeCat",
+      "editorialDesk": "Editorial desk",
+      "method": "Read and challenge the method"
+    },
+    "tools": {
+      "eyebrow": "More tools",
+      "title": "Tools for longer work",
+      "dek": "For questions that take more than one article. They are early, and their pages are in English.",
+      "explore": "Research notebook",
+      "exploreText": "Keep sources, competing explanations and open challenges beside the question you are exploring. Saved in this browser.",
+      "investigations": "Investigations",
+      "investigationsText": "Set an article’s claims against specific findings in studies: design, horizon, strength and what would prove each claim wrong.",
+      "debates": "Debates",
+      "debatesText": "See who spoke, for how long, and where speakers overlapped, from a timestamped transcript.",
+      "next": "Examine an article"
+    },
+    "notFound": {
+      "title": "This page is not here.",
+      "text": "The address may be old or mistyped.",
+      "home": "Back to the front page"
+    },
+    "legal": {
+      "eyebrow": "Legal"
+    }
   }
 }

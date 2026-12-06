@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 /**
- * Put the BiasLens address in front of any article link:
+ * Put the site's address in front of any article link:
  *   biaslens.orangecat.ch/https://www.example.ch/article
  * opens /analyze with that link. Reads the raw request URL because a path that
  * contains "https://" has its double slash collapsed by the time it reaches a
@@ -9,6 +9,15 @@ import { NextResponse, type NextRequest } from 'next/server';
  */
 export function proxy(request: NextRequest) {
   const raw = request.nextUrl.href.slice(request.nextUrl.origin.length);
+  // /de, /fr, /en (and /de/about …): the same page in that language. The site
+  // keeps the language in a cookie, not the path, so the prefix goes through
+  // the switch's route, which remembers it and sends the reader to the page.
+  const prefixed = raw.match(/^\/(en|de|fr)(\/[^?#]*)?(?:[?#]|$)/i);
+  if (prefixed) {
+    const next = prefixed[2] && prefixed[2] !== '/' ? prefixed[2] : '/';
+    const params = new URLSearchParams({ to: prefixed[1]!.toLowerCase(), next });
+    return new NextResponse(null, { status: 307, headers: { location: `/api/locale?${params}` } });
+  }
   const match = raw.match(/^\/(https?):\/+(.+)$/i);
   if (!match) return NextResponse.next();
   let target: URL;
