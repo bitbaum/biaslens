@@ -18,6 +18,7 @@ import { authClient } from '@/lib/auth-client';
 import type { WireItem } from '@/lib/wire/parse';
 import { DeleteDraft } from '@/app/_components/writing/DeleteDraft';
 import { draftState, type ServerCopy } from '@/lib/writing/draft-state';
+import { previewMarkdown } from '@/lib/writing/preview';
 import { readingMinutes, WRITING_LIMITS, type WritingStatus } from '@/lib/writing/input';
 import type { Topic } from '@/lib/writing/trending';
 import { zurichTime } from '@/lib/format-time';
@@ -320,15 +321,23 @@ function ComposerEditor({
   };
 
   // The text box grows with the article; the page scrolls, never an inner box.
+  // Measured again when the box comes back from Preview (it remounts at its
+  // minimum height, which hid a long draft and swallowed the scroll) and when
+  // the width changes the line breaks.
   useEffect(() => {
     const el = bodyRef.current;
     if (!el) return;
-    const frame = requestAnimationFrame(() => {
+    const fit = () => {
       el.style.height = 'auto';
       el.style.height = `${Math.max(240, el.scrollHeight)}px`;
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [body]);
+    };
+    const frame = requestAnimationFrame(fit);
+    window.addEventListener('resize', fit);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', fit);
+    };
+  }, [body, tab]);
 
   const words = body.trim() ? body.trim().split(/\s+/).length : 0;
   const ready =
@@ -803,7 +812,7 @@ function ComposerEditor({
         ) : (
           <div className={`${styles.preview} journalTheme`} aria-label="Preview">
             {body.trim() ? (
-              <Markdown text={body} />
+              <Markdown text={previewMarkdown(body)} />
             ) : (
               <p className={styles.meta}>Nothing to preview yet.</p>
             )}
