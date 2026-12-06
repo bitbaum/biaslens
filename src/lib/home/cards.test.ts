@@ -5,7 +5,12 @@ import type { WireItem } from '@/lib/wire/parse';
 import { freshness, pickCards } from './cards';
 
 const item = (title: string, source: string): WireItem =>
-  ({ title, source, link: `https://example.ch/${encodeURIComponent(title)}`, published: null }) as WireItem;
+  ({
+    title,
+    source,
+    link: `https://example.ch/${encodeURIComponent(title)}`,
+    published: null,
+  }) as WireItem;
 
 const WIRE = [
   item('Budget passes the council', 'SRF'),

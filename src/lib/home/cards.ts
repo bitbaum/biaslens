@@ -61,7 +61,7 @@ export function pickCards(
 /** "12 minutes ago" / "3 hours ago", or null for older or unknown times. */
 export function freshness(
   published: string | null,
-  now: number,
+  now: number = Date.now(),
 ): { unit: 'minutes' | 'hours'; count: number } | null {
   if (!published) return null;
   const at = Date.parse(published);

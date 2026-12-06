@@ -45,7 +45,6 @@ export function sniffImage(bytes: Uint8Array): UploadType | null {
 /** Alt text is required: 1–200 characters once trimmed, with no control characters. */
 export function cleanAlt(value: unknown): string | null {
   if (typeof value !== 'string') return null;
-  // eslint-disable-next-line no-control-regex
   const alt = value.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
   return alt.length >= 1 && alt.length <= ALT_MAX ? alt : null;
 }
@@ -66,7 +65,8 @@ export async function cleanImage(input: Uint8Array): Promise<Cleaned> {
     const width = meta.width ?? 0;
     const height = meta.pageHeight ?? meta.height ?? 0;
     if (!width || !height) return { ok: false, reason: 'unreadable' };
-    if (width > UPLOAD_MAX_SIDE || height > UPLOAD_MAX_SIDE) return { ok: false, reason: 'dimensions' };
+    if (width > UPLOAD_MAX_SIDE || height > UPLOAD_MAX_SIDE)
+      return { ok: false, reason: 'dimensions' };
     // rotate() applies the EXIF orientation to the pixels, so dropping EXIF loses nothing visible.
     const pipeline = image.rotate();
     const out =
@@ -90,7 +90,10 @@ export async function cleanImage(input: Uint8Array): Promise<Cleaned> {
  * not reveal who the writer is.
  */
 export function uploadKey(accountId: string, bytes: Uint8Array, type: UploadType, secret: string) {
-  const owner = createHmac('sha256', secret).update(`upload-owner:${accountId}`).digest('hex').slice(0, 16);
+  const owner = createHmac('sha256', secret)
+    .update(`upload-owner:${accountId}`)
+    .digest('hex')
+    .slice(0, 16);
   const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 24);
   return `${KEY_PREFIX}uploads/${owner}/${hash}.${EXT[type]}`;
 }

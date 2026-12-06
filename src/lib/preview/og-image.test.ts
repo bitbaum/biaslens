@@ -8,9 +8,15 @@ const ok = async () => ({ ok: true });
 describe('ogImageOf', () => {
   it('finds og:image or twitter:image and resolves it against the page; https only', () => {
     const page = 'https://news.example.ch/a/b';
-    expect(ogImageOf('<meta property="og:image" content="/img/x.jpg">', page)).toBe('https://news.example.ch/img/x.jpg');
-    expect(ogImageOf('<meta content="https://cdn.example.ch/y.png" name="twitter:image">', page)).toBe('https://cdn.example.ch/y.png');
-    expect(ogImageOf('<meta property="og:image" content="http://insecure.example/z.jpg">', page)).toBeNull();
+    expect(ogImageOf('<meta property="og:image" content="/img/x.jpg">', page)).toBe(
+      'https://news.example.ch/img/x.jpg',
+    );
+    expect(
+      ogImageOf('<meta content="https://cdn.example.ch/y.png" name="twitter:image">', page),
+    ).toBe('https://cdn.example.ch/y.png');
+    expect(
+      ogImageOf('<meta property="og:image" content="http://insecure.example/z.jpg">', page),
+    ).toBeNull();
     expect(ogImageOf('<p>no picture</p>', page)).toBeNull();
     expect(httpsUrl('javascript:alert(1)')).toBeNull();
   });
@@ -27,7 +33,9 @@ describe('guardedGet', () => {
       url.endsWith('/start')
         ? new Response(null, { status: 302, headers: { location: 'https://169.254.169.254/meta' } })
         : new Response('secret');
-    expect(await guardedGet('https://news.example.ch/start', 'text/html', { fetch, validate })).toBeNull();
+    expect(
+      await guardedGet('https://news.example.ch/start', 'text/html', { fetch, validate }),
+    ).toBeNull();
     expect(seen).toEqual(['https://news.example.ch/start', 'https://169.254.169.254/meta']);
   });
 
@@ -35,7 +43,9 @@ describe('guardedGet', () => {
     const fetch = async () => {
       throw new DOMException('timed out', 'TimeoutError');
     };
-    expect(await guardedGet('https://slow.example.ch/', 'text/html', { fetch, validate: ok })).toBeNull();
+    expect(
+      await guardedGet('https://slow.example.ch/', 'text/html', { fetch, validate: ok }),
+    ).toBeNull();
   });
 });
 
@@ -51,8 +61,12 @@ describe('findOgImage', () => {
       });
     };
     const deps = { fetch, validate: ok, now: () => 1_000 };
-    expect(await findOgImage('https://news.example.ch/story', deps)).toBe('https://cdn.example.ch/p.jpg');
-    expect(await findOgImage('https://news.example.ch/story', deps)).toBe('https://cdn.example.ch/p.jpg');
+    expect(await findOgImage('https://news.example.ch/story', deps)).toBe(
+      'https://cdn.example.ch/p.jpg',
+    );
+    expect(await findOgImage('https://news.example.ch/story', deps)).toBe(
+      'https://cdn.example.ch/p.jpg',
+    );
     expect(calls).toBe(1);
   });
 

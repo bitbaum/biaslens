@@ -15,7 +15,9 @@ afterAll(async () => {
 
 /** A bucket in memory behind the real signer: it checks every request is signed. */
 function fakeS3(existing: string[] = []) {
-  const objects = new Map<string, { type: string; size: number }>(existing.map((k) => [k, { type: 'x', size: 1 }]));
+  const objects = new Map<string, { type: string; size: number }>(
+    existing.map((k) => [k, { type: 'x', size: 1 }]),
+  );
   const requests: string[] = [];
   const doFetch = async (url: string, init?: RequestInit) => {
     const headers = new Headers(init?.headers);
@@ -24,7 +26,9 @@ function fakeS3(existing: string[] = []) {
     const key = decodeURIComponent(new URL(url).pathname.replace(/^\/photos\//, ''));
     requests.push(`${init?.method} ${key}`);
     if (init?.method === 'HEAD')
-      return objects.has(key) ? new Response(null, { headers: { 'content-length': '1' } }) : new Response(null, { status: 404 });
+      return objects.has(key)
+        ? new Response(null, { headers: { 'content-length': '1' } })
+        : new Response(null, { status: 404 });
     if (init?.method === 'PUT') {
       const body = init.body as Uint8Array;
       objects.set(key, { type: headers.get('content-type') ?? '', size: body.byteLength });
@@ -33,7 +37,13 @@ function fakeS3(existing: string[] = []) {
     return new Response(null, { status: 400 });
   };
   const bucket = s3Bucket(
-    { endpoint: 'https://fake.r2.example', bucket: 'photos', accessKeyId: 'TEST', secretAccessKey: 'secret', region: 'auto' },
+    {
+      endpoint: 'https://fake.r2.example',
+      bucket: 'photos',
+      accessKeyId: 'TEST',
+      secretAccessKey: 'secret',
+      region: 'auto',
+    },
     doFetch,
   );
   return { bucket, objects, requests };
@@ -44,7 +54,9 @@ describe('media scripts', () => {
     const dir = await mkdtemp(join(tmpdir(), 'media-'));
     dirs.push(dir);
     const source = join(dir, 'source.png');
-    await sharp({ create: { width: 1500, height: 1000, channels: 3, background: 'grey' } }).png().toFile(source);
+    await sharp({ create: { width: 1500, height: 1000, channels: 3, background: 'grey' } })
+      .png()
+      .toFile(source);
     const keys = await renderPhoto(sharp, source, 'pressRoom', join(dir, 'out'));
     expect(keys).toEqual([
       'biaslens/site/pressRoom/640.avif',
@@ -63,7 +75,9 @@ describe('media scripts', () => {
     const dir = await mkdtemp(join(tmpdir(), 'media-'));
     dirs.push(dir);
     const source = join(dir, 'source.png');
-    await sharp({ create: { width: 700, height: 400, channels: 3, background: 'grey' } }).png().toFile(source);
+    await sharp({ create: { width: 700, height: 400, channels: 3, background: 'grey' } })
+      .png()
+      .toFile(source);
     await renderPhoto(sharp, source, 'linotype', join(dir, 'out'));
     const s3 = fakeS3(['biaslens/site/linotype/640.avif']);
     const result = await uploadDir(s3.bucket, join(dir, 'out'));
@@ -78,10 +92,15 @@ describe('media scripts', () => {
     const dir = await mkdtemp(join(tmpdir(), 'media-'));
     dirs.push(dir);
     const source = join(dir, 'source.png');
-    await sharp({ create: { width: 700, height: 400, channels: 3, background: 'grey' } }).png().toFile(source);
+    await sharp({ create: { width: 700, height: 400, channels: 3, background: 'grey' } })
+      .png()
+      .toFile(source);
     await renderPhoto(sharp, source, 'linotype', join(dir, 'out'));
     const s3 = fakeS3();
-    expect(await uploadDir(s3.bucket, join(dir, 'out'), { dryRun: true })).toEqual({ uploaded: 6, skipped: 0 });
+    expect(await uploadDir(s3.bucket, join(dir, 'out'), { dryRun: true })).toEqual({
+      uploaded: 6,
+      skipped: 0,
+    });
     expect(s3.requests.some((r) => r.startsWith('PUT'))).toBe(false);
   });
 });

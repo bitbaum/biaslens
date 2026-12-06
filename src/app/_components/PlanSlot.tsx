@@ -8,6 +8,7 @@
  * not ship it yet, so this slot renders nothing. When a release has it,
  * render the kit's component here; do not build a local plan system.
  */
-export function PlanSlot(_props: { where: 'menu' | 'settings' }) {
+export function PlanSlot({ where }: { where: 'menu' | 'settings' }) {
+  void where;
   return null;
 }

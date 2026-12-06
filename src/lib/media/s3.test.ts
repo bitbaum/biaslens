@@ -26,7 +26,9 @@ describe('signRequest (AWS Signature Version 4, path style)', () => {
       {},
       new Date('2013-05-24T00:00:00Z'),
     );
-    expect(signed.url).toBe('https://abc123.r2.cloudflarestorage.com/photos/biaslens/site/press-room/640.webp');
+    expect(signed.url).toBe(
+      'https://abc123.r2.cloudflarestorage.com/photos/biaslens/site/press-room/640.webp',
+    );
     expect(signed.headers['x-amz-date']).toBe('20130524T000000Z');
     expect(signed.headers.authorization).toBe(
       'AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20130524/auto/s3/aws4_request,' +
@@ -56,7 +58,9 @@ describe('s3Bucket', () => {
       calls.push({ url, init });
       return url.endsWith('missing.webp')
         ? new Response('no', { status: 404 })
-        : new Response('bytes', { headers: { 'content-type': 'image/webp', 'content-length': '5' } });
+        : new Response('bytes', {
+            headers: { 'content-type': 'image/webp', 'content-length': '5' },
+          });
     });
     expect(await bucket.get('biaslens/site/missing.webp')).toBeNull();
     const found = await bucket.get('biaslens/site/x.webp');
@@ -81,9 +85,9 @@ describe('s3Bucket', () => {
 describe('mediaUrl', () => {
   it('streams through the app until the bucket has a public https address', () => {
     expect(mediaUrl('site/press-room/640.webp', {})).toBe('/media/site/press-room/640.webp');
-    expect(mediaUrl('site/press-room/640.webp', { MEDIA_PUBLIC_BASE: 'https://media.example.ch/' })).toBe(
-      'https://media.example.ch/biaslens/site/press-room/640.webp',
-    );
+    expect(
+      mediaUrl('site/press-room/640.webp', { MEDIA_PUBLIC_BASE: 'https://media.example.ch/' }),
+    ).toBe('https://media.example.ch/biaslens/site/press-room/640.webp');
   });
 
   it('ignores a public base that is not plain https', () => {

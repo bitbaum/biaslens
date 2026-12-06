@@ -118,7 +118,7 @@ export function signRequest(
   );
   const signature = createHmac('sha256', signingKey).update(toSign).digest('hex');
   // fetch sets Host itself: it is signed, not sent.
-  const { host: _host, ...sent } = all;
+  const sent = Object.fromEntries(Object.entries(all).filter(([name]) => name !== 'host'));
   return {
     url: `${base.origin}${path}`,
     method,

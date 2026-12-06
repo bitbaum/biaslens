@@ -46,7 +46,6 @@ export function Photo({
       <picture>
         <source type="image/avif" srcSet={remote.avif} sizes={sizes} />
         <source type="image/webp" srcSet={remote.webp} sizes={sizes} />
-        {/* eslint-disable-next-line @next/next/no-img-element -- the bucket's own variants, already sized */}
         <img
           className={classes}
           src={remote.fallback}

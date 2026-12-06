@@ -67,9 +67,8 @@ export default async function Home() {
   const cards = pickCards(wire.items, mine);
   const rest = wire.items.filter((item) => !cards.items.includes(item));
   const hero = photo('pressRoom');
-  const now = Date.now();
   const when = (item: WireItem) => {
-    const fresh = freshness(item.published, now);
+    const fresh = freshness(item.published);
     if (!fresh) return null;
     return fresh.unit === 'minutes' ? copy.minutesAgo(fresh.count) : copy.hoursAgo(fresh.count);
   };

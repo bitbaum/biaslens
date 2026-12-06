@@ -2,7 +2,13 @@ import { slidingWindow, toHeaders } from '@bitbaum/limitkit';
 
 import { getSession } from '@/lib/auth';
 import { KEY_PREFIX, mediaBucket, type MediaBucket } from '@/lib/media/s3';
-import { cleanAlt, cleanImage, UPLOAD_CONTENT_TYPE, UPLOAD_MAX_BYTES, uploadKey } from '@/lib/media/upload';
+import {
+  cleanAlt,
+  cleanImage,
+  UPLOAD_CONTENT_TYPE,
+  UPLOAD_MAX_BYTES,
+  uploadKey,
+} from '@/lib/media/upload';
 import { mediaUrl } from '@/lib/media/url';
 
 const hourly = slidingWindow({ limit: 10, windowMs: 60 * 60_000 });
@@ -36,18 +42,34 @@ const DEFAULT_DEPS: UploadDeps = {
  * data. Answers `{ url, key, width, height }`; the editor writes
  * `![alt](url)` at the cursor. 503 while the picture store is not set up.
  */
-export async function handleUpload(request: Request, deps: UploadDeps = DEFAULT_DEPS): Promise<Response> {
+export async function handleUpload(
+  request: Request,
+  deps: UploadDeps = DEFAULT_DEPS,
+): Promise<Response> {
   const session = await deps.session().catch(() => null);
   if (!session) return refuse(401, 'sign_in', 'Sign in to add a picture.');
   const bucket = deps.bucket();
   const secret = deps.secret();
-  if (!bucket || !secret) return refuse(503, 'not_configured', 'Image upload is not switched on yet.');
+  if (!bucket || !secret)
+    return refuse(503, 'not_configured', 'Image upload is not switched on yet.');
 
   const who = 'upload:' + session.user.id;
   const hour = hourly.check(who);
-  if (!hour.allowed) return refuse(429, 'rate_limited', 'Ten pictures an hour is the limit. Try again later.', toHeaders(hour));
+  if (!hour.allowed)
+    return refuse(
+      429,
+      'rate_limited',
+      'Ten pictures an hour is the limit. Try again later.',
+      toHeaders(hour),
+    );
   const day = daily.check(who);
-  if (!day.allowed) return refuse(429, 'rate_limited', 'Twenty pictures a day is the limit. Try again tomorrow.', toHeaders(day));
+  if (!day.allowed)
+    return refuse(
+      429,
+      'rate_limited',
+      'Twenty pictures a day is the limit. Try again tomorrow.',
+      toHeaders(day),
+    );
 
   const declared = Number(request.headers.get('content-length') ?? 0);
   if (declared > UPLOAD_MAX_BYTES + 64 * 1024) return refuse(413, 'too_large', REFUSALS.size);
@@ -59,7 +81,8 @@ export async function handleUpload(request: Request, deps: UploadDeps = DEFAULT_
   if (file.size > UPLOAD_MAX_BYTES) return refuse(413, 'too_large', REFUSALS.size);
 
   const cleaned = await cleanImage(new Uint8Array(await file.arrayBuffer()));
-  if (!cleaned.ok) return refuse(cleaned.reason === 'size' ? 413 : 415, cleaned.reason, REFUSALS[cleaned.reason]);
+  if (!cleaned.ok)
+    return refuse(cleaned.reason === 'size' ? 413 : 415, cleaned.reason, REFUSALS[cleaned.reason]);
 
   const key = uploadKey(session.user.id, cleaned.bytes, cleaned.type, secret);
   try {
@@ -78,4 +101,3 @@ export async function handleUpload(request: Request, deps: UploadDeps = DEFAULT_
     alt,
   });
 }
-

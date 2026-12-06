@@ -30,7 +30,10 @@ function fakeBucket() {
   return { bucket, puts };
 }
 
-function deps(over: Partial<UploadDeps> = {}, userId = 'user-1'): UploadDeps & { puts: ReturnType<typeof fakeBucket>['puts'] } {
+function deps(
+  over: Partial<UploadDeps> = {},
+  userId = 'user-1',
+): UploadDeps & { puts: ReturnType<typeof fakeBucket>['puts'] } {
   const { bucket, puts } = fakeBucket();
   return {
     session: async () => ({ user: { id: userId } }),
@@ -53,8 +56,12 @@ describe('sniffImage', () => {
     expect(sniffImage(await png())).toBe('png');
     expect(sniffImage(await jpegWithExif())).toBe('jpeg');
     expect(sniffImage(new TextEncoder().encode('GIF89a......'))).toBe('gif');
-    expect(sniffImage(new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>'))).toBeNull();
-    expect(sniffImage(new TextEncoder().encode('<!doctype html><script>alert(1)</script>'))).toBeNull();
+    expect(
+      sniffImage(new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"/>')),
+    ).toBeNull();
+    expect(
+      sniffImage(new TextEncoder().encode('<!doctype html><script>alert(1)</script>')),
+    ).toBeNull();
   });
 });
 
@@ -73,8 +80,12 @@ describe('cleanImage', () => {
 
   it('keeps the first frame of an animated GIF only', async () => {
     const frame = (background: string) =>
-      sharp({ create: { width: 20, height: 20, channels: 3, background } }).png().toBuffer();
-    const animated = await sharp([await frame('red'), await frame('blue')], { join: { animated: true } })
+      sharp({ create: { width: 20, height: 20, channels: 3, background } })
+        .png()
+        .toBuffer();
+    const animated = await sharp([await frame('red'), await frame('blue')], {
+      join: { animated: true },
+    })
       .gif()
       .toBuffer();
     expect((await sharp(animated).metadata()).pages).toBe(2);
@@ -87,8 +98,13 @@ describe('cleanImage', () => {
   });
 
   it('refuses a file over 5 MB before reading it, and a picture over 8000 pixels', async () => {
-    expect(await cleanImage(new Uint8Array(UPLOAD_MAX_BYTES + 1))).toEqual({ ok: false, reason: 'size' });
-    const wide = await sharp({ create: { width: 8001, height: 2, channels: 3, background: 'white' } })
+    expect(await cleanImage(new Uint8Array(UPLOAD_MAX_BYTES + 1))).toEqual({
+      ok: false,
+      reason: 'size',
+    });
+    const wide = await sharp({
+      create: { width: 8001, height: 2, channels: 3, background: 'white' },
+    })
       .png()
       .toBuffer();
     expect(await cleanImage(wide)).toEqual({ ok: false, reason: 'dimensions' });
@@ -121,7 +137,10 @@ describe('cleanAlt', () => {
 
 describe('POST /api/images/upload', () => {
   it('asks a signed-out visitor to sign in', async () => {
-    const res = await handleUpload(request(new Blob([await png()])), deps({ session: async () => null }));
+    const res = await handleUpload(
+      request(new Blob([await png()])),
+      deps({ session: async () => null }),
+    );
     expect(res.status).toBe(401);
   });
 
@@ -137,7 +156,10 @@ describe('POST /api/images/upload', () => {
   });
 
   it('refuses HTML posing as a picture', async () => {
-    const res = await handleUpload(request(new Blob(['<html>hi</html>'], { type: 'image/png' })), deps());
+    const res = await handleUpload(
+      request(new Blob(['<html>hi</html>'], { type: 'image/png' })),
+      deps(),
+    );
     expect(res.status).toBe(415);
   });
 
@@ -157,7 +179,8 @@ describe('POST /api/images/upload', () => {
     const d = deps({}, 'busy-writer');
     const picture = await png();
     const statuses: number[] = [];
-    for (let i = 0; i < 11; i++) statuses.push((await handleUpload(request(new Blob([picture])), d)).status);
+    for (let i = 0; i < 11; i++)
+      statuses.push((await handleUpload(request(new Blob([picture])), d)).status);
     expect(statuses.slice(0, 10).every((s) => s === 200)).toBe(true);
     expect(statuses[10]).toBe(429);
   });

@@ -19,10 +19,14 @@ export async function renderPhoto(sharp, sourcePath, id, outDir) {
   for (const width of WIDTHS) {
     for (const format of FORMATS) {
       const key = `biaslens/site/${id}/${width}.${format}`;
-      const pipeline = sharp(input).resize({ width: Math.min(width, sourceWidth), withoutEnlargement: true });
-      const bytes = await (format === 'avif'
-        ? pipeline.avif({ quality: 55, effort: 4 })
-        : pipeline.webp({ quality: 78 })
+      const pipeline = sharp(input).resize({
+        width: Math.min(width, sourceWidth),
+        withoutEnlargement: true,
+      });
+      const bytes = await (
+        format === 'avif'
+          ? pipeline.avif({ quality: 55, effort: 4 })
+          : pipeline.webp({ quality: 78 })
       ).toBuffer();
       const path = join(outDir, ...key.split('/'));
       await mkdir(dirname(path), { recursive: true });
@@ -60,7 +64,8 @@ export async function uploadDir(bucket, dir, { dryRun = false, log = () => {} } 
       continue;
     }
     const ext = key.slice(key.lastIndexOf('.') + 1);
-    if (!dryRun) await bucket.put(key, await readFile(join(dir, ...key.split('/'))), CONTENT_TYPES[ext]);
+    if (!dryRun)
+      await bucket.put(key, await readFile(join(dir, ...key.split('/'))), CONTENT_TYPES[ext]);
     log(`${dryRun ? 'would put' : 'put'} ${key}`);
     result.uploaded++;
   }
