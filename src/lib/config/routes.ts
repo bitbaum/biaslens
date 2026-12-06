@@ -1,10 +1,12 @@
+import { BRAND } from './brand';
+
 /** Product paths and canonical development surfaces. Hosting identifiers stay stable. */
 export const ROUTES = {
   home: '/',
   write: '/write',
   articles: '/articles',
   who: '/who',
-  workspace: '/workspace',
+  tools: '/tools',
   explore: '/explore',
   investigations: '/investigations',
   investigationDemo: '/investigations/demo',
@@ -21,9 +23,14 @@ export const ROUTES = {
   arena: '/debates',
 } as const;
 
+/**
+ * Public addresses only. The repository is private: GitHub answers 404 to a
+ * signed-out visitor (checked 6 Dec 2026), so no page links to it; a
+ * challenge goes by mail to the contact address, and the record of changes is
+ * the public changelog. `links.test.ts` keeps it that way.
+ */
 export const PROJECT_LINKS = {
-  repository: 'https://github.com/bitbaum/biaslens',
   profile: 'https://loki.orangecat.ch/fleet/biaslens',
-  changes: 'https://github.com/bitbaum/biaslens/pulls?q=is%3Apr+is%3Amerged',
-  challenge: 'https://github.com/bitbaum/biaslens/issues/new?template=methodology-challenge.yml',
+  changes: '/changelog',
+  challenge: `mailto:${BRAND.contact}?subject=${encodeURIComponent(`${BRAND.name}: a challenge to the method`)}`,
 } as const;

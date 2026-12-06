@@ -3,19 +3,39 @@
   --primitive-ink-900: #1c2028;
   --primitive-slate-600: #5d6470;
   --primitive-accent-600: #3949ab;
-  --primitive-paper: #f7f8fa;
+  --primitive-paper: #f8f6f1;
   --primitive-white: #ffffff;
   --primitive-teal-700: #11786a;
   --primitive-vermilion-700: #b4432b;
   --primitive-amber-600: #a87a12;
-  --surface-page: 220 23% 97%;
+  /* Night: a warm near-black page, never inverted colours (design-tokens .dark shape). */
+  --primitive-night-page: #12110f;
+  --primitive-night-surface: #1b1a17;
+  --primitive-night-raised: #24221e;
+  --primitive-night-ink: #ece8df;
+  --primitive-night-muted: #aaa498;
+  --primitive-night-line: #33302a;
+  --primitive-night-accent: #a9b1ff;
+  --surface-page: 43 30% 96%;
   --surface-base: 0 0% 100%;
-  --surface-raised: 220 18% 95%;
+  --surface-raised: 40 20% 93%;
   --text-primary: 220 18% 13%;
   --text-secondary: 218 9% 40%;
   --text-muted: 218 9% 40%;
-  --border-subtle: 220 15% 89%;
+  --border-subtle: 40 14% 87%;
   --accent: 232 50% 45%;
+  /*
+   * A photograph under words. The scrim fades it into the page colour, so the
+   * shade follows the theme and text on it keeps AA contrast; the filter
+   * desaturates it (and darkens it at night) so it sits on the page instead
+   * of shouting. These two roles are the only gradient and filter a page may
+   * use: design-check pins it (docs/design-contract.md, "Photographs").
+   */
+  --scrim: var(--surface-page);
+  --photo-filter: grayscale(1) contrast(1.04) brightness(1.02);
+  --photo-opacity: 0.9;
+  /* The editorial voice: the serif display face design-tokens ships, only inside .editorial. */
+  --font-editorial-display: 'Instrument Serif', Georgia, serif;
   --color-bg: var(--primitive-paper);
   --color-surface: var(--primitive-white);
   --color-surface-muted: hsl(var(--surface-raised));
@@ -123,6 +143,66 @@
 
   --radius-card: var(--radius-surface);
   --radius-btn: var(--radius-control);
+}
+
+/* Night follows the device. Only the primitives and HSL roles change; every
+   component reads the same --color-* roles, so nothing is inverted. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-page: 40 9% 7%;
+    --surface-base: 45 8% 10%;
+    --surface-raised: 40 6% 13%;
+    --text-primary: 42 26% 90%;
+    --text-secondary: 39 7% 63%;
+    --text-muted: 39 7% 63%;
+    --border-subtle: 40 9% 18%;
+    --accent: 234 100% 83%;
+    --color-bg: var(--primitive-night-page);
+    --color-surface: var(--primitive-night-surface);
+    --color-surface-muted: var(--primitive-night-raised);
+    --color-border: var(--primitive-night-line);
+    --color-text: var(--primitive-night-ink);
+    --color-text-muted: var(--primitive-night-muted);
+    --color-brand: var(--primitive-night-accent);
+    --color-on-action: var(--primitive-night-page);
+    --photo-filter: grayscale(1) contrast(1.08) brightness(0.62);
+    --photo-opacity: 0.85;
+  }
+}
+
+/*
+ * The editorial direction (public pages, the top of Voices): the serif display
+ * face, set large, tight and left. Tool pages stay in the house sans.
+ */
+.editorial {
+  --font-display: var(--font-editorial-display);
+  --font-display-weight: 400;
+  --font-display-tracking: -0.018em;
+  --sk-display: var(--font-editorial-display);
+  --sk-display-weight: 400;
+  --sk-display-leading: 1.04;
+  --sk-display-tracking: -0.018em;
+  --sk-title-size: clamp(44px, 7.2vw, 92px);
+  --type-page-title: 400 clamp(40px, 5.6vw, 72px) / 1.05 var(--font-editorial-display);
+  --type-section-title: 400 clamp(28px, 3.4vw, 40px) / 1.12 var(--font-editorial-display);
+}
+
+/* The only photograph treatment: see --scrim and --photo-filter above. */
+.photo-treated {
+  filter: var(--photo-filter);
+  opacity: var(--photo-opacity);
+}
+.photo-scrim {
+  background:
+    linear-gradient(
+      to top,
+      hsl(var(--scrim) / 1) 0%,
+      hsl(var(--scrim) / 0.82) 34%,
+      hsl(var(--scrim) / 0.25) 72%,
+      hsl(var(--scrim) / 0.1) 100%
+    ),
+    linear-gradient(to right, hsl(var(--scrim) / 0.88) 0%, hsl(var(--scrim) / 0) 72%);
 }
 
 /* Reader preferences from /settings (stored on the device). */

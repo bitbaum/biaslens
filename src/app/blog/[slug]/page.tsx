@@ -6,7 +6,11 @@ import { ArticleBody, ReadingProgress } from '@bitbaum/bip-kit/react';
 
 import { BRAND } from '@/lib/config/brand';
 import { publicOrigin } from '@/lib/config/origin';
+import { pagesCopy } from '@/lib/config/pages-copy';
 import { getPublishedPost, listPublishedPosts } from '@/lib/content/blog';
+import { uiLocale } from '@/lib/i18n/ui-locale';
+
+import { EnglishOnly } from '../../_components/editorial/Editorial';
 
 import styles from '../blog.module.css';
 
@@ -43,24 +47,28 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
   const post = getPublishedPost(slug);
   if (!post) notFound();
   const origin = await publicOrigin();
+  const locale = await uiLocale();
+  const copy = pagesCopy(locale).journal;
 
   return (
     <>
       <ReadingProgress />
 
-      <main id="main-content" className={`${styles.article} bb-frame`}>
+      <main id="main-content" className={`editorial ${styles.article} bb-frame`}>
         <Link href="/blog" className={styles.back}>
-          ← All articles
+          ← {copy.back}
         </Link>
-        <article>
+        <EnglishOnly locale={locale} />
+        <article lang="en">
           <header className={styles.articleHead}>
             <p className={styles.eyebrow}>
-              {post.tags.join(' / ') || 'Journal'} · {post.date} · {post.readingMinutes} min
+              {post.tags.join(' / ') || copy.eyebrow} · {post.date} ·{' '}
+              {copy.minutes(post.readingMinutes)}
             </p>
             <h1>{post.title}</h1>
             <p>{post.summary}</p>
             <p className={styles.meta}>
-              {post.author || 'Editorial desk'} · {BRAND.name}
+              {post.author || copy.editorialDesk} · {BRAND.name}
             </p>
           </header>
           <div className={`${styles.articleBody} journalTheme`}>
@@ -69,10 +77,10 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
         </article>
         <footer className={styles.articleFooter}>
           <a href={crossPostUrl(ORANGECAT_COMPOSER, `${origin}/api/blog/${slug}`)} rel="noreferrer">
-            Post this on OrangeCat →
+            {copy.crossPost} →
           </a>
-          <Link href="/methodology">Read and challenge our method →</Link>
-          <Link href="/blog">Back to the journal →</Link>
+          <Link href="/methodology">{copy.method} →</Link>
+          <Link href="/blog">{copy.back} →</Link>
         </footer>
       </main>
     </>

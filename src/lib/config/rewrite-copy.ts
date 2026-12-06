@@ -66,16 +66,16 @@ export interface RewriteCopy {
     /** An own profile's AI voice, asked for by its holder. */
     ownVoice: (name: string) => string;
     /** "AI Peter Thiel": how a simulated voice is named everywhere. */
-    aiName: (name: string) => string;
     wrote: (author: string, voice: string) => string;
     brought: (author: string, voice: string) => string;
     anonymous: string;
     yours: (author: string) => string;
     signIn: string;
     signInLink: string;
-    ask: (name: string) => string;
+    /** "Write {name}’s answer ({tag})": the tag is `simulatedTag(language)`. */
+    ask: (name: string, tag: string) => string;
     /** On a simulation: the next voice answers this text, not only the article. */
-    answerThis: (name: string) => string;
+    answerThis: (name: string, tag: string) => string;
     asking: string;
     /** While queued work waits: how many are ahead, then that it is being written. */
     queued: (ahead: number) => string;
@@ -159,14 +159,15 @@ export interface RewriteCopy {
     original: string;
     really: (name: string) => string;
     /** The argument between voices: what a text answers, its answers, the whole thread. */
-    inReplyTo: (name: string, title: string) => string;
+    /** `voice` is `voiceLabel(name, language)`. */
+    inReplyTo: (voice: string, title: string) => string;
     answers: string;
     wholeArgument: string;
     argumentKicker: string;
     argumentTitle: (article: string) => string;
     argumentIntro: string;
     answersArticle: string;
-    answersText: (name: string) => string;
+    answersText: (voice: string) => string;
     writtenBy: (model: string) => string;
     readText: string;
     /** Over a draft of an own profile's AI voice, which only its holder sees. */

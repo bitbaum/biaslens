@@ -286,3 +286,39 @@ export async function getRewrite(db: Db, id: string): Promise<SavedRewrite | nul
     voiceNotes: (row.voiceNotes ?? null) as RewriteResult['voiceNotes'],
   };
 }
+
+export interface AccountReading {
+  id: string;
+  title: string;
+  url: string | null;
+  at: Date;
+}
+
+/**
+ * The readings an account asked for, newest first: every done examination
+ * job it requested, made fresh or served from the cache, once per reading.
+ * Read-only; the job keeps the saved id in either of its two shapes.
+ */
+export async function readingsOfAccount(
+  db: Db,
+  accountId: string,
+  limit = 6,
+): Promise<AccountReading[]> {
+  const result = await db.execute(sql`
+    select r."id", r."title", r."url", max(j."createdAt") as "at"
+    from "Job" j
+    join "SavedReport" r
+      on r."id" = coalesce(j."result" -> 'result' -> 'saved' ->> 'id', j."result" ->> 'savedId')
+    where j."kind" = 'analyze'
+      and j."state" = 'done'
+      and j."requester" = ${'account:' + accountId}
+    group by r."id", r."title", r."url"
+    order by max(j."createdAt") desc
+    limit ${limit}
+  `);
+  return (
+    result as unknown as {
+      rows: { id: string; title: string; url: string | null; at: string | Date }[];
+    }
+  ).rows.map((row) => ({ id: row.id, title: row.title, url: row.url, at: new Date(row.at) }));
+}

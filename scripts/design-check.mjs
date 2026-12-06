@@ -102,7 +102,8 @@ test('choices and buttons share anatomy, while editorial character stays local',
   assert.match(analyzeCss, /min-height:\s*52px/);
   assert.match(home, /<HeroSection/);
   // The hero's words are in the message files, in the reader's language.
-  assert.equal(messages.site.home.statement, 'See how an article argues.');
+  // Changed on purpose 6 Dec 2026 (owner: "maybe something like question the media").
+  assert.equal(messages.site.home.statement, 'Question the news.');
   assert.match(home, /copy\.statement/);
   assert.match(home, /action="\/analyze"/);
   assert.match(homeCss, /@media \(max-width: 420px\)/);
@@ -148,9 +149,13 @@ test('component styles consume palette roles rather than introducing colours', (
   }
 });
 test('application typography is governed by shared roles', () => {
-  assert.match(globals, /--font-display:\s*var\(--font-sans\)/);
+  // Tools keep the sans display; the serif is opted into by .editorial only.
+  assert.match(globals, /:root\s*\{[^}]*--font-display:\s*var\(--font-sans\)/);
   assert.match(globals, /--type-page-title:/);
-  assert.match(read('src/app/workspace/workspace.module.css'), /font:\s*var\(--type-card-title\)/);
+  // /workspace became /tools (6 Dec 2026); the public pages' shared kit is the witness now.
+  const kit = read('src/app/_components/editorial/editorial.module.css');
+  assert.match(kit, /font:\s*var\(--type-page-title\)/);
+  assert.match(kit, /font:\s*var\(--type-section-title\)/);
   assert.match(read('src/app/account/account.css'), /font:\s*var\(--type-page-title\)/);
   assert.match(read('src/app/_components/Footer.tsx'), /groups=/);
 });
@@ -193,4 +198,102 @@ test('the fixed bottom tab bar has one height and never covers the end of a page
     /<SiteTabBar/.test(read('src/app/_components/Chrome.tsx').split('export function SiteTabs')[0]),
     false,
   );
+});
+
+test('the serif display face exists only inside .editorial', () => {
+  // design-contract.md: editorial public pages, house tools, never mixed.
+  const theme = read('src/app/theme.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...theme.matchAll(/([^{}]+)\{([^}]*)\}/g)];
+  for (const [, selector, body] of rules) {
+    if (/var\(--font-editorial-display\)/.test(body))
+      assert.equal(
+        selector.trim(),
+        '.editorial',
+        'the serif is used outside .editorial: ' + selector.trim(),
+      );
+  }
+  assert.match(theme, /--font-editorial-display:\s*'Instrument Serif'/);
+  for (const path of stylesUnder('src/app')) {
+    assert.doesNotMatch(
+      read(path),
+      /Instrument Serif|--font-editorial-display/,
+      path + ' names the serif itself',
+    );
+  }
+  // The public pages that opt in.
+  for (const [name, content] of [
+    ['home', home],
+    ['about', read('src/app/about/page.tsx')],
+    ['method', method],
+  ]) {
+    assert.match(content, /className=\{?[`'"][^`'"]*\beditorial\b/, name + ' is an editorial page');
+  }
+  assert.doesNotMatch(
+    analyze,
+    /\beditorial\b/,
+    'the examination tool stays in the house direction',
+  );
+});
+
+test('the only gradient is the photograph scrim, built from the --scrim role', () => {
+  const sheet = (read('src/app/globals.css') + read('src/app/theme.css')).replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  const rules = [...sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  const withGradient = rules.filter(([, , body]) => /gradient\(/.test(body));
+  assert.ok(withGradient.length > 0, 'the scrim is defined');
+  for (const [, selector, body] of withGradient) {
+    assert.equal(
+      selector.trim(),
+      '.photo-scrim',
+      'a gradient outside the scrim: ' + selector.trim(),
+    );
+    for (const color of body.match(/hsla?\([^)]*\)/g) ?? [])
+      assert.match(
+        color,
+        /^hsl\(var\(--scrim\)/,
+        'the scrim fades into the page colour only: ' + color,
+      );
+  }
+  assert.match(sheet, /--scrim:\s*var\(--surface-page\)/);
+  assert.match(sheet, /\.photo-treated\s*\{[^}]*filter:\s*var\(--photo-filter\)/);
+  // Pages use the treatment, never their own.
+  assert.match(home, /photo-scrim/);
+});
+
+test('night is its own palette with AA text, never inverted colours', () => {
+  const pairs = [
+    ['--primitive-night-ink', '--primitive-night-page'],
+    ['--primitive-night-muted', '--primitive-night-page'],
+    ['--primitive-night-muted', '--primitive-night-surface'],
+    ['--primitive-night-accent', '--primitive-night-page'],
+    ['--primitive-night-page', '--primitive-night-ink'],
+  ];
+  for (const [foreground, background] of pairs) {
+    const ratio = contrast(color(foreground), color(background));
+    assert.ok(ratio >= 4.5, foreground + ' on ' + background + ' is ' + ratio.toFixed(2) + ':1');
+  }
+  assert.match(globals, /@media \(prefers-color-scheme: dark\)/);
+  assert.doesNotMatch(globals, /filter:\s*invert/);
+});
+
+test('no page links to the private repository', () => {
+  // GitHub answers 404 to a signed-out visitor; every footer link must answer 200.
+  const pages = (dir) =>
+    readdirSync(new URL('../' + dir, import.meta.url), { withFileTypes: true }).flatMap((entry) => {
+      const path = dir + '/' + entry.name;
+      return entry.isDirectory()
+        ? pages(path)
+        : /\.tsx?$/.test(entry.name) && !/\.test\./.test(entry.name)
+          ? [path]
+          : [];
+    });
+  for (const path of [...pages('src/app'), 'src/lib/config/routes.ts']) {
+    assert.doesNotMatch(
+      read(path),
+      /github\.com\/bitbaum\/biaslens/,
+      path + ' links to the private repository',
+    );
+  }
 });

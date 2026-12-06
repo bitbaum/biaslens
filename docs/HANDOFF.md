@@ -6,6 +6,45 @@ Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 
 As of 2026-11-03 the product direction is `docs/plans/2026-11-one-loop.md`: collapse Examine/Investigate/Rewrite/notebook into one article page (Read · Talk · Check · Rewrite), add chat, a followed-sources feed and sitekit nav. Its last section is a ready-to-paste build brief for phase 1. The briefs further down are superseded where they conflict.
 
+## The site redesign: photograph, editorial pages, the reader's language everywhere (6 Dec 2026)
+
+Supersedes the locale line above: `uiLocale()` now reads the `bl_lang` cookie
+first (set by `/api/locale?to=…&next=…`, the language row and `/de`, `/fr`,
+`/en` prefixes via `src/proxy.ts`), then Accept-Language. The row
+(`_components/SiteLanguages.tsx`) is plain anchors on purpose: next/link
+prefetched `/api/locale` and switched the language unasked (`src/proxy.test.ts`).
+
+- **Direction**: `docs/design-contract.md` + `scripts/design-check.mjs` (15
+  checks). The serif display face is only inside `.editorial` (home, About,
+  Method); the single gradient is the photo scrim role (`--scrim`); night
+  primitives pass AA. Editorial pages share `_components/editorial/`
+  (`EditorialHead`, `Figure`, `Numbered`, `EnglishOnly`, `NextStep`).
+- **Pictures**: `src/lib/content/photos.json` is the registry (title, maker,
+  date, licence, source page, crop). `src/lib/media/s3.ts` signs R2 reads
+  (SigV4, pinned vector in `s3.test.ts`); `/media/...` serves them;
+  `scripts/media-render.mjs` / `media-upload.mjs` make and upload the
+  640/1280/1920 AVIF/WebP set (PHOTOS_S3_* names; never run from a lane with
+  real credentials). Until the bucket env is set the pages use the local
+  files.
+- **Writer pictures**: `/api/images/upload` (`lib/media/upload-handler.ts`):
+  signed in, alt text required, 5 MB / 8000 px, first frame, EXIF stripped,
+  10/h and 20/day per account. Answers 503 "not switched on yet" without the
+  bucket or `BETTER_AUTH_SECRET`.
+- **Voices**: a simulated voice is "{name}, simulated" everywhere through
+  `voiceLabel` / `<VoiceName>` (`lib/voices/label.ts`); the bare word lives
+  in one message, `voice.simulatedTag`; `label.test.ts` bans the old forms.
+- **Desk**: `/desk` is a dashboard (Readings, Writing, Following, then claims
+  and investigations); `readingsOfAccount` in `lib/reports/store.ts`.
+- **Moved**: `/workspace` → `/tools` (308). Footer has no repository link
+  (private repo, 404 signed out).
+- **Plan slot**: `_components/PlanSlot.tsx` renders nothing until accountkit
+  /paykit ship the plan component (fleet OPEN-ASKS row 16).
+
+Still English: the profile page body (`/who/[qid]`), the `/who` index, the
+writing tools' Speak/Improve/Photo/Chart panels, privacy/terms/white paper
+(marked `lang="en"` with a notice). Next: those surfaces; R2 public domain
+and the upload env, which are the operator's.
+
 ## A role word is no author (6 Dec 2026)
 
 `cleanByline` drops an author that is only a role word ("auteur", "Autor/in", "Redaktion"; `authorName` in `src/lib/analysis/byline.ts`), at make, load and show. Not done: reading a visible "Autor:/Von:/By:" line from the page text when metadata names nobody.

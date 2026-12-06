@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { PROJECT_LINKS } from '@/lib/config/routes';
-
 import styles from '../_components/legal.module.css';
 import { BRAND } from '@/lib/config/brand';
+import { uiLocale } from '@/lib/i18n/ui-locale';
+
+import { EnglishOnly } from '../_components/editorial/Editorial';
 
 export const metadata: Metadata = {
   title: 'Terms',
@@ -13,9 +14,13 @@ export const metadata: Metadata = {
 
 const CONTACT = 'cato@orangecat.ch';
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const locale = await uiLocale();
   return (
-    <main id="main-content" className={`bb-frame ${styles.page}`}>
+    <main id="main-content" className={`editorial bb-frame ${styles.page}`} lang="en">
+      <div lang={locale}>
+        <EnglishOnly locale={locale} />
+      </div>
       <p className={styles.kicker}>{BRAND.name}</p>
       <h1>Terms</h1>
       <p className={styles.meta}>Last changed 12 November 2026</p>
@@ -24,7 +29,7 @@ export default function TermsPage() {
         in, means accepting these terms.
       </p>
 
-      <h2>What {BRAND.name} is, and is not</h2>
+      <h2 id="what-is-and-is-not">What {BRAND.name} is, and is not</h2>
       <ul>
         <li>
           An examination of an article is unverified AI analysis. It shows who speaks, what is
@@ -37,11 +42,11 @@ export default function TermsPage() {
         </li>
         <li>
           It is provided as it is, without warranty. The source code is open under the MIT licence:{' '}
-          <a href={PROJECT_LINKS.repository}>bitbaum/biaslens</a>.
+          bitbaum/biaslens.
         </li>
       </ul>
 
-      <h2>What you publish</h2>
+      <h2 id="what-you-publish">What you publish</h2>
       <ul>
         <li>
           You are responsible for the articles and comments you publish. They are public under the
@@ -57,13 +62,13 @@ export default function TermsPage() {
         </li>
       </ul>
 
-      <h2>Your data</h2>
+      <h2 id="your-data">Your data</h2>
       <p>
         What {BRAND.name} keeps and how to have it removed is on the{' '}
         <Link href="/privacy">privacy page</Link>.
       </p>
 
-      <h2>Questions and reports</h2>
+      <h2 id="questions-and-reports">Questions and reports</h2>
       <p>
         To report something published here, or to ask about these terms, write to{' '}
         <a href={`mailto:${CONTACT}`}>{CONTACT}</a>.

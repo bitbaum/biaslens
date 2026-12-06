@@ -1,0 +1,29 @@
+.voice {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45em;
+}
+.name {
+  font-weight: inherit;
+}
+.tag {
+  display: inline-block;
+  padding: 0.1em 0.55em 0.12em;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font: 600 max(12px, 0.62em) / 1.4 var(--font-sans);
+  letter-spacing: var(--tracking-caps, 0.12em);
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: 0.15em;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

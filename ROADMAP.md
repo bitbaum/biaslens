@@ -33,6 +33,9 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [x] Simulations and rewrites run as queued jobs, off the web request, with a daily allowance per account (per address when not signed in)
 - [x] Readings run as queued jobs too, with their own daily allowance; the article text is cleared once read
 - [ ] Accounts that keep a reader's work across devices; account deletion
+- [x] A front door that looks the part: "Question the news." over a credited photograph, editorial About and Method, pages in English, German and French, a dashboard desk
+- [ ] Site photographs and writers' pictures served from R2 (code and scripts ready; the public domain and the upload env are the operator's)
+- [ ] The profile pages, the voices index and the writing tools' panels in German and French
 - [ ] A paid pass (paykit) and a stated price
 - [ ] The first slice for a paying organisation
 - [ ] Memo and deck from four weeks of numbers and customer conversations
