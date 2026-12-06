@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased — the tab bar clears the page for real: one height, room at the end, Examine above it
+
+From QA on the live site after #270 (390x844, signed out): the Examine button sat under the bar at rest, and the room #270 added was one pixel-guess too short.
+
+- **Cause, measured.** `--sk-tabbar-height` was never defined, so every rule fell back to 56px while the bar is 59px; and sitekit's end-of-page spacer was rendered with the header, as a blank 56px under it at the top of every page and no room at the end.
+- **One height.** `--sk-tabbar-height: 60px` is set once in `globals.css`; the bar is given exactly that height (plus the home-indicator inset), the spacer is the same, and scroll-padding uses it. The tab bar is now rendered after the footer (`SiteTabs`), so the spacer is the last thing on the page.
+- **`/analyze`: Examine is above the bar without scrolling.** The page no longer starts with a 56px gap under the header, the three source modes share one row, and the URL help sits under the button.
+- A browser check (`scripts/tabbar-browser-check.mjs`, part of `browser:smoke`) measures at 390x844 that the Examine button, the end of a page and the end of a reading clear the bar; the report fixture is now shared (`scripts/fixtures/report.mjs`).
+
 ## Unreleased — the tab bar no longer covers the end of a page; no "unknown" on any page that shows a byline
 
 From the coordinator's live walk of #269.

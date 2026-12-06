@@ -123,7 +123,19 @@ export function SiteHeader({ current }: { current?: keyof typeof ROUTES }) {
         }
         actions={<AccountControl />}
       />
-      <SiteTabBar items={[...navigation]} currentPath={currentPath} Link={Link} />
     </>
   );
+}
+
+/**
+ * The phone tab bar. It renders after the page and the footer, not with the
+ * header: sitekit puts its `.sk-tabbar-spacer` next to the bar, so at the top
+ * of the page it was a 56px blank under the header and left the end of the
+ * page with no room. Here the spacer is the room at the very end of the page,
+ * and globals.css gives the bar and the spacer one height (`--sk-tabbar-height`).
+ */
+export function SiteTabs({ current }: { current?: keyof typeof ROUTES }) {
+  const pathname = usePathname() || '/';
+  const currentPath = (current ? ROUTES[current] : pathname).replace(/^\//, '');
+  return <SiteTabBar items={[...navigation]} currentPath={currentPath} Link={Link} />;
 }

@@ -170,12 +170,27 @@ test('a link drawn as a button keeps the button text colour over the link reset'
   assert.match(plain, /a\.bb-button--secondary[^{]*\{\s*color: var\(--bb-action-bg/);
 });
 
-test('the fixed bottom tab bar never covers the end of a page or a focused control', () => {
-  const rule = globals.match(/@media \(max-width: 47\.999rem\)\s*\{[\s\S]*?\n\}\n/);
+test('the fixed bottom tab bar has one height and never covers the end of a page', () => {
+  const plain = globals.replace(/\/\*[\s\S]*?\*\//g, '');
+  // One token, defined once, no fallback guess anywhere.
+  assert.match(plain, /:root\s*\{[^}]*--sk-tabbar-height:\s*\d+px/);
+  assert.equal(/var\(--sk-tabbar-height\s*,/.test(plain), false, 'no fallback for the token');
+  const rule = plain.match(/@media \(max-width: 47\.999rem\)\s*\{[\s\S]*?\n\}\n/);
   assert.ok(rule, 'a rule below the tab bar breakpoint (48rem)');
+  // The bar is exactly the token (plus the inset), and focus scrolls clear of it.
   assert.match(
     rule[0],
-    /body\s*\{[^}]*padding-bottom:[^;]*--sk-tabbar-height[^;]*safe-area-inset-bottom/,
+    /\.sk-tabbar\s*\{[^}]*height:\s*calc\(var\(--sk-tabbar-height\)\s*\+\s*env\(safe-area-inset-bottom\)\)/,
   );
-  assert.match(rule[0], /scroll-padding-bottom:[^;]*safe-area-inset-bottom/);
+  assert.match(rule[0], /scroll-padding-bottom:[^;]*--sk-tabbar-height[^;]*safe-area-inset-bottom/);
+  // The page's end-of-page room is sitekit's spacer, rendered after the footer.
+  const layout = read('src/app/layout.tsx');
+  assert.ok(
+    layout.indexOf('<SiteTabs') > layout.indexOf('<SiteFooter'),
+    'the tab bar follows the footer',
+  );
+  assert.equal(
+    /<SiteTabBar/.test(read('src/app/_components/Chrome.tsx').split('export function SiteTabs')[0]),
+    false,
+  );
 });
