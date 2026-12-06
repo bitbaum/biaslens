@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — a role word is no author
+
+From the pre-deploy walk: an SRF page with no author in its metadata showed "auteur · Schweizer Radio und Fernsehen (SRF)" and every claim label read "CHECKABLE FACT · AUTEUR".
+
+- **A bare role word is "not known", not a name** (`authorName` in `src/lib/analysis/byline.ts`): author(s), the author, auteur(e), l'auteur, Autor, Autorin, Autor:in, Autor/in, der Autor, autore, autrice, Redaktion, rédaction, editorial staff, staff, writer, journalist, when the whole part is that word ("Charlotte Onfroy-Barrier / RTS", "SRF Redaktion" are kept). The same cleaning runs when a reading is made, loaded and shown, so stored readings are fixed too; the claim label falls back to the localised "the author". Outlets are not checked for role words.
+
 ## Unreleased — a home page with one action, a header with real navigation, a reading that unfolds, one language per part
 
 From the owner's walk of `/analyze` on an SRF article ("hamburger menu? languages? … make it look really wonderful").

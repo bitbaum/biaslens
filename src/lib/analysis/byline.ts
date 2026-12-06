@@ -11,17 +11,36 @@
 const PLACEHOLDER =
   /^(?:unknown|unbekannt|inconnu|sconosciut[oa]|desconocid[oa]|n\/?a|none|null|undefined|nil|not (?:stated|given|available|specified|known)|nicht (?:angegeben|bekannt)|keine angabe|non (?:précisé|indiqué|connu)|tbd|[-–—?.\s]+)(?:\s+(?:author|authors|date|publication|outlet|autor(?:in)?|datum))?$/i;
 
+/**
+ * A bare role word where a name belongs ("auteur", "Autor/in", "Redaktion"):
+ * the page named nobody and the model wrote the role instead. Only when the
+ * whole part is that word, never inside a real name.
+ */
+const ROLE =
+  /^(?:(?:the|der|die|la|le|il)\s+|l['’]\s?)?(?:authors?|auteure?s?|autor(?:[:*_/]?in(?:nen)?|en)?|autore|autrice|r[eé]da[ck]tion|editorial staff|staff|writer|journalist)\s*:?$/i;
+
+const LIST = /\s*[,;·|&]\s*|\s+\/\s+|\s+and\s+/i;
+
+/**
+ * An author's name worth showing: byline text that is not just a role word.
+ * "Charlotte Onfroy-Barrier / RTS" is kept; "auteur" and "Autor, Redaktion" are not.
+ */
+export function authorName(value: unknown): string | null {
+  const text = bylineText(value);
+  if (!text) return null;
+  if (text.split(LIST).every((part) => !part || ROLE.test(part) || PLACEHOLDER.test(part))) {
+    return null;
+  }
+  return text;
+}
+
 /** Text worth showing in a byline: trimmed, and not a placeholder for "not known". */
 export function bylineText(value: unknown): string | null {
   if (typeof value !== 'string') return null;
   const text = value.replace(/\s+/g, ' ').trim();
   if (!text || PLACEHOLDER.test(text)) return null;
   // "Unknown, unknown" is a list of placeholders, not a name.
-  if (
-    text.split(/\s*[,;·|&]\s*|\s+\/\s+|\s+and\s+/i).every((part) => !part || PLACEHOLDER.test(part))
-  ) {
-    return null;
-  }
+  if (text.split(LIST).every((part) => !part || PLACEHOLDER.test(part))) return null;
   return text;
 }
 
@@ -79,14 +98,14 @@ export interface BylineFields {
 }
 
 /**
- * The byline with every placeholder, blank and unreadable date removed, and
- * each author named once. The date keeps its stored form when it can be read.
+ * The byline with every placeholder, blank, bare role word ("auteur") and
+ * unreadable date removed, and each author named once. The date keeps its stored form when it can be read.
  */
 export function cleanByline<T extends BylineFields>(byline: T): T {
   const seen = new Set<string>();
   const authors: string[] = [];
   for (const author of Array.isArray(byline.authors) ? byline.authors : []) {
-    const name = bylineText(author);
+    const name = authorName(author);
     const key = name?.toLowerCase();
     if (!name || !key || seen.has(key)) continue;
     seen.add(key);
