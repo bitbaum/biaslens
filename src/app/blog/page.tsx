@@ -1,48 +1,63 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { BRAND } from '@/lib/config/brand';
+import { pagesCopy } from '@/lib/config/pages-copy';
 import { listPublishedPosts } from '@/lib/content/blog';
+import { uiLocale } from '@/lib/i18n/ui-locale';
 
+import { EditorialHead, EnglishOnly } from '../_components/editorial/Editorial';
 import styles from './blog.module.css';
 
-export const metadata = {
-  title: 'Journal',
-  description:
-    'Notes on journalism, evidence, public reasoning, debates and methodological corrections.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = pagesCopy(await uiLocale()).journal;
+  return { title: copy.title, description: copy.dek };
+}
 
-export default function JournalPage() {
+/** The journal: the newest article large, the rest as a list. The articles are written in English. */
+export default async function JournalPage() {
+  const locale = await uiLocale();
+  const copy = pagesCopy(locale).journal;
   const posts = listPublishedPosts();
+  const [latest, ...rest] = posts;
+  const meta = (post: (typeof posts)[number]) =>
+    [post.date, copy.minutes(post.readingMinutes), post.tags.join(' / ')]
+      .filter(Boolean)
+      .join(' · ');
 
   return (
-    <>
-      <main id="main-content" className={`${styles.page} bb-frame`}>
-        <header className={styles.hero}>
-          <p className={styles.eyebrow}>{BRAND.name} / Journal</p>
-          <h1>The {BRAND.name} journal.</h1>
-          <p className={styles.lead}>
-            Essays, investigations and research notes. We will challenge public claims, including
-            our own, while distinguishing documented findings from hypotheses and opinion.
-          </p>
-        </header>
-        {posts.length === 0 ? (
-          <p>No articles have been published yet.</p>
-        ) : (
-          <ol className={styles.list}>
-            {posts.map((post) => (
-              <li key={post.slug}>
-                <Link href={`/blog/${post.slug}`}>
-                  <span className={styles.meta}>
-                    {post.date} · {post.readingMinutes} min · {post.tags.join(' / ')}
-                  </span>
-                  <h2>{post.title}</h2>
-                  <p>{post.summary}</p>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        )}
-      </main>
-    </>
+    <main id="main-content" className={`editorial bb-frame ${styles.page}`}>
+      <EditorialHead locale={locale} eyebrow={copy.eyebrow} title={copy.title} dek={copy.dek}>
+        <EnglishOnly locale={locale} />
+      </EditorialHead>
+      {!latest ? (
+        <p className={styles.empty}>{copy.empty}</p>
+      ) : (
+        <>
+          <article className={styles.latest} lang="en">
+            <p className={styles.eyebrow} lang={locale}>
+              {copy.latest}
+            </p>
+            <Link href={`/blog/${latest.slug}`}>
+              <h2>{latest.title}</h2>
+              <p>{latest.summary}</p>
+              <span className={styles.meta}>{meta(latest)}</span>
+            </Link>
+          </article>
+          {rest.length > 0 && (
+            <ol className={styles.list} lang="en">
+              {rest.map((post) => (
+                <li key={post.slug}>
+                  <Link href={`/blog/${post.slug}`}>
+                    <span className={styles.meta}>{meta(post)}</span>
+                    <h2>{post.title}</h2>
+                    <p>{post.summary}</p>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
+      )}
+    </main>
   );
 }

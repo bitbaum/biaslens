@@ -1,0 +1,50 @@
+.page {
+  padding-bottom: clamp(56px, 8vw, 112px);
+}
+
+.doing {
+  display: grid;
+  gap: 20px;
+}
+
+.doing dt {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.doing dd {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.inline a,
+.credits a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.credits {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.credits li {
+  border-top: 1px solid var(--color-border);
+  font-size: 15px;
+}
+
+.credits a {
+  color: var(--color-text-muted);
+}

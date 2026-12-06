@@ -3,6 +3,9 @@ import Link from 'next/link';
 
 import styles from '../_components/legal.module.css';
 import { BRAND } from '@/lib/config/brand';
+import { uiLocale } from '@/lib/i18n/ui-locale';
+
+import { EnglishOnly } from '../_components/editorial/Editorial';
 
 export const metadata: Metadata = {
   title: 'Privacy',
@@ -16,19 +19,23 @@ const CONTACT = BRAND.contact;
  * accountkit, ai-kit, the routes that call out). Change the page with the
  * behaviour, in the same pull request.
  */
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const locale = await uiLocale();
   return (
-    <main id="main-content" className={`bb-frame ${styles.page}`}>
+    <main id="main-content" className={`editorial bb-frame ${styles.page}`} lang="en">
+      <div lang={locale}>
+        <EnglishOnly locale={locale} />
+      </div>
       <p className={styles.kicker}>{BRAND.name}</p>
       <h1>Privacy</h1>
-      <p className={styles.meta}>Last changed 12 November 2026</p>
+      <p className={styles.meta}>Last changed 6 December 2026</p>
       <p>
         {BRAND.name} is beta research software made by bitbaum and run by Cato. It keeps what it
         needs to sign you in, to hold what you write and save, and to answer what you ask of it. It
         has no advertising, sells no data and runs no analytics or tracking scripts.
       </p>
 
-      <h2>Your account</h2>
+      <h2 id="your-account">Your account</h2>
       <ul>
         <li>
           Your email address and a password (stored only as a hash), or the sign-in methods you
@@ -37,7 +44,11 @@ export default function PrivacyPage() {
           identifier and the name they send.
         </li>
         <li>The name you choose as your byline, and whether two-factor sign-in is on.</li>
-        <li>Sign-in cookies that keep you signed in. {BRAND.name} sets no other cookies.</li>
+        <li>
+          Sign-in cookies that keep you signed in, and <code>bl_lang</code>, which remembers the
+          language you picked with the EN / DE / FR switch, for a year; it is set only when you pick
+          one. {BRAND.name} sets no other cookies.
+        </li>
         <li>
           Sign-in links and password resets are sent by email through Resend, which sees the address
           and the message.
@@ -50,7 +61,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>What you write and save</h2>
+      <h2 id="what-you-write-and-save">What you write and save</h2>
       <ul>
         <li>
           Articles and drafts you save, and comments you post. A published article or comment is
@@ -64,7 +75,7 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>What leaves {BRAND.name} to answer you</h2>
+      <h2 id="what-leaves-to-answer-you">What leaves {BRAND.name} to answer you</h2>
       <ul>
         <li>
           Text you examine, rewrite or ask writing help about, and recordings you dictate, are sent
@@ -134,14 +145,14 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
-      <h2>Kept only in your browser</h2>
+      <h2 id="kept-only-in-your-browser">Kept only in your browser</h2>
       <p>
         Unsaved drafts, the research notebook, the investigations and follows on My desk, the visit
         streak and your settings are stored in this browser and are never sent to {BRAND.name}{' '}
         unless you save them. Clearing the browser&apos;s site data removes them.
       </p>
 
-      <h2>Removing it</h2>
+      <h2 id="removing-it">Removing it</h2>
       <p>
         Under <Link href="/account">Profile &amp; security</Link> you can delete your account and
         your sign-in methods. Deleting it also deletes what you wrote here: your articles (with the
