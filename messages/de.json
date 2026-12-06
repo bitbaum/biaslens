@@ -1125,7 +1125,9 @@
     "imageUploading": "Bild wird eingefügt…",
     "imageFailed": "Das Bild konnte nicht eingefügt werden. Versuchen Sie es erneut.",
     "imageNeedsAlt": "Beschreiben Sie zuerst das Bild.",
-    "imageRemoved": "Standort, Kamera und andere versteckte Angaben werden entfernt, bevor das Bild gespeichert wird."
+    "imageRemoved": "Standort, Kamera und andere versteckte Angaben werden entfernt, bevor das Bild gespeichert wird.",
+    "saveNeedsName": "Geben Sie einen Titel, etwas Text und den Namen ein, mit dem Sie zeichnen, um einen Entwurf zu speichern.",
+    "chipSources": "{count, plural, one {# Quelle} other {# Quellen}}"
   },
   "settings": {
     "title": "Einstellungen",

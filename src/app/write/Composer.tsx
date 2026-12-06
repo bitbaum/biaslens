@@ -352,6 +352,7 @@ function ComposerEditor({
     body.trim().length > 0 &&
     !busy &&
     (!needsName || penName.trim().length > 0);
+  const needs = needsName ? w.saveNeedsName : w.saveNeeds;
   const headlines = useMemo(() => {
     if (!topic) return wire;
     const found = topics.find((t) => t.label === topic);
@@ -572,7 +573,7 @@ function ComposerEditor({
                     aria-pressed={topic === t.label}
                     onClick={() => setTopic(topic === t.label ? null : t.label)}
                   >
-                    {t.label} <span className={styles.meta}>· {t.sources} sources</span>
+                    {t.label} <span className={styles.meta}>· {w.chipSources(t.sources)}</span>
                   </button>
                 ))}
               </div>
@@ -928,6 +929,12 @@ function ComposerEditor({
           </div>
         )}
 
+        {user && !ready && !busy && (
+          // Said on the page, not only in a tooltip a phone never shows.
+          <p className={styles.meta} id="write-needs">
+            {needs}
+          </p>
+        )}
         <div className={styles.actions}>
           {user && !isLive ? (
             <>
@@ -935,7 +942,7 @@ function ComposerEditor({
                 type="submit"
                 className={`${styles.primary} bb-button bb-button--primary`}
                 disabled={!ready}
-                title={ready ? w.saveNote : w.saveNeeds}
+                title={ready ? w.saveNote : needs}
               >
                 {draftLabel}
               </button>

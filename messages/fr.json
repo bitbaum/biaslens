@@ -1125,7 +1125,9 @@
     "imageUploading": "Ajout de l’image…",
     "imageFailed": "L’image n’a pas pu être ajoutée. Réessayez.",
     "imageNeedsAlt": "Décrivez d’abord l’image.",
-    "imageRemoved": "La position, l’appareil et les autres détails cachés sont retirés avant l’enregistrement de l’image."
+    "imageRemoved": "La position, l’appareil et les autres détails cachés sont retirés avant l’enregistrement de l’image.",
+    "saveNeedsName": "Donnez-lui un titre, un peu de texte et le nom qui le signe pour enregistrer un brouillon.",
+    "chipSources": "{count, plural, one {# source} other {# sources}}"
   },
   "settings": {
     "title": "Réglages",

@@ -1125,7 +1125,9 @@
     "imageUploading": "Adding the picture…",
     "imageFailed": "The picture could not be added. Try again.",
     "imageNeedsAlt": "Describe the picture first.",
-    "imageRemoved": "Location, camera and other hidden details are removed before the picture is stored."
+    "imageRemoved": "Location, camera and other hidden details are removed before the picture is stored.",
+    "saveNeedsName": "Give it a title, some text and the name to sign it with to save a draft.",
+    "chipSources": "{count, plural, one {# source} other {# sources}}"
   },
   "settings": {
     "title": "Settings",

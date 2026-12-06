@@ -20,7 +20,8 @@
 }
 
 /* "My desk" beside the account chip, from 48rem up (the tab bar has it below). */
-.desk {
+/* Doubled class: sitekit's `.sk-account-actions a` would otherwise outrank it and show the link on phones, pushing the language row out. */
+.desk.desk {
   display: none;
   align-items: center;
   min-height: 44px;
@@ -37,7 +38,7 @@
   background: var(--color-surface-muted);
 }
 @media (min-width: 48rem) {
-  .desk {
+  .desk.desk {
     display: inline-flex;
   }
 }
