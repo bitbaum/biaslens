@@ -19,7 +19,7 @@ const limiter = slidingWindow({ limit: 240, windowMs: 60 * 60_000 });
  * GET /api/preview-image?u=<article link>&s=<signature> → the picture the
  * publisher names for that article (its link preview), passed through and
  * cached by the browser for an hour; never stored here. Only links a page of
- * this app signed are served (`lib/preview/sign.ts`). Any failure is a 404,
+ * this app signed are served (`lib/preview/sign.ts`). Any failure is an empty 204,
  * and the card shows its typographic tile.
  */
 export async function GET(request: Request) {
