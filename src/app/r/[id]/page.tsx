@@ -11,8 +11,13 @@ import { profiles } from '@/lib/db/schema';
 import { ReplyLauncher } from '@/app/_components/replies/ReplyLauncher';
 import { ReportView } from '@/app/analyze/report/ReportView';
 import { RewriteStudio } from '@/app/_components/rewrite/RewriteStudio';
-import { PUBLIC_ID } from '@/lib/reports/store';
+import { reportCopy } from '@/lib/config/report-copy';
+import { siteCopy } from '@/lib/config/site-copy';
+import { uiLocale } from '@/lib/i18n/ui-locale';
+import { madeReport, PUBLIC_ID } from '@/lib/reports/store';
 import { loadReport } from '@/lib/reports/load';
+
+import { DeleteReading } from './DeleteReading';
 
 import styles from './saved.module.css';
 
@@ -56,6 +61,13 @@ export default async function SavedReportPage({ params, searchParams }: Props) {
             .catch(() => [])
         )[0] ?? null)
       : null;
+  // Only the account whose examination made the reading may delete it (checked again on DELETE).
+  const canDelete =
+    !!user && !!process.env.DATABASE_URL
+      ? await madeReport(db, saved.id, user.id).catch(() => false)
+      : false;
+  const copy = reportCopy(saved.result.language);
+  const site = siteCopy(await uiLocale());
   return (
     <main id="main-content" className={`${styles.page} bb-frame`}>
       <ReportView
@@ -69,6 +81,14 @@ export default async function SavedReportPage({ params, searchParams }: Props) {
             initiallyOpen={!!parent}
           />
         }
+        panels={[
+          {
+            id: 'rewrite',
+            title: copy.tabs.rewrite,
+            hint: copy.tabs.rewriteHint,
+            content: <RewriteStudio reportId={saved.id} result={saved.result} />,
+          },
+        ]}
         after={
           <>
             {own && (
@@ -86,13 +106,16 @@ export default async function SavedReportPage({ params, searchParams }: Props) {
                 />
               </aside>
             )}
-            <RewriteStudio reportId={saved.id} result={saved.result} />
-            <aside className={styles.funnel}>
-              <p>See who speaks and which passages carry the argument in any article you read.</p>
+            <p className={styles.another}>
               <Link className="bb-button bb-button--secondary" href="/analyze">
-                Examine any article
+                {site.examine.another}
               </Link>
-            </aside>
+            </p>
+            {canDelete && (
+              <p className={styles.owner}>
+                <DeleteReading id={saved.id} language={saved.result.language} />
+              </p>
+            )}
           </>
         }
       />

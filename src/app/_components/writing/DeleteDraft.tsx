@@ -4,17 +4,38 @@ import { useState } from 'react';
 
 import styles from './delete-draft.module.css';
 
+export interface DeleteLabels {
+  confirm: string;
+  yes: string;
+  keep: string;
+  deleting: string;
+  failed: string;
+}
+
+const DRAFT_LABELS: DeleteLabels = {
+  confirm: 'Delete this draft? This cannot be undone.',
+  yes: 'Yes, delete',
+  keep: 'Keep it',
+  deleting: 'Deleting…',
+  failed: 'The draft could not be deleted.',
+};
+
 /**
- * Delete one of your own pieces, with a confirm. The server checks that you
- * are the author (DELETE /api/writing/<id>); this only asks first.
+ * Delete one of your own things, with a confirm: a piece (DELETE
+ * /api/writing/<id>) or a reading (`endpoint` /api/reports/<id>). The server
+ * checks that it is yours; this only asks first.
  */
 export function DeleteDraft({
   id,
   label = 'Delete draft',
+  endpoint = `/api/writing/${id}`,
+  labels = DRAFT_LABELS,
   onDeleted,
 }: {
   id: string;
   label?: string;
+  endpoint?: string;
+  labels?: DeleteLabels;
   onDeleted: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
@@ -25,17 +46,17 @@ export function DeleteDraft({
     setDeleting(true);
     setError(null);
     try {
-      const response = await fetch(`/api/writing/${id}`, { method: 'DELETE' });
+      const response = await fetch(endpoint, { method: 'DELETE' });
       const payload = (await response.json()) as { ok?: boolean; error?: { message?: string } };
       if (!payload.ok) {
-        setError(payload.error?.message ?? 'The draft could not be deleted.');
+        setError(payload.error?.message ?? labels.failed);
         setDeleting(false);
         setConfirming(false);
         return;
       }
       onDeleted();
     } catch {
-      setError('The draft could not be deleted. Check your connection and try again.');
+      setError(labels.failed);
       setDeleting(false);
     }
   };
@@ -44,14 +65,14 @@ export function DeleteDraft({
     <span className={styles.root}>
       {confirming ? (
         <span className={styles.confirm} role="group" aria-label={label}>
-          <span>Delete this draft? This cannot be undone.</span>
+          <span>{labels.confirm}</span>
           <button
             type="button"
             className={`${styles.button} ${styles.danger}`}
             disabled={deleting}
             onClick={remove}
           >
-            {deleting ? 'Deleting…' : 'Yes, delete'}
+            {deleting ? labels.deleting : labels.yes}
           </button>
           <button
             type="button"
@@ -59,7 +80,7 @@ export function DeleteDraft({
             disabled={deleting}
             onClick={() => setConfirming(false)}
           >
-            Keep it
+            {labels.keep}
           </button>
         </span>
       ) : (

@@ -116,6 +116,8 @@ type Messages = Array<{ role: 'system' | 'user'; content: string }>;
 /**
  * Ask, validate, and repair once. A repair restates the error and the original
  * request; it never feeds the malformed answer back, so context does not grow.
+ * `secondRepair` (the language check) may ask once more: a reading half in the
+ * article's language is worse than one more call.
  */
 async function askValidated<T>(
   deps: AnalysisDeps,
@@ -123,9 +125,12 @@ async function askValidated<T>(
   messages: Messages,
   parse: (value: unknown) => Parsed<T>,
   extraCheck: (data: T) => string | null,
+  secondRepair?: (data: T) => string | null,
 ): Promise<{ data: T; dropped: number; modelId: string | null; repairAttempts: number }> {
   let issue = '';
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    // Only the language check earns a third call; anything else fails after one repair.
+    if (attempt === 2 && !issue.startsWith(LANGUAGE_ISSUE)) break;
     const request: Messages =
       attempt === 0
         ? messages
@@ -144,10 +149,16 @@ async function askValidated<T>(
       const parsed = parse(parseModelJson(generated.text));
       if (!parsed.ok) {
         issue = parsed.error;
-        continue;
+        if (attempt === 0) continue;
+        break;
       }
-      const problem = extraCheck(parsed.data);
-      if (problem && attempt === 0) {
+      const problem =
+        attempt === 0
+          ? extraCheck(parsed.data)
+          : attempt === 1
+            ? secondRepair?.(parsed.data)
+            : null;
+      if (problem) {
         issue = problem;
         continue;
       }
@@ -159,6 +170,7 @@ async function askValidated<T>(
       };
     } catch {
       issue = 'the answer was not valid JSON';
+      if (attempt > 0) break;
     }
   }
   throw new AnalysisFailure(
@@ -188,11 +200,13 @@ function vocabularyIssue(value: unknown): string | null {
     : null;
 }
 
-/** Model-written text in another language than the reading's: asked once more, as for labels. */
+const LANGUAGE_ISSUE = 'some text is not in ';
+
+/** Model-written text in another language than the reading's: asked again, up to twice. */
 function languageIssue(value: unknown, language: OutputLanguage): string | null {
   const found = wrongLanguage(generatedStrings(value), language);
   return found.length
-    ? `some text is not in ${OUTPUT_LANGUAGES[language].model} (` +
+    ? `${LANGUAGE_ISSUE}${OUTPUT_LANGUAGES[language].model} (` +
         found.map((text) => `"${text}"`).join(', ') +
         `); write every text field in ${OUTPUT_LANGUAGES[language].model}, only quotes stay as the article has them`
     : null;
@@ -292,6 +306,7 @@ export async function analyzeArticle(
     ],
     parseReading,
     (data) => vocabularyIssue(data) ?? languageIssue(data, language),
+    (data) => languageIssue(data, language),
   );
 
   let proposedQuotes = 0;
@@ -397,6 +412,7 @@ export async function analyzeArticle(
     ],
     parseAssessment,
     (data) => vocabularyIssue(data) ?? languageIssue(data, language),
+    (data) => languageIssue(data, language),
   );
 
   deps.onStage?.('checking');

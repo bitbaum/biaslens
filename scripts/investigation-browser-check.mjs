@@ -109,17 +109,21 @@ try {
       });
     });
     await page.goto(base + '/analyze', { waitUntil: 'networkidle' });
-    await page.getByLabel('Source URL', { exact: true }).fill('https://example.test/article');
-    await page.getByRole('button', { name: 'Examine text', exact: true }).click();
+    await page
+      .getByLabel('Link to the article', { exact: true })
+      .fill('https://example.test/article');
+    await page.getByRole('button', { name: 'Examine', exact: true }).click();
     await page.locator('main [role=alert]').waitFor();
-    await page.getByRole('button', { name: 'Paste article text instead →', exact: true }).click();
+    await page
+      .getByRole('button', { name: 'Paste the article text instead →', exact: true })
+      .click();
     await page.getByLabel('Text to examine', { exact: true }).fill(source);
-    await page.getByRole('button', { name: 'Examine text', exact: true }).click();
+    await page.getByRole('button', { name: 'Examine', exact: true }).click();
     await page.getByRole('button', { name: 'Examining…', exact: true }).waitFor();
     assert.equal(await page.getByLabel('Text to examine', { exact: true }).isDisabled(), true);
     releaseResponse();
-    // The findings come first; the headline sits in the full reading, folded since #249.
-    await page.getByRole('button', { name: 'Show the full reading', exact: true }).click();
+    // The findings come first; the headline sits in the full reading, a folded section.
+    await page.locator('#full-reading > h3 > button').click();
     await page
       .getByRole('heading', { name: report.report.insight.headline, exact: true })
       .waitFor();
@@ -136,6 +140,7 @@ try {
     await profile.getByText('Example Media Group').waitFor();
     await profile.getByText('Owned by').waitFor();
     await profile.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.locator('#rewrite > h3 > button').click();
     await page.getByRole('button', { name: 'As an outlet', exact: true }).click();
     await page.getByLabel('Outlet').selectOption('guardian');
     await page.getByRole('button', { name: 'Write it', exact: true }).click();
@@ -214,6 +219,7 @@ try {
     assert.match(await page.locator('pre').first().innerText(), /\/a\/fixtureRep1$/);
     await page.getByRole('link', { name: 'Claims', exact: true }).click();
     assert.match(page.url(), /#report-claims$/);
+    await page.locator('#ask > h3 > button').click();
     await page.getByRole('button', { name: 'What is the article’s main argument?' }).click();
     await page
       .getByText('The source reports lower traffic but notes concurrent roadworks.', {
@@ -228,7 +234,10 @@ try {
     await page.locator('.ck-turn-user').filter({ hasText: 'What evidence is missing?' }).waitFor();
     assert.equal(chatRequests, 2);
     const downloadPromise = page.waitForEvent('download');
-    await page.getByRole('button', { name: 'Download the report (JSON)', exact: true }).click();
+    await page.locator('details > summary', { hasText: 'How this reading was made' }).click();
+    await page
+      .getByRole('button', { name: 'For developers: the report as JSON', exact: true })
+      .click();
     const download = await downloadPromise;
     const exported = JSON.parse(readFileSync(await download.path(), 'utf8'));
     assert.equal(exported.sourceText, source);

@@ -186,6 +186,18 @@
   justify-content: space-between;
   gap: 8px;
   margin-top: 10px;
+  /* Write/Preview and the tools stay reachable on a long draft: they stick
+     under the site header instead of scrolling away behind it. */
+  position: sticky;
+  top: var(--sk-header-height, 68px);
+  z-index: 5;
+  padding-block: 6px;
+  background: var(--color-bg);
+}
+@media (max-width: 47.999rem) {
+  .editorHead {
+    top: var(--sk-mobile-header-height, 64px);
+  }
 }
 .tabs {
   display: inline-flex;

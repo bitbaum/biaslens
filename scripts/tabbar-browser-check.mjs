@@ -34,7 +34,7 @@ try {
   await page.goto(base + '/analyze', { waitUntil: 'networkidle' });
   await settle(page);
   assert.equal(await page.evaluate(() => scrollY), 0);
-  const examine = page.getByRole('button', { name: 'Examine text', exact: true });
+  const examine = page.getByRole('button', { name: 'Examine', exact: true });
   const bar = await barTop(page);
   const button = await bottomOf(examine);
   numbers.push(`/analyze: Examine bottom ${button.toFixed(1)} <= bar top ${bar.toFixed(1)}`);
@@ -44,6 +44,12 @@ try {
     return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === el;
   });
   assert.equal(hit, true, 'the Examine button receives a tap at rest');
+
+  // 1b. Every line of the form is above the bar too: the hint under Examine sat 28px under it.
+  const hint = page.getByText(/^An AI reading:/);
+  const hintBottom = await bottomOf(hint);
+  numbers.push(`/analyze: hint bottom ${hintBottom.toFixed(1)} <= bar top ${bar.toFixed(1)}`);
+  assert.ok(hintBottom <= bar, `the hint under Examine (bottom ${hintBottom}) is under the bar`);
 
   // 2. The bar's height is the one token everything else uses.
   const heights = await page.evaluate(() => {

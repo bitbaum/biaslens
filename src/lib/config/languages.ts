@@ -35,6 +35,21 @@ export const OUTPUT_LANGUAGES: Record<
   ]),
 ) as Record<OutputLanguage, { label: string; model: string; html: string }>;
 
+/**
+ * The instruction every model call that writes for a reader carries. A German
+ * article read for an English reader came back partly German (reading,
+ * rewrite, questions): "whatever the article language" was not enough, so the
+ * rule names the case and says what to do with the article's words.
+ */
+export function writeInRule(language: OutputLanguage): string {
+  const name = OUTPUT_LANGUAGES[language].model;
+  return (
+    `Write every reader-facing word in ${name}, even when the article is in another language: ` +
+    `translate what you take from it and never copy its sentences into your own text. ` +
+    `Only exact quotations (the "quote" fields) keep the article's own language.`
+  );
+}
+
 export const OUTPUT_LANGUAGE_CODES: OutputLanguage[] = [...LANGUAGES.locales];
 
 export function isOutputLanguage(value: unknown): value is OutputLanguage {

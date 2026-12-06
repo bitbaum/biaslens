@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — a home page with one action, a header with real navigation, a reading that unfolds, one language per part
+
+From the owner's walk of `/analyze` on an SRF article ("hamburger menu? languages? … make it look really wonderful").
+
+- **Home page.** One hero: the headline, one sentence and one rounded link box with **Examine**, the page's only primary action; "No link? Paste the text or upload a PDF" under it. Then what a reading shows (three short lines), today's headlines as a quiet list (six at once, the rest one tap away, each with its own Examine), and one worked investigation. The tools grid, the question lab, the evidence demo and the claims list are gone from the home page.
+- **Header.** From 48rem the five places (Today, Examine, Voices, Write, My desk) are a visible row; no menu button at any width (below 48rem the tab bar is the navigation, as before; its clearance from #271 is unchanged). The brand is a lens mark and the name, without the "B/L" text and the Beta badge; the account corner is accountkit's `AccountControl` in all three states. "Skip to content" shows for keyboard focus only.
+- **Footer.** Twenty links became eight: Examine, Our method, What BiasLens is, Journal, Source code, Privacy, Terms, and the beta note.
+- **A reading unfolds.** The three findings and one next action (Send a reply) come first, with the saved link as a quiet line. Who could answer, the full reading, the rewrite studio and the questions are folded sections, each one line until opened (nothing is fetched for a section nobody opens). The JSON download is a small developer link inside "How this reading was made". After a reading the form is replaced by the reading; "Examine another article" brings it back.
+- **Languages.** The site around a report (header, tab bar, footer, home, the examination form, the account menu) follows the reader's language (the browser's, from the request); the report follows the report language chosen for it, in every part: the reading, the saved-link line, the rewrite studio, the questions box and its starters, the method line. A link opened with `?u=` asked in the server render's language while the menu showed the browser's; it now asks in the language the menu shows. The models are told outright to translate from a foreign article (`writeInRule`, also for the rewrite and the questions), the reading's prompt ends with a language check (prompt `report@4.3`), a reading still in the wrong language after one repair is asked once more, and a rewrite in the article's language is written again.
+- **`/r/<id>`: delete a reading** you made (the account whose examination saved it, from its analyze job), with the draft's confirm: "Delete this reading? This cannot be undone." Checked again on the server (`DELETE /api/reports/<id>`).
+- **`/api/health` reports `commit`**, the commit the build was made from (`next.config.ts`: `BUILD_COMMIT`/`SOURCE_COMMIT`/`GIT_COMMIT`/`COMMIT_SHA`, else `git rev-parse HEAD`).
+- **`/settings`**: the account and Sign out come first, above the tab bar at 390px.
+- **Editor**: Write/Preview and the tools stick under the header on a long draft; the text box measures itself again when it returns from Preview (it came back at 240px with its overflow hidden, which hid the draft and swallowed the scroll) and on resize; `_italic_` shows as italic in Preview, as it does on the published page.
+- Browser checks follow the new header and labels, and measure that the hint under Examine clears the tab bar at 390x844. Before/after screenshots: `docs/redesign-shots/`.
+- Not done: `<details>` blocks in articles (both renderers are packages: bip-kit's parser and chatkit's Markdown need the block first); image upload to the shared bucket (needs the bucket's environment names, which live under `/opt` and are not readable from this machine's agents, and an S3 signing dependency).
+
 ## Unreleased — the writer: delete a draft, draft-state editor, no false "Sign in"; sign out in settings
 
 DBE-6 batch.

@@ -124,6 +124,52 @@
       "notStored": "Der Hashwert bezeichnet den geprüften Text, nicht seine Echtheit.",
       "download": "Bericht herunterladen (JSON)",
       "challenge": "Die Methode anfechten"
+    },
+    "tabs": {
+      "label": "Mehr aus dieser Lesart",
+      "reading": "Ganze Lesart",
+      "answers": "Wie sie antworten würden",
+      "rewrite": "Umschreiben",
+      "ask": "Fragen",
+      "rewriteHint": "Der Text neutral umgeschrieben oder in einer gekennzeichneten simulierten Stimme, mit jeder geänderten Tatsache sichtbar.",
+      "askHint": "Fragen zum Text, beantwortet aus dem Text selbst."
+    },
+    "saved": {
+      "fresh": "Gespeichert.",
+      "before": "Dieser Text wurde schon einmal geprüft.",
+      "own": "Diese Lesart hat einen eigenen Link:",
+      "copy": "Link kopieren",
+      "copied": "Link kopiert",
+      "prompt": "Diesen Link kopieren"
+    },
+    "askBox": {
+      "title": "Weiter nachfragen",
+      "intro": "Die Antworten stützen sich auf den geprüften Text und zeigen eine passende Stelle, wenn es eine gibt. Hier wird nicht extern recherchiert.",
+      "live": "Der geprüfte Artikel wird gelesen…",
+      "passageFrom": "Wörtliche Stelle aus «{title}»",
+      "startersTitle": "Mit einer Frage beginnen",
+      "starters": {
+        "main": "Was ist das Hauptargument des Artikels?",
+        "assumption": "Welche Annahme ist am wichtigsten?",
+        "challenge": "Welche Belege würden diesen Schluss in Frage stellen?"
+      },
+      "placeholder": "Eine Frage zu diesem Artikel stellen…",
+      "send": "Fragen",
+      "stop": "Stopp",
+      "note": "Antworten auf {language}. Das Gespräch bleibt auf dieser Seite und wird nicht auf unserem Server gespeichert.",
+      "failed": "Der Artikel-Assistent konnte nicht antworten. Versuchen Sie es erneut.",
+      "stopped": "Frage abgebrochen. Ihr Entwurf kann erneut gesendet werden.",
+      "unreachable": "Der Artikel-Assistent ist nicht erreichbar. Ihre Frage steht noch im Feld."
+    },
+    "run": "Methode {method} · Prompt {prompt}",
+    "developer": "Für Entwickler: der Bericht als JSON",
+    "delete": {
+      "button": "Diese Lesart löschen",
+      "confirm": "Diese Lesart löschen? Das kann nicht rückgängig gemacht werden.",
+      "deleting": "Wird gelöscht…",
+      "failed": "Die Lesart konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+      "yes": "Ja, löschen",
+      "keep": "Behalten"
     }
   },
   "reply": {
@@ -517,6 +563,122 @@
       "signIn": "Wieder anmelden",
       "signUp": "Neues Konto erstellen",
       "question": "Eine Frage zu deinen Daten:"
+    }
+  },
+  "site": {
+    "nav": {
+      "today": "Heute",
+      "examine": "Prüfen",
+      "voices": "Stimmen",
+      "write": "Schreiben",
+      "desk": "Mein Pult",
+      "signIn": "Anmelden",
+      "skip": "Zum Inhalt springen",
+      "main": "Hauptnavigation",
+      "menu": "Menü"
+    },
+    "beta": "Beta",
+    "tagline": "Belege vor Schlüssen",
+    "footer": {
+      "note": "Sehen, wie ein Artikel argumentiert. Eine offene, überprüfbare Methode; jede Lesart ist KI und als solche gekennzeichnet.",
+      "group": "{product}",
+      "examine": "Einen Artikel prüfen",
+      "method": "Unsere Methode",
+      "about": "Was {product} ist",
+      "journal": "Journal",
+      "privacy": "Datenschutz",
+      "terms": "Nutzungsbedingungen",
+      "source": "Quellcode",
+      "beta": "Beta-Forschungssoftware"
+    },
+    "home": {
+      "statement": "Sehen, wie ein Artikel argumentiert.",
+      "lead": "Fügen Sie einen Link ein. {product} zeigt, wer spricht, worauf jede Behauptung beruht und was fehlt.",
+      "linkLabel": "Link zu einem Artikel",
+      "placeholder": "Link zu einem beliebigen Artikel einfügen",
+      "examine": "Prüfen",
+      "alternative": "Kein Link? Text einfügen oder PDF hochladen",
+      "promise": "Kostenlos, ohne Konto. Eine KI-Lesart des Textes, kein Faktencheck.",
+      "stepsLabel": "Was eine Lesart zeigt",
+      "steps": {
+        "who": "Wer spricht",
+        "whoText": "Jede zitierte Stimme und ob sie die Hauptaussage stützt.",
+        "rests": "Worauf es beruht",
+        "restsText": "Jede Behauptung, jede Zahl und der eine Schritt, an dem das Argument hängt.",
+        "missing": "Was fehlt",
+        "missingText": "Die Stimmen, die nicht zu Wort kommen, und der stärkste Einwand."
+      },
+      "headlines": "Schlagzeilen von heute",
+      "headlinesNote": "Aus öffentlichen Nachrichtenagenturen, neueste zuerst. Das Original bleibt beim Verlag.",
+      "examineIt": "Prüfen",
+      "writeAbout": "Darüber schreiben",
+      "noWire": "Die Nachrichtenquellen sind gerade nicht erreichbar. Fügen Sie oben einen beliebigen Link ein.",
+      "investigation": "Eine vollständige Untersuchung",
+      "investigationOpen": "Untersuchung öffnen"
+    },
+    "examine": {
+      "eyebrow": "Quellenprüfung",
+      "statement": "Einen Artikel prüfen.",
+      "lead": "Sehen, wer spricht, worauf welche Behauptung beruht und welche Passagen den Schluss prägen.",
+      "formLabel": "Eine Quelle prüfen",
+      "chooseFormat": "Quellformat wählen",
+      "modes": {
+        "url": "Link",
+        "text": "Text einfügen",
+        "pdf": "PDF"
+      },
+      "tryExample": "Ein erfundenes Beispiel ausprobieren",
+      "reportLanguage": "Sprache des Berichts",
+      "reportLanguageHint": "Die ganze Lesart wird in dieser Sprache geschrieben, unabhängig von der Sprache des Artikels.",
+      "pdfLabel": "PDF-Datei",
+      "pdfHint": "Ein Zeitungsausschnitt oder ein gespeicherter Artikel, bis 10 MB. Der Text erscheint zur Kontrolle im Textfeld; die Datei wird nicht gespeichert.",
+      "urlLabel": "Link zum Artikel",
+      "urlOptional": "Link zum Artikel (optional)",
+      "urlPlaceholder": "https://example.com/news/artikel",
+      "textLabel": "Zu prüfender Text",
+      "textPlaceholder": "Mindestens 200 Zeichen einfügen. Nützlich, wenn der Verlag ein Login verlangt oder automatisches Lesen sperrt.",
+      "charCount": "{count} / 30.000 Zeichen. Ein angegebener Link wird nicht mit dem eingefügten Text abgeglichen.",
+      "submit": "Prüfen",
+      "examining": "Wird geprüft…",
+      "aiHint": "Eine KI-Lesart: Jede markierte Passage sind die Worte des Textes selbst; die Urteile sind kein Faktencheck. Webseiten und PDF-Links funktionieren.",
+      "stages": {
+        "queued": "Warten auf einen freien Leser; es geht gleich los…",
+        "readingSource": "Die Quelle wird gelesen…",
+        "reading": "Wer spricht, was behauptet wird und welche Zahlen vorkommen…",
+        "assessing": "Techniken, die tragende Annahme und der stärkste Einwand werden geprüft…",
+        "checking": "Jede zitierte Passage wird mit dem Text abgeglichen…",
+        "pdf": "Das PDF wird gelesen…"
+      },
+      "usually": "Meist 20–90 Sekunden. Ihr Text wird zur Analyse an unseren Modellanbieter gesendet.",
+      "stop": "Prüfung abbrechen",
+      "unavailable": "Analyse nicht verfügbar",
+      "pasteInstead": "Stattdessen den Artikeltext einfügen",
+      "pdfRead": "Text aus {name} gelesen ({pages, plural, one {# Seite} other {# Seiten}}{truncatedGiven, select, yes {, auf 30.000 Zeichen gekürzt} other {}}). Prüfen Sie ihn, dann starten Sie die Prüfung.",
+      "pdfFailed": "Das PDF konnte nicht gelesen werden.",
+      "pdfUpload": "Das PDF konnte nicht hochgeladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "about": {
+        "title": "Was Sie bekommen",
+        "who": "Wer spricht",
+        "whoText": "Jede zitierte Stimme, wie der Text sie beschreibt und ob sie seine Hauptaussage stützt.",
+        "marked": "Der Text, markiert",
+        "markedText": "Passagen mit einer bekannten Technik, jeweils mit Begründung und neutraler Formulierung.",
+        "numbers": "Die Zahlen und der Angelpunkt",
+        "numbersText": "Zahlen ohne Quelle oder Stichprobe und der eine Schritt, auf dem das Argument beruht.",
+        "note": "Geprüft wird ein Text. Es werden keine externen Belege gesucht oder verifiziert.",
+        "how": "Wie die Analyse funktioniert"
+      },
+      "another": "Einen weiteren Artikel prüfen"
+    },
+    "account": {
+      "write": "Einen Artikel schreiben",
+      "desk": "Ihre Artikel & Ihr Pult",
+      "settings": "Profil & Sicherheit",
+      "notebook": "Ihr Notizbuch",
+      "signOut": "Abmelden",
+      "signingOut": "Wird abgemeldet…",
+      "signOutFailed": "Die Abmeldung ist fehlgeschlagen. Versuchen Sie es erneut.",
+      "menu": "Konto",
+      "trigger": "Konto: {name}"
     }
   }
 }

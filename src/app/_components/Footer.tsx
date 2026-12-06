@@ -1,64 +1,39 @@
 import Link from 'next/link';
 import { SiteFooter as SharedFooter } from '@bitbaum/sitekit/react';
 import { BRAND } from '@/lib/config/brand';
+import type { OutputLanguage } from '@/lib/config/languages';
 import { ROUTES, PROJECT_LINKS } from '@/lib/config/routes';
-const chrome = {
-  name: BRAND.name,
-  tagline: 'A clearer view.',
-  footerNote: 'Tools for examining sources, testing explanations and understanding the world.',
-};
-export function SiteFooter() {
+import { siteCopy } from '@/lib/config/site-copy';
+
+/**
+ * A few essentials, not a site map: the five places are in the header (and
+ * the phone tab bar); the tools and records stay reachable from the method
+ * and the journal pages.
+ */
+export function SiteFooter({ locale }: { locale: OutputLanguage }) {
+  const copy = siteCopy(locale);
   return (
     <SharedFooter
       appearance="application"
-      chrome={chrome}
+      chrome={{ name: BRAND.name, tagline: copy.tagline, footerNote: copy.footer.note }}
       Link={Link}
       groups={[
         {
-          label: `${BRAND.name}`,
+          label: copy.footer.group,
           links: [
-            { href: ROUTES.analyze, label: 'Examine an article' },
-            { href: ROUTES.who, label: 'Who is speaking' },
-            { href: ROUTES.write, label: 'Write an article' },
-            { href: ROUTES.articles, label: 'Articles' },
-          ],
-        },
-        {
-          label: 'More tools',
-          links: [
-            { href: '/investigations', label: 'Investigations' },
-            { href: ROUTES.explore, label: 'Research notebook' },
-            { href: ROUTES.workspace, label: 'Workspace tools' },
-            { href: ROUTES.arena, label: 'Conversations' },
-          ],
-        },
-        {
-          label: 'You',
-          links: [
-            { href: '/desk', label: 'My desk' },
-            { href: '/settings', label: 'Settings' },
-            { href: ROUTES.account, label: 'Profile & security' },
-          ],
-        },
-        {
-          label: 'About',
-          links: [
-            { href: '/about', label: `What ${BRAND.name} is` },
-            { href: ROUTES.methodology, label: 'Our method' },
-            { href: '/numbers', label: 'Numbers' },
-            { href: '/models', label: 'AI models' },
-            { href: ROUTES.whitepaper, label: 'White paper' },
-            { href: ROUTES.blog, label: 'Journal' },
-            { href: ROUTES.development, label: 'Development' },
+            { href: ROUTES.analyze, label: copy.footer.examine },
+            { href: ROUTES.methodology, label: copy.footer.method },
+            { href: '/about', label: copy.footer.about },
+            { href: ROUTES.blog, label: copy.footer.journal },
           ],
         },
       ]}
       extra={
         <>
-          <span>Beta research software</span>
-          <a href={PROJECT_LINKS.repository}>Source code</a>
-          <Link href="/privacy">Privacy</Link>
-          <Link href="/terms">Terms</Link>
+          <span>{copy.footer.beta}</span>
+          <a href={PROJECT_LINKS.repository}>{copy.footer.source}</a>
+          <Link href="/privacy">{copy.footer.privacy}</Link>
+          <Link href="/terms">{copy.footer.terms}</Link>
         </>
       }
     />
