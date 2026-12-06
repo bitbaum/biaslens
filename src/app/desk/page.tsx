@@ -1,181 +1,232 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { getSession } from '@/lib/auth';
 import { claimsOfAccount } from '@/lib/claims/store';
+import { deskCopy, type DeskCopy } from '@/lib/config/desk-copy';
+import type { OutputLanguage } from '@/lib/config/languages';
 import { ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
-import {
-  feedFor,
-  FEED_DAYS,
-  followedProfiles,
-  type FeedItem,
-  type Followed,
-} from '@/lib/follows/store';
+import { feedFor, FEED_DAYS, followedProfiles, type FeedItem } from '@/lib/follows/store';
 import { zurichTime } from '@/lib/format-time';
+import { uiLocale } from '@/lib/i18n/ui-locale';
+import { readingsOfAccount, type AccountReading } from '@/lib/reports/store';
+import { voiceLabel } from '@/lib/voices/label';
 import { listArticlesByAuthor } from '@/lib/writing/store';
 
 import { AccountTabs } from '../_components/AccountTabs';
-import { MyDesk, type WrittenState } from './MyDesk';
+import { Investigations, Writing, type WrittenState } from './MyDesk';
 import styles from './desk.module.css';
-import { BRAND } from '@/lib/config/brand';
 
 export const dynamic = 'force-dynamic';
-export const metadata = {
-  title: 'My desk',
-  description: 'Your investigations, review queue, and what came in about the profiles you follow.',
-};
 
-/**
- * What you wrote is read here, on the server, with the session the request
- * carries: the page arrives with the answer (signed out, nothing yet, or the
- * list) instead of waiting on a browser request that may never finish.
- */
-async function loadWritten(): Promise<WrittenState> {
-  const session = await getSession();
-  if (!session) return { kind: 'signed-out' };
-  if (!process.env.DATABASE_URL) return { kind: 'unavailable' };
-  try {
-    const list = await listArticlesByAuthor(db, session.user.id);
-    return {
-      kind: 'ok',
-      list: list.map((a) => ({
-        id: a.id,
-        authorId: a.authorId,
-        authorName: a.authorName,
-        title: a.title,
-        excerpt: a.excerpt,
-        status: a.status,
-        respondToId: a.respondToId,
-        sourceUrl: a.sourceUrl,
-        sourceTitle: a.sourceTitle,
-        reportId: a.reportId,
-        updatedAt: a.updatedAt.toISOString(),
-        publishedAt: a.publishedAt?.toISOString() ?? null,
-      })),
-    };
-  } catch (error) {
-    console.error('BiasLens desk articles failed', error instanceof Error ? error.name : '');
-    return { kind: 'unavailable' };
-  }
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = deskCopy(await uiLocale());
+  return { title: copy.title, description: copy.dek };
 }
 
-/** The profiles this account holds or has asked for; empty on any failure. */
-/** Whom this account follows, and what came in about them; empty on any failure. */
-async function loadFollowing(): Promise<{ followed: Followed[]; feed: FeedItem[] } | null> {
-  if (!process.env.DATABASE_URL) return null;
-  try {
-    const session = await getSession();
-    if (!session) return null;
-    const [followed, feed] = await Promise.all([
-      followedProfiles(db, session.user.id),
-      feedFor(db, session.user.id),
-    ]);
-    return { followed, feed };
-  } catch {
-    return null;
-  }
+type Session = NonNullable<Awaited<ReturnType<typeof getSession>>>;
+
+/** Everything the desk shows, read on the server with the request's session; each part fails alone. */
+async function load(session: Session) {
+  const id = session.user.id;
+  const quiet = <T,>(promise: Promise<T>) => promise.catch(() => null);
+  const [articles, readings, claims, followed, feed] = await Promise.all([
+    quiet(listArticlesByAuthor(db, id)),
+    quiet(readingsOfAccount(db, id)),
+    quiet(claimsOfAccount(db, id)),
+    quiet(followedProfiles(db, id)),
+    quiet(feedFor(db, id)),
+  ]);
+  const written: WrittenState = articles
+    ? {
+        kind: 'ok',
+        list: articles.map((a) => ({
+          id: a.id,
+          authorId: a.authorId,
+          authorName: a.authorName,
+          title: a.title,
+          excerpt: a.excerpt,
+          status: a.status,
+          respondToId: a.respondToId,
+          sourceUrl: a.sourceUrl,
+          sourceTitle: a.sourceTitle,
+          reportId: a.reportId,
+          updatedAt: a.updatedAt.toISOString(),
+          publishedAt: a.publishedAt?.toISOString() ?? null,
+        })),
+      }
+    : { kind: 'unavailable' };
+  return { written, readings, claims: claims ?? [], followed, feed: feed ?? [] };
 }
 
-function feedLine(item: FeedItem): { href: string; text: string } {
+function feedLine(item: FeedItem, copy: DeskCopy['feed'], language: OutputLanguage) {
   if (item.kind === 'reading')
-    return { href: `/r/${item.reportId}`, text: `New reading: «${item.reportTitle}»` };
+    return { href: `/r/${item.reportId}`, text: copy.reading(item.reportTitle) };
   const href = `${ROUTES.who}/${item.qid}/as/${item.rewriteId}`;
-  if (item.kind === 'own')
-    return { href, text: `${item.label} answered «${item.reportTitle}» in their own words` };
+  if (item.kind === 'own') return { href, text: copy.own(item.label, item.reportTitle) };
+  const voice = voiceLabel(item.label, language);
   return {
     href,
     text: item.inReplyToId
-      ? `AI ${item.label} answered another voice on «${item.reportTitle}»`
-      : `AI ${item.label} answered «${item.reportTitle}»`,
+      ? copy.simulatedReply(voice, item.reportTitle)
+      : copy.simulated(voice, item.reportTitle),
   };
 }
 
-async function loadClaims() {
-  if (!process.env.DATABASE_URL) return [];
-  try {
-    const session = await getSession();
-    return session ? await claimsOfAccount(db, session.user.id) : [];
-  } catch {
-    return [];
-  }
-}
-
+/**
+ * The desk as a dashboard: a greeting and one obvious next step (examine an
+ * article), then what you read, what you wrote and what came in about whom
+ * you follow, side by side. Signed out it says what signing in keeps.
+ */
 export default async function DeskPage() {
-  const [written, claims, following] = await Promise.all([
-    loadWritten(),
-    loadClaims(),
-    loadFollowing(),
-  ]);
+  const language = await uiLocale();
+  const copy = deskCopy(language);
+  const session = process.env.DATABASE_URL ? await getSession().catch(() => null) : null;
+
+  if (!session) {
+    return (
+      <main id="main-content" className={`bb-frame ${styles.page}`}>
+        <header className={styles.head}>
+          <p className={styles.kicker}>{copy.title}</p>
+          <h1>{copy.helloAnon}</h1>
+          <p className={styles.dek}>{copy.dekSignedOut}</p>
+          <p className={styles.actions}>
+            <Link className="bb-button bb-button--primary" href="/sign-in?next=%2Fdesk">
+              {copy.signIn}
+            </Link>
+            <Link className={styles.textLink} href={ROUTES.analyze}>
+              {copy.examine} →
+            </Link>
+          </p>
+        </header>
+        <Investigations copy={copy.investigations} />
+      </main>
+    );
+  }
+
+  const { written, readings, claims, followed, feed } = await load(session);
+  const name = session.user.name?.trim().split(/\s+/)[0];
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
-      <p className={styles.kicker}>Your {BRAND.name}</p>
-      <h1>My desk</h1>
+      <header className={styles.head}>
+        <p className={styles.kicker}>{copy.title}</p>
+        <h1>{name ? copy.hello(name) : copy.helloAnon}</h1>
+        <p className={styles.dek}>{copy.dek}</p>
+        <p className={styles.actions}>
+          <Link className="bb-button bb-button--primary" href={ROUTES.analyze}>
+            {copy.examine}
+          </Link>
+        </p>
+      </header>
       <AccountTabs current="/desk" />
+
+      <div className={styles.board}>
+        <section className={styles.panel} aria-labelledby="readings-heading">
+          <h2 id="readings-heading">{copy.readings.title}</h2>
+          <Readings readings={readings} copy={copy.readings} />
+        </section>
+
+        <section className={styles.panel} aria-labelledby="writing-heading">
+          <h2 id="writing-heading">{copy.writing.title}</h2>
+          <Writing written={written} copy={copy.writing} language={language} />
+        </section>
+
+        <section className={styles.panel} aria-labelledby="following-heading">
+          <h2 id="following-heading">{copy.following.title}</h2>
+          {!followed || followed.length === 0 ? (
+            <div className={styles.emptyPanel}>
+              <p>{copy.following.none}</p>
+              <Link className={styles.textLink} href={ROUTES.who}>
+                {copy.following.find} →
+              </Link>
+            </div>
+          ) : (
+            <>
+              {feed.length === 0 ? (
+                <p className={styles.meta}>{copy.following.quiet(FEED_DAYS, followed.length)}</p>
+              ) : (
+                <ul className={styles.list}>
+                  {feed.map((item) => {
+                    const line = feedLine(item, copy.feed, language);
+                    return (
+                      <li
+                        key={item.kind + (item.rewriteId ?? item.reportId) + item.qid}
+                        className={styles.item}
+                      >
+                        <Link href={line.href}>{line.text}</Link>
+                        <p className={styles.meta}>
+                          {item.label} · {zurichTime(item.at.toISOString())}
+                        </p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <p className={styles.meta}>
+                {copy.following.youFollow}:{' '}
+                {followed.map((profile, index) => (
+                  <span key={profile.qid}>
+                    {index > 0 ? ', ' : ''}
+                    <Link href={`${ROUTES.who}/${profile.qid}`}>{profile.label}</Link>
+                  </span>
+                ))}
+                . {copy.following.onlyYou}
+              </p>
+            </>
+          )}
+        </section>
+      </div>
+
       {claims.length > 0 && (
-        <section className={styles.claims} aria-labelledby="desk-claims">
-          <h2 id="desk-claims">Your profiles</h2>
-          <ul>
+        <section className={styles.panel} aria-labelledby="claims-heading">
+          <h2 id="claims-heading">{copy.claims.title}</h2>
+          <ul className={styles.list}>
             {claims.map((claim) => (
-              <li key={claim.qid}>
+              <li key={claim.qid} className={styles.item}>
                 <Link
                   href={`${ROUTES.who}/${claim.qid}/${claim.state === 'pending' ? 'claim' : 'voice'}`}
                 >
                   {claim.label}
                 </Link>
-                <span>
-                  {claim.state === 'verified' ? 'Verified, held by you' : 'Claim pending'}
-                </span>
+                <p className={styles.meta}>
+                  {claim.state === 'verified' ? copy.claims.verified : copy.claims.pending}
+                </p>
               </li>
             ))}
           </ul>
         </section>
       )}
-      {following && (
-        <section className={styles.claims} aria-labelledby="desk-following">
-          <h2 id="desk-following">From who you follow</h2>
-          {following.followed.length === 0 ? (
-            <p className={styles.meta}>
-              Follow a person, outlet or organisation on its profile, and new readings and texts
-              about them appear here. <Link href={ROUTES.who}>Find a profile</Link>
-            </p>
-          ) : following.feed.length === 0 ? (
-            <p className={styles.meta}>
-              Nothing new in the last {FEED_DAYS} days about the{' '}
-              {following.followed.length === 1
-                ? 'profile'
-                : `${following.followed.length} profiles`}{' '}
-              you follow.
-            </p>
-          ) : (
-            <ul>
-              {following.feed.map((item) => {
-                const line = feedLine(item);
-                return (
-                  <li key={item.kind + (item.rewriteId ?? item.reportId) + item.qid}>
-                    <Link href={line.href}>{line.text}</Link>
-                    <span>
-                      {item.label} · {zurichTime(item.at.toISOString())}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {following.followed.length > 0 && (
-            <p className={styles.meta}>
-              You follow:{' '}
-              {following.followed.map((profile, index) => (
-                <span key={profile.qid}>
-                  {index > 0 ? ', ' : ''}
-                  <Link href={`${ROUTES.who}/${profile.qid}`}>{profile.label}</Link>
-                </span>
-              ))}
-              . Only you see this.
-            </p>
-          )}
-        </section>
-      )}
-      <MyDesk written={written} />
+      <Investigations copy={copy.investigations} />
     </main>
+  );
+}
+
+function Readings({
+  readings,
+  copy,
+}: {
+  readings: AccountReading[] | null;
+  copy: DeskCopy['readings'];
+}) {
+  if (!readings) return <p className={styles.meta}>{copy.unavailable}</p>;
+  if (readings.length === 0)
+    return (
+      <div className={styles.emptyPanel}>
+        <p>{copy.empty}</p>
+      </div>
+    );
+  return (
+    <ul className={styles.list}>
+      {readings.map((reading) => (
+        <li key={reading.id} className={styles.item}>
+          <Link href={`/r/${reading.id}`}>{reading.title}</Link>
+          <p className={styles.meta}>
+            {reading.url ? `${new URL(reading.url).hostname.replace(/^www\./, '')} · ` : ''}
+            {zurichTime(reading.at.toISOString())}
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }

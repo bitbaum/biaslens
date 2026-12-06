@@ -7,6 +7,8 @@ import { isVerifiedOwner } from '@/lib/claims/store';
 import { statedPositions, voiceItems } from '@/lib/claims/voice';
 import { ROUTES } from '@/lib/config/routes';
 import { voiceCopy } from '@/lib/config/voice-copy';
+import { uiLocale } from '@/lib/i18n/ui-locale';
+import { voiceLabel } from '@/lib/voices/label';
 import { db } from '@/lib/db/client';
 import { getProfile, PROFILE_ID } from '@/lib/entities/store';
 import { zurichTime } from '@/lib/format-time';
@@ -32,7 +34,8 @@ export default async function VoicePage({ params }: Props) {
   if (!user) redirect('/sign-in?next=' + encodeURIComponent(here));
   // Not the holder: the way to become one.
   if (!(await isVerifiedOwner(db, qid, user.id))) redirect(`${ROUTES.who}/${qid}/claim`);
-  const copy = voiceCopy('en').page;
+  const language = await uiLocale();
+  const copy = voiceCopy(language).page;
   const [items, stated] = await Promise.all([voiceItems(db, qid), statedPositions(db, qid)]);
 
   return (
@@ -46,7 +49,7 @@ export default async function VoicePage({ params }: Props) {
       {profile.origin === 'self' && (
         <section className={styles.section}>
           <h2>{copy.ownTitle}</h2>
-          <p className={styles.note}>{copy.ownNote(profile.label)}</p>
+          <p className={styles.note}>{copy.ownNote(voiceLabel(profile.label, language))}</p>
           <AutoPublish qid={qid} initial={profile.autoPublish} />
         </section>
       )}

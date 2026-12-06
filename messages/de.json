@@ -337,18 +337,17 @@
       "askFrom": "Stelle aus dem Artikel"
     },
     "by": {
-      "aiName": "KI-{name}",
       "wrote": "Angefragt von {author}. Von KI in der Stimme von {voice} geschrieben.",
       "brought": "Eingebracht von {author}: außerhalb von {product} geschrieben, selbst oder mit eigener KI, in der Stimme von {voice}.",
       "anonymous": "Angefragt von einer Leserin oder einem Leser ohne Anmeldung.",
       "yours": "Mit deinem Namen veröffentlicht: {author}.",
       "signIn": "Du bist nicht angemeldet, darum erscheint das ohne deinen Namen.",
       "signInLink": "Anmelden, damit dein Name dabeisteht",
-      "ask": "Antwort von KI-{name} schreiben",
+      "ask": "Antwort von {name} schreiben ({tag})",
       "asking": "Wird geschrieben…",
       "running": "Wird jetzt geschrieben. Das dauert bis zu einer Minute…",
       "queued": "{ahead, plural, =0 {Als Nächstes an der Reihe…} one {In der Warteschlange, # vor dir…} other {In der Warteschlange, # vor dir…}}",
-      "answerThis": "Antwort von KI-{name} darauf schreiben",
+      "answerThis": "Antwort von {name} darauf schreiben ({tag})",
       "waitingForModel": "Einen Moment: Es wird gewartet, bis ein stärkeres kostenloses Modell frei ist, damit es mehr nach der Person klingt…",
       "statePositions": "Positionen festhalten",
       "unnamed": "Von einer angemeldeten Leserin oder einem angemeldeten Leser bestellt. Von KI in der Stimme von {voice} geschrieben.",
@@ -427,14 +426,14 @@
       "reading": "Die Lesart des Artikels ansehen",
       "original": "Das Original lesen",
       "really": "Was {name} wirklich geschrieben hat",
-      "inReplyTo": "Antwort an KI-{name}: «{title}»",
+      "inReplyTo": "Antwort an {voice}: «{title}»",
       "answers": "Antworten auf diesen Text",
       "wholeArgument": "Den ganzen Schlagabtausch ansehen",
       "argumentKicker": "Ein Schlagabtausch zwischen KI-Stimmen",
       "argumentTitle": "Der Schlagabtausch zu «{article}»",
       "argumentIntro": "Jeder Text ist eine gekennzeichnete KI-Simulation und antwortet auf den, unter dem er steht. Keiner wurde von der Person geschrieben oder freigegeben, in deren Stimme er steht. Die Fakten stammen nur aus dem Artikel.",
       "answersArticle": "Antwortet auf den Artikel",
-      "answersText": "Antwortet KI-{name}",
+      "answersText": "Antwortet {voice}",
       "writtenBy": "Geschrieben von {model}",
       "readText": "Diesen Text öffnen",
       "draft": "Entwurf. Nur du siehst ihn. Gib ihn unten frei, um ihn unter dem Label deiner KI-Stimme auf deinem Profil zu veröffentlichen, ändere, was er sagt, oder lass ihn liegen.",
@@ -539,7 +538,7 @@
       "fromText": "gesagt zu",
       "kicker": "Meine Stimme",
       "ownTitle": "Deine KI-Stimme",
-      "ownNote": "Auf jeder Lektüre schreibt «KI {name} antworten lassen» eine Antwort in deinem Namen, als KI gekennzeichnet, nur aus den Positionen, die du unten festhältst. Sie ist ein Entwurf, den nur du siehst, bis du ihn freigibst, ausser du lässt sie ohne Nachfrage veröffentlichen.",
+      "ownNote": "Auf jeder Lektüre schreibt «Als {voice} antworten» eine Antwort in deinem Namen, als KI gekennzeichnet, nur aus den Positionen, die du unten festhältst. Sie ist ein Entwurf, den nur du siehst, bis du ihn freigibst, ausser du lässt sie ohne Nachfrage veröffentlichen.",
       "autoPublish": "Antworten meiner KI-Stimme veröffentlichen, ohne mich zuerst zu fragen",
       "autoOn": "Neue Antworten erscheinen sofort auf deinem Profil, als KI gekennzeichnet. Du kannst jede wieder zurückziehen.",
       "autoOff": "Neue Antworten warten als Entwürfe, bis du sie freigibst.",
@@ -555,7 +554,9 @@
     },
     "ownKicker": "{name} · in eigenen Worten",
     "ownBy": "Geschrieben von {name}, mit Nachweis Inhaber oder Inhaberin dieses Profils.",
-    "simulatedTag": "simuliert"
+    "simulatedTag": "simuliert",
+    "ownAnswer": "Als {voice} antworten",
+    "ownFunnel": "Ihre KI-Stimme beantwortet diesen Artikel als {name}, im Namen Ihres Profils. Es ist ein Entwurf, den nur Sie sehen, bis Sie ihn freigeben."
   },
   "account": {
     "left": {
@@ -960,6 +961,69 @@
     },
     "legal": {
       "eyebrow": "Rechtliches"
+    }
+  },
+  "desk": {
+    "title": "Mein Pult",
+    "hello": "Schön, dass Sie da sind, {name}.",
+    "helloAnon": "Ihr Pult",
+    "dek": "Was Sie gelesen, geschrieben und abonniert haben, an einem Ort.",
+    "dekSignedOut": "Melden Sie sich an, um Ihre Lesarten, Entwürfe und Abos an einem Ort zu haben. Einen Artikel prüfen geht ohne Konto.",
+    "examine": "Einen Artikel prüfen",
+    "signIn": "Anmelden",
+    "readings": {
+      "title": "Lesarten",
+      "empty": "Artikel, die Sie angemeldet prüfen, erscheinen hier.",
+      "unavailable": "Ihre Lesarten konnten gerade nicht gelesen werden."
+    },
+    "writing": {
+      "title": "Schreiben",
+      "empty": "Noch nichts geschrieben.",
+      "write": "Einen Artikel schreiben",
+      "draft": "Entwurf",
+      "published": "Veröffentlicht",
+      "updated": "geändert {time}",
+      "response": "eine Antwort",
+      "edit": "Bearbeiten",
+      "examineIt": "Prüfen",
+      "unavailable": "Ihre Artikel konnten gerade nicht gelesen werden. Sie sind in Ihrem Konto sicher; laden Sie die Seite neu, um es noch einmal zu versuchen.",
+      "remove": {
+        "label": "Entwurf löschen",
+        "confirm": "Diesen Entwurf löschen? Das kann nicht rückgängig gemacht werden.",
+        "yes": "Ja, löschen",
+        "keep": "Behalten",
+        "deleting": "Wird gelöscht…",
+        "failed": "Der Entwurf konnte nicht gelöscht werden."
+      }
+    },
+    "following": {
+      "title": "Abonniert",
+      "none": "Folgen Sie einer Person, einem Medium oder einer Organisation auf ihrem Profil, und neue Lesarten und Texte über sie erscheinen hier.",
+      "find": "Ein Profil finden",
+      "quiet": "In den letzten {days} Tagen nichts Neues {count, plural, one {zum Profil} other {zu den # Profilen}}, denen Sie folgen.",
+      "youFollow": "Sie folgen",
+      "onlyYou": "Nur Sie sehen das."
+    },
+    "feed": {
+      "reading": "Neue Lesart: «{title}»",
+      "own": "{name} hat «{title}» mit eigenen Worten beantwortet",
+      "simulated": "{voice} hat «{title}» beantwortet",
+      "simulatedReply": "{voice} hat einer anderen Stimme zu «{title}» geantwortet"
+    },
+    "claims": {
+      "title": "Ihre Profile",
+      "verified": "Bestätigt, von Ihnen verwaltet",
+      "pending": "Anspruch in Prüfung"
+    },
+    "investigations": {
+      "title": "Recherchen in diesem Browser",
+      "loading": "Was dieser Browser gespeichert hat, wird geladen…",
+      "versions": "{count, plural, one {# Version} other {# Versionen}}",
+      "review": "{count, plural, one {# Verknüpfung prüfen} other {# Verknüpfungen prüfen}}",
+      "flags": "{count, plural, one {# markierten Satz beheben} other {# markierte Sätze beheben}}",
+      "next": "Nächster Vorschlag",
+      "following": "Abonniert",
+      "note": "Recherchen und die, denen Sie folgen, bleiben in diesem Browser; sie geräteübergreifend zu behalten, kommt als Nächstes."
     }
   }
 }

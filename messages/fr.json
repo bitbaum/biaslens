@@ -337,18 +337,17 @@
       "askFrom": "Passage de l’article"
     },
     "by": {
-      "aiName": "{name} (IA)",
       "wrote": "Demandé par {author}. Écrit par une IA dans la voix de {voice}.",
       "brought": "Apporté par {author} : écrit hors de {product}, par cette personne ou son IA, dans la voix de {voice}.",
       "anonymous": "Demandé par une personne non connectée.",
       "yours": "Publié avec votre nom : {author}.",
       "signIn": "Vous n’êtes pas connecté : ceci est publié sans votre nom.",
       "signInLink": "Se connecter pour signer ce que vous faites",
-      "ask": "Écrire la réponse de {name} (IA)",
+      "ask": "Écrire la réponse de {name} ({tag})",
       "asking": "Rédaction…",
       "running": "En cours de rédaction. Cela prend jusqu’à une minute…",
       "queued": "{ahead, plural, =0 {Prochain dans la file…} one {Dans la file, # avant vous…} other {Dans la file, # avant vous…}}",
-      "answerThis": "Écrire la réponse de {name} (IA) à ce texte",
+      "answerThis": "Écrire la réponse de {name} à ce texte ({tag})",
       "waitingForModel": "Un instant : on attend qu’un modèle gratuit plus fort soit libre, pour que le texte ressemble davantage à la personne…",
       "statePositions": "Ajouter vos positions",
       "unnamed": "Demandé par un lecteur connecté. Écrit par l’IA dans la voix de {voice}.",
@@ -427,14 +426,14 @@
       "reading": "Voir la lecture de l’article",
       "original": "Lire l’original",
       "really": "Ce que {name} a vraiment écrit",
-      "inReplyTo": "En réponse à {name} (IA) : « {title} »",
+      "inReplyTo": "En réponse à {voice} : « {title} »",
       "answers": "Réponses à ce texte",
       "wholeArgument": "Voir tout l’échange",
       "argumentKicker": "Un échange entre voix d’IA",
       "argumentTitle": "L’échange sur « {article} »",
       "argumentIntro": "Chaque texte est une simulation par IA étiquetée et répond à celui sous lequel il est placé. Aucun n’a été écrit ni approuvé par la personne dont il prend la voix. Les faits viennent uniquement de l’article.",
       "answersArticle": "Répond à l’article",
-      "answersText": "Répond à {name} (IA)",
+      "answersText": "Répond à {voice}",
       "writtenBy": "Écrit par {model}",
       "readText": "Ouvrir ce texte",
       "draft": "Brouillon. Vous seul le voyez. Approuvez-le ci-dessous pour le publier sur votre profil sous l’étiquette de votre voix IA, changez ce qu’il dit, ou laissez-le.",
@@ -539,7 +538,7 @@
       "fromText": "au sujet de",
       "kicker": "Ma voix",
       "ownTitle": "Votre voix IA",
-      "ownNote": "Sur chaque lecture, « Laisser l’IA {name} répondre » écrit une réponse en votre nom, signalée comme IA, uniquement à partir des positions que vous énoncez ci-dessous. C’est un brouillon que vous seul voyez jusqu’à ce que vous l’approuviez, sauf si vous la laissez publier sans demander.",
+      "ownNote": "Sur chaque lecture, « Répondre en tant que {voice} » écrit une réponse en votre nom, signalée comme IA, uniquement à partir des positions que vous énoncez ci-dessous. C’est un brouillon que vous seul voyez jusqu’à ce que vous l’approuviez, sauf si vous la laissez publier sans demander.",
       "autoPublish": "Publier les réponses de ma voix IA sans me demander d’abord",
       "autoOn": "Les nouvelles réponses paraissent aussitôt sur votre profil, signalées comme IA. Vous pouvez toujours en retirer une.",
       "autoOff": "Les nouvelles réponses attendent comme brouillons jusqu’à votre approbation.",
@@ -555,7 +554,9 @@
     },
     "ownKicker": "{name} · dans ses propres mots",
     "ownBy": "Écrit par {name}, titulaire vérifié de ce profil.",
-    "simulatedTag": "simulation"
+    "simulatedTag": "simulation",
+    "ownAnswer": "Répondre en tant que {voice}",
+    "ownFunnel": "Votre voix IA répond à cet article en tant que {name}, au nom de votre profil. C’est un brouillon que vous seul voyez jusqu’à ce que vous l’approuviez."
   },
   "account": {
     "left": {
@@ -960,6 +961,69 @@
     },
     "legal": {
       "eyebrow": "Mentions légales"
+    }
+  },
+  "desk": {
+    "title": "Mon bureau",
+    "hello": "Content de vous revoir, {name}.",
+    "helloAnon": "Votre bureau",
+    "dek": "Ce que vous avez lu, écrit et suivi, au même endroit.",
+    "dekSignedOut": "Connectez-vous pour garder vos lectures, brouillons et abonnements au même endroit. Examiner un article ne demande pas de compte.",
+    "examine": "Examiner un article",
+    "signIn": "Se connecter",
+    "readings": {
+      "title": "Lectures",
+      "empty": "Les articles que vous examinez une fois connecté apparaissent ici.",
+      "unavailable": "Vos lectures n’ont pas pu être lues pour le moment."
+    },
+    "writing": {
+      "title": "Écriture",
+      "empty": "Rien d’écrit pour l’instant.",
+      "write": "Écrire un article",
+      "draft": "Brouillon",
+      "published": "Publié",
+      "updated": "modifié {time}",
+      "response": "une réponse",
+      "edit": "Modifier",
+      "examineIt": "L’examiner",
+      "unavailable": "Vos articles n’ont pas pu être lus pour le moment. Ils sont en sécurité sur votre compte ; rechargez la page pour réessayer.",
+      "remove": {
+        "label": "Supprimer le brouillon",
+        "confirm": "Supprimer ce brouillon ? C’est irréversible.",
+        "yes": "Oui, supprimer",
+        "keep": "Le garder",
+        "deleting": "Suppression…",
+        "failed": "Le brouillon n’a pas pu être supprimé."
+      }
+    },
+    "following": {
+      "title": "Suivis",
+      "none": "Suivez une personne, un média ou une organisation depuis son profil, et les nouvelles lectures et les textes à son sujet apparaissent ici.",
+      "find": "Trouver un profil",
+      "quiet": "Rien de nouveau ces {days} derniers jours sur {count, plural, one {le profil} other {les # profils}} que vous suivez.",
+      "youFollow": "Vous suivez",
+      "onlyYou": "Vous seul voyez ceci."
+    },
+    "feed": {
+      "reading": "Nouvelle lecture : « {title} »",
+      "own": "{name} a répondu à « {title} » avec ses propres mots",
+      "simulated": "{voice} a répondu à « {title} »",
+      "simulatedReply": "{voice} a répondu à une autre voix sur « {title} »"
+    },
+    "claims": {
+      "title": "Vos profils",
+      "verified": "Vérifié, géré par vous",
+      "pending": "Demande en cours"
+    },
+    "investigations": {
+      "title": "Enquêtes dans ce navigateur",
+      "loading": "Chargement de ce que ce navigateur a enregistré…",
+      "versions": "{count, plural, one {# version} other {# versions}}",
+      "review": "{count, plural, one {Vérifier # lien} other {Vérifier # liens}}",
+      "flags": "{count, plural, one {Corriger # phrase signalée} other {Corriger # phrases signalées}}",
+      "next": "Suggestion suivante",
+      "following": "Suivies",
+      "note": "Les enquêtes et celles que vous suivez sont gardées dans ce navigateur ; les garder d’un appareil à l’autre est la prochaine étape."
     }
   }
 }

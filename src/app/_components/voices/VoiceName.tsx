@@ -5,7 +5,7 @@ import styles from './VoiceName.module.css';
 
 /**
  * A simulated voice's name on a page: the name, then the tag as a small
- * caps label beside it. A screen reader hears "Peter Thiel, simulated"
+ * caps label beside it. A screen reader hears the name, a comma and the tag
  * (the comma is in the markup, visually hidden), the same words as
  * `voiceLabel`.
  */

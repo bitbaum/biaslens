@@ -11,6 +11,9 @@ import { cached, copyFrom } from './copy';
 export interface VoiceCopy {
   /** The one word that marks a simulated voice (`voiceLabel`, `<VoiceName>`). */
   simulatedTag: string;
+  /** `voice` is `voiceLabel(name, language)`. */
+  ownAnswer: (voice: string) => string;
+  ownFunnel: (name: string) => string;
   yours: (name: string) => string;
   openHint: string;
   approvedHint: string;
@@ -48,7 +51,7 @@ export interface VoiceCopy {
     kicker: string;
     /** An own profile's AI voice: what it does and the switch to publish without asking. */
     ownTitle: string;
-    ownNote: (name: string) => string;
+    ownNote: (voice: string) => string;
     autoPublish: string;
     autoOn: string;
     autoOff: string;

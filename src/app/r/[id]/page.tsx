@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+
+import { voiceCopy } from '@/lib/config/voice-copy';
+import { voiceLabel } from '@/lib/voices/label';
 import { notFound } from 'next/navigation';
 
 import { and, eq } from 'drizzle-orm';
@@ -93,16 +96,15 @@ export default async function SavedReportPage({ params, searchParams }: Props) {
           <>
             {own && (
               <aside className={styles.funnel}>
-                <p>
-                  Your AI voice answers this article as {own.label}, in your profile&apos;s name. It
-                  is a draft only you see until you approve it.
-                </p>
+                <p>{voiceCopy(saved.result.language).ownFunnel(own.label)}</p>
                 <AskVoice
                   reportId={saved.id}
                   name={own.label}
                   qid={own.qid}
                   language={saved.result.language}
-                  label={`Let AI ${own.label} answer this`}
+                  label={voiceCopy(saved.result.language).ownAnswer(
+                    voiceLabel(own.label, saved.result.language),
+                  )}
                 />
               </aside>
             )}
