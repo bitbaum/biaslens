@@ -1,6 +1,9 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+
+import { authClient } from '@/lib/auth-client';
 
 import { forgetEditLinks, myInvestigationIds, PREFS } from '@/lib/client/local';
 
@@ -17,6 +20,20 @@ export function SettingsForm() {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [links, setLinks] = useState(0);
   const [status, setStatus] = useState('');
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const [leaving, setLeaving] = useState(false);
+  const signOut = async () => {
+    setLeaving(true);
+    const result = await authClient.signOut();
+    if (result.error) {
+      setStatus('Sign-out could not be completed. Try again.');
+      setLeaving(false);
+      return;
+    }
+    router.replace('/');
+    router.refresh();
+  };
   useEffect(() => {
     queueMicrotask(() => {
       setPrefs(readPrefs());
@@ -98,6 +115,20 @@ export function SettingsForm() {
           Forget edit links on this device
         </button>
       </section>
+      {session && (
+        <section className={styles.group} aria-labelledby="session-heading">
+          <h2 id="session-heading">Your account</h2>
+          <p className={styles.meta}>Signed in as {session.user.name || session.user.email}.</p>
+          <button
+            type="button"
+            className="bb-button bb-button--secondary"
+            disabled={leaving}
+            onClick={() => void signOut()}
+          >
+            {leaving ? 'Signing out…' : 'Sign out'}
+          </button>
+        </section>
+      )}
       <p role="status" className={styles.meta}>
         {status}
       </p>

@@ -31,6 +31,9 @@
 }
 
 .modeSwitch {
+  /* Three ways in, one row: the shared choice row defaults to two columns, so
+     the third wrapped under the others and pushed the form down a row. */
+  --bb-choices: 3;
   border: 0;
   border-bottom: 1px solid var(--color-border);
   border-radius: 0;
@@ -40,7 +43,7 @@
 .modeButton,
 .activeMode {
   min-height: 52px;
-  padding: 15px 18px;
+  padding: 15px 6px;
   font: inherit;
   font-size: 14px;
   font-weight: 600;

@@ -16,6 +16,7 @@ import { DictationField, Markdown } from '@bitbaum/chatkit/react';
 import { useWritingOperation } from '@/app/_components/writing/useWritingOperation';
 import { authClient } from '@/lib/auth-client';
 import type { WireItem } from '@/lib/wire/parse';
+import { DeleteDraft } from '@/app/_components/writing/DeleteDraft';
 import { draftState, type ServerCopy } from '@/lib/writing/draft-state';
 import { readingMinutes, WRITING_LIMITS, type WritingStatus } from '@/lib/writing/input';
 import type { Topic } from '@/lib/writing/trending';
@@ -159,6 +160,7 @@ function ComposerEditor({
       ? { at: initial.savedAt, title: initial.title, body: initial.body, status: initial.status }
       : null,
   );
+  const [confirmingPublish, setConfirmingPublish] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const [tab, setTab] = useState<'write' | 'preview'>('write');
   const [undo, setUndo] = useState<{ before: Fields; after: Fields; context: string } | null>(null);
@@ -461,10 +463,23 @@ function ComposerEditor({
     }
   };
 
+  // A piece that is not published yet is a draft: saving it is the default,
+  // publishing is a separate, confirmed step. Editing a live article saves it.
+  const isLive = editingId !== null && initial?.status === 'published';
+  const primaryStatus: WritingStatus = isLive ? 'published' : 'draft';
+  const askPublish = () => {
+    if (!ready) return;
+    if (!user) {
+      router.push(signInHere());
+      return;
+    }
+    setConfirmingPublish(true);
+  };
+
   const onKey = (event: KeyboardEvent) => {
     if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
       event.preventDefault();
-      void save('published');
+      void save(primaryStatus);
     }
   };
 
@@ -477,30 +492,36 @@ function ComposerEditor({
     time: zurichTime,
   });
   const draftLabel =
-    busy === 'draft'
-      ? 'Saving draft…'
-      : editingId && initial?.status === 'published'
-        ? 'Unpublish, keep as draft'
-        : 'Save draft';
+    busy === 'draft' ? 'Saving draft…' : isLive ? 'Unpublish, keep as draft' : 'Save draft';
 
   const publishLabel = !user
     ? 'Sign in to publish'
     : busy === 'published'
       ? 'Publishing…'
-      : editingId && initial?.status === 'published'
+      : isLive
         ? 'Save changes'
-        : 'Publish';
+        : 'Publish…';
 
   return (
     <div className={styles.page} onKeyDown={onKey}>
       <header className={styles.head}>
         <p className={styles.kicker}>{editingId ? 'Edit' : 'Write'}</p>
-        <h1>{editingId ? 'Edit your article' : answering ? 'Write a response' : 'Write'}</h1>
-        <p className={styles.dek}>
-          {answering
-            ? 'Say where you agree, where you don’t, and what the other piece left out.'
-            : 'Your own article, from scratch or about what is happening. Publish it, share it, then let the evidence check it.'}
-        </p>
+        <h1>
+          {editingId
+            ? isLive
+              ? 'Edit your article'
+              : 'Edit your draft'
+            : answering
+              ? 'Write a response'
+              : 'Write'}
+        </h1>
+        {!editingId && (
+          <p className={styles.dek}>
+            {answering
+              ? 'Say where you agree, where you don’t, and what the other piece left out.'
+              : 'Your own article, from scratch or about what is happening. Publish it, share it, then let the evidence check it.'}
+          </p>
+        )}
       </header>
 
       {answering && (
@@ -604,7 +625,8 @@ function ComposerEditor({
         className={styles.form}
         onSubmit={(event) => {
           event.preventDefault();
-          void save('published');
+          if (primaryStatus === 'published' || !user) void save('published');
+          else void save('draft');
         }}
       >
         <label className={styles.label} htmlFor="write-title">
@@ -718,7 +740,7 @@ function ComposerEditor({
               type="button"
               className={styles.tool}
               onClick={() => wrapSelection(bodyRef, body, '- ', '', 'First point', setBody)}
-              aria-label="Bulleted list"
+              aria-label="List"
               title="List: start a bulleted list"
             >
               •
@@ -727,6 +749,7 @@ function ComposerEditor({
               type="button"
               className={styles.tool}
               onClick={() => wrapSelection(bodyRef, body, '[', '](https://)', 'link text', setBody)}
+              aria-label="Link"
               title="Link: turn the selected words into a link"
             >
               Link
@@ -832,48 +855,117 @@ function ComposerEditor({
           </div>
         )}
 
+        {confirmingPublish && user && (
+          <div className={styles.panel} role="alertdialog" aria-labelledby="publish-confirm">
+            <p id="publish-confirm">
+              Publish “{title.trim()}” as {user.name.trim() || penName.trim() || 'you'}? Anyone with
+              the link can read it. You can unpublish it later.
+            </p>
+            <div className={styles.panelActions}>
+              <button
+                type="button"
+                className="bb-button bb-button--primary"
+                disabled={!!busy}
+                onClick={() => {
+                  setConfirmingPublish(false);
+                  void save('published');
+                }}
+              >
+                Yes, publish
+              </button>
+              <button
+                type="button"
+                className="bb-button bb-button--secondary"
+                onClick={() => setConfirmingPublish(false)}
+              >
+                Not yet
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className={styles.actions}>
-          <button
-            type="submit"
-            className={`${styles.primary} bb-button bb-button--primary`}
-            disabled={!ready}
-          >
-            {publishLabel}
-          </button>
-          {user ? (
-            <button
-              type="button"
-              className="bb-button bb-button--secondary"
-              disabled={!ready}
-              title={
-                ready
-                  ? 'Save to your account. Only you can see a draft; it is listed on My desk.'
-                  : 'Give it a title and some text to save a draft.'
-              }
-              onClick={() => void save('draft')}
-            >
-              {draftLabel}
-            </button>
+          {user && !isLive ? (
+            <>
+              <button
+                type="submit"
+                className={`${styles.primary} bb-button bb-button--primary`}
+                disabled={!ready}
+                title={
+                  ready
+                    ? 'Save to your account. Only you can see a draft; it is listed on My desk.'
+                    : 'Give it a title and some text to save a draft.'
+                }
+              >
+                {draftLabel}
+              </button>
+              <button
+                type="button"
+                className="bb-button bb-button--secondary"
+                disabled={!ready}
+                onClick={askPublish}
+              >
+                {publishLabel}
+              </button>
+            </>
           ) : (
-            <button
-              type="button"
-              className="bb-button bb-button--secondary"
-              title="Drafts are saved to your account. This one stays in this browser while you sign in."
-              onClick={() => router.push(signInHere())}
-            >
-              Sign in to save a draft
-            </button>
+            <>
+              <button
+                type="submit"
+                className={`${styles.primary} bb-button bb-button--primary`}
+                disabled={!ready}
+              >
+                {publishLabel}
+              </button>
+              {user ? (
+                <button
+                  type="button"
+                  className="bb-button bb-button--secondary"
+                  disabled={!ready}
+                  title="Take it off the public page and keep it as a draft only you can see."
+                  onClick={() => void save('draft')}
+                >
+                  {draftLabel}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="bb-button bb-button--secondary"
+                  title="Drafts are saved to your account. This one stays in this browser while you sign in."
+                  onClick={() => router.push(signInHere())}
+                >
+                  Sign in to save a draft
+                </button>
+              )}
+            </>
           )}
           {editingId && (
             <Link className="bb-button bb-button--secondary" href={`/articles/${editingId}`}>
               Cancel
             </Link>
           )}
+          {editingId && !isLive && (
+            <DeleteDraft
+              id={editingId}
+              onDeleted={() => {
+                published.current = true;
+                try {
+                  localStorage.removeItem(key);
+                } catch {
+                  /* storage blocked: nothing was kept there */
+                }
+                router.push('/desk');
+                router.refresh();
+              }}
+            />
+          )}
         </div>
         <p className={styles.meta}>
-          {user
-            ? `Published as ${user.name.trim() || penName.trim() || 'you'}. Anyone with the link can read it; you can edit or delete it later. A saved draft is visible only to you and is listed on My desk. Ctrl/⌘ + Enter publishes.`
-            : `Drafts are saved to ${BRAND.name} only when you are signed in. Until then this one stays in this browser, and signing in or creating an account keeps it.`}
+          {!user
+            ? `Drafts are saved to ${BRAND.name} only when you are signed in. Until then this one stays in this browser, and signing in or creating an account keeps it.`
+            : isLive
+              ? `Published as ${user.name.trim() || penName.trim() || 'you'}. Anyone with the link can read it; saving changes updates it. Ctrl/⌘ + Enter saves your changes.`
+              : 'This is a draft: only you can see it, and it is listed on My desk. Publishing asks you to confirm first. Ctrl/⌘ + Enter saves the draft.'}
         </p>
       </form>
     </div>
