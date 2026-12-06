@@ -16,3 +16,4 @@ eval/out/
 
 # Generated browser smoke evidence is retained by CI.
 browser-smoke-artifacts/
+.media-out/
