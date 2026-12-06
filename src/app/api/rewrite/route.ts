@@ -48,13 +48,19 @@ export const maxDuration = 120;
 // daily allowance counted from the Job table (`lib/jobs/allowance.ts`).
 const limiter = slidingWindow({ limit: 12, windowMs: 60 * 60_000 });
 
-const fail = (message: string, status: number, headers?: HeadersInit, extra?: object) =>
-  Response.json({ ok: false, error: { message, ...extra } }, { status, headers });
+// `code` is what the page words in the reader's language; `message` is the English fallback.
+const fail = (
+  code: string,
+  message: string,
+  status: number,
+  headers?: HeadersInit,
+  extra?: object,
+) => Response.json({ ok: false, error: { code, message, ...extra } }, { status, headers });
 
 export async function POST(request: Request) {
-  if (!originAllowed(request)) return fail('Request origin is not allowed.', 403);
+  if (!originAllowed(request)) return fail('ORIGIN_DENIED', 'Request origin is not allowed.', 403);
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
-    return fail('Send application/json.', 415);
+    return fail('BAD_MEDIA_TYPE', 'Send application/json.', 415);
   }
   // Who is asking: a simulation is written in someone's voice by somebody, and says so.
   const author = (await getSession().catch(() => null))?.user ?? null;
@@ -62,24 +68,34 @@ export async function POST(request: Request) {
   const limit = limiter.check('rewrite:' + (author ? 'account:' + author.id : address));
   const headers = toHeaders(limit);
   if (!limit.allowed)
-    return fail('Rewrite limit reached for this hour. Try again later.', 429, headers);
+    return fail(
+      'RATE_LIMITED',
+      'Rewrite limit reached for this hour. Try again later.',
+      429,
+      headers,
+    );
   if (!process.env.DATABASE_URL)
-    return fail('The rewrite studio is not available on this server yet.', 503, headers);
+    return fail(
+      'NOT_CONFIGURED',
+      'The rewrite studio is not available on this server yet.',
+      503,
+      headers,
+    );
 
   let body: unknown;
   try {
     body = await readBoundedJson(request, 120_000);
   } catch (error) {
     return error instanceof BodyTooLarge
-      ? fail('Request body is too large.', 413, headers)
-      : fail('Request body must be JSON.', 400, headers);
+      ? fail('BODY_TOO_LARGE', 'Request body is too large.', 413, headers)
+      : fail('INVALID_JSON', 'Request body must be JSON.', 400, headers);
   }
   const parsed = parseRewriteRequest(body);
-  if (!parsed.ok) return fail(parsed.error, 400, headers);
+  if (!parsed.ok) return fail('INVALID_INPUT', parsed.error, 400, headers);
   const input = parsed.data;
 
   const saved = await getReport(db, input.reportId);
-  if (!saved) return fail('Unknown reading.', 404, headers);
+  if (!saved) return fail('UNKNOWN_READING', 'Unknown reading.', 404, headers);
 
   // Written again in another tone or length: the same voice and form as the
   // earlier text on the same reading, whatever the request said.
@@ -97,19 +113,24 @@ export async function POST(request: Request) {
       !earlier.simulated ||
       !earlierName
     )
-      return fail('That text is not on this reading.', 422, headers);
+      return fail('NOT_ON_READING', 'That text is not on this reading.', 422, headers);
     const sameVoice =
       earlier.voice.kind === input.voice.kind &&
       voiceName(earlier.voice) ===
         (input.voice.kind === 'person' ? input.voice.name : voiceName(input.voice));
     if (sameVoice)
-      return fail('A voice does not answer itself here. Pick another voice.', 422, headers);
+      return fail(
+        'SAME_VOICE',
+        'A voice does not answer itself here. Pick another voice.',
+        422,
+        headers,
+      );
     answering = { name: earlierName, title: earlier.title, text: earlier.text };
   }
   if (input.restyle) {
     const earlier = await getRewrite(db, input.restyle.rewriteId);
     if (!earlier || earlier.reportId !== saved.id)
-      return fail('That text is not on this reading.', 422, headers);
+      return fail('NOT_ON_READING', 'That text is not on this reading.', 422, headers);
     // The year of death is set again below from Wikidata, as for any request.
     input.voice = earlier.voice;
     input.form = earlier.form;
@@ -128,6 +149,7 @@ export async function POST(request: Request) {
   const text = await articleText(result, input.text ?? null);
   if (input.form === 'rewrite' && !text) {
     return fail(
+      'ARTICLE_TEXT_NEEDED',
       'The original text is needed to rewrite it, and it has changed or cannot be read. Examine the article again, then rewrite it.',
       422,
       headers,
@@ -150,20 +172,22 @@ export async function POST(request: Request) {
         (voice.qid && entry.qid === voice.qid) ||
         normalizeName(entry.name) === normalizeName(voice.name),
     );
-    if (optedOut) return fail(personError('opted_out'), 422, headers, { reason: 'opted_out' });
+    if (optedOut)
+      return fail('PERSON', personError('opted_out'), 422, headers, { reason: 'opted_out' });
     if (voice.qid && LOCAL_ID.test(voice.qid)) {
       // A profile not on Wikidata: only an own profile has an AI voice, and
       // only its holder asks for it; the text is a draft until they approve.
       const own = await getProfile(db, voice.qid);
       if (!own || own.origin !== 'self')
         return fail(
+          'PERSON',
           'A profile started by a reader has no AI voice until the person holds it.',
           422,
           headers,
           { reason: 'not_public_voice' },
         );
       if (!author || !(await isVerifiedOwner(db, own.qid, author.id)))
-        return fail(`Only ${own.label} can ask for their AI voice.`, 403, headers, {
+        return fail('PERSON', `Only ${own.label} can ask for their AI voice.`, 403, headers, {
           reason: 'not_holder',
         });
       voice.name = own.label;
@@ -177,19 +201,21 @@ export async function POST(request: Request) {
         normalizeName(entity.label) === normalizeName(voice.name) &&
         (entity.claims.P106 ?? []).some((occupation) => occupation in PUBLIC_VOICE_OCCUPATIONS);
       if (!ok)
-        return fail(personError('not_public_voice'), 422, headers, { reason: 'not_public_voice' });
+        return fail('PERSON', personError('not_public_voice'), 422, headers, {
+          reason: 'not_public_voice',
+        });
       personDescription = entity.description;
       voice.died = yearOfDeath(entity);
     } else {
       const check = await checkPublicFigure(voice.name, result.language);
       if (!check.ok) {
-        return fail(personError(check.reason), 422, headers, {
+        return fail('PERSON', personError(check.reason), 422, headers, {
           reason: check.reason,
           candidates: check.candidates ?? [],
         });
       }
       if (SIMULATION_OPT_OUTS.some((entry) => entry.qid === check.qid)) {
-        return fail(personError('opted_out'), 422, headers, { reason: 'opted_out' });
+        return fail('PERSON', personError('opted_out'), 422, headers, { reason: 'opted_out' });
       }
       voice.qid = check.qid;
       voice.name = check.label;
@@ -201,7 +227,8 @@ export async function POST(request: Request) {
   let evidence: { investigationId: string; findings: string[]; omissions: string[] } | null = null;
   if (input.investigationId) {
     const investigation = await getInvestigation(db, input.investigationId);
-    if (!investigation) return fail('Unknown investigation.', 404, headers);
+    if (!investigation)
+      return fail('UNKNOWN_INVESTIGATION', 'Unknown investigation.', 404, headers);
     evidence = {
       investigationId: investigation.id,
       findings: citableFindings(investigation.investigation),
@@ -217,7 +244,12 @@ export async function POST(request: Request) {
         )
       : null;
   if (input.correction && !input.correction.quote && !holderClaim)
-    return fail('Say which passage to change and what they would hold instead.', 400, headers);
+    return fail(
+      'INVALID_INPUT',
+      'Say which passage to change and what they would hold instead.',
+      400,
+      headers,
+    );
 
   // A correction changes one earlier simulation of the same person on the same reading.
   let correction: { draft: string; quote: string; instead: string } | null = null;
@@ -230,7 +262,8 @@ export async function POST(request: Request) {
       input.voice.kind === 'person' &&
       earlier.voice.qid === input.voice.qid &&
       earlier.text.replace(/\s+/g, ' ').includes(input.correction.quote.replace(/\s+/g, ' '));
-    if (!same) return fail('That passage is not in the text to change.', 422, headers);
+    if (!same)
+      return fail('NOT_ON_READING', 'That passage is not in the text to change.', 422, headers);
     correction = {
       draft: earlier.text,
       quote: input.correction.quote,
@@ -241,7 +274,8 @@ export async function POST(request: Request) {
   // A simulated voice takes the best model it may: the reader's own, then a
   // paid one the server names (within ai-kit's caps), then the free chain.
   const own = parseOwnModel(input.ownModel);
-  if (input.ownModel && !own) return fail('Your own model’s settings are not valid.', 400, headers);
+  if (input.ownModel && !own)
+    return fail('OWN_MODEL_INVALID', 'Your own model’s settings are not valid.', 400, headers);
   const simulated = input.voice.kind === 'person' || input.voice.kind === 'outlet';
   const voice = voiceChain(process.env, {
     own,
@@ -249,7 +283,12 @@ export async function POST(request: Request) {
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? null,
   });
   if (voice.chain.length === 0)
-    return fail('The rewrite studio is not configured on this server yet.', 503, headers);
+    return fail(
+      'NOT_CONFIGURED',
+      'The rewrite studio is not configured on this server yet.',
+      503,
+      headers,
+    );
   // Who the person is, from the public record: the stored profile, or read now
   // when there is none yet. A failure leaves the writer with the description only.
   let personRecord: string | null = null;
@@ -283,7 +322,9 @@ export async function POST(request: Request) {
       : [];
   // It never guesses what a person who is not a public figure thinks: it asks them first.
   if (privateVoice && !input.supplied && !privateVoiceReady(positions))
-    return fail(personError('no_positions'), 422, headers, { reason: 'no_positions' });
+    return fail('PERSON', personError('no_positions'), 422, headers, {
+      reason: 'no_positions',
+    });
   const context: RewriteContext = {
     reportId: saved.id,
     form: input.form,
@@ -329,7 +370,13 @@ export async function POST(request: Request) {
       return Response.json({ ok: true, rewrite }, { headers });
     } catch (error) {
       const failure = rewriteError(error, voice.tier);
-      return fail(failure.message, failure.status, headers, failure.extra);
+      return fail(
+        String(failure.extra?.code ?? 'REWRITE_FAILED'),
+        failure.message,
+        failure.status,
+        headers,
+        failure.extra,
+      );
     }
   }
 
@@ -339,6 +386,7 @@ export async function POST(request: Request) {
   if (!allowance.allowed) {
     const hours = Math.ceil(allowance.retryAfterSeconds / 3600);
     return fail(
+      'ALLOWANCE',
       allowance.signedIn
         ? `You have used today’s allowance of simulations and rewrites. It opens again in about ${hours} hour${hours === 1 ? '' : 's'}.`
         : `This address has used today’s allowance. Sign in for your own allowance, or try again in about ${hours} hour${hours === 1 ? '' : 's'}.`,
@@ -347,7 +395,7 @@ export async function POST(request: Request) {
         ...Object.fromEntries(new Headers(headers)),
         'retry-after': String(allowance.retryAfterSeconds),
       },
-      { reason: 'allowance', signedIn: allowance.signedIn },
+      { reason: 'allowance', signedIn: allowance.signedIn, hours },
     );
   }
 

@@ -20,9 +20,11 @@ const MAX_BODY_BYTES = 120_000;
 const REQUESTS_PER_HOUR = 8;
 const limiter = slidingWindow({ limit: REQUESTS_PER_HOUR, windowMs: 60 * 60_000 });
 
-const errorBody = (code: string, message: string) => ({
+// `code` (with its params) is what the page words in the reader's language;
+// `message` is the English fallback for scripts and unknown codes.
+const errorBody = (code: string, message: string, params?: Record<string, unknown>) => ({
   ok: false as const,
-  error: { code, message },
+  error: { ...params, code, message },
 });
 
 /**
@@ -75,7 +77,7 @@ export async function POST(request: Request) {
 
   if (readingChain().length === 0) {
     return Response.json(
-      errorBody('MODEL_UNAVAILABLE', 'Analysis is not configured on this server yet.'),
+      errorBody('NOT_CONFIGURED', 'Analysis is not configured on this server yet.'),
       { status: 503, headers },
     );
   }
@@ -92,6 +94,7 @@ export async function POST(request: Request) {
           allowance.signedIn
             ? `You have used today’s allowance of readings. It opens again in about ${hours} hour${hours === 1 ? '' : 's'}.`
             : `This address has used today’s allowance of readings. Sign in for your own, or try again in about ${hours} hour${hours === 1 ? '' : 's'}.`,
+          { hours, signedIn: allowance.signedIn },
         ),
         {
           status: 429,
@@ -122,7 +125,7 @@ export async function POST(request: Request) {
     return Response.json({ ok: true, result }, { status: 200, headers });
   } catch (error) {
     const failure = describeFailure(error, request.signal.aborted);
-    return Response.json(errorBody(failure.code, failure.message), {
+    return Response.json(errorBody(failure.code, failure.message, failure.params), {
       status: failure.status,
       headers,
     });
@@ -156,7 +159,7 @@ function streamAnalysis(
         send({
           type: 'error',
           status: failure.status,
-          error: { code: failure.code, message: failure.message },
+          error: errorBody(failure.code, failure.message, failure.params).error,
         });
       } finally {
         try {

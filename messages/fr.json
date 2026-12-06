@@ -121,6 +121,10 @@
       "grounded": "{found} des {proposed} passages cités par le modèle figurent mot pour mot dans le texte ; les autres ont été écartés.",
       "dropped": "{count} éléments incomplets ont été écartés.",
       "digest": "SHA-256 du texte examiné",
+      "passes": {
+        "reading": "lecture",
+        "assessment": "évaluation"
+      },
       "notStored": "Cette empreinte identifie le texte examiné, pas son authenticité.",
       "download": "Télécharger le rapport (JSON)",
       "challenge": "Contester la méthode"
@@ -680,5 +684,41 @@
       "menu": "Compte",
       "trigger": "Compte : {name}"
     }
+  },
+  "errors": {
+    "originDenied": "Cette page n’a pas pu envoyer la demande. Rechargez-la et réessayez.",
+    "badRequest": "La demande n’a pas pu être lue. Vérifiez votre saisie et réessayez.",
+    "rateLimited": "Trop de demandes pour cette heure. Réessayez plus tard.",
+    "bodyTooLarge": "C’est trop long à envoyer. Raccourcissez le texte et réessayez.",
+    "notConfigured": "Ce n’est pas encore disponible sur ce serveur.",
+    "modelUnavailable": "Le service d’IA n’a pas pu répondre. Veuillez réessayer plus tard.",
+    "modelInvalid": "La réponse de l’IA était incomplète. Votre texte est inchangé ; veuillez réessayer.",
+    "capacity": "La capacité d’IA gratuite du jour est épuisée pour le moment. Elle revient dans environ {minutes, plural, one {# minute} other {# minutes}} ; votre texte reste ici.",
+    "cancelled": "La demande a été annulée.",
+    "allowance": "{signedIn, select, yes {Vous avez utilisé votre quota du jour. Il sera de nouveau disponible dans environ {hours, plural, one {# heure} other {# heures}}.} other {Cette adresse a utilisé le quota du jour. Connectez-vous pour avoir le vôtre, ou réessayez dans environ {hours, plural, one {# heure} other {# heures}}.}}",
+    "sourceUnavailable": "{cause, select, timeout {Le site a mis trop de temps à répondre.} unreachable {Le site est injoignable.} refused {Le site refuse la lecture automatique ; il exige peut-être une connexion ou un abonnement.} status {Le site a répondu par une erreur.} too_large {Le PDF dépasse 10 Mo.} not_article {Ce lien ne mène pas à un article lisible.} scan {Le PDF n’a pas de couche de texte lisible (c’est probablement un scan).} blocked {Cette adresse ne peut pas être lue.} other {La page n’a pas pu être lue.}} Collez plutôt le texte de l’article.",
+    "sourceTooShort": "Moins de 200 caractères ont pu être lus. Collez le corps de l’article pour continuer.",
+    "pdfUnreadable": "{cause, select, too_large {Le PDF dépasse 10 Mo.} scan {Ce PDF n’a pas de couche de texte lisible (c’est probablement un scan). Copiez plutôt le texte dans la zone de saisie.} other {Ce PDF n’a pas pu être ouvert. Il est peut-être endommagé ou chiffré.}}",
+    "jobFailed": "Le travail n’a pas pu être terminé. Veuillez réessayer.",
+    "unknownJob": "Cette demande n’est plus connue. Veuillez réessayer.",
+    "timeout": "Cela prend plus de temps que prévu. Cela peut encore aboutir ; réessayez dans une minute.",
+    "network": "Le service est injoignable. Vérifiez votre connexion et réessayez.",
+    "stopped": "Examen arrêté. Votre texte reste ici.",
+    "unknownReading": "Cette lecture n’est plus disponible. Examinez de nouveau l’article.",
+    "unknownArticle": "Cet article n’est plus disponible.",
+    "unknownInvestigation": "Cette enquête n’est plus disponible.",
+    "notAuthor": "Seul l’auteur ou l’autrice peut le faire.",
+    "signIn": "Connectez-vous pour le faire.",
+    "textChanged": "Le texte de l’article ne correspond plus à cette lecture. Examinez-le de nouveau.",
+    "articleUnreadable": "L’article n’a pas pu être relu, ou il a changé depuis sa lecture ici. Examinez-le de nouveau.",
+    "articleTextNeeded": "Le texte original est nécessaire, et il a changé ou ne peut pas être lu. Examinez de nouveau l’article, puis réessayez.",
+    "notOnReading": "Ce texte ne fait pas partie de cette lecture.",
+    "sameVoice": "Une voix ne se répond pas à elle-même ici. Choisissez une autre voix.",
+    "ownModelInvalid": "Les réglages de votre propre modèle ne sont pas valides. Vérifiez-les dans les Réglages.",
+    "ownModelFailed": "Votre propre modèle n’a pas répondu. Vérifiez la clé et le modèle dans les Réglages, ou retirez-les pour utiliser les modèles gratuits.",
+    "rewriteFailed": "Le texte n’a pas pu être écrit. Veuillez réessayer.",
+    "pastePersonOnly": "Un texte collé n’est publié que comme réponse d’une personne simulée.",
+    "pasteTooShort": "C’est trop court pour être publié. Collez la réponse entière.",
+    "pasteTooLong": "C’est trop long pour être publié ici. Raccourcissez-le à environ 1200 mots."
   }
 }

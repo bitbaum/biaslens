@@ -2,6 +2,9 @@
 
 import { useState } from 'react';
 
+import { errorText, type ApiError } from '@/lib/client/api-error';
+import type { OutputLanguage } from '@/lib/config/languages';
+
 import styles from './delete-draft.module.css';
 
 export interface DeleteLabels {
@@ -30,12 +33,15 @@ export function DeleteDraft({
   label = 'Delete draft',
   endpoint = `/api/writing/${id}`,
   labels = DRAFT_LABELS,
+  language = 'en',
   onDeleted,
 }: {
   id: string;
   label?: string;
   endpoint?: string;
   labels?: DeleteLabels;
+  /** The language `labels` are in: a refusal is worded in it too. */
+  language?: OutputLanguage;
   onDeleted: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
@@ -47,9 +53,9 @@ export function DeleteDraft({
     setError(null);
     try {
       const response = await fetch(endpoint, { method: 'DELETE' });
-      const payload = (await response.json()) as { ok?: boolean; error?: { message?: string } };
+      const payload = (await response.json()) as { ok?: boolean; error?: ApiError };
       if (!payload.ok) {
-        setError(payload.error?.message ?? labels.failed);
+        setError(errorText(payload.error, language, labels.failed, response.status));
         setDeleting(false);
         setConfirming(false);
         return;

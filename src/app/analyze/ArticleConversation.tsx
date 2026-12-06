@@ -3,6 +3,7 @@
 import { ChatStarters, ChatThread, Composer, type ChatMessageData } from '@bitbaum/chatkit/react';
 import { useRef, useState } from 'react';
 
+import { errorText, type ApiError } from '@/lib/client/api-error';
 import { BRAND } from '@/lib/config/brand';
 import { OUTPUT_LANGUAGES, type OutputLanguage } from '@/lib/config/languages';
 import { reportCopy } from '@/lib/config/report-copy';
@@ -64,12 +65,12 @@ export function ArticleConversation({
         ok?: boolean;
         answer?: string;
         sourceQuote?: string | null;
-        error?: { message?: string };
+        error?: ApiError;
       };
       if (!response.ok || !payload.ok || !payload.answer) {
         setMessages((current) => current.filter((message) => message.id !== userMessage.id));
         setDraft(question.trim());
-        setError(payload.error?.message || copy.failed);
+        setError(errorText(payload.error, outputLanguage, copy.failed, response.status));
         return false;
       }
       const answerId = crypto.randomUUID();

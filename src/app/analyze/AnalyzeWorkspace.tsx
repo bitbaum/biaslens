@@ -6,6 +6,7 @@ import { HeroSection } from '@bitbaum/sitekit/react';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 
 import { EXAMPLE_ARTICLE } from '@/lib/analysis/example';
+import { errorText, type ApiError } from '@/lib/client/api-error';
 import {
   CHOSEN_LANGUAGE_KEY,
   OUTPUT_LANGUAGE_CODES,
@@ -58,9 +59,12 @@ export function AnalyzeWorkspace({
   locale,
   incoming,
   incomingArticle = null,
+  incomingLanguage = null,
 }: {
   locale: OutputLanguage;
   incoming: string | null;
+  /** The report language chosen before arriving (`?lang=`, from the home page). */
+  incomingLanguage?: OutputLanguage | null;
   incomingArticle?: IncomingArticle | null;
 }) {
   const copy = siteCopy(locale).examine;
@@ -69,7 +73,7 @@ export function AnalyzeWorkspace({
   const [text, setText] = useState(
     incomingArticle ? incomingArticle.title + '\n\n' + incomingArticle.text : '',
   );
-  const [chosenLanguage, setChosenLanguage] = useState<OutputLanguage | null>(null);
+  const [chosenLanguage, setChosenLanguage] = useState<OutputLanguage | null>(incomingLanguage);
   // The language the reader chose last time, else the browser's: a Swiss
   // reader gets a Swiss German report unless they choose otherwise.
   const browserLanguage = useSyncExternalStore(
@@ -163,10 +167,10 @@ export function AnalyzeWorkspace({
         text?: string;
         pages?: number;
         truncated?: boolean;
-        error?: { message?: string };
+        error?: ApiError;
       };
       if (!payload.ok || !payload.text) {
-        setPdfNote(payload.error?.message ?? copy.pdfFailed);
+        setPdfNote(errorText(payload.error, locale, copy.pdfFailed, response.status));
         return;
       }
       setText(payload.text);
@@ -347,7 +351,7 @@ export function AnalyzeWorkspace({
             {analysis.error && (
               <div role="alert" className={styles.error}>
                 <strong>{copy.unavailable}</strong>
-                <p>{analysis.error.message}</p>
+                <p>{errorText(analysis.error, locale)}</p>
                 {mode === 'url' && sourceFailed && (
                   <button
                     type="button"

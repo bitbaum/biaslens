@@ -11,6 +11,7 @@ import { loadWire } from '@/lib/wire/load';
 
 import { ExamineForm } from './_components/examine/ExamineForm';
 import { ExamineLink } from './_components/examine/ExamineLink';
+import { ReportLanguageChoice } from './_components/examine/ReportLanguageChoice';
 import styles from './today.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -80,6 +81,11 @@ export default async function Today() {
         >
           <p className={styles.alternative}>
             <Link href="/analyze#paste">{copy.alternative} →</Link>
+            <ReportLanguageChoice
+              label={siteCopy(locale).examine.reportLanguage}
+              fallback={locale}
+              className={styles.reportLanguage}
+            />
           </p>
           <p className={styles.promise}>{copy.promise}</p>
         </ExamineForm>

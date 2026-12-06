@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { errorText, type ApiError } from '@/lib/client/api-error';
 import type { OutputLanguage } from '@/lib/config/languages';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
 
@@ -49,13 +50,21 @@ export function AskPassage({
         ok?: boolean;
         answer?: string;
         sourceQuote?: string | null;
-        error?: { message?: string };
+        error?: ApiError;
       };
       if (payload.ok && payload.answer)
         setAnswer({ text: payload.answer, quote: payload.sourceQuote ?? null });
-      else setError(payload.error?.message ?? 'No answer this time. Please try again.');
+      else
+        setError(
+          errorText(
+            payload.error,
+            language,
+            errorText({ code: 'MODEL_UNAVAILABLE' }, language),
+            response.status,
+          ),
+        );
     } catch {
-      setError('Could not reach the service. Check your connection and try again.');
+      setError(errorText({ code: 'NETWORK' }, language));
     }
     setBusy(false);
   };

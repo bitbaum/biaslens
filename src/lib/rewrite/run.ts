@@ -153,7 +153,11 @@ export interface RewriteInput {
 }
 
 export class RewriteFailure extends Error {
-  constructor(message: string) {
+  /** `code` is what the page words in the reader's language; `message` stays the English fallback. */
+  constructor(
+    message: string,
+    readonly code: string = 'REWRITE_FAILED',
+  ) {
     super(message);
     this.name = 'RewriteFailure';
   }
@@ -827,13 +831,22 @@ export async function acceptSupplied(
   deps: RewriteDeps,
 ): Promise<RewriteResult> {
   if (input.voice.kind !== 'person')
-    throw new RewriteFailure('A pasted text is published only as a simulated person’s answer.');
+    throw new RewriteFailure(
+      'A pasted text is published only as a simulated person’s answer.',
+      'PASTE_PERSON_ONLY',
+    );
   const language = writingLanguage(input.result.language, input.result.origin.url);
   const { title, text } = formatSupplied(raw);
   if (text.length < SUPPLIED_LIMITS.min)
-    throw new RewriteFailure('That is too short to publish. Paste the whole answer.');
+    throw new RewriteFailure(
+      'That is too short to publish. Paste the whole answer.',
+      'PASTE_TOO_SHORT',
+    );
   if (text.length > SUPPLIED_LIMITS.max)
-    throw new RewriteFailure('That is too long to publish here. Shorten it to about 1,200 words.');
+    throw new RewriteFailure(
+      'That is too long to publish here. Shorten it to about 1,200 words.',
+      'PASTE_TOO_LONG',
+    );
   const name = input.voice.name;
   const response = await deps.complete(
     [
@@ -918,7 +931,10 @@ export class SuppliedRefused extends Error {
 export async function writeRewrite(input: RewriteInput, deps: RewriteDeps): Promise<RewriteResult> {
   const language = writingLanguage(input.result.language, input.result.origin.url);
   if (input.form === 'rewrite' && !input.text) {
-    throw new RewriteFailure('Rewriting the article needs its text. Examine it again or paste it.');
+    throw new RewriteFailure(
+      'Rewriting the article needs its text. Examine it again or paste it.',
+      'ARTICLE_TEXT_NEEDED',
+    );
   }
   let { title, text, omitted, modelId } = await draft(input, language, deps);
   // A simulated person who argues the article's case against themselves teaches

@@ -338,8 +338,12 @@ export function ReportView({
         )}
         <p>
           {copy.run(result.run.methodVersion, result.run.promptVersion)} ·{' '}
-          {result.run.passes.map((pass) => `${pass.pass}: ${pass.modelId ?? '—'}`).join(' · ')} ·{' '}
-          {result.run.generatedAt}
+          {result.run.passes
+            .map(
+              (pass) => `${copy.provenance.passes[pass.pass] ?? pass.pass}: ${pass.modelId ?? '—'}`,
+            )
+            .join(' · ')}{' '}
+          · {result.run.generatedAt}
         </p>
         <p>
           {copy.provenance.digest}: <code>{result.origin.textSha256}</code>

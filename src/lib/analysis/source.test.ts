@@ -131,7 +131,12 @@ describe('readSource', () => {
           headers: { location: 'http://127.0.0.1/admin' },
         })) as unknown as typeof fetch,
     });
-    expect(result).toEqual({ ok: false, url: 'http://127.0.0.1/admin', reason: 'private address' });
+    expect(result).toEqual({
+      ok: false,
+      url: 'http://127.0.0.1/admin',
+      reason: 'private address',
+      cause: 'blocked',
+    });
   });
 
   it('names a paywall refusal and an unsupported file type', async () => {

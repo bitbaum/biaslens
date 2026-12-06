@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 
 import type { Stage } from '@/lib/analysis/run';
+import type { ApiError } from '@/lib/client/api-error';
 import { followJob } from '@/lib/client/jobs';
 import type { OutputLanguage } from '@/lib/config/languages';
 
@@ -13,8 +14,6 @@ export interface AnalysisRequest {
   text?: string;
   outputLanguage: OutputLanguage;
 }
-
-type ApiError = { code?: string; message?: string };
 
 /**
  * Runs an analysis and reports progress. The server streams NDJSON events
@@ -85,26 +84,21 @@ export function useAnalysis() {
                   : 'queued',
               ),
           });
-          final = outcome.ok
-            ? { result: outcome.value.result }
-            : { error: { code: String(outcome.error.code ?? ''), message: outcome.error.message } };
+          final = outcome.ok ? { result: outcome.value.result } : { error: outcome.error };
         } else {
           final =
             payload.ok && payload.result ? { result: payload.result } : { error: payload.error };
         }
       }
       if (!final.result) {
-        setError(final.error ?? { message: 'The text could not be examined.' });
+        // The page words it from the code, in its own language (`errorText`).
+        setError(final.error ?? { code: 'JOB_FAILED' });
         return null;
       }
       setResult(final.result);
       return final.result;
     } catch {
-      setError({
-        message: controller.signal.aborted
-          ? 'Examination stopped. Your text is still here.'
-          : 'Could not reach the service. Check your connection and try again.',
-      });
+      setError({ code: controller.signal.aborted ? 'STOPPED' : 'NETWORK' });
       return null;
     } finally {
       setBusy(false);
