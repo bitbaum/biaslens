@@ -22,7 +22,10 @@ cookie), read in the root layout, the home page and `/analyze`. A report's
 words stay `reportCopy(result.language)`. Readings: `ReportView` takes
 `panels` (folded `Disclosure`s, mounted on open) and `developer`. Deleting a
 reading: `deleteReport` in `lib/reports/store.ts` (creator = the account whose
-done analyze job saved it uncached). Next: `<details>` blocks need bip-kit's
+done analyze job saved it uncached; `madeReport` reads the job before and
+after `scrubReadings`, which keeps `{ savedId, cached }`; a job scrubbed
+before that has no mark, there the first done job for the reading counts).
+Next: `<details>` blocks need bip-kit's
 parser and chatkit's Markdown first; image upload needs the bucket env names.
 
 ## Errors in the page's language (6 Dec 2026)

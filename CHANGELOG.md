@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — the maker of a reading can delete it
+
+From the live walk of the release: a reading made signed in showed no Delete button to the account that made it.
+
+- **Who made a reading survives the scrub.** The page that follows a job has the text taken out of the finished job (`scrubReadings` in `src/lib/jobs/store.ts`), which left `{ savedId }` and dropped the mark `madeReport` looked for, so nobody was ever the maker once their page had loaded. The scrubbed job now keeps `{ savedId, cached }`, and `madeReport` (`src/lib/reports/store.ts`) reads the job before the scrub, after it, and as it was left by the earlier scrub. For a job left without the mark, the first done job that led to the reading counts as its maker; later ones were served the saved copy. An account that got a reading from the cache still cannot delete it.
+- **`/articles/<id>`**: a refused delete is worded in the reader's language (`errorText`), as on `/r/<id>`.
+
 ## Unreleased — a role word is no author
 
 From the pre-deploy walk: an SRF page with no author in its metadata showed "auteur · Schweizer Radio und Fernsehen (SRF)" and every claim label read "CHECKABLE FACT · AUTEUR".

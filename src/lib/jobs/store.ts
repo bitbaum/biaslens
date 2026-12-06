@@ -134,7 +134,9 @@ export async function setStage(db: Db, id: string, stage: string): Promise<void>
 /**
  * A finished reading keeps only its link: the report carries the article
  * text for the page that asked, and once that page has it (or an hour has
- * passed) the text goes.
+ * passed) the text goes. What stays is `{ savedId, cached }`: the reading the
+ * job led to and whether the job made it (`cached: false`) or was served a
+ * copy. `madeReport` reads both to tell who may delete the reading.
  */
 export async function scrubReadings(
   db: Db,
@@ -151,11 +153,20 @@ export async function scrubReadings(
     )
     .limit(200);
   for (const row of rows) {
-    const result = row.result as { result?: { saved?: { id: string } } } | null;
+    const result = row.result as {
+      result?: { saved?: { id: string; cached?: boolean } | null };
+    } | null;
     if (!result?.result) continue;
+    const saved = result.result.saved;
     await db
       .update(jobs)
-      .set({ result: { savedId: result.result.saved?.id ?? null } })
+      .set({
+        result: {
+          savedId: saved?.id ?? null,
+          // Only a job that says so made the reading; one without the flag did not.
+          cached: saved ? saved.cached !== false : null,
+        },
+      })
       .where(eq(jobs.id, row.id));
   }
 }
