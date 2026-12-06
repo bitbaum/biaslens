@@ -16,7 +16,7 @@ import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import { cleanByline } from '@/lib/analysis/byline';
 import type { ArticleAnalysisResult, ReportResult } from '@/lib/analysis/run';
 import * as schema from '@/lib/db/schema';
-import { jobs, replies, rewrites, savedReports, writtenArticles } from '@/lib/db/schema';
+import { replies, rewrites, savedReports, writtenArticles } from '@/lib/db/schema';
 import type { RewriteForm, RewriteLength, Voice } from '@/lib/config/rewrite-modes';
 import type { RewriteResult } from '@/lib/rewrite/run';
 import { isOutputLanguage } from '@/lib/config/languages';
@@ -116,23 +116,42 @@ export async function getReport(db: Db, id: string): Promise<SavedReport | null>
  * Whether this account made the reading: its own examination produced it (the
  * analyze job it asked for saved it, not a cached copy). A reading has no
  * owner column; the job that wrote it is the record of who asked.
+ *
+ * A done job's result has one of three shapes:
+ *   { result: { saved: { id, cached } } }  until the page that asked has it
+ *   { savedId, cached }                     once its text is scrubbed
+ *   { savedId }                             scrubbed before the flag was kept
+ * The last says nothing about who made the reading, so there the first job
+ * that led to it counts: that one wrote it, every later one was served a copy.
  */
 export async function madeReport(db: Db, id: string, accountId: string): Promise<boolean> {
   if (!PUBLIC_ID.test(id)) return false;
-  const [row] = await db
-    .select({ id: jobs.id })
-    .from(jobs)
-    .where(
-      and(
-        eq(jobs.kind, 'analyze'),
-        eq(jobs.state, 'done'),
-        eq(jobs.requester, 'account:' + accountId),
-        sql`${jobs.result} -> 'result' -> 'saved' ->> 'id' = ${id}`,
-        sql`${jobs.result} -> 'result' -> 'saved' ->> 'cached' = 'false'`,
-      ),
-    )
-    .limit(1);
-  return !!row;
+  const result = await db.execute(sql`
+    select 1 as made
+    from "Job" j
+    where j."kind" = 'analyze'
+      and j."state" = 'done'
+      and j."requester" = ${'account:' + accountId}
+      and (
+        (j."result" -> 'result' -> 'saved' ->> 'id' = ${id}
+          and j."result" -> 'result' -> 'saved' ->> 'cached' = 'false')
+        or (j."result" ->> 'savedId' = ${id} and j."result" ->> 'cached' = 'false')
+        or (j."result" ->> 'savedId' = ${id}
+          and (j."result" -> 'cached') is null
+          and not exists (
+            select 1
+            from "Job" earlier
+            where earlier."kind" = 'analyze'
+              and earlier."state" = 'done'
+              and earlier."id" <> j."id"
+              and (earlier."result" ->> 'savedId' = ${id}
+                or earlier."result" -> 'result' -> 'saved' ->> 'id' = ${id})
+              and (earlier."createdAt", earlier."id") < (j."createdAt", j."id")
+          ))
+      )
+    limit 1
+  `);
+  return (result as unknown as { rows: unknown[] }).rows.length > 0;
 }
 
 /**

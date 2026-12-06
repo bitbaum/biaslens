@@ -13,6 +13,8 @@ import { listComments } from '@/lib/writing/comments';
 import { db } from '@/lib/db/client';
 import { loadResponses, loadWrittenArticle } from '@/lib/writing/load';
 
+import { uiLocale } from '@/lib/i18n/ui-locale';
+
 import { ArticleActions } from './ArticleActions';
 import { Comments } from './Comments';
 import styles from './article.module.css';
@@ -118,6 +120,7 @@ export default async function WrittenArticlePage({ params }: Props) {
             owner={owner}
             published={article.status === 'published'}
             reportId={article.reportId}
+            language={await uiLocale()}
           />
           <div className={`${styles.body} journalTheme`}>
             <ArticleBody blocks={blocks} />
