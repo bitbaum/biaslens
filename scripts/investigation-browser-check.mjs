@@ -118,6 +118,8 @@ try {
     await page.getByRole('button', { name: 'Examining…', exact: true }).waitFor();
     assert.equal(await page.getByLabel('Text to examine', { exact: true }).isDisabled(), true);
     releaseResponse();
+    // The findings come first; the headline sits in the full reading, folded since #249.
+    await page.getByRole('button', { name: 'Show the full reading', exact: true }).click();
     await page
       .getByRole('heading', { name: report.report.insight.headline, exact: true })
       .waitFor();
