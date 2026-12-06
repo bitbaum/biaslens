@@ -121,9 +121,59 @@
       "grounded": "{found} von {proposed} Stellen, die das Modell zitierte, stehen wörtlich im Text; die übrigen wurden verworfen.",
       "dropped": "{count} unvollständige Einträge wurden verworfen.",
       "digest": "SHA-256 des geprüften Textes",
+      "passes": {
+        "reading": "Erfassung",
+        "assessment": "Bewertung"
+      },
       "notStored": "Der Hashwert bezeichnet den geprüften Text, nicht seine Echtheit.",
       "download": "Bericht herunterladen (JSON)",
       "challenge": "Die Methode anfechten"
+    },
+    "tabs": {
+      "label": "Mehr aus dieser Lesart",
+      "reading": "Ganze Lesart",
+      "answers": "Wie sie antworten würden",
+      "rewrite": "Umschreiben",
+      "ask": "Fragen",
+      "rewriteHint": "Der Text neutral umgeschrieben oder in einer gekennzeichneten simulierten Stimme, mit jeder geänderten Tatsache sichtbar.",
+      "askHint": "Fragen zum Text, beantwortet aus dem Text selbst."
+    },
+    "saved": {
+      "fresh": "Gespeichert.",
+      "before": "Dieser Text wurde schon einmal geprüft.",
+      "own": "Diese Lesart hat einen eigenen Link:",
+      "copy": "Link kopieren",
+      "copied": "Link kopiert",
+      "prompt": "Diesen Link kopieren"
+    },
+    "askBox": {
+      "title": "Weiter nachfragen",
+      "intro": "Die Antworten stützen sich auf den geprüften Text und zeigen eine passende Stelle, wenn es eine gibt. Hier wird nicht extern recherchiert.",
+      "live": "Der geprüfte Artikel wird gelesen…",
+      "passageFrom": "Wörtliche Stelle aus «{title}»",
+      "startersTitle": "Mit einer Frage beginnen",
+      "starters": {
+        "main": "Was ist das Hauptargument des Artikels?",
+        "assumption": "Welche Annahme ist am wichtigsten?",
+        "challenge": "Welche Belege würden diesen Schluss in Frage stellen?"
+      },
+      "placeholder": "Eine Frage zu diesem Artikel stellen…",
+      "send": "Fragen",
+      "stop": "Stopp",
+      "note": "Antworten auf {language}. Das Gespräch bleibt auf dieser Seite und wird nicht auf unserem Server gespeichert.",
+      "failed": "Der Artikel-Assistent konnte nicht antworten. Versuchen Sie es erneut.",
+      "stopped": "Frage abgebrochen. Ihr Entwurf kann erneut gesendet werden.",
+      "unreachable": "Der Artikel-Assistent ist nicht erreichbar. Ihre Frage steht noch im Feld."
+    },
+    "run": "Methode {method} · Prompt {prompt}",
+    "developer": "Für Entwickler: der Bericht als JSON",
+    "delete": {
+      "button": "Diese Lesart löschen",
+      "confirm": "Diese Lesart löschen? Das kann nicht rückgängig gemacht werden.",
+      "deleting": "Wird gelöscht…",
+      "failed": "Die Lesart konnte nicht gelöscht werden. Versuchen Sie es erneut.",
+      "yes": "Ja, löschen",
+      "keep": "Behalten"
     }
   },
   "reply": {
@@ -518,5 +568,157 @@
       "signUp": "Neues Konto erstellen",
       "question": "Eine Frage zu deinen Daten:"
     }
+  },
+  "site": {
+    "nav": {
+      "today": "Heute",
+      "examine": "Prüfen",
+      "voices": "Stimmen",
+      "write": "Schreiben",
+      "desk": "Mein Pult",
+      "signIn": "Anmelden",
+      "skip": "Zum Inhalt springen",
+      "main": "Hauptnavigation",
+      "menu": "Menü"
+    },
+    "beta": "Beta",
+    "tagline": "Belege vor Schlüssen",
+    "footer": {
+      "note": "Sehen, wie ein Artikel argumentiert. Eine offene, überprüfbare Methode; jede Lesart ist KI und als solche gekennzeichnet.",
+      "group": "{product}",
+      "examine": "Einen Artikel prüfen",
+      "method": "Unsere Methode",
+      "about": "Was {product} ist",
+      "journal": "Journal",
+      "privacy": "Datenschutz",
+      "terms": "Nutzungsbedingungen",
+      "source": "Quellcode",
+      "beta": "Beta-Forschungssoftware"
+    },
+    "home": {
+      "statement": "Sehen, wie ein Artikel argumentiert.",
+      "lead": "Fügen Sie einen Link ein. {product} zeigt, wer spricht, worauf jede Behauptung beruht und was fehlt.",
+      "linkLabel": "Link zu einem Artikel",
+      "placeholder": "Link zu einem beliebigen Artikel einfügen",
+      "examine": "Prüfen",
+      "alternative": "Kein Link? Text einfügen oder PDF hochladen",
+      "promise": "Kostenlos, ohne Konto. Eine KI-Lesart des Textes, kein Faktencheck.",
+      "stepsLabel": "Was eine Lesart zeigt",
+      "steps": {
+        "who": "Wer spricht",
+        "whoText": "Jede zitierte Stimme und ob sie die Hauptaussage stützt.",
+        "rests": "Worauf es beruht",
+        "restsText": "Jede Behauptung, jede Zahl und der eine Schritt, an dem das Argument hängt.",
+        "missing": "Was fehlt",
+        "missingText": "Die Stimmen, die nicht zu Wort kommen, und der stärkste Einwand."
+      },
+      "headlines": "Schlagzeilen von heute",
+      "headlinesNote": "Aus öffentlichen Nachrichtenagenturen, neueste zuerst. Das Original bleibt beim Verlag.",
+      "examineIt": "Prüfen",
+      "writeAbout": "Darüber schreiben",
+      "noWire": "Die Nachrichtenquellen sind gerade nicht erreichbar. Fügen Sie oben einen beliebigen Link ein.",
+      "investigation": "Eine vollständige Untersuchung",
+      "investigationOpen": "Untersuchung öffnen"
+    },
+    "examine": {
+      "eyebrow": "Quellenprüfung",
+      "statement": "Einen Artikel prüfen.",
+      "lead": "Sehen, wer spricht, worauf welche Behauptung beruht und welche Passagen den Schluss prägen.",
+      "formLabel": "Eine Quelle prüfen",
+      "chooseFormat": "Quellformat wählen",
+      "modes": {
+        "url": "Link",
+        "text": "Text einfügen",
+        "pdf": "PDF"
+      },
+      "tryExample": "Ein erfundenes Beispiel ausprobieren",
+      "reportLanguage": "Sprache des Berichts",
+      "reportLanguageHint": "Die ganze Lesart wird in dieser Sprache geschrieben, unabhängig von der Sprache des Artikels.",
+      "pdfLabel": "PDF-Datei",
+      "pdfHint": "Ein Zeitungsausschnitt oder ein gespeicherter Artikel, bis 10 MB. Der Text erscheint zur Kontrolle im Textfeld; die Datei wird nicht gespeichert.",
+      "urlLabel": "Link zum Artikel",
+      "urlOptional": "Link zum Artikel (optional)",
+      "urlPlaceholder": "https://example.com/news/artikel",
+      "textLabel": "Zu prüfender Text",
+      "textPlaceholder": "Mindestens 200 Zeichen einfügen. Nützlich, wenn der Verlag ein Login verlangt oder automatisches Lesen sperrt.",
+      "charCount": "{count} / 30.000 Zeichen. Ein angegebener Link wird nicht mit dem eingefügten Text abgeglichen.",
+      "submit": "Prüfen",
+      "examining": "Wird geprüft…",
+      "aiHint": "Eine KI-Lesart: Jede markierte Passage sind die Worte des Textes selbst; die Urteile sind kein Faktencheck. Webseiten und PDF-Links funktionieren.",
+      "stages": {
+        "queued": "Warten auf einen freien Leser; es geht gleich los…",
+        "readingSource": "Die Quelle wird gelesen…",
+        "reading": "Wer spricht, was behauptet wird und welche Zahlen vorkommen…",
+        "assessing": "Techniken, die tragende Annahme und der stärkste Einwand werden geprüft…",
+        "checking": "Jede zitierte Passage wird mit dem Text abgeglichen…",
+        "pdf": "Das PDF wird gelesen…"
+      },
+      "usually": "Meist 20–90 Sekunden. Ihr Text wird zur Analyse an unseren Modellanbieter gesendet.",
+      "stop": "Prüfung abbrechen",
+      "unavailable": "Analyse nicht verfügbar",
+      "pasteInstead": "Stattdessen den Artikeltext einfügen",
+      "pdfRead": "Text aus {name} gelesen ({pages, plural, one {# Seite} other {# Seiten}}{truncatedGiven, select, yes {, auf 30.000 Zeichen gekürzt} other {}}). Prüfen Sie ihn, dann starten Sie die Prüfung.",
+      "pdfFailed": "Das PDF konnte nicht gelesen werden.",
+      "pdfUpload": "Das PDF konnte nicht hochgeladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "about": {
+        "title": "Was Sie bekommen",
+        "who": "Wer spricht",
+        "whoText": "Jede zitierte Stimme, wie der Text sie beschreibt und ob sie seine Hauptaussage stützt.",
+        "marked": "Der Text, markiert",
+        "markedText": "Passagen mit einer bekannten Technik, jeweils mit Begründung und neutraler Formulierung.",
+        "numbers": "Die Zahlen und der Angelpunkt",
+        "numbersText": "Zahlen ohne Quelle oder Stichprobe und der eine Schritt, auf dem das Argument beruht.",
+        "note": "Geprüft wird ein Text. Es werden keine externen Belege gesucht oder verifiziert.",
+        "how": "Wie die Analyse funktioniert"
+      },
+      "another": "Einen weiteren Artikel prüfen"
+    },
+    "account": {
+      "write": "Einen Artikel schreiben",
+      "desk": "Ihre Artikel & Ihr Pult",
+      "settings": "Profil & Sicherheit",
+      "notebook": "Ihr Notizbuch",
+      "signOut": "Abmelden",
+      "signingOut": "Wird abgemeldet…",
+      "signOutFailed": "Die Abmeldung ist fehlgeschlagen. Versuchen Sie es erneut.",
+      "menu": "Konto",
+      "trigger": "Konto: {name}"
+    }
+  },
+  "errors": {
+    "originDenied": "Diese Seite konnte die Anfrage nicht senden. Laden Sie sie neu und versuchen Sie es noch einmal.",
+    "badRequest": "Die Anfrage konnte nicht gelesen werden. Prüfen Sie Ihre Eingabe und versuchen Sie es noch einmal.",
+    "rateLimited": "Zu viele Anfragen in dieser Stunde. Versuchen Sie es später noch einmal.",
+    "bodyTooLarge": "Das ist zu lang zum Senden. Kürzen Sie den Text und versuchen Sie es noch einmal.",
+    "notConfigured": "Das ist auf diesem Server noch nicht verfügbar.",
+    "modelUnavailable": "Der KI-Dienst konnte nicht antworten. Bitte versuchen Sie es später noch einmal.",
+    "modelInvalid": "Die Antwort der KI war unvollständig. Ihr Text ist unverändert; bitte versuchen Sie es noch einmal.",
+    "capacity": "Die freie KI-Kapazität für heute ist im Moment aufgebraucht. Sie kommt in etwa {minutes, plural, one {# Minute} other {# Minuten}} zurück; Ihr Text bleibt hier.",
+    "cancelled": "Die Anfrage wurde abgebrochen.",
+    "allowance": "{signedIn, select, yes {Sie haben Ihr heutiges Kontingent aufgebraucht. Es steht in etwa {hours, plural, one {# Stunde} other {# Stunden}} wieder zur Verfügung.} other {Diese Adresse hat das heutige Kontingent aufgebraucht. Melden Sie sich für ein eigenes an oder versuchen Sie es in etwa {hours, plural, one {# Stunde} other {# Stunden}} noch einmal.}}",
+    "sourceUnavailable": "{cause, select, timeout {Die Website hat zu lange nicht geantwortet.} unreachable {Die Website war nicht erreichbar.} refused {Die Website lässt kein automatisches Lesen zu; vielleicht braucht sie ein Login oder ein Abo.} status {Die Website hat mit einem Fehler geantwortet.} too_large {Das PDF ist grösser als 10 MB.} not_article {Dieser Link führt nicht zu einem lesbaren Artikel.} scan {Das PDF hat keine lesbare Textebene (wahrscheinlich ein Scan).} blocked {Diese Adresse kann nicht gelesen werden.} other {Die Seite konnte nicht gelesen werden.}} Fügen Sie stattdessen den Text des Artikels ein.",
+    "sourceTooShort": "Es konnten weniger als 200 Zeichen gelesen werden. Fügen Sie den Text des Artikels ein, um fortzufahren.",
+    "pdfUnreadable": "{cause, select, too_large {Das PDF ist grösser als 10 MB.} scan {Dieses PDF hat keine lesbare Textebene (wahrscheinlich ein Scan). Kopieren Sie den Text stattdessen ins Textfeld.} other {Dieses PDF konnte nicht geöffnet werden. Es ist vielleicht beschädigt oder verschlüsselt.}}",
+    "jobFailed": "Die Arbeit konnte nicht abgeschlossen werden. Bitte versuchen Sie es noch einmal.",
+    "unknownJob": "Diese Anfrage ist nicht mehr bekannt. Bitte versuchen Sie es noch einmal.",
+    "timeout": "Das dauert länger als üblich. Vielleicht wird es noch fertig; versuchen Sie es in einer Minute noch einmal.",
+    "network": "Der Dienst war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal.",
+    "stopped": "Prüfung gestoppt. Ihr Text bleibt hier.",
+    "unknownReading": "Diese Lesart ist nicht mehr verfügbar. Prüfen Sie den Artikel noch einmal.",
+    "unknownArticle": "Dieser Artikel ist nicht mehr verfügbar.",
+    "unknownInvestigation": "Diese Recherche ist nicht mehr verfügbar.",
+    "notAuthor": "Das kann nur die Autorin oder der Autor.",
+    "signIn": "Melden Sie sich dafür an.",
+    "textChanged": "Der Text des Artikels passt nicht mehr zu dieser Lesart. Prüfen Sie ihn noch einmal.",
+    "articleUnreadable": "Der Artikel konnte nicht erneut gelesen werden oder hat sich seit dieser Lesart verändert. Prüfen Sie ihn noch einmal.",
+    "articleTextNeeded": "Dafür wird der Originaltext gebraucht, und er hat sich verändert oder kann nicht gelesen werden. Prüfen Sie den Artikel noch einmal und versuchen Sie es dann erneut.",
+    "notOnReading": "Dieser Text gehört nicht zu dieser Lesart.",
+    "sameVoice": "Eine Stimme antwortet hier nicht sich selbst. Wählen Sie eine andere Stimme.",
+    "ownModelInvalid": "Die Einstellungen Ihres eigenen Modells sind ungültig. Prüfen Sie sie in den Einstellungen.",
+    "ownModelFailed": "Ihr eigenes Modell hat nicht geantwortet. Prüfen Sie Schlüssel und Modell in den Einstellungen oder entfernen Sie sie, um die freien Modelle zu nutzen.",
+    "rewriteFailed": "Der Text konnte nicht geschrieben werden. Bitte versuchen Sie es noch einmal.",
+    "pastePersonOnly": "Ein eingefügter Text wird nur als Antwort einer simulierten Person veröffentlicht.",
+    "pasteTooShort": "Das ist zu kurz zum Veröffentlichen. Fügen Sie die ganze Antwort ein.",
+    "pasteTooLong": "Das ist zu lang, um es hier zu veröffentlichen. Kürzen Sie es auf etwa 1200 Wörter."
   }
 }

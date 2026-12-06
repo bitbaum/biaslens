@@ -10,13 +10,13 @@ import { PUBLIC_ID } from './public-id';
  */
 import { randomBytes } from 'node:crypto';
 
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 
 import { cleanByline } from '@/lib/analysis/byline';
 import type { ArticleAnalysisResult, ReportResult } from '@/lib/analysis/run';
 import * as schema from '@/lib/db/schema';
-import { replies, rewrites, savedReports } from '@/lib/db/schema';
+import { jobs, replies, rewrites, savedReports, writtenArticles } from '@/lib/db/schema';
 import type { RewriteForm, RewriteLength, Voice } from '@/lib/config/rewrite-modes';
 import type { RewriteResult } from '@/lib/rewrite/run';
 import { isOutputLanguage } from '@/lib/config/languages';
@@ -110,6 +110,46 @@ export async function getReport(db: Db, id: string): Promise<SavedReport | null>
   const [row] = await db.select().from(savedReports).where(eq(savedReports.id, id)).limit(1);
   if (!row || !isOutputLanguage((row.result as ReportResult).language)) return null;
   return toSaved(row);
+}
+
+/**
+ * Whether this account made the reading: its own examination produced it (the
+ * analyze job it asked for saved it, not a cached copy). A reading has no
+ * owner column; the job that wrote it is the record of who asked.
+ */
+export async function madeReport(db: Db, id: string, accountId: string): Promise<boolean> {
+  if (!PUBLIC_ID.test(id)) return false;
+  const [row] = await db
+    .select({ id: jobs.id })
+    .from(jobs)
+    .where(
+      and(
+        eq(jobs.kind, 'analyze'),
+        eq(jobs.state, 'done'),
+        eq(jobs.requester, 'account:' + accountId),
+        sql`${jobs.result} -> 'result' -> 'saved' ->> 'id' = ${id}`,
+        sql`${jobs.result} -> 'result' -> 'saved' ->> 'cached' = 'false'`,
+      ),
+    )
+    .limit(1);
+  return !!row;
+}
+
+/**
+ * Delete a reading, for the account that made it only. Its replies, rewrites
+ * and profile links go with it (cascade); a written article that pointed at it
+ * forgets it.
+ */
+export async function deleteReport(
+  db: Db,
+  id: string,
+  accountId: string,
+): Promise<{ ok: true } | { ok: false; reason: 'not_found' | 'forbidden' }> {
+  if (!(await getReport(db, id))) return { ok: false, reason: 'not_found' };
+  if (!(await madeReport(db, id, accountId))) return { ok: false, reason: 'forbidden' };
+  await db.update(writtenArticles).set({ reportId: null }).where(eq(writtenArticles.reportId, id));
+  await db.delete(savedReports).where(eq(savedReports.id, id));
+  return { ok: true };
 }
 
 // ————— Replies —————

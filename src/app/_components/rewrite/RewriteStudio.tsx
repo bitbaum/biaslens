@@ -8,6 +8,7 @@ import { ReplyComposer } from '@/app/_components/replies/ReplyComposer';
 import type { ReportResult } from '@/lib/analysis/run';
 import { localized, PERSPECTIVES, type PerspectiveId } from '@/lib/config/perspectives';
 import { writingLanguage } from '@/lib/config/languages';
+import { errorText, type ApiError } from '@/lib/client/api-error';
 import { readOwnModel } from '@/lib/client/local';
 import { requestRewrite, waitMessage } from '@/lib/client/rewrite-request';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
@@ -130,8 +131,7 @@ function RewriteWorkspace({ reportId, result }: Props) {
       const payload = (await response.json()) as {
         ok?: boolean;
         prompt?: string;
-        error?: {
-          message?: string;
+        error?: ApiError & {
           reason?: keyof typeof copy.personErrors;
           candidates?: Candidate[];
         };
@@ -142,7 +142,7 @@ function RewriteWorkspace({ reportId, result }: Props) {
         setError(
           reason && reason in copy.personErrors
             ? copy.personErrors[reason]
-            : (payload.error?.message ?? copy.requestFailed),
+            : errorText(payload.error, result.language, copy.requestFailed, response.status),
         );
         return;
       }
@@ -190,8 +190,7 @@ function RewriteWorkspace({ reportId, result }: Props) {
           .finally(() => setWaiting(null))) as {
           ok?: boolean;
           rewrite?: StudioRewrite;
-          error?: {
-            message?: string;
+          error?: ApiError & {
             reason?: keyof typeof copy.personErrors | 'refused';
             candidates?: Candidate[];
             problems?: string[];
@@ -211,7 +210,7 @@ function RewriteWorkspace({ reportId, result }: Props) {
           setError(
             reason && reason in copy.personErrors
               ? copy.personErrors[reason]
-              : (payload.error?.message ?? copy.personErrors.lookup_failed),
+              : errorText(payload.error, result.language, copy.personErrors.lookup_failed),
           );
           return;
         }

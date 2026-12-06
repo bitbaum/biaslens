@@ -94,7 +94,10 @@ export async function executeRewrite(
 ): Promise<RewriteOutcome> {
   const simulated = context.voice.kind === 'person' || context.voice.kind === 'outlet';
   if (voice.chain.length === 0)
-    throw new RewriteFailure('The rewrite studio is not configured on this server yet.');
+    throw new RewriteFailure(
+      'The rewrite studio is not configured on this server yet.',
+      'NOT_CONFIGURED',
+    );
   const rewriteInput: RewriteInput = {
     result,
     text: context.text,
@@ -245,16 +248,17 @@ export function rewriteError(
     return {
       status: 422,
       message: error.message,
-      extra: { reason: 'refused', problems: error.problems },
+      extra: { reason: 'refused', code: 'REFUSED', problems: error.problems },
     };
-  if (error instanceof RewriteFailure) return { status: 502, message: error.message };
+  if (error instanceof RewriteFailure)
+    return { status: 502, message: error.message, extra: { code: error.code } };
   if (tier === 'own') {
     // Their key, their vendor: say so, and never fall back to spend ours in their name.
     return {
       status: 502,
       message:
         'Your own model did not answer. Check the key and model in Settings, or remove them to use the free models.',
-      extra: { reason: 'own_model_failed' },
+      extra: { reason: 'own_model_failed', code: 'OWN_MODEL_FAILED' },
     };
   }
   const minutes = minutesUntilCapacity(error);
@@ -262,10 +266,14 @@ export function rewriteError(
     return {
       status: 503,
       message: `Today’s free AI capacity is used up for the moment. It comes back in about ${minutes} minute${minutes === 1 ? '' : 's'}.`,
-      extra: { reason: 'capacity' },
+      extra: { reason: 'capacity', code: 'CAPACITY', minutes },
     };
   console.error('BiasLens rewrite failed', error instanceof Error ? error.name : '');
-  return { status: 503, message: 'The rewrite could not be written. Please try again.' };
+  return {
+    status: 503,
+    message: 'The rewrite could not be written. Please try again.',
+    extra: { code: 'MODEL_UNAVAILABLE' },
+  };
 }
 
 /**

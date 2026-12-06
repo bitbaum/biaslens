@@ -3,19 +3,25 @@
 import { ChatStarters, ChatThread, Composer, type ChatMessageData } from '@bitbaum/chatkit/react';
 import { useRef, useState } from 'react';
 
-import { OUTPUT_LANGUAGES, type OutputLanguage } from '@/lib/config/languages';
-import styles from './analyze.module.css';
+import { errorText, type ApiError } from '@/lib/client/api-error';
 import { BRAND } from '@/lib/config/brand';
+import { OUTPUT_LANGUAGES, type OutputLanguage } from '@/lib/config/languages';
+import { reportCopy } from '@/lib/config/report-copy';
 
+import styles from './analyze.module.css';
+
+/**
+ * Questions about the examined text, answered from it. Every word is in the
+ * report's language, like the reading above it: the report's own questions
+ * are offered first, then the general ones in the same language.
+ */
 export function ArticleConversation({
   sourceText,
   sourceDigest,
   title,
   outputLanguage,
-  heading = 'Ask about this article',
   starters = [],
 }: {
-  heading?: string;
   /** Questions this article raises (the report's own), offered as one tap. */
   starters?: string[];
   sourceText: string;
@@ -29,6 +35,7 @@ export function ArticleConversation({
   const [sending, setSending] = useState(false);
   const [draft, setDraft] = useState('');
   const abortRef = useRef<AbortController | null>(null);
+  const copy = reportCopy(outputLanguage).askBox;
 
   async function ask(question: string) {
     if (sending || !question.trim()) return false;
@@ -58,12 +65,12 @@ export function ArticleConversation({
         ok?: boolean;
         answer?: string;
         sourceQuote?: string | null;
-        error?: { message?: string };
+        error?: ApiError;
       };
       if (!response.ok || !payload.ok || !payload.answer) {
         setMessages((current) => current.filter((message) => message.id !== userMessage.id));
         setDraft(question.trim());
-        setError(payload.error?.message || 'The article assistant could not answer. Try again.');
+        setError(errorText(payload.error, outputLanguage, copy.failed, response.status));
         return false;
       }
       const answerId = crypto.randomUUID();
@@ -80,11 +87,7 @@ export function ArticleConversation({
     } catch {
       setMessages((current) => current.filter((message) => message.id !== userMessage.id));
       setDraft(question.trim());
-      setError(
-        controller.signal.aborted
-          ? 'Question stopped. Your draft is ready to send again.'
-          : 'Could not reach the article assistant. Your question is still in the box.',
-      );
+      setError(controller.signal.aborted ? copy.stopped : copy.unreachable);
       return false;
     } finally {
       setSending(false);
@@ -92,38 +95,29 @@ export function ArticleConversation({
   }
 
   return (
-    <section className={styles.conversation} aria-labelledby="article-conversation-heading">
-      <header className={styles.conversationHeader}>
-        <div>
-          <p className={styles.eyebrow}>{heading}</p>
-          <h3 id="article-conversation-heading">Continue the investigation</h3>
-          <p>
-            Answers use the examined text and show a matching passage when available. No outside
-            research is performed here.
-          </p>
-        </div>
-      </header>
+    <section className={styles.conversation} aria-label={copy.title}>
+      <p className={styles.conversationIntro}>{copy.intro}</p>
       <div className={styles.conversationThread}>
         <ChatThread
           messages={messages}
-          live={sending ? { status: 'Reading the examined article…' } : null}
+          live={sending ? { status: copy.live } : null}
           renderFooter={(message) => {
             const quote = quotes[message.id];
             return quote ? (
               <blockquote className={styles.chatQuote}>
                 <p>{quote}</p>
-                <cite>Exact passage from “{title}”</cite>
+                <cite>{copy.passageFrom(title)}</cite>
               </blockquote>
             ) : null;
           }}
           empty={
             <ChatStarters
-              title="Start with a question"
+              title={copy.startersTitle}
               starters={[
                 ...starters,
-                'What is the article’s main argument?',
-                'Which assumption matters most?',
-                'What evidence would challenge this conclusion?',
+                copy.starters.main,
+                copy.starters.assumption,
+                copy.starters.challenge,
               ].slice(0, 4)}
               onPick={(question) => void ask(question)}
             />
@@ -137,8 +131,8 @@ export function ArticleConversation({
       )}
       <Composer
         onSend={(text) => ask(text)}
-        placeholder="Ask a question about this article…"
-        ariaLabel="Ask a question about this article"
+        placeholder={copy.placeholder}
+        ariaLabel={copy.placeholder}
         sending={sending}
         onStop={() => abortRef.current?.abort()}
         value={draft}
@@ -147,12 +141,9 @@ export function ArticleConversation({
         // Speaking works on every browser: where the browser cannot listen,
         // chatkit records and /api/transcribe writes it down.
         voice={{ transcribeUrl: '/api/transcribe' }}
-        labels={{ send: 'Ask', stop: 'Stop' }}
+        labels={{ send: copy.send, stop: copy.stop }}
       />
-      <p className={styles.conversationNote}>
-        Response language: {OUTPUT_LANGUAGES[outputLanguage].label}. Conversation stays in this page
-        and is not saved on our server.
-      </p>
+      <p className={styles.conversationNote}>{copy.note(OUTPUT_LANGUAGES[outputLanguage].label)}</p>
     </section>
   );
 }

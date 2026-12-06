@@ -509,35 +509,118 @@
 }
 .answerers {
   display: grid;
-  gap: 8px;
-  padding-top: 14px;
-  border-top: 1px solid var(--color-border);
-}
-.answerers ul {
-  display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+.report .answerers {
+  list-style: none;
+}
 .answerers :global(.bb-button) {
   width: 100%;
   justify-content: center;
 }
-.fullReading {
-  margin: 36px 0 12px;
-  font: var(--type-card-title);
-}
 
-.more {
+/* The folded sections under the findings: one row each, opened in place. */
+.disclosures {
+  margin-top: 32px;
+  border-top: 1px solid var(--color-border);
+}
+.disclosure {
+  border-bottom: 1px solid var(--color-border);
+}
+.disclosure > h3 {
+  margin: 0;
+  font: inherit;
+}
+.disclosure > h3 > button {
   display: grid;
-  gap: 12px;
-  justify-items: start;
-  padding: 16px 0 24px;
+  grid-template-columns: minmax(0, 1fr) 24px;
+  grid-template-areas:
+    'title icon'
+    'hint icon';
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 2px;
+  width: 100%;
+  min-height: 64px;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  text-align: start;
+  cursor: pointer;
+}
+.disclosureTitle {
+  grid-area: title;
+  font: var(--type-card-title);
+  font-size: 17px;
+}
+.disclosureHint {
+  grid-area: hint;
+  font: var(--type-meta);
   color: var(--color-text-muted);
 }
-.more p {
-  margin: 0;
-  max-width: 62ch;
+.disclosure[data-open] .disclosureHint {
+  display: none;
+}
+.disclosureIcon {
+  grid-area: icon;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+}
+.disclosureIcon::before,
+.disclosureIcon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 1.5px;
+  background: var(--color-text);
+  transform: translate(-50%, -50%);
+  transition: transform 150ms ease;
+}
+.disclosureIcon::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.disclosure[data-open] .disclosureIcon::after {
+  transform: translate(-50%, -50%) rotate(0deg);
+}
+.disclosure > h3 > button:hover .disclosureIcon {
+  border-color: var(--color-text);
+}
+.disclosureBody {
+  padding: 4px 0 28px;
+}
+.disclosureBody > :first-child {
+  margin-top: 0;
+}
+.developer {
+  margin-top: 12px;
+}
+.developer button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: var(--type-meta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.developer button:hover {
+  color: var(--color-text);
+}
+@media (prefers-reduced-motion: reduce) {
+  .disclosureIcon::before,
+  .disclosureIcon::after {
+    transition: none;
+  }
 }

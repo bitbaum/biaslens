@@ -1,33 +1,14 @@
+/* The lens: two overlapping rings, one in the interaction accent. */
 .mark {
-  position: relative;
-  display: block;
   width: 30px;
   height: 30px;
-  min-width: 30px;
-  font-size: 0;
+  flex: none;
+  fill: none;
+  stroke-width: 2.25;
 }
-.mark::before,
-.mark::after {
-  content: '';
-  position: absolute;
-  width: 19px;
-  height: 25px;
-  border: 2px solid var(--color-text);
-  border-radius: 50%;
-  top: 2px;
-  transform: rotate(28deg);
+.mark circle:first-child {
+  stroke: var(--color-text);
 }
-.mark::before {
-  left: 1px;
-}
-.mark::after {
-  right: 1px;
-}
-.beta {
-  font: 500 10px/1.5 var(--font-sans);
-  color: var(--color-text-muted);
-  background: var(--color-surface-muted);
-  padding: 3px 6px;
-  border-radius: var(--radius-btn);
-  letter-spacing: 0.02em;
+.mark circle:last-child {
+  stroke: var(--color-brand);
 }

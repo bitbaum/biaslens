@@ -137,13 +137,13 @@ export const FIXTURE_ASSESSMENT = {
     {
       technique: 'loaded_term',
       quote: 'A passage that the model invented and that the article does not contain.',
-      explanation: 'Should be dropped because the passage is not in the text.',
+      explanation: 'Wird verworfen, weil die Stelle nicht im Text steht.',
       alternative: null,
     },
     {
       technique: 'not_a_technique',
       quote: 'treuesten Fans der Bürgerpartei',
-      explanation: 'Unknown technique ids are dropped.',
+      explanation: 'Unbekannte Technik-Kennungen werden verworfen.',
       alternative: null,
     },
   ],

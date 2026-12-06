@@ -4,6 +4,8 @@ import { PreferencesApplier } from './_components/Preferences';
 import type { Metadata } from 'next';
 
 import { BRAND } from '@/lib/config/brand';
+import { OUTPUT_LANGUAGES } from '@/lib/config/languages';
+import { uiLocale } from '@/lib/i18n/ui-locale';
 import '@bitbaum/design-tokens/tokens.css';
 import './globals.css';
 // Opt-in shared geometry comes after the app reset; local CSS modules own the brand.
@@ -29,14 +31,16 @@ export const metadata: Metadata = {
   robots: { index: !!BRAND.siteOrigin, follow: !!BRAND.siteOrigin },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // The chrome speaks the reader's language; a report keeps its own (see site-copy.ts).
+  const locale = await uiLocale();
   return (
-    <html lang="en">
+    <html lang={OUTPUT_LANGUAGES[locale].html}>
       <body>
-        <SiteHeader />
+        <SiteHeader locale={locale} />
         {children}
-        <SiteFooter />
-        <SiteTabs />
+        <SiteFooter locale={locale} />
+        <SiteTabs locale={locale} />
         <PreferencesApplier />
       </body>
     </html>

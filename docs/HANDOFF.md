@@ -6,6 +6,36 @@ Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 
 As of 2026-11-03 the product direction is `docs/plans/2026-11-one-loop.md`: collapse Examine/Investigate/Rewrite/notebook into one article page (Read · Talk · Check · Rewrite), add chat, a followed-sources feed and sitekit nav. Its last section is a ready-to-paste build brief for phase 1. The briefs further down are superseded where they conflict.
 
+## A role word is no author (6 Dec 2026)
+
+`cleanByline` drops an author that is only a role word ("auteur", "Autor/in", "Redaktion"; `authorName` in `src/lib/analysis/byline.ts`), at make, load and show. Not done: reading a visible "Autor:/Von:/By:" line from the page text when metadata names nobody.
+
+## One action per screen, chrome in the reader's language (6 Dec 2026)
+
+Home (`src/app/page.tsx`, `today.module.css`): the hero's link box is the only
+primary action; the design check pins that. Header (`_components/Chrome.tsx`):
+sitekit masthead with `tabBar` and flat `navItems`, no `navGroups` (groups
+always render a menu button); `globals.css` starts sitekit's desktop nav at
+48rem. Site words are `messages/*.json` → `site` (`siteCopy(locale)`); the
+locale is `uiLocale()` (`src/lib/i18n/ui-locale.ts`, Accept-Language, no
+cookie), read in the root layout, the home page and `/analyze`. A report's
+words stay `reportCopy(result.language)`. Readings: `ReportView` takes
+`panels` (folded `Disclosure`s, mounted on open) and `developer`. Deleting a
+reading: `deleteReport` in `lib/reports/store.ts` (creator = the account whose
+done analyze job saved it uncached). Next: `<details>` blocks need bip-kit's
+parser and chatkit's Markdown first; image upload needs the bucket env names.
+
+## Errors in the page's language (6 Dec 2026)
+
+A route refuses with `error: { code, message, ...params }`; the page shows
+`errorText(error, language, fallback, status)` (`src/lib/client/api-error.ts`),
+worded from `messages/*.json` → `errors`. A new code needs a message there and
+an entry in `KEY`; `api-error.test.ts` scans the routes and fails on a code the
+page does not know. Pass the language the surrounding words are in (the UI
+locale on `/analyze`, `result.language` inside a reading). Source failures
+carry a `cause` (`SourceCause` in `lib/analysis/source.ts`). The home link box
+sends `lang` (`ReportLanguageChoice`), read by `/analyze` as the initial choice.
+
 ## Signed-in writer path (12 Nov 2026)
 
 Drafts: `src/app/write/Composer.tsx` restores a local draft only when this tab

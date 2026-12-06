@@ -121,9 +121,59 @@
       "grounded": "{found} of {proposed} passages the model cited were found word for word in the text; the rest were discarded.",
       "dropped": "{count} incomplete items were discarded.",
       "digest": "SHA-256 of the examined text",
+      "passes": {
+        "reading": "reading",
+        "assessment": "assessment"
+      },
       "notStored": "The digest identifies the text examined, not its authenticity.",
       "download": "Download the report (JSON)",
       "challenge": "Challenge the method"
+    },
+    "tabs": {
+      "label": "More from this reading",
+      "reading": "Full reading",
+      "answers": "How they’d answer",
+      "rewrite": "Rewrite",
+      "ask": "Ask",
+      "rewriteHint": "The text rewritten neutrally, or in a labelled simulated voice, with every changed fact shown.",
+      "askHint": "Questions about the text, answered from the text itself."
+    },
+    "saved": {
+      "fresh": "Saved.",
+      "before": "This text was examined before.",
+      "own": "This reading has its own link:",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "prompt": "Copy this link"
+    },
+    "askBox": {
+      "title": "Continue the investigation",
+      "intro": "Answers use the examined text and show a matching passage when there is one. No outside research is done here.",
+      "live": "Reading the examined article…",
+      "passageFrom": "Exact passage from “{title}”",
+      "startersTitle": "Start with a question",
+      "starters": {
+        "main": "What is the article’s main argument?",
+        "assumption": "Which assumption matters most?",
+        "challenge": "What evidence would challenge this conclusion?"
+      },
+      "placeholder": "Ask a question about this article…",
+      "send": "Ask",
+      "stop": "Stop",
+      "note": "Answers in {language}. The conversation stays on this page and is not saved on our server.",
+      "failed": "The article assistant could not answer. Try again.",
+      "stopped": "Question stopped. Your draft is ready to send again.",
+      "unreachable": "Could not reach the article assistant. Your question is still in the box."
+    },
+    "run": "Method {method} · Prompt {prompt}",
+    "developer": "For developers: the report as JSON",
+    "delete": {
+      "button": "Delete this reading",
+      "confirm": "Delete this reading? This cannot be undone.",
+      "deleting": "Deleting…",
+      "failed": "The reading could not be deleted. Try again.",
+      "yes": "Yes, delete",
+      "keep": "Keep it"
     }
   },
   "reply": {
@@ -518,5 +568,157 @@
       "signUp": "Make a new account",
       "question": "A question about your data:"
     }
+  },
+  "site": {
+    "nav": {
+      "today": "Today",
+      "examine": "Examine",
+      "voices": "Voices",
+      "write": "Write",
+      "desk": "My desk",
+      "signIn": "Sign in",
+      "skip": "Skip to content",
+      "main": "Main navigation",
+      "menu": "Menu"
+    },
+    "beta": "Beta",
+    "tagline": "Evidence before conclusions",
+    "footer": {
+      "note": "See how an article argues. An open, revisable method; every reading is AI and labelled as such.",
+      "group": "{product}",
+      "examine": "Examine an article",
+      "method": "Our method",
+      "about": "What {product} is",
+      "journal": "Journal",
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "source": "Source code",
+      "beta": "Beta research software"
+    },
+    "home": {
+      "statement": "See how an article argues.",
+      "lead": "Paste a link. {product} shows who speaks, what each claim rests on and what is missing.",
+      "linkLabel": "Link to an article",
+      "placeholder": "Paste a link to any article",
+      "examine": "Examine",
+      "alternative": "No link? Paste the text or upload a PDF",
+      "promise": "Free, no account needed. An AI reading of the text, not a fact check.",
+      "stepsLabel": "What a reading shows",
+      "steps": {
+        "who": "Who speaks",
+        "whoText": "Every quoted voice, and whether they back the main claim.",
+        "rests": "What it rests on",
+        "restsText": "Each claim, figure and the one step the argument hinges on.",
+        "missing": "What is missing",
+        "missingText": "The voices not heard and the strongest objection."
+      },
+      "headlines": "Today’s headlines",
+      "headlinesNote": "From public news wires, newest first. The original stays with the publisher.",
+      "examineIt": "Examine",
+      "writeAbout": "Write about it",
+      "noWire": "The news wires could not be read just now. Paste any link above.",
+      "investigation": "A full investigation",
+      "investigationOpen": "Open the investigation"
+    },
+    "examine": {
+      "eyebrow": "Source examination",
+      "statement": "Examine an article.",
+      "lead": "See who speaks, which claims rest on what, and which passages shape the conclusion.",
+      "formLabel": "Examine a source",
+      "chooseFormat": "Choose source format",
+      "modes": {
+        "url": "Link",
+        "text": "Paste text",
+        "pdf": "PDF"
+      },
+      "tryExample": "Try a fictional example",
+      "reportLanguage": "Report language",
+      "reportLanguageHint": "The whole reading is written in this language, whatever the article’s.",
+      "pdfLabel": "PDF file",
+      "pdfHint": "A press clipping or a saved article, up to 10 MB. The text appears in the paste box for you to check; the file is not stored.",
+      "urlLabel": "Link to the article",
+      "urlOptional": "Link to the article (optional)",
+      "urlPlaceholder": "https://example.com/news/article",
+      "textLabel": "Text to examine",
+      "textPlaceholder": "Paste at least 200 characters. Useful when the publisher requires a login or blocks automated reading.",
+      "charCount": "{count} / 30,000 characters. A link you add is not checked against the pasted text.",
+      "submit": "Examine",
+      "examining": "Examining…",
+      "aiHint": "An AI reading: every marked passage is the text’s own words; the judgements are not a fact check. Web pages and PDF links work.",
+      "stages": {
+        "queued": "Waiting for a free reader; it starts in a moment…",
+        "readingSource": "Reading the source…",
+        "reading": "Listing who speaks, what is claimed and which figures appear…",
+        "assessing": "Checking techniques, the key assumption and the strongest objection…",
+        "checking": "Matching every cited passage against the text…",
+        "pdf": "Reading the PDF…"
+      },
+      "usually": "Usually 20–90 seconds. Your text is sent to our model provider for analysis.",
+      "stop": "Stop examination",
+      "unavailable": "Analysis unavailable",
+      "pasteInstead": "Paste the article text instead",
+      "pdfRead": "Text read from {name} ({pages, plural, one {# page} other {# pages}}{truncatedGiven, select, yes {, shortened to 30,000 characters} other {}}). Check it, then examine it.",
+      "pdfFailed": "The PDF could not be read.",
+      "pdfUpload": "The PDF could not be uploaded. Check your connection and try again.",
+      "about": {
+        "title": "What you’ll get",
+        "who": "Who is speaking",
+        "whoText": "Every quoted voice, how the text describes them and whether they back its main claim.",
+        "marked": "The text, marked up",
+        "markedText": "Passages that use a known technique, each with the reason and a neutral wording.",
+        "numbers": "The numbers and the hinge",
+        "numbersText": "Figures without a source or sample, and the one step the argument rests on.",
+        "note": "This examines one text. It does not retrieve or verify outside evidence.",
+        "how": "How the analysis works"
+      },
+      "another": "Examine another article"
+    },
+    "account": {
+      "write": "Write an article",
+      "desk": "Your articles & desk",
+      "settings": "Profile & security",
+      "notebook": "Your notebook",
+      "signOut": "Sign out",
+      "signingOut": "Signing out…",
+      "signOutFailed": "Sign-out could not be completed. Try again.",
+      "menu": "Account",
+      "trigger": "Account: {name}"
+    }
+  },
+  "errors": {
+    "originDenied": "This page could not send the request. Reload it and try again.",
+    "badRequest": "The request could not be read. Check what you entered and try again.",
+    "rateLimited": "Too many requests this hour. Try again later.",
+    "bodyTooLarge": "That is too long to send. Shorten the text and try again.",
+    "notConfigured": "This is not available on this server yet.",
+    "modelUnavailable": "The AI service could not answer. Please try again later.",
+    "modelInvalid": "The AI answer was incomplete. Your text is unchanged; please try again.",
+    "capacity": "Today’s free AI capacity is used up for the moment. It comes back in about {minutes, plural, one {# minute} other {# minutes}}; your text is still here.",
+    "cancelled": "The request was cancelled.",
+    "allowance": "{signedIn, select, yes {You have used today’s allowance. It opens again in about {hours, plural, one {# hour} other {# hours}}.} other {This address has used today’s allowance. Sign in for your own, or try again in about {hours, plural, one {# hour} other {# hours}}.}}",
+    "sourceUnavailable": "{cause, select, timeout {The site took too long to answer.} unreachable {The site could not be reached.} refused {The site refused automated reading; it may need a login or subscription.} status {The site answered with an error.} too_large {The PDF is larger than 10 MB.} not_article {That link is not an article that can be read.} scan {The PDF has no readable text layer (it is probably a scan).} blocked {That address cannot be read.} other {The page could not be read.}} Paste the article text instead.",
+    "sourceTooShort": "Less than 200 characters could be read. Paste the article body to continue.",
+    "pdfUnreadable": "{cause, select, too_large {The PDF is larger than 10 MB.} scan {This PDF has no readable text layer (it is probably a scan). Copy the text into the paste box instead.} other {This PDF could not be opened. It may be damaged or encrypted.}}",
+    "jobFailed": "The work could not be finished. Please try again.",
+    "unknownJob": "This request is no longer known. Please try again.",
+    "timeout": "This is taking longer than it should. It may still finish; try again in a minute.",
+    "network": "Could not reach the service. Check your connection and try again.",
+    "stopped": "Examination stopped. Your text is still here.",
+    "unknownReading": "This reading is no longer available. Examine the article again.",
+    "unknownArticle": "This article is no longer available.",
+    "unknownInvestigation": "This investigation is no longer available.",
+    "notAuthor": "Only the author can do this.",
+    "signIn": "Sign in to do this.",
+    "textChanged": "The article text no longer matches this reading. Examine it again.",
+    "articleUnreadable": "The article could not be read again, or it has changed since it was read here. Examine it again.",
+    "articleTextNeeded": "The original text is needed for this, and it has changed or cannot be read. Examine the article again, then try again.",
+    "notOnReading": "That text is not on this reading.",
+    "sameVoice": "A voice does not answer itself here. Pick another voice.",
+    "ownModelInvalid": "Your own model’s settings are not valid. Check them in Settings.",
+    "ownModelFailed": "Your own model did not answer. Check the key and model in Settings, or remove them to use the free models.",
+    "rewriteFailed": "The text could not be written. Please try again.",
+    "pastePersonOnly": "A pasted text is published only as a simulated person’s answer.",
+    "pasteTooShort": "That is too short to publish. Paste the whole answer.",
+    "pasteTooLong": "That is too long to publish here. Shorten it to about 1,200 words."
   }
 }

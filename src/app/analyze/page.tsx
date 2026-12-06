@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 
 import { incomingSource } from '@/lib/analysis/incoming';
+import { isOutputLanguage } from '@/lib/config/languages';
+import { uiLocale } from '@/lib/i18n/ui-locale';
 import { PUBLIC_ID } from '@/lib/reports/store';
 import { loadWrittenArticle } from '@/lib/writing/load';
 
@@ -19,13 +21,17 @@ export default async function AnalyzePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const params = await searchParams;
+  const [params, locale] = await Promise.all([searchParams, uiLocale()]);
   // /analyze?article=<id>: a piece written here, examined as pasted text.
   const articleId = Array.isArray(params.article) ? params.article[0] : params.article;
   const article =
     articleId && PUBLIC_ID.test(articleId) ? await loadWrittenArticle(articleId) : null;
+  // ?lang=<code>: the report language chosen beside the home page's link box.
+  const lang = Array.isArray(params.lang) ? params.lang[0] : params.lang;
   return (
     <AnalyzeWorkspace
+      locale={locale}
+      incomingLanguage={isOutputLanguage(lang) ? lang : null}
       incoming={article ? null : incomingSource(params)}
       incomingArticle={
         article ? { id: article.id, title: article.title, text: article.body } : null

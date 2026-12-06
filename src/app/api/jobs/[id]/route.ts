@@ -13,12 +13,18 @@ export const dynamic = 'force-dynamic';
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   if (!process.env.DATABASE_URL)
-    return Response.json({ ok: false, error: { message: 'Not available.' } }, { status: 503 });
+    return Response.json(
+      { ok: false, error: { code: 'NOT_CONFIGURED', message: 'Not available.' } },
+      { status: 503 },
+    );
   // A page that follows a job keeps the worker running, also after a restart.
   ensureWorker(db);
   const job = await getJob(db, (await params).id);
   if (!job)
-    return Response.json({ ok: false, error: { message: 'Unknown job.' } }, { status: 404 });
+    return Response.json(
+      { ok: false, error: { code: 'UNKNOWN_JOB', message: 'Unknown job.' } },
+      { status: 404 },
+    );
   const headers = { 'cache-control': 'no-store' };
   if (job.state === 'done') {
     // A reading's text goes once the page that asked has it: the report is saved, the article is not.
@@ -26,7 +32,11 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return Response.json({ ok: true, state: 'done', ...(job.result as object) }, { headers });
   }
   if (job.state === 'failed') {
-    const error = (job.error ?? { status: 503, message: 'The work could not be finished.' }) as {
+    const error = (job.error ?? {
+      status: 503,
+      message: 'The work could not be finished.',
+      extra: { code: 'JOB_FAILED' },
+    }) as {
       status: number;
       message: string;
       extra?: Record<string, unknown>;
@@ -36,7 +46,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         ok: false,
         state: 'failed',
         status: error.status,
-        error: { message: error.message, ...error.extra },
+        // A job failed before failures carried a code is still a failed job.
+        error: { code: 'JOB_FAILED', message: error.message, ...error.extra },
       },
       { headers },
     );

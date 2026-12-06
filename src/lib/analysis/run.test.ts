@@ -146,6 +146,28 @@ describe('analyzeArticle (report v4)', () => {
     expect(result.run.passes[1]!.repairAttempts).toBe(1);
   });
 
+  it('asks a second time when the language is still wrong after the first repair', async () => {
+    const english = {
+      ...FIXTURE_ASSESSMENT,
+      strongest_case:
+        'The text criticises the survey but does not provide the response of the other side, which leaves the reader with one view.',
+    };
+    let assessments = 0;
+    const complete = vi.fn(async (_messages: unknown, pass: 'reading' | 'assessment') => {
+      if (pass === 'assessment') assessments++;
+      return {
+        text: JSON.stringify(
+          pass === 'reading' ? FIXTURE_READING : assessments < 3 ? english : FIXTURE_ASSESSMENT,
+        ),
+        modelId: 'mock',
+      };
+    });
+    const result = await analyzeArticle(pasted, deps({ complete }));
+    expect(complete).toHaveBeenCalledTimes(4);
+    expect(result.report.strongestCase).not.toContain('The text');
+    expect(result.run.passes[1]!.repairAttempts).toBe(2);
+  });
+
   it('repairs a malformed pass once and fails clearly after that', async () => {
     const complete = vi
       .fn()

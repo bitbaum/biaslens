@@ -18,9 +18,13 @@
         {
           "file": "src/app/workspace/page.tsx",
           "symbols": ["HeroSection"]
+        },
+        {
+          "file": "src/app/analyze/AnalyzeWorkspace.tsx",
+          "symbols": ["HeroSection"]
         }
       ],
-      "notes": "SiteKit owns the grouped menu markup, responsive layout and dismissal. Chrome supplies destinations and descriptions; the mobile tab bar retains frequent task shortcuts. The masthead tabBar shortcut is intentionally not enabled: the grouped menu carries destinations beyond the five phone shortcuts."
+      "notes": "SiteKit owns the masthead, tab bar, footer and hero markup. The masthead runs with tabBar: below 48rem the phone tab bar is the navigation (no menu button); from 48rem the same five places are a visible row (globals.css starts sitekit's desktop nav at 48rem instead of 1100px). Chrome supplies the five places and their words in the reader's language."
     },
     "identity": {
       "package": "@bitbaum/accountkit",
@@ -35,7 +39,7 @@
         },
         {
           "file": "src/app/_components/AccountControl.tsx",
-          "symbols": ["AccountMenu"]
+          "symbols": ["AccountControl"]
         }
       ]
     },
@@ -203,6 +207,10 @@
         {
           "file": "src/lib/config/copy-parity.test.ts",
           "symbols": ["leaves"]
+        },
+        {
+          "file": "src/lib/i18n/ui-locale.ts",
+          "symbols": ["pickLocale"]
         }
       ]
     }

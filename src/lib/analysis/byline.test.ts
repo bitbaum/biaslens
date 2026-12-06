@@ -50,6 +50,62 @@ describe('cleanByline', () => {
     ).toEqual({ authors: ['Anna Muster'], publication: null, date: null, source: 'model' });
   });
 
+  it('drops a bare role word where a name belongs, in several languages', () => {
+    for (const word of [
+      'auteur',
+      'Auteure',
+      "l'auteur",
+      'author',
+      'Authors',
+      'The author',
+      'Autor',
+      'Autorin',
+      'Autor:in',
+      'Autor/in',
+      'der Autor',
+      'Autor:',
+      'autore',
+      'autrice',
+      'Redaktion',
+      'rédaction',
+      'redaction',
+      'editorial staff',
+      'Staff',
+      'writer',
+      'Journalist',
+      'Autor, Redaktion',
+    ]) {
+      expect(cleanByline({ ...empty, authors: [word] }).authors, word).toEqual([]);
+    }
+    expect(
+      formatByline(
+        {
+          authors: ['auteur'],
+          publication: 'Schweizer Radio und Fernsehen (SRF)',
+          date: '2026-12-05',
+        },
+        'en-US',
+      ),
+    ).toBe('Schweizer Radio und Fernsehen (SRF) · Dec 5, 2026');
+  });
+
+  it('keeps real names beside or containing a role word', () => {
+    for (const name of [
+      'Charlotte Onfroy-Barrier / RTS',
+      'Anna Autor',
+      'Paul Auteur',
+      'Jane Writer',
+      'SRF Redaktion',
+      'Mark Staff',
+    ]) {
+      expect(cleanByline({ ...empty, authors: [name] }).authors, name).toEqual([name]);
+    }
+  });
+
+  it('leaves an outlet alone: a role word is only checked for authors', () => {
+    expect(cleanByline({ ...empty, publication: 'The Author' }).publication).toBe('The Author');
+  });
+
   it('keeps a readable date in the form it was stored', () => {
     expect(cleanByline({ ...empty, date: '2026-11-14T14:49:37' }).date).toBe('2026-11-14T14:49:37');
   });

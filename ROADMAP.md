@@ -94,6 +94,10 @@ who they are and whether they support the main claim.
 - [x] Figures checked for a source, a sample size and contradictions within the article
 - [x] The article shown with its passages highlighted, one tap to see why
 - [x] The report in the reader's language, including Swiss German
+- [x] The report in the chosen language end to end (reading, rewrite, questions), the site around it in the reader's
+- [x] A home page with one action, a header with visible navigation, a reading that unfolds
+- [x] Errors, the method line and voice descriptions in the page's or report's language; the report language chosen beside the home link box
+- [ ] `<details>` blocks in articles (needs bip-kit and chatkit first)
 
 ## Next
 
@@ -230,6 +234,7 @@ interruption, and a speaker label is not independently verified.
 ### Article examination
 
 - [x] Examine an article from a link or pasted text, with an exact passage behind each quoted claim
+- [x] A byline never shows a bare role word ("auteur", "Autor/in") as an author
 - [x] Ask questions about the article, answered from its text only
 - [x] Choose the language of the analysis
 - [x] Download a report with the method version and a digest of the examined text

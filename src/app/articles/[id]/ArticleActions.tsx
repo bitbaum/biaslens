@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { errorText, type ApiError } from '@/lib/client/api-error';
+
 import styles from './article.module.css';
 
 /** Where OrangeCat's composer lives; it imports the article's JSON by URL. */
@@ -60,9 +62,12 @@ export function ArticleActions({
     setError(null);
     try {
       const response = await fetch(`/api/writing/${id}`, { method: 'DELETE' });
-      const payload = (await response.json()) as { ok?: boolean; error?: { message?: string } };
+      const payload = (await response.json()) as { ok?: boolean; error?: ApiError };
       if (!payload.ok) {
-        setError(payload.error?.message ?? 'The article could not be deleted.');
+        // This page's own words are English; the refusal is worded from its code to match.
+        setError(
+          errorText(payload.error, 'en', 'The article could not be deleted.', response.status),
+        );
         setDeleting(false);
         setConfirming(false);
         return;

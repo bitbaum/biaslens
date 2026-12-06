@@ -14,7 +14,7 @@ const homeCss = read('src/app/today.module.css');
 const method = read('src/app/methodology/page.tsx');
 const analyze = read('src/app/analyze/AnalyzeWorkspace.tsx');
 const analyzeCss = read('src/app/analyze/analyze.module.css');
-const demoCss = read('src/app/EvidenceVerifier.module.css');
+const messages = JSON.parse(read('messages/en.json'));
 
 function color(name) {
   const match = globals.match(new RegExp('^\\s*' + name + ':\\s*(#[0-9a-fA-F]{6});', 'm'));
@@ -101,19 +101,19 @@ test('choices and buttons share anatomy, while editorial character stays local',
   assert.match(analyze, /bb-control/);
   assert.match(analyzeCss, /min-height:\s*52px/);
   assert.match(home, /<HeroSection/);
-  assert.match(home, /See how an article argues\./);
+  // The hero's words are in the message files, in the reader's language.
+  assert.equal(messages.site.home.statement, 'See how an article argues.');
+  assert.match(home, /copy\.statement/);
   assert.match(home, /action="\/analyze"/);
-  assert.match(home, /Examine an article/);
   assert.match(homeCss, /@media \(max-width: 420px\)/);
   assert.match(homeCss, /grid-template-columns:\s*1fr/);
   assert.match(globals, /--font-editorial/);
 });
 
-test('demo controls are touch-safe and article primary CTA stays above the demonstration', () => {
-  assert.match(demoCss, /width:\s*44px;\s*height:\s*44px/);
-  assert.match(demoCss, /\.verifyBtn\s*\{\s*min-height:\s*44px/);
-  assert.ok(home.indexOf('<HeroSection') < home.indexOf('<EvidenceVerifier />'));
-  assert.match(home, /<details className=\{styles\.labDetails\}>/);
+test('the home page has one primary action and the analyze form keeps touch-safe actions', () => {
+  // The home page's only primary action is the Examine form in the hero.
+  assert.ok(home.indexOf('<HeroSection') < home.indexOf('<ExamineForm'));
+  assert.doesNotMatch(home, /bb-button--primary/);
   assert.match(analyzeCss, /\.submit\s*\{\s*min-height:\s*48px/);
   assert.match(analyzeCss, /\.exportBtn\s*\{\s*min-height:\s*44px/);
 });

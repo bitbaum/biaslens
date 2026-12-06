@@ -66,5 +66,15 @@
   "voice.page.ownNote": ["name"],
   "rewrite.labels.personAiVoice": ["name"],
   "rewrite.by.unnamed": ["voice"],
-  "rewrite.by.ownVoice": ["name"]
+  "rewrite.by.ownVoice": ["name"],
+  "site.examine.charCount": ["count"],
+  "site.examine.pdfRead": ["name", "pages", "truncated"],
+  "report.askBox.passageFrom": ["title"],
+  "report.askBox.note": ["language"],
+  "report.run": ["method", "prompt"],
+  "site.account.trigger": ["name"],
+  "errors.capacity": ["minutes"],
+  "errors.allowance": ["hours", "signedIn"],
+  "errors.sourceUnavailable": ["cause"],
+  "errors.pdfUnreadable": ["cause"]
 }

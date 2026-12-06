@@ -6,6 +6,7 @@ import { HeroSection } from '@bitbaum/sitekit/react';
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 
 import { EXAMPLE_ARTICLE } from '@/lib/analysis/example';
+import { errorText, type ApiError } from '@/lib/client/api-error';
 import {
   CHOSEN_LANGUAGE_KEY,
   OUTPUT_LANGUAGE_CODES,
@@ -14,6 +15,7 @@ import {
   type OutputLanguage,
 } from '@/lib/config/languages';
 import { reportCopy } from '@/lib/config/report-copy';
+import { siteCopy, type SiteCopy } from '@/lib/config/site-copy';
 
 import { ReplyLauncher } from '@/app/_components/replies/ReplyLauncher';
 import { RewriteStudio } from '@/app/_components/rewrite/RewriteStudio';
@@ -21,7 +23,7 @@ import { RewriteStudio } from '@/app/_components/rewrite/RewriteStudio';
 import { ArticleConversation } from './ArticleConversation';
 import { SavedLink } from './SavedLink';
 import { ReportView, type ReportResult } from './report/ReportView';
-import { ANALYZE_HERO } from './hero';
+import { analyzeHero } from './hero';
 import { useAnalysis } from './useAnalysis';
 import styles from './analyze.module.css';
 
@@ -31,35 +33,53 @@ const MIN_TEXT_LENGTH = 200;
 
 const noSubscription = () => () => undefined;
 
-const STAGE_TEXT = {
-  queued: 'Waiting for a free reader; it starts in a moment…',
-  'reading-source': 'Reading the source…',
-  reading: 'Listing who speaks, what is claimed and which figures appear…',
-  assessing: 'Checking techniques, the key assumption and the strongest objection…',
-  checking: 'Matching every cited passage against the text…',
+const STAGE_KEY = {
+  queued: 'queued',
+  'reading-source': 'readingSource',
+  reading: 'reading',
+  assessing: 'assessing',
+  checking: 'checking',
 } as const;
 
 export type IncomingArticle = { id: string; title: string; text: string };
 
+/** The language a reading is asked in: the reader's choice, else this browser's. Read at the moment of asking. */
+function currentLanguage(chosen: OutputLanguage | null): OutputLanguage {
+  return chosen ?? readerLanguage(rememberedLanguage(), navigator.languages ?? []);
+}
+
+/**
+ * The examination page. Before a reading: one form with one primary action
+ * (Examine). With a reading: the reading alone, its one next action and its
+ * folded sections; the form returns with "Examine another article". The page's
+ * words follow the reader's language (`locale`); the reading follows the
+ * report language chosen here, end to end.
+ */
 export function AnalyzeWorkspace({
+  locale,
   incoming,
   incomingArticle = null,
+  incomingLanguage = null,
 }: {
+  locale: OutputLanguage;
   incoming: string | null;
+  /** The report language chosen before arriving (`?lang=`, from the home page). */
+  incomingLanguage?: OutputLanguage | null;
   incomingArticle?: IncomingArticle | null;
 }) {
+  const copy = siteCopy(locale).examine;
   const [mode, setMode] = useState<Mode>(incomingArticle ? 'text' : 'url');
   const [url, setUrl] = useState(incoming ?? '');
   const [text, setText] = useState(
     incomingArticle ? incomingArticle.title + '\n\n' + incomingArticle.text : '',
   );
-  const [chosenLanguage, setChosenLanguage] = useState<OutputLanguage | null>(null);
+  const [chosenLanguage, setChosenLanguage] = useState<OutputLanguage | null>(incomingLanguage);
   // The language the reader chose last time, else the browser's: a Swiss
   // reader gets a Swiss German report unless they choose otherwise.
   const browserLanguage = useSyncExternalStore(
     noSubscription,
     () => readerLanguage(rememberedLanguage(), navigator.languages ?? []),
-    () => 'en' as OutputLanguage,
+    () => locale,
   );
   const language = chosenLanguage ?? browserLanguage;
   const [pdfNote, setPdfNote] = useState<string | null>(null);
@@ -68,16 +88,30 @@ export function AnalyzeWorkspace({
   const reportRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
 
+  // "No link? Paste the text" from the home page lands on the paste box.
+  useEffect(() => {
+    const fromHash = () => {
+      if (window.location.hash === '#paste') setMode('text');
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    return () => window.removeEventListener('hashchange', fromHash);
+  }, []);
+
   // /analyze?u=<link>, the address prefix and the phone's share menu all land
   // here: fill the form and start, exactly as if the reader had pressed Examine.
+  // The language is read now, in the browser, not from the first (server)
+  // render: that render cannot know the browser's languages or the reader's
+  // last choice, and asked in its language while the menu showed another.
   useEffect(() => {
     if ((!incoming && !incomingArticle) || startedRef.current) return;
     startedRef.current = true;
+    const outputLanguage = currentLanguage(chosenLanguage);
     const request = incomingArticle
-      ? { text: incomingArticle.title + '\n\n' + incomingArticle.text, outputLanguage: language }
-      : { url: incoming ?? undefined, outputLanguage: language };
+      ? { text: incomingArticle.title + '\n\n' + incomingArticle.text, outputLanguage }
+      : { url: incoming ?? undefined, outputLanguage };
     void analysis.run(request).then((result) => {
-      if (result) reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (result) window.scrollTo({ top: 0, behavior: 'smooth' });
       // The author's own examination is remembered on the article page.
       if (result?.saved && incomingArticle)
         void fetch(`/api/writing/${incomingArticle.id}/report`, {
@@ -86,7 +120,7 @@ export function AnalyzeWorkspace({
           body: JSON.stringify({ reportId: result.saved.id }),
         }).catch(() => undefined);
     });
-  }, [incoming, incomingArticle, analysis, language]);
+  }, [incoming, incomingArticle, analysis, chosenLanguage]);
 
   const busy = analysis.busy || pdfBusy;
   const canSubmit =
@@ -103,11 +137,11 @@ export function AnalyzeWorkspace({
     const result = await analysis.run({
       url: url.trim() || undefined,
       text: mode === 'text' ? text : undefined,
-      outputLanguage: language,
+      outputLanguage: currentLanguage(chosenLanguage),
     });
     if (result) {
       window.setTimeout(() => {
-        reportRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         reportRef.current?.focus({ preventScroll: true });
       }, 50);
     }
@@ -133,44 +167,56 @@ export function AnalyzeWorkspace({
         text?: string;
         pages?: number;
         truncated?: boolean;
-        error?: { message?: string };
+        error?: ApiError;
       };
       if (!payload.ok || !payload.text) {
-        setPdfNote(payload.error?.message ?? 'The PDF could not be read.');
+        setPdfNote(errorText(payload.error, locale, copy.pdfFailed, response.status));
         return;
       }
       setText(payload.text);
       setMode('text');
-      setPdfNote(
-        `Text read from ${file.name} (${payload.pages} ${payload.pages === 1 ? 'page' : 'pages'}${
-          payload.truncated ? ', shortened to 30,000 characters' : ''
-        }). Check it, then examine it.`,
-      );
+      setPdfNote(copy.pdfRead(file.name, payload.pages ?? 1, payload.truncated ? 'yes' : null));
     } catch {
-      setPdfNote('The PDF could not be uploaded. Check your connection and try again.');
+      setPdfNote(copy.pdfUpload);
     } finally {
       setPdfBusy(false);
     }
   };
 
+  if (analysis.result) {
+    return (
+      <main id="main-content" className={`${styles.page} bb-frame`}>
+        <div ref={reportRef} tabIndex={-1} className={styles.reportTarget}>
+          <AnalysisResult result={analysis.result} />
+        </div>
+        <p className={styles.another}>
+          <button
+            type="button"
+            className="bb-button bb-button--secondary"
+            onClick={() => {
+              analysis.setResult(null);
+              window.scrollTo({ top: 0 });
+            }}
+          >
+            {copy.another}
+          </button>
+        </p>
+      </main>
+    );
+  }
+
   return (
     <main id="main-content" className={`${styles.page} bb-frame`}>
-      <HeroSection appearance="application" section={ANALYZE_HERO} />
+      <HeroSection appearance="application" section={analyzeHero(locale)} />
 
       <div className={styles.inputGrid}>
-        <section className={styles.tool} aria-label="Examine a source">
+        <section className={styles.tool} aria-label={copy.formLabel}>
           <div
             className={`${styles.modeSwitch} bb-choice-row`}
             role="group"
-            aria-label="Choose source format"
+            aria-label={copy.chooseFormat}
           >
-            {(
-              [
-                ['url', 'From a URL'],
-                ['text', 'Paste text'],
-                ['pdf', 'Upload PDF'],
-              ] as const
-            ).map(([value, label]) => (
+            {(['url', 'text', 'pdf'] as const).map((value) => (
               <button
                 key={value}
                 type="button"
@@ -179,51 +225,15 @@ export function AnalyzeWorkspace({
                 aria-pressed={mode === value}
                 onClick={() => choose(value)}
               >
-                {label}
+                {copy.modes[value]}
               </button>
             ))}
           </div>
-          <div className={styles.exampleRow}>
-            <span>Start with your own source, or try a fictional example.</span>
-            <button
-              type="button"
-              onClick={() => {
-                if (busy) return;
-                setMode('text');
-                setUrl('');
-                setText(EXAMPLE_ARTICLE);
-                analysis.setResult(null);
-              }}
-              disabled={busy}
-            >
-              Try an example
-            </button>
-          </div>
-          <form onSubmit={submit} className={styles.form}>
-            <label className={styles.fieldLabel} htmlFor="analysis-language">
-              Report language
-            </label>
-            <select
-              id="analysis-language"
-              disabled={busy}
-              className={`${styles.input} bb-control`}
-              value={language}
-              onChange={(event) => {
-                setChosenLanguage(event.target.value as OutputLanguage);
-                rememberLanguage(event.target.value);
-              }}
-            >
-              {OUTPUT_LANGUAGE_CODES.map((code) => (
-                <option key={code} value={code}>
-                  {OUTPUT_LANGUAGES[code].label}
-                </option>
-              ))}
-            </select>
-
+          <form onSubmit={submit} className={styles.form} id="paste">
             {mode === 'pdf' ? (
               <>
                 <label className={styles.fieldLabel} htmlFor="article-pdf">
-                  PDF file
+                  {copy.pdfLabel}
                 </label>
                 <input
                   id="article-pdf"
@@ -236,15 +246,12 @@ export function AnalyzeWorkspace({
                     if (file) void uploadPdf(file);
                   }}
                 />
-                <p className={styles.hint}>
-                  A press clipping or a saved article, up to 10 MB. The text appears in the paste
-                  box for you to check; the file is not stored.
-                </p>
+                <p className={styles.hint}>{copy.pdfHint}</p>
               </>
             ) : (
               <>
                 <label className={styles.fieldLabel} htmlFor="article-url">
-                  {mode === 'url' ? 'Source URL' : 'Source URL (optional)'}
+                  {mode === 'url' ? copy.urlLabel : copy.urlOptional}
                 </label>
                 <input
                   id="article-url"
@@ -252,7 +259,7 @@ export function AnalyzeWorkspace({
                   className={`${styles.input} bb-control`}
                   type="url"
                   inputMode="url"
-                  placeholder="https://example.com/news/article"
+                  placeholder={copy.urlPlaceholder}
                   value={url}
                   onChange={(event) => setUrl(event.target.value)}
                   required={mode === 'url'}
@@ -266,9 +273,9 @@ export function AnalyzeWorkspace({
               <>
                 <DictationField
                   id="article-text"
-                  label="Text to examine"
+                  label={copy.textLabel}
                   disabled={busy}
-                  placeholder="Paste at least 200 characters. Useful when the publisher requires a login or blocks automated reading."
+                  placeholder={copy.textPlaceholder}
                   rows={9}
                   value={text}
                   onValueChange={setText}
@@ -277,8 +284,7 @@ export function AnalyzeWorkspace({
                   voice={{ transcribeUrl: '/api/transcribe', rememberKey: 'biaslens:dictation' }}
                 />
                 <p className={styles.hint}>
-                  {text.trim().length.toLocaleString()} / 30,000 characters. If you supply a URL, we
-                  do not check that your pasted text matches it.
+                  {copy.charCount(text.trim().length.toLocaleString(OUTPUT_LANGUAGES[locale].html))}
                 </p>
               </>
             )}
@@ -288,6 +294,30 @@ export function AnalyzeWorkspace({
               </p>
             )}
 
+            <div className={styles.languageRow}>
+              <label htmlFor="analysis-language">{copy.reportLanguage}</label>
+              <select
+                id="analysis-language"
+                disabled={busy}
+                className={`${styles.input} bb-control`}
+                value={language}
+                aria-describedby="analysis-language-hint"
+                onChange={(event) => {
+                  setChosenLanguage(event.target.value as OutputLanguage);
+                  rememberLanguage(event.target.value);
+                }}
+              >
+                {OUTPUT_LANGUAGE_CODES.map((code) => (
+                  <option key={code} value={code}>
+                    {OUTPUT_LANGUAGES[code].label}
+                  </option>
+                ))}
+              </select>
+              <span id="analysis-language-hint" className={styles.srOnly}>
+                {copy.reportLanguageHint}
+              </span>
+            </div>
+
             {mode !== 'pdf' && (
               <div className={`${styles.formBottom} bb-actions`}>
                 <button
@@ -295,15 +325,9 @@ export function AnalyzeWorkspace({
                   type="submit"
                   disabled={!canSubmit || busy}
                 >
-                  {analysis.busy ? 'Examining…' : 'Examine text'}
+                  {analysis.busy ? copy.examining : copy.submit}
                 </button>
-                {mode === 'url' && (
-                  <p className={styles.hint}>Web pages and PDF links, including press clippings.</p>
-                )}
-                <p className={styles.hint}>
-                  AI-generated reading. Every marked passage is the text’s own words; the judgements
-                  are not a fact check.
-                </p>
+                <p className={styles.hint}>{copy.aiHint}</p>
               </div>
             )}
           </form>
@@ -311,14 +335,14 @@ export function AnalyzeWorkspace({
           <div role="status" aria-live="polite">
             {(analysis.busy || pdfBusy) && (
               <div className={styles.progress}>
-                <p>{pdfBusy ? 'Reading the PDF…' : STAGE_TEXT[analysis.stage ?? 'reading']}</p>
+                <p>
+                  {pdfBusy ? copy.stages.pdf : copy.stages[STAGE_KEY[analysis.stage ?? 'reading']]}
+                </p>
                 {analysis.busy && (
                   <>
-                    <p className={styles.hint}>
-                      Usually 20–90 seconds. Your text is sent to our model provider for analysis.
-                    </p>
+                    <p className={styles.hint}>{copy.usually}</p>
                     <button type="button" className={styles.pasteFallback} onClick={analysis.stop}>
-                      Stop examination
+                      {copy.stop}
                     </button>
                   </>
                 )}
@@ -326,31 +350,46 @@ export function AnalyzeWorkspace({
             )}
             {analysis.error && (
               <div role="alert" className={styles.error}>
-                <strong>Analysis unavailable</strong>
-                <p>{analysis.error.message}</p>
+                <strong>{copy.unavailable}</strong>
+                <p>{errorText(analysis.error, locale)}</p>
                 {mode === 'url' && sourceFailed && (
                   <button
                     type="button"
                     className={styles.pasteFallback}
                     onClick={() => choose('text')}
                   >
-                    Paste article text instead →
+                    {copy.pasteInstead} →
                   </button>
                 )}
               </div>
             )}
           </div>
+          <p className={styles.exampleRow}>
+            <button
+              type="button"
+              onClick={() => {
+                if (busy) return;
+                setMode('text');
+                setUrl('');
+                setText(EXAMPLE_ARTICLE);
+                analysis.setResult(null);
+              }}
+              disabled={busy}
+            >
+              {copy.tryExample}
+            </button>
+          </p>
         </section>
-        {!analysis.result && <AboutAnalysis />}
-      </div>
-      <div ref={reportRef} tabIndex={-1} className={styles.reportTarget}>
-        {analysis.result && <AnalysisResult result={analysis.result} />}
+        <AboutAnalysis copy={copy} />
       </div>
     </main>
   );
 }
 
-/** A link handed to the page by ?u=, or by a share sheet as ?url= / ?text=. */
+/**
+ * A reading with its one next action (send a reply) and, folded under it, the
+ * rewrite studio and the questions: every word in the report's language.
+ */
 function AnalysisResult({ result }: { result: ReportResult }) {
   const copy = reportCopy(result.language);
   const saveJson = () => {
@@ -371,79 +410,88 @@ function AnalysisResult({ result }: { result: ReportResult }) {
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(location), 0);
   };
+  const saved = result.saved;
   return (
     <ReportView
       result={result}
-      reportId={result.saved?.id}
+      reportId={saved?.id}
       actions={
-        result.saved ? (
+        saved ? (
           <>
-            <SavedLink id={result.saved.id} cached={result.saved.cached} />
-            <ReplyLauncher reportId={result.saved.id} result={result} />
+            <ReplyLauncher reportId={saved.id} result={result} />
+            <SavedLink id={saved.id} cached={saved.cached} language={result.language} />
           </>
         ) : undefined
       }
-      after={
-        <>
-          {result.saved && <RewriteStudio reportId={result.saved.id} result={result} />}
-          {result.sourceText && (
-            <ArticleConversation
-              sourceText={result.sourceText}
-              sourceDigest={result.origin.textSha256}
-              title={result.report.title}
-              outputLanguage={result.language}
-              heading={copy.sections.ask}
-              starters={result.report.questions.slice(0, 2)}
-            />
-          )}
-          <div className={styles.reportFooter}>
-            <button
-              className={`${styles.exportBtn} bb-button bb-button--secondary`}
-              type="button"
-              onClick={saveJson}
-            >
-              {copy.provenance.download}
-            </button>
-          </div>
-        </>
+      panels={[
+        ...(saved
+          ? [
+              {
+                id: 'rewrite',
+                title: copy.tabs.rewrite,
+                hint: copy.tabs.rewriteHint,
+                content: <RewriteStudio reportId={saved.id} result={result} />,
+              },
+            ]
+          : []),
+        ...(result.sourceText
+          ? [
+              {
+                id: 'ask',
+                title: copy.sections.ask,
+                hint: copy.tabs.askHint,
+                content: (
+                  <ArticleConversation
+                    sourceText={result.sourceText}
+                    sourceDigest={result.origin.textSha256}
+                    title={result.report.title}
+                    outputLanguage={result.language}
+                    starters={result.report.questions.slice(0, 2)}
+                  />
+                ),
+              },
+            ]
+          : []),
+      ]}
+      developer={
+        <button type="button" className={styles.exportBtn} onClick={saveJson}>
+          {copy.developer}
+        </button>
       }
     />
   );
 }
 
-function AboutAnalysis() {
+function AboutAnalysis({ copy }: { copy: SiteCopy['examine'] }) {
+  const about = copy.about;
   return (
     <aside className={styles.about}>
-      <h2>What you’ll get</h2>
+      <h2>{about.title}</h2>
       <div className={styles.aboutGrid}>
         <div>
           <span>01</span>
           <div>
-            <h3>Who is speaking</h3>
-            <p>
-              Every quoted voice, how the text describes them and whether they back its main claim.
-            </p>
+            <h3>{about.who}</h3>
+            <p>{about.whoText}</p>
           </div>
         </div>
         <div>
           <span>02</span>
           <div>
-            <h3>The text, marked up</h3>
-            <p>Passages that use a known technique, each with the reason and a neutral wording.</p>
+            <h3>{about.marked}</h3>
+            <p>{about.markedText}</p>
           </div>
         </div>
         <div>
           <span>03</span>
           <div>
-            <h3>The numbers and the hinge</h3>
-            <p>Figures without a source or sample, and the one step the argument rests on.</p>
+            <h3>{about.numbers}</h3>
+            <p>{about.numbersText}</p>
           </div>
         </div>
       </div>
-      <p className={styles.aboutNote}>
-        This examines one text. It does not retrieve or verify outside evidence.
-      </p>
-      <Link href="/methodology">How the analysis works →</Link>
+      <p className={styles.aboutNote}>{about.note}</p>
+      <Link href="/methodology">{about.how} →</Link>
     </aside>
   );
 }

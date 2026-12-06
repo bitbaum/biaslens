@@ -121,9 +121,59 @@
       "grounded": "{found} des {proposed} passages cités par le modèle figurent mot pour mot dans le texte ; les autres ont été écartés.",
       "dropped": "{count} éléments incomplets ont été écartés.",
       "digest": "SHA-256 du texte examiné",
+      "passes": {
+        "reading": "lecture",
+        "assessment": "évaluation"
+      },
       "notStored": "Cette empreinte identifie le texte examiné, pas son authenticité.",
       "download": "Télécharger le rapport (JSON)",
       "challenge": "Contester la méthode"
+    },
+    "tabs": {
+      "label": "Plus sur cette lecture",
+      "reading": "Lecture complète",
+      "answers": "Ce qu’ils répondraient",
+      "rewrite": "Réécrire",
+      "ask": "Questions",
+      "rewriteHint": "Le texte réécrit de façon neutre, ou dans une voix simulée et signalée, avec chaque fait modifié visible.",
+      "askHint": "Des questions sur le texte, répondues à partir du texte lui-même."
+    },
+    "saved": {
+      "fresh": "Enregistré.",
+      "before": "Ce texte a déjà été examiné.",
+      "own": "Cette lecture a son propre lien :",
+      "copy": "Copier le lien",
+      "copied": "Lien copié",
+      "prompt": "Copiez ce lien"
+    },
+    "askBox": {
+      "title": "Poursuivre l’enquête",
+      "intro": "Les réponses s’appuient sur le texte examiné et montrent un passage correspondant s’il en existe un. Aucune recherche extérieure n’est faite ici.",
+      "live": "Lecture de l’article examiné…",
+      "passageFrom": "Passage exact de « {title} »",
+      "startersTitle": "Commencer par une question",
+      "starters": {
+        "main": "Quel est l’argument principal de l’article ?",
+        "assumption": "Quelle hypothèse compte le plus ?",
+        "challenge": "Quelles preuves remettraient cette conclusion en cause ?"
+      },
+      "placeholder": "Posez une question sur cet article…",
+      "send": "Demander",
+      "stop": "Arrêter",
+      "note": "Réponses en {language}. La conversation reste sur cette page et n’est pas enregistrée sur notre serveur.",
+      "failed": "L’assistant n’a pas pu répondre. Réessayez.",
+      "stopped": "Question arrêtée. Votre brouillon peut être renvoyé.",
+      "unreachable": "L’assistant est injoignable. Votre question est toujours dans le champ."
+    },
+    "run": "Méthode {method} · Prompt {prompt}",
+    "developer": "Pour les développeurs : le rapport en JSON",
+    "delete": {
+      "button": "Supprimer cette lecture",
+      "confirm": "Supprimer cette lecture ? Cette action est irréversible.",
+      "deleting": "Suppression…",
+      "failed": "La lecture n’a pas pu être supprimée. Réessayez.",
+      "yes": "Oui, supprimer",
+      "keep": "La garder"
     }
   },
   "reply": {
@@ -518,5 +568,157 @@
       "signUp": "Créer un nouveau compte",
       "question": "Une question sur vos données :"
     }
+  },
+  "site": {
+    "nav": {
+      "today": "Aujourd’hui",
+      "examine": "Examiner",
+      "voices": "Voix",
+      "write": "Écrire",
+      "desk": "Mon bureau",
+      "signIn": "Se connecter",
+      "skip": "Aller au contenu",
+      "main": "Navigation principale",
+      "menu": "Menu"
+    },
+    "beta": "Bêta",
+    "tagline": "Les preuves avant les conclusions",
+    "footer": {
+      "note": "Voir comment un article argumente. Une méthode ouverte et révisable ; chaque lecture est faite par IA et indiquée comme telle.",
+      "group": "{product}",
+      "examine": "Examiner un article",
+      "method": "Notre méthode",
+      "about": "Ce qu’est {product}",
+      "journal": "Journal",
+      "privacy": "Confidentialité",
+      "terms": "Conditions",
+      "source": "Code source",
+      "beta": "Logiciel de recherche en bêta"
+    },
+    "home": {
+      "statement": "Voir comment un article argumente.",
+      "lead": "Collez un lien. {product} montre qui parle, sur quoi repose chaque affirmation et ce qui manque.",
+      "linkLabel": "Lien vers un article",
+      "placeholder": "Collez le lien de n’importe quel article",
+      "examine": "Examiner",
+      "alternative": "Pas de lien ? Collez le texte ou importez un PDF",
+      "promise": "Gratuit, sans compte. Une lecture du texte par IA, pas une vérification des faits.",
+      "stepsLabel": "Ce que montre une lecture",
+      "steps": {
+        "who": "Qui parle",
+        "whoText": "Chaque voix citée, et si elle soutient l’affirmation principale.",
+        "rests": "Sur quoi cela repose",
+        "restsText": "Chaque affirmation, chaque chiffre et l’étape dont dépend l’argument.",
+        "missing": "Ce qui manque",
+        "missingText": "Les voix absentes et l’objection la plus forte."
+      },
+      "headlines": "Les titres du jour",
+      "headlinesNote": "Issus d’agences de presse publiques, les plus récents d’abord. L’original reste chez l’éditeur.",
+      "examineIt": "Examiner",
+      "writeAbout": "Écrire à ce sujet",
+      "noWire": "Les agences de presse sont injoignables pour le moment. Collez un lien ci-dessus.",
+      "investigation": "Une enquête complète",
+      "investigationOpen": "Ouvrir l’enquête"
+    },
+    "examine": {
+      "eyebrow": "Examen de source",
+      "statement": "Examiner un article.",
+      "lead": "Voir qui parle, sur quoi reposent les affirmations et quels passages orientent la conclusion.",
+      "formLabel": "Examiner une source",
+      "chooseFormat": "Choisir le format de la source",
+      "modes": {
+        "url": "Lien",
+        "text": "Coller le texte",
+        "pdf": "PDF"
+      },
+      "tryExample": "Essayer un exemple fictif",
+      "reportLanguage": "Langue du rapport",
+      "reportLanguageHint": "Toute la lecture est rédigée dans cette langue, quelle que soit celle de l’article.",
+      "pdfLabel": "Fichier PDF",
+      "pdfHint": "Une coupure de presse ou un article enregistré, jusqu’à 10 Mo. Le texte apparaît dans la zone de saisie pour vérification ; le fichier n’est pas conservé.",
+      "urlLabel": "Lien vers l’article",
+      "urlOptional": "Lien vers l’article (facultatif)",
+      "urlPlaceholder": "https://example.com/news/article",
+      "textLabel": "Texte à examiner",
+      "textPlaceholder": "Collez au moins 200 caractères. Utile lorsque l’éditeur exige une connexion ou bloque la lecture automatique.",
+      "charCount": "{count} / 30 000 caractères. Un lien ajouté n’est pas comparé au texte collé.",
+      "submit": "Examiner",
+      "examining": "Examen en cours…",
+      "aiHint": "Une lecture par IA : chaque passage marqué reprend les mots du texte ; les jugements ne sont pas une vérification des faits. Pages web et liens PDF acceptés.",
+      "stages": {
+        "queued": "En attente d’un lecteur libre ; cela commence dans un instant…",
+        "readingSource": "Lecture de la source…",
+        "reading": "Qui parle, ce qui est affirmé et quels chiffres apparaissent…",
+        "assessing": "Vérification des techniques, de l’hypothèse clé et de l’objection la plus forte…",
+        "checking": "Chaque passage cité est comparé au texte…",
+        "pdf": "Lecture du PDF…"
+      },
+      "usually": "En général 20 à 90 secondes. Votre texte est envoyé à notre fournisseur de modèle pour analyse.",
+      "stop": "Arrêter l’examen",
+      "unavailable": "Analyse indisponible",
+      "pasteInstead": "Coller plutôt le texte de l’article",
+      "pdfRead": "Texte lu depuis {name} ({pages, plural, one {# page} other {# pages}}{truncatedGiven, select, yes {, raccourci à 30 000 caractères} other {}}). Vérifiez-le, puis lancez l’examen.",
+      "pdfFailed": "Le PDF n’a pas pu être lu.",
+      "pdfUpload": "Le PDF n’a pas pu être envoyé. Vérifiez votre connexion et réessayez.",
+      "about": {
+        "title": "Ce que vous obtenez",
+        "who": "Qui parle",
+        "whoText": "Chaque voix citée, la façon dont le texte la décrit et si elle soutient son affirmation principale.",
+        "marked": "Le texte, annoté",
+        "markedText": "Les passages qui utilisent une technique connue, avec la raison et une formulation neutre.",
+        "numbers": "Les chiffres et le pivot",
+        "numbersText": "Les chiffres sans source ni échantillon, et l’étape sur laquelle repose l’argument.",
+        "note": "Un seul texte est examiné. Aucune preuve extérieure n’est recherchée ni vérifiée.",
+        "how": "Comment fonctionne l’analyse"
+      },
+      "another": "Examiner un autre article"
+    },
+    "account": {
+      "write": "Écrire un article",
+      "desk": "Vos articles et votre bureau",
+      "settings": "Profil et sécurité",
+      "notebook": "Votre carnet",
+      "signOut": "Se déconnecter",
+      "signingOut": "Déconnexion…",
+      "signOutFailed": "La déconnexion a échoué. Réessayez.",
+      "menu": "Compte",
+      "trigger": "Compte : {name}"
+    }
+  },
+  "errors": {
+    "originDenied": "Cette page n’a pas pu envoyer la demande. Rechargez-la et réessayez.",
+    "badRequest": "La demande n’a pas pu être lue. Vérifiez votre saisie et réessayez.",
+    "rateLimited": "Trop de demandes pour cette heure. Réessayez plus tard.",
+    "bodyTooLarge": "C’est trop long à envoyer. Raccourcissez le texte et réessayez.",
+    "notConfigured": "Ce n’est pas encore disponible sur ce serveur.",
+    "modelUnavailable": "Le service d’IA n’a pas pu répondre. Veuillez réessayer plus tard.",
+    "modelInvalid": "La réponse de l’IA était incomplète. Votre texte est inchangé ; veuillez réessayer.",
+    "capacity": "La capacité d’IA gratuite du jour est épuisée pour le moment. Elle revient dans environ {minutes, plural, one {# minute} other {# minutes}} ; votre texte reste ici.",
+    "cancelled": "La demande a été annulée.",
+    "allowance": "{signedIn, select, yes {Vous avez utilisé votre quota du jour. Il sera de nouveau disponible dans environ {hours, plural, one {# heure} other {# heures}}.} other {Cette adresse a utilisé le quota du jour. Connectez-vous pour avoir le vôtre, ou réessayez dans environ {hours, plural, one {# heure} other {# heures}}.}}",
+    "sourceUnavailable": "{cause, select, timeout {Le site a mis trop de temps à répondre.} unreachable {Le site est injoignable.} refused {Le site refuse la lecture automatique ; il exige peut-être une connexion ou un abonnement.} status {Le site a répondu par une erreur.} too_large {Le PDF dépasse 10 Mo.} not_article {Ce lien ne mène pas à un article lisible.} scan {Le PDF n’a pas de couche de texte lisible (c’est probablement un scan).} blocked {Cette adresse ne peut pas être lue.} other {La page n’a pas pu être lue.}} Collez plutôt le texte de l’article.",
+    "sourceTooShort": "Moins de 200 caractères ont pu être lus. Collez le corps de l’article pour continuer.",
+    "pdfUnreadable": "{cause, select, too_large {Le PDF dépasse 10 Mo.} scan {Ce PDF n’a pas de couche de texte lisible (c’est probablement un scan). Copiez plutôt le texte dans la zone de saisie.} other {Ce PDF n’a pas pu être ouvert. Il est peut-être endommagé ou chiffré.}}",
+    "jobFailed": "Le travail n’a pas pu être terminé. Veuillez réessayer.",
+    "unknownJob": "Cette demande n’est plus connue. Veuillez réessayer.",
+    "timeout": "Cela prend plus de temps que prévu. Cela peut encore aboutir ; réessayez dans une minute.",
+    "network": "Le service est injoignable. Vérifiez votre connexion et réessayez.",
+    "stopped": "Examen arrêté. Votre texte reste ici.",
+    "unknownReading": "Cette lecture n’est plus disponible. Examinez de nouveau l’article.",
+    "unknownArticle": "Cet article n’est plus disponible.",
+    "unknownInvestigation": "Cette enquête n’est plus disponible.",
+    "notAuthor": "Seul l’auteur ou l’autrice peut le faire.",
+    "signIn": "Connectez-vous pour le faire.",
+    "textChanged": "Le texte de l’article ne correspond plus à cette lecture. Examinez-le de nouveau.",
+    "articleUnreadable": "L’article n’a pas pu être relu, ou il a changé depuis sa lecture ici. Examinez-le de nouveau.",
+    "articleTextNeeded": "Le texte original est nécessaire, et il a changé ou ne peut pas être lu. Examinez de nouveau l’article, puis réessayez.",
+    "notOnReading": "Ce texte ne fait pas partie de cette lecture.",
+    "sameVoice": "Une voix ne se répond pas à elle-même ici. Choisissez une autre voix.",
+    "ownModelInvalid": "Les réglages de votre propre modèle ne sont pas valides. Vérifiez-les dans les Réglages.",
+    "ownModelFailed": "Votre propre modèle n’a pas répondu. Vérifiez la clé et le modèle dans les Réglages, ou retirez-les pour utiliser les modèles gratuits.",
+    "rewriteFailed": "Le texte n’a pas pu être écrit. Veuillez réessayer.",
+    "pastePersonOnly": "Un texte collé n’est publié que comme réponse d’une personne simulée.",
+    "pasteTooShort": "C’est trop court pour être publié. Collez la réponse entière.",
+    "pasteTooLong": "C’est trop long pour être publié ici. Raccourcissez-le à environ 1200 mots."
   }
 }

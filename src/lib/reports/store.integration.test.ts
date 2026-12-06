@@ -10,6 +10,7 @@ import * as schema from '@/lib/db/schema';
 
 import {
   createReply,
+  deleteReport,
   findCachedReport,
   getReply,
   getReport,
@@ -134,5 +135,37 @@ describe('saved reports', () => {
     const loaded = await getReply(db, id);
     expect(loaded?.reply).toMatchObject({ blocks: ['findings', 'voices'], senderName: 'Anna' });
     expect(loaded?.report.id).toBe(result.saved!.id);
+  });
+});
+
+describe('deleting a reading', () => {
+  it('lets only the account whose examination made it delete it', async () => {
+    const result = await analyzeArticle(
+      { ...input, text: FIXTURE_ARTICLE + ' A second paragraph makes this a new text.' },
+      deps(),
+    );
+    const id = result.saved!.id;
+    await db.insert(schema.jobs).values({
+      id: newPublicId(),
+      kind: 'analyze',
+      state: 'done',
+      requester: 'account:maker',
+      input: {},
+      result: { result: { saved: { id, cached: false } } },
+    });
+    // Someone who later got the same reading from the cache did not make it.
+    await db.insert(schema.jobs).values({
+      id: newPublicId(),
+      kind: 'analyze',
+      state: 'done',
+      requester: 'account:reader',
+      input: {},
+      result: { result: { saved: { id, cached: true } } },
+    });
+    expect(await deleteReport(db, id, 'reader')).toEqual({ ok: false, reason: 'forbidden' });
+    expect(await getReport(db, id)).not.toBeNull();
+    expect(await deleteReport(db, id, 'maker')).toEqual({ ok: true });
+    expect(await getReport(db, id)).toBeNull();
+    expect(await deleteReport(db, id, 'maker')).toEqual({ ok: false, reason: 'not_found' });
   });
 });

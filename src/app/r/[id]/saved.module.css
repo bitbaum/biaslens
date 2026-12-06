@@ -23,3 +23,15 @@
 .funnel a {
   min-height: 48px;
 }
+
+.another {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+.owner {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
