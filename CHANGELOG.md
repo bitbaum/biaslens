@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — the writer: delete a draft, draft-state editor, no false "Sign in"; sign out in settings
+
+DBE-6 batch.
+
+- **The header never says "Sign in" to a signed-in person.** While the client's session is still loading (first paint, a cached shell) the account slot is empty; it shows "Sign in" only once the session is known to be absent.
+- **Delete a draft** from My desk and from the editor, with a confirm; the server (`DELETE /api/writing/<id>`) checks the author.
+- **The editor on a draft speaks as a draft.** "Save draft" is the primary action, "Publish…" asks to confirm first, and Ctrl/⌘+Enter saves the draft; "Published as …" is only shown on a live article. The page title says "Edit your draft".
+- **Editing hides the /write intro**; the toolbar buttons carry names and tooltips (Heading, Bold, Quote, List, Link).
+- **/analyze**: "What you'll get" is hidden once a result shows. **/settings**: Sign out.
+- `scripts/investigation-browser-check.mjs` opens the full reading before it looks for the headline (folded since #249).
+- Not done: image upload (needs a new S3 client dependency; see the PR). The Today headline with a missing closing quote arrives that way from the feed: the wire parser and the page do not strip quotes.
+
 ## Unreleased — the tab bar clears the page for real: one height, room at the end, Examine above it
 
 From QA on the live site after #270 (390x844, signed out): the Examine button sat under the bar at rest, and the room #270 added was one pixel-guess too short.

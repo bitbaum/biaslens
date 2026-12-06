@@ -1,7 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+
+import { DeleteDraft } from '@/app/_components/writing/DeleteDraft';
 
 import { follows, myInvestigationIds, recordVisit } from '@/lib/client/local';
 import type { Investigation } from '@/lib/domain/investigation';
@@ -57,7 +60,9 @@ const INVESTIGATION_TIMEOUT_MS = 10_000;
  * of zeros and three empty lists.
  */
 export function MyDesk({ written }: { written: WrittenState }) {
+  const router = useRouter();
   const [rows, setRows] = useState<Row[] | null>(null);
+  const [gone, setGone] = useState<string[]>([]);
   const [visit, setVisit] = useState({ streak: 0, days: 0 });
   useEffect(() => {
     queueMicrotask(async () => {
@@ -90,7 +95,8 @@ export function MyDesk({ written }: { written: WrittenState }) {
   const queue = mine.reduce((n, r) => n + r.candidate, 0);
   const flags = mine.reduce((n, r) => n + r.flags, 0);
   const reviewed = mine.reduce((n, r) => n + r.reviewed, 0);
-  const wroteSomething = written.kind === 'ok' && written.list.length > 0;
+  const articles = written.kind === 'ok' ? written.list.filter((a) => !gone.includes(a.id)) : [];
+  const wroteSomething = articles.length > 0;
   const firstVisit = rows !== null && rows.length === 0 && !wroteSomething;
   if (firstVisit) return <EmptyDesk signedIn={written.kind !== 'signed-out'} />;
   return (
@@ -138,10 +144,10 @@ export function MyDesk({ written }: { written: WrittenState }) {
               Sign in
             </Link>
           </div>
-        ) : written.list.length ? (
+        ) : articles.length ? (
           <>
             <ul className={styles.list}>
-              {written.list.map((a) => (
+              {articles.map((a) => (
                 <li key={a.id} className={styles.item}>
                   <Link href={'/articles/' + a.id}>{a.title}</Link>
                   <p className={styles.meta}>
@@ -157,6 +163,15 @@ export function MyDesk({ written }: { written: WrittenState }) {
                       <Link className={styles.chip} href={'/analyze?article=' + a.id}>
                         Examine it
                       </Link>
+                    )}
+                    {a.status === 'draft' && (
+                      <DeleteDraft
+                        id={a.id}
+                        onDeleted={() => {
+                          setGone((current) => [...current, a.id]);
+                          router.refresh();
+                        }}
+                      />
                     )}
                   </div>
                 </li>

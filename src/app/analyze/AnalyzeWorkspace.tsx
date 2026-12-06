@@ -341,7 +341,7 @@ export function AnalyzeWorkspace({
             )}
           </div>
         </section>
-        <AboutAnalysis />
+        {!analysis.result && <AboutAnalysis />}
       </div>
       <div ref={reportRef} tabIndex={-1} className={styles.reportTarget}>
         {analysis.result && <AnalysisResult result={analysis.result} />}
