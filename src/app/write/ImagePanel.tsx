@@ -23,7 +23,7 @@ function upload(
   file: File,
   alt: string,
   onProgress: (share: number) => void,
-): Promise<{ ok: true; markdown: string } | { ok: false; message: string | null }> {
+): Promise<{ ok: true; markdown: string } | { ok: false; code: string | null }> {
   return new Promise((resolve) => {
     const form = new FormData();
     form.set('file', file);
@@ -38,17 +38,39 @@ function upload(
       const body = xhr.response as {
         ok?: boolean;
         url?: string;
-        error?: { message?: string };
+        error?: { code?: string };
       } | null;
       resolve(
         body?.ok && body.url
           ? { ok: true, markdown: imageMarkdown(alt, body.url) }
-          : { ok: false, message: body?.error?.message ?? null },
+          : { ok: false, code: body?.error?.code ?? null },
       );
     };
-    xhr.onerror = () => resolve({ ok: false, message: null });
+    xhr.onerror = () => resolve({ ok: false, code: null });
     xhr.send(form);
   });
+}
+
+/** The server says why in a code; the words are the writer's language, never the server's English. */
+function refusal(copy: WriteCopy, code: string | null): string {
+  switch (code) {
+    case 'sign_in':
+      return copy.imageSignIn;
+    case 'not_configured':
+      return copy.imageOff;
+    case 'rate_limited':
+      return copy.imageTooMany;
+    case 'alt':
+      return copy.imageNeedsAlt;
+    case 'too_large':
+    case 'size':
+    case 'type':
+    case 'dimensions':
+    case 'unreadable':
+      return copy.imageRefused;
+    default:
+      return copy.imageFailed;
+  }
 }
 
 /**
@@ -100,7 +122,7 @@ export function ImagePanel({
     const result = await upload(file, alt.trim(), setProgress);
     setProgress(null);
     if (result.ok) onInsert(result.markdown);
-    else setProblem(result.message ?? copy.imageFailed);
+    else setProblem(refusal(copy, result.code));
   };
 
   return (

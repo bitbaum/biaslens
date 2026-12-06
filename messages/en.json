@@ -1127,7 +1127,11 @@
     "imageNeedsAlt": "Describe the picture first.",
     "imageRemoved": "Location, camera and other hidden details are removed before the picture is stored.",
     "saveNeedsName": "Give it a title, some text and the name to sign it with to save a draft.",
-    "chipSources": "{count, plural, one {# source} other {# sources}}"
+    "chipSources": "{count, plural, one {# source} other {# sources}}",
+    "imageSignIn": "Sign in to add a picture.",
+    "imageOff": "Adding pictures is not switched on yet.",
+    "imageTooMany": "That is the limit for now: ten pictures an hour, twenty a day. Try again later.",
+    "imageRefused": "This file cannot be used: JPEG, PNG, WebP or GIF, up to 5 MB and 8000 pixels a side."
   },
   "settings": {
     "title": "Settings",

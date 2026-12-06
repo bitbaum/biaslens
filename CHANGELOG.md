@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — a new face: "Question the news." over a photograph, pages in the reader's language
+
+- **Home**: "Question the news." over a public-domain press-room photograph (Library of Congress, 1902; credit under it), one Examine box, three articles from the wires (shown as "For you" when signed in), and four tools: Voices, Write, Investigations, My desk.
+- **Header and footer**: Examine, Voices, Write, Method, Journal; a language row (EN · DE · FR) that remembers the choice; `/de`, `/fr`, `/en` open the site in that language. The footer has three columns (Product, Method, Project); Privacy and Terms with 44 px targets, and no link to the private repository (it answered 404).
+- **About, Methodology, Numbers, Models, Journal, Tools, 404**: rewritten as editorial pages with credited pictures, in English, German and French. The methodology opens with "In 60 seconds"; its prompt rules stay in English, folded and marked as such. Privacy, Terms and the white paper are English, marked `lang="en"` with a notice in the reader's language.
+- **Voices**: every simulated voice is named "{name}, simulated" (never "AI {name}"), from one message; the product's own answers carry its name alone.
+- **My desk**: a dashboard of your readings, your writing and who you follow, with one button: Examine an article.
+- **Write and Settings** in the reader's language; every writing tool is 44 px; writers can add their own picture with required alt text (location and camera details removed). Until image storage is switched on the panel says so.
+- **Moved**: `/workspace` is now `/tools`.
+- **Found on the walk before release**: `/desk` failed to load; `/de` answered 500; the language row could switch the language on its own (prefetch); a draft that needed a name said nothing on a phone.
+
 ## Unreleased — the maker of a reading can delete it
 
 From the live walk of the release: a reading made signed in showed no Delete button to the account that made it.

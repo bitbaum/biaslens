@@ -1127,7 +1127,11 @@
     "imageNeedsAlt": "Décrivez d’abord l’image.",
     "imageRemoved": "La position, l’appareil et les autres détails cachés sont retirés avant l’enregistrement de l’image.",
     "saveNeedsName": "Donnez-lui un titre, un peu de texte et le nom qui le signe pour enregistrer un brouillon.",
-    "chipSources": "{count, plural, one {# source} other {# sources}}"
+    "chipSources": "{count, plural, one {# source} other {# sources}}",
+    "imageSignIn": "Connectez-vous pour ajouter une image.",
+    "imageOff": "L’ajout d’images n’est pas encore activé.",
+    "imageTooMany": "C’est la limite pour l’instant : dix images par heure, vingt par jour. Réessayez plus tard.",
+    "imageRefused": "Ce fichier ne peut pas être utilisé : JPEG, PNG, WebP ou GIF, jusqu’à 5 Mo et 8000 pixels de côté."
   },
   "settings": {
     "title": "Réglages",

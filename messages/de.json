@@ -1127,7 +1127,11 @@
     "imageNeedsAlt": "Beschreiben Sie zuerst das Bild.",
     "imageRemoved": "Standort, Kamera und andere versteckte Angaben werden entfernt, bevor das Bild gespeichert wird.",
     "saveNeedsName": "Geben Sie einen Titel, etwas Text und den Namen ein, mit dem Sie zeichnen, um einen Entwurf zu speichern.",
-    "chipSources": "{count, plural, one {# Quelle} other {# Quellen}}"
+    "chipSources": "{count, plural, one {# Quelle} other {# Quellen}}",
+    "imageSignIn": "Melden Sie sich an, um ein Bild hinzuzufügen.",
+    "imageOff": "Das Hinzufügen von Bildern ist noch nicht eingeschaltet.",
+    "imageTooMany": "Das ist vorerst die Grenze: zehn Bilder pro Stunde, zwanzig pro Tag. Versuchen Sie es später erneut.",
+    "imageRefused": "Diese Datei lässt sich nicht verwenden: JPEG, PNG, WebP oder GIF, bis 5 MB und 8000 Pixel pro Seite."
   },
   "settings": {
     "title": "Einstellungen",
