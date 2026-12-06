@@ -5,9 +5,11 @@ import { AccountMenu } from '@bitbaum/accountkit';
 import { authClient } from '@/lib/auth-client';
 
 export function AccountControl() {
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending } = authClient.useSession();
   const path = usePathname();
   const router = useRouter();
+  // Until the client knows the session, show nothing: never a false "Sign in" to a signed-in person.
+  if (isPending && !session) return <span aria-hidden="true" style={{ minWidth: '4.5rem' }} />;
   if (!session && ['/sign-in', '/sign-up'].includes(path)) return null;
   if (!session)
     return (
