@@ -9,6 +9,8 @@ import type { OutputLanguage } from './languages';
 import { cached, copyFrom } from './copy';
 
 export interface VoiceCopy {
+  /** The one word that marks a simulated voice (`voiceLabel`, `<VoiceName>`). */
+  simulatedTag: string;
   yours: (name: string) => string;
   openHint: string;
   approvedHint: string;
