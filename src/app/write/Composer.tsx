@@ -32,6 +32,7 @@ import {
   wrapSelection,
   type Panel,
 } from './WritingTools';
+import { ImagePanel } from './ImagePanel';
 import styles from './write.module.css';
 import type { OutputLanguage } from '@/lib/config/languages';
 import { writeCopy } from '@/lib/config/write-copy';
@@ -168,6 +169,7 @@ function ComposerEditor({
   );
   const [confirmingPublish, setConfirmingPublish] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
+  const [droppedImage, setDroppedImage] = useState<File | null>(null);
   const [tab, setTab] = useState<'write' | 'preview'>('write');
   const [undo, setUndo] = useState<{ before: Fields; after: Fields; context: string } | null>(null);
   const undoRef = useRef<typeof undo>(null);
@@ -400,6 +402,11 @@ function ComposerEditor({
   };
 
   const toggle = (next: Panel) => setPanel((current) => (current === next ? null : next));
+  /** A picture dropped or pasted on the text opens the image panel with it, to be described. */
+  const offerImage = (picture: File) => {
+    setDroppedImage(picture);
+    setPanel('image');
+  };
   const insert = (snippet: string) => {
     setTab('write');
     insertAt(bodyRef, body, snippet, setBody);
@@ -700,6 +707,15 @@ function ComposerEditor({
             <button
               type="button"
               className={styles.tool}
+              aria-pressed={panel === 'image'}
+              onClick={() => toggle('image')}
+              title={w.imageTitle}
+            >
+              {w.image}
+            </button>
+            <button
+              type="button"
+              className={styles.tool}
               aria-pressed={panel === 'chart'}
               onClick={() => toggle('chart')}
               title={w.chartTitle}
@@ -774,6 +790,17 @@ function ComposerEditor({
           />
         )}
         {panel === 'photo' && <PhotoPanel onPick={insert} />}
+        {panel === 'image' && (
+          <ImagePanel
+            key={droppedImage ? droppedImage.name + droppedImage.size : 'pick'}
+            copy={w}
+            initialFile={droppedImage}
+            onInsert={(markdown) => {
+              setDroppedImage(null);
+              insert(markdown);
+            }}
+          />
+        )}
         {panel === 'chart' && <ChartPanel onInsert={insert} />}
 
         {writing.busy && (
@@ -794,6 +821,26 @@ function ComposerEditor({
             className={`${styles.body} bb-control`}
             value={body}
             onChange={(event) => setBody(event.target.value)}
+            onPaste={(event) => {
+              const picture = [...event.clipboardData.files].find((f) =>
+                f.type.startsWith('image/'),
+              );
+              if (!picture) return;
+              event.preventDefault();
+              offerImage(picture);
+            }}
+            onDragOver={(event) => {
+              if ([...event.dataTransfer.items].some((item) => item.type.startsWith('image/')))
+                event.preventDefault();
+            }}
+            onDrop={(event) => {
+              const picture = [...event.dataTransfer.files].find((f) =>
+                f.type.startsWith('image/'),
+              );
+              if (!picture) return;
+              event.preventDefault();
+              offerImage(picture);
+            }}
             maxLength={WRITING_LIMITS.body}
             placeholder={w.bodyPlaceholder}
             disabled={!!busy}

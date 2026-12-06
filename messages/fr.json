@@ -1113,7 +1113,19 @@
     "publishedNote": "Publié sous le nom {name}. Toute personne ayant le lien peut le lire ; enregistrer le met à jour. Ctrl/⌘ + Entrée enregistre vos modifications.",
     "confirmPublish": "Publier « {title} » sous le nom {name} ? Toute personne ayant le lien pourra le lire. Vous pourrez le dépublier plus tard.",
     "minutes": "{count} min de lecture",
-    "restored": "Brouillon du {time} restauré"
+    "restored": "Brouillon du {time} restauré",
+    "image": "Image",
+    "imageTitle": "Image : ajouter une image à vous (JPEG, PNG, WebP ou GIF, jusqu’à 5 Mo)",
+    "imageHeading": "Ajouter votre image",
+    "imageChoose": "Choisir une image",
+    "imageDrop": "Ou déposez ou collez une image ici.",
+    "imageAlt": "Décrivez l’image pour les lecteurs qui ne la voient pas",
+    "imageAltHint": "Obligatoire, jusqu’à 200 caractères.",
+    "imageAdd": "Ajouter à l’article",
+    "imageUploading": "Ajout de l’image…",
+    "imageFailed": "L’image n’a pas pu être ajoutée. Réessayez.",
+    "imageNeedsAlt": "Décrivez d’abord l’image.",
+    "imageRemoved": "La position, l’appareil et les autres détails cachés sont retirés avant l’enregistrement de l’image."
   },
   "settings": {
     "title": "Réglages",

@@ -328,3 +328,32 @@
   height: auto;
   border-radius: 10px;
 }
+
+/* The writer's own picture: a real file input behind a button-looking label. */
+.imagePick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  cursor: pointer;
+}
+.imagePick input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.imagePick input:focus-visible + span {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.imagePick :global(.bb-button) {
+  min-height: 44px;
+}
+.imagePreview {
+  max-width: 100%;
+  max-height: 240px;
+  border-radius: 8px;
+  object-fit: contain;
+  justify-self: start;
+}

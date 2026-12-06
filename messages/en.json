@@ -1113,7 +1113,19 @@
     "publishedNote": "Published as {name}. Anyone with the link can read it; saving changes updates it. Ctrl/⌘ + Enter saves your changes.",
     "confirmPublish": "Publish “{title}” as {name}? Anyone with the link can read it. You can unpublish it later.",
     "minutes": "{count} min read",
-    "restored": "Draft from {time} restored"
+    "restored": "Draft from {time} restored",
+    "image": "Image",
+    "imageTitle": "Image: add a picture of your own (JPEG, PNG, WebP or GIF, up to 5 MB)",
+    "imageHeading": "Add your picture",
+    "imageChoose": "Choose a picture",
+    "imageDrop": "Or drop or paste a picture here.",
+    "imageAlt": "Describe the picture for readers who cannot see it",
+    "imageAltHint": "Required, up to 200 characters.",
+    "imageAdd": "Add to the article",
+    "imageUploading": "Adding the picture…",
+    "imageFailed": "The picture could not be added. Try again.",
+    "imageNeedsAlt": "Describe the picture first.",
+    "imageRemoved": "Location, camera and other hidden details are removed before the picture is stored."
   },
   "settings": {
     "title": "Settings",

@@ -8,7 +8,7 @@ import { PhotoSearch } from '@/app/investigations/PhotoSearch';
 
 import styles from './write.module.css';
 
-export type Panel = 'speak' | 'improve' | 'photo' | 'chart' | null;
+export type Panel = 'speak' | 'improve' | 'photo' | 'image' | 'chart' | null;
 
 /** Insert text at the caret of a textarea, through its React state. */
 export function insertAt(

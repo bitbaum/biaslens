@@ -1113,7 +1113,19 @@
     "publishedNote": "Veröffentlicht als {name}. Alle mit dem Link können ihn lesen; Speichern aktualisiert ihn. Strg/⌘ + Enter speichert Ihre Änderungen.",
     "confirmPublish": "«{title}» als {name} veröffentlichen? Alle mit dem Link können ihn lesen. Sie können ihn später zurückziehen.",
     "minutes": "{count} Min. Lesezeit",
-    "restored": "Entwurf von {time} wiederhergestellt"
+    "restored": "Entwurf von {time} wiederhergestellt",
+    "image": "Bild",
+    "imageTitle": "Bild: ein eigenes Bild einfügen (JPEG, PNG, WebP oder GIF, bis 5 MB)",
+    "imageHeading": "Ihr Bild einfügen",
+    "imageChoose": "Bild auswählen",
+    "imageDrop": "Oder ein Bild hierher ziehen oder einfügen.",
+    "imageAlt": "Beschreiben Sie das Bild für Lesende, die es nicht sehen",
+    "imageAltHint": "Pflicht, bis 200 Zeichen.",
+    "imageAdd": "In den Artikel einfügen",
+    "imageUploading": "Bild wird eingefügt…",
+    "imageFailed": "Das Bild konnte nicht eingefügt werden. Versuchen Sie es erneut.",
+    "imageNeedsAlt": "Beschreiben Sie zuerst das Bild.",
+    "imageRemoved": "Standort, Kamera und andere versteckte Angaben werden entfernt, bevor das Bild gespeichert wird."
   },
   "settings": {
     "title": "Einstellungen",
