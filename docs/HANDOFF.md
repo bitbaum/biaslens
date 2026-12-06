@@ -21,6 +21,17 @@ reading: `deleteReport` in `lib/reports/store.ts` (creator = the account whose
 done analyze job saved it uncached). Next: `<details>` blocks need bip-kit's
 parser and chatkit's Markdown first; image upload needs the bucket env names.
 
+## Errors in the page's language (6 Dec 2026)
+
+A route refuses with `error: { code, message, ...params }`; the page shows
+`errorText(error, language, fallback, status)` (`src/lib/client/api-error.ts`),
+worded from `messages/*.json` → `errors`. A new code needs a message there and
+an entry in `KEY`; `api-error.test.ts` scans the routes and fails on a code the
+page does not know. Pass the language the surrounding words are in (the UI
+locale on `/analyze`, `result.language` inside a reading). Source failures
+carry a `cause` (`SourceCause` in `lib/analysis/source.ts`). The home link box
+sends `lang` (`ReportLanguageChoice`), read by `/analyze` as the initial choice.
+
 ## Signed-in writer path (12 Nov 2026)
 
 Drafts: `src/app/write/Composer.tsx` restores a local draft only when this tab

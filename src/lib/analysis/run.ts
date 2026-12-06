@@ -105,6 +105,8 @@ export class AnalysisFailure extends Error {
     readonly code: 'SOURCE_UNAVAILABLE' | 'SOURCE_TOO_SHORT' | 'MODEL_INVALID',
     readonly status: 422 | 502,
     message: string,
+    /** What the page needs to say it in the reader's language (`errors.*` in the messages). */
+    readonly params: Record<string, string | number> = {},
   ) {
     super(message);
     this.name = 'AnalysisFailure';
@@ -246,6 +248,7 @@ export async function analyzeArticle(
         'SOURCE_UNAVAILABLE',
         422,
         fetched.reason + ' Paste the article text instead.',
+        fetched.cause ? { cause: fetched.cause } : {},
       );
     }
     body = fetched.text;

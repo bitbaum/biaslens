@@ -42,6 +42,7 @@ export async function followJob<T>(
     ok: false,
     status: 504,
     error: {
+      code: 'TIMEOUT',
       message: 'This is taking longer than it should. It may still finish; try again in a minute.',
     },
   };

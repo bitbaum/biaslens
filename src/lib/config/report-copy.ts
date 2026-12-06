@@ -81,6 +81,8 @@ export interface ReportCopy {
     grounded: (found: number, proposed: number) => string;
     dropped: (count: number) => string;
     digest: string;
+    /** The two model passes, named in the method line. */
+    passes: Record<'reading' | 'assessment', string>;
     notStored: string;
     download: string;
     challenge: string;

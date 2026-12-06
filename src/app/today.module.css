@@ -80,9 +80,35 @@
   font-weight: 600;
 }
 .alternative {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 20px;
   margin: 16px 0 0;
   text-align: center;
   font: var(--type-label);
+}
+/* The report language: quiet, beside the paste link, never a second button. */
+.reportLanguage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-muted);
+}
+.reportLanguage select {
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+}
+.reportLanguage select:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 .alternative a {
   color: var(--color-text);

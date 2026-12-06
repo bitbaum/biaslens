@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { requestRewrite, waitMessage } from '@/lib/client/rewrite-request';
 import { readOwnModel } from '@/lib/client/local';
+import { errorText } from '@/lib/client/api-error';
 import type { OutputLanguage } from '@/lib/config/languages';
 import { RESTYLES, type Restyle } from '@/lib/config/rewrite-modes';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
@@ -60,7 +61,7 @@ export function RestyleBar({
       setError(
         reason && reason in copy.personErrors
           ? copy.personErrors[reason]
-          : (payload.error?.message ?? copy.requestFailed),
+          : errorText(payload.error, language, copy.requestFailed),
       );
     } catch {
       setError(copy.requestFailed);

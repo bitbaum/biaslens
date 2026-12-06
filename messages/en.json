@@ -121,6 +121,10 @@
       "grounded": "{found} of {proposed} passages the model cited were found word for word in the text; the rest were discarded.",
       "dropped": "{count} incomplete items were discarded.",
       "digest": "SHA-256 of the examined text",
+      "passes": {
+        "reading": "reading",
+        "assessment": "assessment"
+      },
       "notStored": "The digest identifies the text examined, not its authenticity.",
       "download": "Download the report (JSON)",
       "challenge": "Challenge the method"
@@ -680,5 +684,41 @@
       "menu": "Account",
       "trigger": "Account: {name}"
     }
+  },
+  "errors": {
+    "originDenied": "This page could not send the request. Reload it and try again.",
+    "badRequest": "The request could not be read. Check what you entered and try again.",
+    "rateLimited": "Too many requests this hour. Try again later.",
+    "bodyTooLarge": "That is too long to send. Shorten the text and try again.",
+    "notConfigured": "This is not available on this server yet.",
+    "modelUnavailable": "The AI service could not answer. Please try again later.",
+    "modelInvalid": "The AI answer was incomplete. Your text is unchanged; please try again.",
+    "capacity": "Today’s free AI capacity is used up for the moment. It comes back in about {minutes, plural, one {# minute} other {# minutes}}; your text is still here.",
+    "cancelled": "The request was cancelled.",
+    "allowance": "{signedIn, select, yes {You have used today’s allowance. It opens again in about {hours, plural, one {# hour} other {# hours}}.} other {This address has used today’s allowance. Sign in for your own, or try again in about {hours, plural, one {# hour} other {# hours}}.}}",
+    "sourceUnavailable": "{cause, select, timeout {The site took too long to answer.} unreachable {The site could not be reached.} refused {The site refused automated reading; it may need a login or subscription.} status {The site answered with an error.} too_large {The PDF is larger than 10 MB.} not_article {That link is not an article that can be read.} scan {The PDF has no readable text layer (it is probably a scan).} blocked {That address cannot be read.} other {The page could not be read.}} Paste the article text instead.",
+    "sourceTooShort": "Less than 200 characters could be read. Paste the article body to continue.",
+    "pdfUnreadable": "{cause, select, too_large {The PDF is larger than 10 MB.} scan {This PDF has no readable text layer (it is probably a scan). Copy the text into the paste box instead.} other {This PDF could not be opened. It may be damaged or encrypted.}}",
+    "jobFailed": "The work could not be finished. Please try again.",
+    "unknownJob": "This request is no longer known. Please try again.",
+    "timeout": "This is taking longer than it should. It may still finish; try again in a minute.",
+    "network": "Could not reach the service. Check your connection and try again.",
+    "stopped": "Examination stopped. Your text is still here.",
+    "unknownReading": "This reading is no longer available. Examine the article again.",
+    "unknownArticle": "This article is no longer available.",
+    "unknownInvestigation": "This investigation is no longer available.",
+    "notAuthor": "Only the author can do this.",
+    "signIn": "Sign in to do this.",
+    "textChanged": "The article text no longer matches this reading. Examine it again.",
+    "articleUnreadable": "The article could not be read again, or it has changed since it was read here. Examine it again.",
+    "articleTextNeeded": "The original text is needed for this, and it has changed or cannot be read. Examine the article again, then try again.",
+    "notOnReading": "That text is not on this reading.",
+    "sameVoice": "A voice does not answer itself here. Pick another voice.",
+    "ownModelInvalid": "Your own model’s settings are not valid. Check them in Settings.",
+    "ownModelFailed": "Your own model did not answer. Check the key and model in Settings, or remove them to use the free models.",
+    "rewriteFailed": "The text could not be written. Please try again.",
+    "pastePersonOnly": "A pasted text is published only as a simulated person’s answer.",
+    "pasteTooShort": "That is too short to publish. Paste the whole answer.",
+    "pasteTooLong": "That is too long to publish here. Shorten it to about 1,200 words."
   }
 }

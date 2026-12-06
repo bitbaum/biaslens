@@ -16,6 +16,7 @@ export function DeleteReading({ id, language }: { id: string; language: OutputLa
       endpoint={`/api/reports/${id}`}
       label={copy.button}
       labels={copy}
+      language={language}
       onDeleted={() => {
         router.replace('/');
         router.refresh();

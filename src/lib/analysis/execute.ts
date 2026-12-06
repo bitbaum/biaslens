@@ -69,10 +69,17 @@ export function analysisDeps(
   };
 }
 
-/** How a failed reading reads to the person who asked. */
-export function describeFailure(error: unknown, aborted: boolean) {
+/**
+ * How a failed reading reads to the person who asked: a `code` (and the
+ * `params` it needs) the page words in the reader's language, and an English
+ * `message` kept for logs, scripts and older pages.
+ */
+export function describeFailure(
+  error: unknown,
+  aborted: boolean,
+): { code: string; message: string; status: number; params?: Record<string, string | number> } {
   if (error instanceof AnalysisFailure) {
-    return { code: error.code, message: error.message, status: error.status };
+    return { code: error.code, message: error.message, status: error.status, params: error.params };
   }
   if (aborted) return { code: 'CANCELLED', message: 'The request was cancelled.', status: 499 };
   const minutes = minutesUntilCapacity(error);
@@ -81,6 +88,7 @@ export function describeFailure(error: unknown, aborted: boolean) {
       code: 'CAPACITY',
       message: `Today’s free AI capacity is used up for the moment. It comes back in about ${minutes} minute${minutes === 1 ? '' : 's'}; your text is still here.`,
       status: 503,
+      params: { minutes },
     };
   console.error(
     'BiasLens analysis provider error',

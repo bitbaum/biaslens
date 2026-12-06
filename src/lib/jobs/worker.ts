@@ -61,14 +61,19 @@ export const HANDLERS: Record<string, JobHandler> = {
       throw new JobFailure({
         status: failure.status,
         message: failure.message,
-        extra: { code: failure.code },
+        extra: { ...failure.params, code: failure.code },
       });
     }
   },
   rewrite: async (db, job) => {
     const { context } = job.input as { context: RewriteContext };
     const saved = await getReport(db, context.reportId);
-    if (!saved) throw new JobFailure({ status: 404, message: 'Unknown reading.' });
+    if (!saved)
+      throw new JobFailure({
+        status: 404,
+        message: 'Unknown reading.',
+        extra: { code: 'UNKNOWN_READING' },
+      });
     const voice = serverVoice(context);
     // A person's voice written by the weakest free model reads like a press
     // release. When only such models have room, the job waits a little for a
@@ -125,7 +130,12 @@ export async function runOne(
   if (!job) return false;
   const handler = handlers[job.kind];
   try {
-    if (!handler) throw new JobFailure({ status: 500, message: 'Unknown kind of work.' });
+    if (!handler)
+      throw new JobFailure({
+        status: 500,
+        message: 'Unknown kind of work.',
+        extra: { code: 'JOB_FAILED' },
+      });
     await finishJob(db, job.id, await handler(db, job));
   } catch (error) {
     if (error instanceof JobDeferred) {
@@ -137,7 +147,11 @@ export async function runOne(
       job.id,
       error instanceof JobFailure
         ? error.error
-        : { status: 503, message: 'The work could not be finished. Please try again.' },
+        : {
+            status: 503,
+            message: 'The work could not be finished. Please try again.',
+            extra: { code: 'JOB_FAILED' },
+          },
     );
     if (!(error instanceof JobFailure))
       console.error('BiasLens job failed', job.kind, error instanceof Error ? error.name : '');

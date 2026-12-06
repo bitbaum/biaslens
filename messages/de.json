@@ -121,6 +121,10 @@
       "grounded": "{found} von {proposed} Stellen, die das Modell zitierte, stehen wörtlich im Text; die übrigen wurden verworfen.",
       "dropped": "{count} unvollständige Einträge wurden verworfen.",
       "digest": "SHA-256 des geprüften Textes",
+      "passes": {
+        "reading": "Erfassung",
+        "assessment": "Bewertung"
+      },
       "notStored": "Der Hashwert bezeichnet den geprüften Text, nicht seine Echtheit.",
       "download": "Bericht herunterladen (JSON)",
       "challenge": "Die Methode anfechten"
@@ -680,5 +684,41 @@
       "menu": "Konto",
       "trigger": "Konto: {name}"
     }
+  },
+  "errors": {
+    "originDenied": "Diese Seite konnte die Anfrage nicht senden. Laden Sie sie neu und versuchen Sie es noch einmal.",
+    "badRequest": "Die Anfrage konnte nicht gelesen werden. Prüfen Sie Ihre Eingabe und versuchen Sie es noch einmal.",
+    "rateLimited": "Zu viele Anfragen in dieser Stunde. Versuchen Sie es später noch einmal.",
+    "bodyTooLarge": "Das ist zu lang zum Senden. Kürzen Sie den Text und versuchen Sie es noch einmal.",
+    "notConfigured": "Das ist auf diesem Server noch nicht verfügbar.",
+    "modelUnavailable": "Der KI-Dienst konnte nicht antworten. Bitte versuchen Sie es später noch einmal.",
+    "modelInvalid": "Die Antwort der KI war unvollständig. Ihr Text ist unverändert; bitte versuchen Sie es noch einmal.",
+    "capacity": "Die freie KI-Kapazität für heute ist im Moment aufgebraucht. Sie kommt in etwa {minutes, plural, one {# Minute} other {# Minuten}} zurück; Ihr Text bleibt hier.",
+    "cancelled": "Die Anfrage wurde abgebrochen.",
+    "allowance": "{signedIn, select, yes {Sie haben Ihr heutiges Kontingent aufgebraucht. Es steht in etwa {hours, plural, one {# Stunde} other {# Stunden}} wieder zur Verfügung.} other {Diese Adresse hat das heutige Kontingent aufgebraucht. Melden Sie sich für ein eigenes an oder versuchen Sie es in etwa {hours, plural, one {# Stunde} other {# Stunden}} noch einmal.}}",
+    "sourceUnavailable": "{cause, select, timeout {Die Website hat zu lange nicht geantwortet.} unreachable {Die Website war nicht erreichbar.} refused {Die Website lässt kein automatisches Lesen zu; vielleicht braucht sie ein Login oder ein Abo.} status {Die Website hat mit einem Fehler geantwortet.} too_large {Das PDF ist grösser als 10 MB.} not_article {Dieser Link führt nicht zu einem lesbaren Artikel.} scan {Das PDF hat keine lesbare Textebene (wahrscheinlich ein Scan).} blocked {Diese Adresse kann nicht gelesen werden.} other {Die Seite konnte nicht gelesen werden.}} Fügen Sie stattdessen den Text des Artikels ein.",
+    "sourceTooShort": "Es konnten weniger als 200 Zeichen gelesen werden. Fügen Sie den Text des Artikels ein, um fortzufahren.",
+    "pdfUnreadable": "{cause, select, too_large {Das PDF ist grösser als 10 MB.} scan {Dieses PDF hat keine lesbare Textebene (wahrscheinlich ein Scan). Kopieren Sie den Text stattdessen ins Textfeld.} other {Dieses PDF konnte nicht geöffnet werden. Es ist vielleicht beschädigt oder verschlüsselt.}}",
+    "jobFailed": "Die Arbeit konnte nicht abgeschlossen werden. Bitte versuchen Sie es noch einmal.",
+    "unknownJob": "Diese Anfrage ist nicht mehr bekannt. Bitte versuchen Sie es noch einmal.",
+    "timeout": "Das dauert länger als üblich. Vielleicht wird es noch fertig; versuchen Sie es in einer Minute noch einmal.",
+    "network": "Der Dienst war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal.",
+    "stopped": "Prüfung gestoppt. Ihr Text bleibt hier.",
+    "unknownReading": "Diese Lesart ist nicht mehr verfügbar. Prüfen Sie den Artikel noch einmal.",
+    "unknownArticle": "Dieser Artikel ist nicht mehr verfügbar.",
+    "unknownInvestigation": "Diese Recherche ist nicht mehr verfügbar.",
+    "notAuthor": "Das kann nur die Autorin oder der Autor.",
+    "signIn": "Melden Sie sich dafür an.",
+    "textChanged": "Der Text des Artikels passt nicht mehr zu dieser Lesart. Prüfen Sie ihn noch einmal.",
+    "articleUnreadable": "Der Artikel konnte nicht erneut gelesen werden oder hat sich seit dieser Lesart verändert. Prüfen Sie ihn noch einmal.",
+    "articleTextNeeded": "Dafür wird der Originaltext gebraucht, und er hat sich verändert oder kann nicht gelesen werden. Prüfen Sie den Artikel noch einmal und versuchen Sie es dann erneut.",
+    "notOnReading": "Dieser Text gehört nicht zu dieser Lesart.",
+    "sameVoice": "Eine Stimme antwortet hier nicht sich selbst. Wählen Sie eine andere Stimme.",
+    "ownModelInvalid": "Die Einstellungen Ihres eigenen Modells sind ungültig. Prüfen Sie sie in den Einstellungen.",
+    "ownModelFailed": "Ihr eigenes Modell hat nicht geantwortet. Prüfen Sie Schlüssel und Modell in den Einstellungen oder entfernen Sie sie, um die freien Modelle zu nutzen.",
+    "rewriteFailed": "Der Text konnte nicht geschrieben werden. Bitte versuchen Sie es noch einmal.",
+    "pastePersonOnly": "Ein eingefügter Text wird nur als Antwort einer simulierten Person veröffentlicht.",
+    "pasteTooShort": "Das ist zu kurz zum Veröffentlichen. Fügen Sie die ganze Antwort ein.",
+    "pasteTooLong": "Das ist zu lang, um es hier zu veröffentlichen. Kürzen Sie es auf etwa 1200 Wörter."
   }
 }

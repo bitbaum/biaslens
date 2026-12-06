@@ -66,14 +66,19 @@ export async function PUT(request: Request, { params }: Context) {
 /** Delete the article. The author only. */
 export async function DELETE(request: Request, { params }: Context) {
   const { id } = await params;
-  if (!originAllowed(request)) return fail('Request origin is not allowed.', 403);
-  if (!PUBLIC_ID.test(id)) return fail('Unknown article.', 404);
-  if (!process.env.DATABASE_URL) return fail('Writing is not available on this server yet.', 503);
+  // Each refusal carries a `code` the page words in the reader's language.
+  const refuse = (code: string, message: string, status: number) =>
+    Response.json({ ok: false, error: { code, message } }, { status });
+  if (!originAllowed(request))
+    return refuse('ORIGIN_DENIED', 'Request origin is not allowed.', 403);
+  if (!PUBLIC_ID.test(id)) return refuse('UNKNOWN_ARTICLE', 'Unknown article.', 404);
+  if (!process.env.DATABASE_URL)
+    return refuse('NOT_CONFIGURED', 'Writing is not available on this server yet.', 503);
   const auth = await requireUser(request);
   if (auth.response) return auth.response;
   const outcome = await deleteWrittenArticle(db, id, auth.user.id);
   if (outcome.ok) return Response.json({ ok: true });
   return outcome.reason === 'not_found'
-    ? fail('Unknown article.', 404)
-    : fail('Only the author can delete this article.', 403);
+    ? refuse('UNKNOWN_ARTICLE', 'Unknown article.', 404)
+    : refuse('NOT_AUTHOR', 'Only the author can delete this article.', 403);
 }

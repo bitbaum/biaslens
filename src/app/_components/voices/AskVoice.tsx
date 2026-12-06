@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { errorText } from '@/lib/client/api-error';
 import type { OutputLanguage } from '@/lib/config/languages';
 import { readOwnModel } from '@/lib/client/local';
 import { requestRewrite, waitMessage } from '@/lib/client/rewrite-request';
@@ -67,7 +68,7 @@ export function AskVoice({
       setError(
         reason && reason in copy.personErrors
           ? copy.personErrors[reason]
-          : (payload.error?.message ?? copy.requestFailed),
+          : errorText(payload.error, language, copy.requestFailed),
       );
     } catch {
       setError(copy.requestFailed);

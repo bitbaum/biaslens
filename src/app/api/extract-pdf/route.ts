@@ -10,8 +10,14 @@ export const maxDuration = 30;
 
 const limiter = slidingWindow({ limit: 20, windowMs: 60 * 60_000 });
 
-const fail = (message: string, status: number, headers?: HeadersInit) =>
-  Response.json({ ok: false, error: { message } }, { status, headers });
+// `code` is what the page words in the reader's language; `message` is the English fallback.
+const fail = (
+  code: string,
+  message: string,
+  status: number,
+  headers?: HeadersInit,
+  extra?: object,
+) => Response.json({ ok: false, error: { ...extra, code, message } }, { status, headers });
 
 /**
  * Turn an uploaded PDF (a press clipping saved on a phone) into text. The text
@@ -19,25 +25,28 @@ const fail = (message: string, status: number, headers?: HeadersInit) =>
  * edit it before anything is analysed. Nothing is stored.
  */
 export async function POST(request: Request) {
-  if (!originAllowed(request)) return fail('Request origin is not allowed.', 403);
+  if (!originAllowed(request)) return fail('ORIGIN_DENIED', 'Request origin is not allowed.', 403);
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/pdf')) {
-    return fail('Send a PDF file.', 415);
+    return fail('BAD_MEDIA_TYPE', 'Send a PDF file.', 415);
   }
   const limit = limiter.check('extract-pdf:' + clientIp(request.headers));
   const headers = toHeaders(limit);
   if (!limit.allowed)
-    return fail('PDF limit reached for this hour. Try again later.', 429, headers);
+    return fail('RATE_LIMITED', 'PDF limit reached for this hour. Try again later.', 429, headers);
 
   let bytes: Uint8Array;
   try {
     bytes = await readBoundedBytes(request, MAX_PDF_BYTES);
   } catch (error) {
     return error instanceof BodyTooLarge
-      ? fail('The PDF is larger than 10 MB.', 413, headers)
-      : fail('The upload could not be read.', 400, headers);
+      ? fail('PDF_UNREADABLE', 'The PDF is larger than 10 MB.', 413, headers, {
+          cause: 'too_large',
+        })
+      : fail('PDF_UNREADABLE', 'The upload could not be read.', 400, headers);
   }
   const result = await pdfToText(bytes);
-  if (!result.ok) return fail(result.reason, 422, headers);
+  if (!result.ok)
+    return fail('PDF_UNREADABLE', result.reason, 422, headers, { cause: result.cause });
   return Response.json(
     {
       ok: true,

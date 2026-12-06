@@ -37,7 +37,22 @@ export type SourceResult =
       metadata: PageMetadata | null;
       pages?: number;
     }
-  | { ok: false; url: string; reason: string };
+  | { ok: false; url: string; reason: string; cause?: SourceCause };
+
+/**
+ * Why a source could not be read, as a code: the page says it in the reader's
+ * language (`errors.source.*` in the messages); `reason` stays the English log line.
+ */
+export type SourceCause =
+  | 'blocked'
+  | 'timeout'
+  | 'unreachable'
+  | 'refused'
+  | 'status'
+  | 'too_large'
+  | 'not_article'
+  | 'unreadable'
+  | 'scan';
 
 type FetchLike = typeof globalThis.fetch;
 
@@ -93,7 +108,12 @@ export async function readSource(
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     const verdict = await validate(target);
     if (!verdict.ok) {
-      return { ok: false, url: target, reason: verdict.reason ?? 'That address cannot be read.' };
+      return {
+        ok: false,
+        url: target,
+        reason: verdict.reason ?? 'That address cannot be read.',
+        cause: 'blocked',
+      };
     }
     let response: Response;
     try {
@@ -111,11 +131,18 @@ export async function readSource(
         ok: false,
         url: target,
         reason: timeout ? 'The site took too long to answer.' : 'The site could not be reached.',
+        cause: timeout ? 'timeout' : 'unreachable',
       };
     }
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get('location');
-      if (!location) return { ok: false, url: target, reason: 'The site redirected nowhere.' };
+      if (!location)
+        return {
+          ok: false,
+          url: target,
+          reason: 'The site redirected nowhere.',
+          cause: 'unreachable',
+        };
       target = new URL(location, target).toString();
       continue;
     }
@@ -124,18 +151,30 @@ export async function readSource(
         ok: false,
         url: target,
         reason: `The site refused automated reading (${response.status}); it may need a login or subscription.`,
+        cause: 'refused',
       };
     }
     if (!response.ok) {
-      return { ok: false, url: target, reason: `The site answered ${response.status}.` };
+      return {
+        ok: false,
+        url: target,
+        reason: `The site answered ${response.status}.`,
+        cause: 'status',
+      };
     }
     const type = (response.headers.get('content-type') ?? '').toLowerCase();
     const isPdf = type.includes('application/pdf') || /\.pdf(?:$|[?#])/i.test(target);
     if (isPdf) {
       const bytes = await readCapped(response, MAX_PDF_BYTES);
-      if (!bytes) return { ok: false, url: target, reason: 'The PDF is larger than 10 MB.' };
+      if (!bytes)
+        return {
+          ok: false,
+          url: target,
+          reason: 'The PDF is larger than 10 MB.',
+          cause: 'too_large',
+        };
       const pdf = await pdfToText(bytes);
-      if (!pdf.ok) return { ok: false, url: target, reason: pdf.reason };
+      if (!pdf.ok) return { ok: false, url: target, reason: pdf.reason, cause: pdf.cause };
       return {
         ok: true,
         url: target,
@@ -152,10 +191,12 @@ export async function readSource(
         ok: false,
         url: target,
         reason: `That is a ${type.split(';')[0]} file, not an article ${BRAND.name} can read.`,
+        cause: 'not_article',
       };
     }
     const bytes = await readCapped(response, MAX_HTML_BYTES, { keepFirst: true });
-    if (!bytes) return { ok: false, url: target, reason: 'The page could not be read.' };
+    if (!bytes)
+      return { ok: false, url: target, reason: 'The page could not be read.', cause: 'unreadable' };
     const html = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
     const extracted = extractReadableText(html, maxChars, target);
     return {
@@ -168,7 +209,12 @@ export async function readSource(
       metadata: pageMetadata(html),
     };
   }
-  return { ok: false, url: target, reason: 'The site redirected too many times.' };
+  return {
+    ok: false,
+    url: target,
+    reason: 'The site redirected too many times.',
+    cause: 'unreachable',
+  };
 }
 
 // ————— HTML metadata —————
@@ -304,7 +350,8 @@ export function pageMetadata(html: string): PageMetadata | null {
 export async function pdfToText(
   bytes: Uint8Array,
 ): Promise<
-  { ok: true; text: string; title: string | null; pages: number } | { ok: false; reason: string }
+  | { ok: true; text: string; title: string | null; pages: number }
+  | { ok: false; reason: string; cause: 'unreadable' | 'scan' }
 > {
   let pages: string[];
   let title: string | null = null;
@@ -321,7 +368,11 @@ export async function pdfToText(
       title = null;
     }
   } catch {
-    return { ok: false, reason: 'This PDF could not be opened. It may be damaged or encrypted.' };
+    return {
+      ok: false,
+      reason: 'This PDF could not be opened. It may be damaged or encrypted.',
+      cause: 'unreadable',
+    };
   }
   const text = cleanPdfPages(pages);
   if (text.replace(/\s/g, '').length < 100) {
@@ -329,6 +380,7 @@ export async function pdfToText(
       ok: false,
       reason:
         'This PDF has no readable text layer (it is probably a scan). Copy the text into the paste box instead.',
+      cause: 'scan',
     };
   }
   return { ok: true, text, title, pages: pages.length };

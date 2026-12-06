@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { AnnotatedText } from '@/app/_components/rewrite/AnnotatedText';
+import { errorText, type ApiError } from '@/lib/client/api-error';
 import type { OutputLanguage } from '@/lib/config/languages';
 import { requestRewrite, waitMessage } from '@/lib/client/rewrite-request';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
@@ -78,7 +79,7 @@ export function HolderTools({
         ok?: boolean;
         path?: string;
         rewrite?: { id: string; profileQid?: string | null };
-        error?: { message?: string };
+        error?: ApiError;
       };
       if (!payload.ok) {
         // A refusal with a reason has a sentence of its own; never show the code.
@@ -87,7 +88,7 @@ export function HolderTools({
         setError(
           reason && reason in errors
             ? errors[reason as keyof typeof errors]
-            : (payload.error?.message ?? copy.failed),
+            : errorText(payload.error, language, copy.failed),
         );
         setBusy(null);
         return;
