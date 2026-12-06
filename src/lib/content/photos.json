@@ -1,0 +1,68 @@
+{
+  "pressRoom": {
+    "file": "press-room.webp",
+    "title": "Newspaper publishing, N.Y. Herald: corner of press room",
+    "author": "George Grantham Bain Collection, Library of Congress",
+    "year": "1902",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Newspaper_publishing_-_N.Y._Herald-_Corner_of_press_room_LCCN2004670982.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/3/38/Newspaper_publishing_-_N.Y._Herald-_Corner_of_press_room_LCCN2004670982.jpg",
+    "crop": [0.035, 0.03, 0.04, 0.03],
+    "position": "35% 60%"
+  },
+  "linotype": {
+    "file": "linotype.webp",
+    "title": "Linotype machine, printing room, N.Y. World",
+    "author": "George Grantham Bain Collection, Library of Congress",
+    "year": "1909",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Linotype_machine,_printing_room,_N.Y._World_LCCN2004667832.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/8/82/Linotype_machine%2C_printing_room%2C_N.Y._World_LCCN2004667832.jpg",
+    "crop": [0.025, 0.02, 0.02, 0.03],
+    "position": "50% 55%"
+  },
+  "readingRoom": {
+    "file": "reading-room.webp",
+    "title": "Main Reading Room, Library of Congress, Thomas Jefferson Building",
+    "author": "Carol M. Highsmith",
+    "year": "2009",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:LOC_Main_Reading_Room_Highsmith.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/LOC_Main_Reading_Room_Highsmith.jpg/1920px-LOC_Main_Reading_Room_Highsmith.jpg",
+    "crop": null,
+    "position": "50% 50%"
+  },
+  "subscribers": {
+    "file": "subscribers.webp",
+    "title": "Abonnés recevant leur journal… (Le Charivari, 31 January 1845)",
+    "author": "Honoré Daumier, Los Angeles County Museum of Art",
+    "year": "1845",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Abonnes_recevant_leur_journal..._LACMA_M.91.82.201.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Abonnes_recevant_leur_journal..._LACMA_M.91.82.201.jpg/1920px-Abonnes_recevant_leur_journal..._LACMA_M.91.82.201.jpg",
+    "crop": [0.035, 0.04, 0.025, 0.065],
+    "position": "40% 40%"
+  },
+  "newspaperReader": {
+    "file": "newspaper-reader.webp",
+    "title": "Czytający gazetę (Reading the newspaper)",
+    "author": "Wacław Wąsowicz",
+    "year": "1920",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Wac%C5%82aw_W%C4%85sowicz_-_Czytaj%C4%85cy_gazet%C4%99.jpg",
+    "original": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Wac%C5%82aw_W%C4%85sowicz_-_Czytaj%C4%85cy_gazet%C4%99.jpg/1280px-Wac%C5%82aw_W%C4%85sowicz_-_Czytaj%C4%85cy_gazet%C4%99.jpg",
+    "crop": null,
+    "position": "50% 30%"
+  },
+  "monkBySea": {
+    "file": "monk-by-the-sea.webp",
+    "title": "Der Mönch am Meer (The Monk by the Sea)",
+    "author": "Caspar David Friedrich",
+    "year": "1808–1810",
+    "license": "Public domain",
+    "source": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Der_M%C3%B6nch_am_Meer_-_Google_Art_Project.jpg",
+    "original": null,
+    "crop": null,
+    "position": "30% 50%"
+  }
+}
