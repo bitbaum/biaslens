@@ -127,3 +127,31 @@ main h2,
 main h3 {
   overflow-wrap: anywhere;
 }
+
+/* From 48rem up the five places are a visible row in the header. sitekit
+   folds its desktop nav into a menu button below 1100px; with the tab bar
+   hidden from 48rem that left tablets and small laptops with a hamburger for
+   five links. Five short labels fit from 48rem, so the row starts there. */
+@media (min-width: 48rem) {
+  .sk-masthead--tabbar .sk-desktop-nav {
+    display: flex;
+  }
+  .sk-masthead--tabbar .sk-mobile-menu {
+    display: none;
+  }
+  .sk-masthead--tabbar .sk-masthead-row > .sk-account-actions {
+    display: flex;
+  }
+}
+@media (min-width: 48rem) and (max-width: 60rem) {
+  .sk-masthead--tabbar .sk-desktop-nav a {
+    padding-inline: 0.5rem;
+  }
+}
+
+/* "Skip to content" shows for keyboard focus only. sitekit reveals it on any
+   :focus, so a click or a script that focused it painted it over the editor's
+   Save draft button. */
+.sk-skip:focus:not(:focus-visible) {
+  top: -10rem;
+}

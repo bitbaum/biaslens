@@ -15,12 +15,19 @@ export function ExamineForm({
   action,
   className,
   rowClassName,
+  label = 'Link to an article',
+  placeholder = 'https://…',
+  button = 'Examine',
   children,
 }: {
   /** Where the link goes: the examination page, as a plain GET. */
   action: string;
   className?: string;
   rowClassName?: string;
+  /** The field's label, its placeholder and the button, in the reader's language. */
+  label?: string;
+  placeholder?: string;
+  button?: string;
   children?: ReactNode;
 }) {
   const [pending, setPending] = useState(false);
@@ -46,7 +53,7 @@ export function ExamineForm({
         setPending(true);
       }}
     >
-      <label htmlFor="home-link">Link to an article</label>
+      <label htmlFor="home-link">{label}</label>
       <div className={rowClassName}>
         <input
           id="home-link"
@@ -57,9 +64,9 @@ export function ExamineForm({
           readOnly={pending}
           inputMode="url"
           autoComplete="off"
-          placeholder="https://…"
+          placeholder={placeholder}
         />
-        <ExamineButton pending={pending} />
+        <ExamineButton pending={pending} label={button} />
       </div>
       {children}
     </Form>

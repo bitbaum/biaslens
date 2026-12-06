@@ -85,6 +85,49 @@ export interface ReportCopy {
     download: string;
     challenge: string;
   };
+  /** The sections under the findings, each folded until it is opened. */
+  tabs: {
+    label: string;
+    reading: string;
+    answers: string;
+    rewrite: string;
+    ask: string;
+    rewriteHint: string;
+    askHint: string;
+  };
+  saved: {
+    fresh: string;
+    before: string;
+    own: string;
+    copy: string;
+    copied: string;
+    prompt: string;
+  };
+  askBox: {
+    title: string;
+    intro: string;
+    live: string;
+    passageFrom: (title: string) => string;
+    startersTitle: string;
+    starters: { main: string; assumption: string; challenge: string };
+    placeholder: string;
+    send: string;
+    stop: string;
+    note: (language: string) => string;
+    failed: string;
+    stopped: string;
+    unreachable: string;
+  };
+  run: (method: string, prompt: string) => string;
+  developer: string;
+  delete: {
+    button: string;
+    confirm: string;
+    deleting: string;
+    failed: string;
+    yes: string;
+    keep: string;
+  };
 }
 
 /** The words, in `messages/*.json` under `report`; see `copy.ts`. */

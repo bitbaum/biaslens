@@ -1,6 +1,5 @@
 'use client';
 
-import { AskVoice } from '@/app/_components/voices/AskVoice';
 import type { Report } from '@/lib/analysis/report';
 import type { OutputLanguage } from '@/lib/config/languages';
 import type { ReportCopy } from '@/lib/config/report-copy';
@@ -29,28 +28,24 @@ export function answerers(report: Report, limit = 4): string[] {
 
 /**
  * A reading's first screen: the three findings that matter most (ranked in
- * code, the same as a reply card), each one tap from its passage, and under
- * them the people the article names, one tap from their answer.
+ * code, the same as a reply card), each one tap from its passage. Who could
+ * answer, and everything else, is folded under it (ReportView).
  */
 export function FirstScreen({
   report,
   language,
   copy,
-  reportId,
   onShow,
   marked,
 }: {
   report: Report;
   language: OutputLanguage;
   copy: ReportCopy;
-  /** Only a saved reading can be answered. */
-  reportId?: string;
   onShow?: (annotationId: string) => void;
   /** The passages that are marked in the text, so a button never leads nowhere. */
   marked?: Set<string>;
 }) {
   const findings = rankFindings(report, language).slice(0, 3);
-  const names = reportId ? answerers(report) : [];
   return (
     <section className={styles.first} aria-labelledby="first-findings">
       <h3 id="first-findings" className={styles.kicker}>
@@ -72,22 +67,6 @@ export function FirstScreen({
           </li>
         ))}
       </ol>
-      {reportId && names.length > 0 && (
-        <div className={styles.answerers}>
-          <h3 className={styles.kicker}>{copy.first.answer}</h3>
-          <p className={styles.meta}>{copy.first.answerHint}</p>
-          <ul>
-            {names.map((name) => (
-              <li key={name}>
-                <AskVoice reportId={reportId} name={name} language={language} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <a className={styles.textLink} href="#full-reading">
-        {copy.first.fullReading} ↓
-      </a>
     </section>
   );
 }

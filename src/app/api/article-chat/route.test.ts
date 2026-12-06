@@ -68,7 +68,7 @@ describe('POST /api/article-chat', () => {
     });
     expect(mocks.complete).toHaveBeenCalledOnce();
     expect(mocks.complete.mock.calls[0][0].messages[0].content).toContain(
-      'Write the answer in English.',
+      'Write every reader-facing word in English',
     );
   });
 

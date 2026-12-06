@@ -2,128 +2,65 @@
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
-import { SiteMasthead, SiteTabBar, SiteIcon, type SiteNavGroup } from '@bitbaum/sitekit/react';
+import { SiteMasthead, SiteTabBar, SiteIcon } from '@bitbaum/sitekit/react';
 import { BRAND } from '@/lib/config/brand';
+import type { OutputLanguage } from '@/lib/config/languages';
 import { ROUTES } from '@/lib/config/routes';
+import { siteCopy } from '@/lib/config/site-copy';
 import { AccountControl } from './AccountControl';
 import styles from './Chrome.module.css';
 
-const chrome = {
-  name: BRAND.name,
-  tagline: 'Evidence before conclusions',
-  footerNote:
-    'Explore questions, inspect evidence and challenge explanations. An open, revisable method.',
-};
 /**
- * The five places a reader goes, in the phone tab bar and the flat fallback:
- * read, examine, see who speaks, write, come back to their own work.
+ * The five places a reader goes, the same in the desktop nav and the phone
+ * tab bar: read, examine, see who speaks, write, come back to their own work.
+ * Everything else (method, journal, tools) is one step away in the footer.
  */
-const navigation = [
-  { path: ROUTES.home.slice(1), label: 'Today', icon: <SiteIcon name="home" /> },
-  { path: ROUTES.analyze.slice(1), label: 'Examine', icon: <SiteIcon name="search" /> },
-  { path: ROUTES.who.slice(1), label: 'Voices', icon: <SiteIcon name="user" /> },
-  { path: ROUTES.write.slice(1), label: 'Write', icon: <SiteIcon name="write" /> },
-  { path: ROUTES.desk.slice(1), label: 'My desk', icon: <SiteIcon name="star" /> },
-] as const;
+function navigation(locale: OutputLanguage) {
+  const nav = siteCopy(locale).nav;
+  return [
+    { path: ROUTES.home.slice(1), label: nav.today, icon: <SiteIcon name="home" /> },
+    { path: ROUTES.analyze.slice(1), label: nav.examine, icon: <SiteIcon name="search" /> },
+    { path: ROUTES.who.slice(1), label: nav.voices, icon: <SiteIcon name="user" /> },
+    { path: ROUTES.write.slice(1), label: nav.write, icon: <SiteIcon name="write" /> },
+    { path: ROUTES.desk.slice(1), label: nav.desk, icon: <SiteIcon name="star" /> },
+  ];
+}
 
 /**
- * The menu names what a reader does here, not every tool that exists. The
- * specialist tools (investigations, the notebook, conversation analysis)
- * stay one step away in the footer under "More tools".
+ * Product configuration only; sitekit owns the shell. `tabBar` makes the
+ * phone tab bar the navigation below 48rem (no second menu); from 48rem up the
+ * same five places are a visible row in the header, never behind a button.
  */
-const navigationGroups: SiteNavGroup[] = [
-  {
-    label: 'Read',
-    items: [
-      {
-        path: ROUTES.home.slice(1),
-        label: 'Today',
-        description: 'Examine any article, and today’s headlines.',
-      },
-      {
-        path: ROUTES.who.slice(1),
-        label: 'Who is speaking',
-        description: 'Authors, outlets and simulated voices, with their real work.',
-      },
-      {
-        path: ROUTES.articles.slice(1),
-        label: 'Articles',
-        description: 'What readers wrote here, and the answers.',
-      },
-    ],
-  },
-  {
-    label: 'Do',
-    items: [
-      {
-        path: ROUTES.analyze.slice(1),
-        label: 'Examine an article',
-        description: 'A link, pasted text or a PDF.',
-      },
-      {
-        path: ROUTES.write.slice(1),
-        label: 'Write',
-        description: 'Your own piece, or an answer to one.',
-      },
-      {
-        path: ROUTES.desk.slice(1),
-        label: 'My desk',
-        description: 'Your articles and saved work.',
-      },
-    ],
-  },
-  {
-    label: 'About',
-    items: [
-      {
-        path: 'about',
-        label: `What ${BRAND.name} is`,
-        description: 'What it does, what it is not, what it costs.',
-      },
-      {
-        path: ROUTES.methodology.slice(1),
-        label: 'Our method',
-        description: 'How a reading is made, and how to challenge it.',
-      },
-      {
-        path: 'numbers',
-        label: 'Numbers',
-        description: `How much ${BRAND.name} is used, without tracking anyone.`,
-      },
-    ],
-  },
-];
-
-/** Product configuration only; sitekit owns all shared shell markup and behavior. */
-export function SiteHeader({ current }: { current?: keyof typeof ROUTES }) {
+export function SiteHeader({ locale }: { locale: OutputLanguage }) {
   const pathname = usePathname() || '/';
-  const currentPath = (current ? ROUTES[current] : pathname).replace(/^\//, '');
+  const copy = siteCopy(locale);
   return (
-    <>
-      <SiteMasthead
-        appearance="application"
-        chrome={chrome}
-        navItems={navigation.map(({ path, label }) => ({ path, label }))}
-        navGroups={navigationGroups}
-        currentPath={currentPath}
-        mainId="main-content"
-        Link={Link}
-        brand={
-          <>
-            {BRAND.logoPath ? (
-              <Image src={BRAND.logoPath} width={38} height={38} alt="" unoptimized />
-            ) : (
-              <span className={styles.mark} aria-hidden="true">
-                {BRAND.mark}
-              </span>
-            )}
-            <span>{BRAND.name}</span>
-            <span className={styles.beta}>Beta</span>
-          </>
-        }
-        actions={<AccountControl />}
-      />
-    </>
+    <SiteMasthead
+      appearance="application"
+      tabBar
+      chrome={{ name: BRAND.name, tagline: copy.tagline, footerNote: copy.footer.note }}
+      navItems={navigation(locale).map(({ path, label }) => ({ path, label }))}
+      currentPath={pathname.replace(/^\//, '')}
+      mainId="main-content"
+      skipLabel={copy.nav.skip}
+      navLabel={copy.nav.main}
+      menuLabel={copy.nav.menu}
+      Link={Link}
+      brand={
+        <>
+          {BRAND.logoPath ? (
+            <Image src={BRAND.logoPath} width={32} height={32} alt="" unoptimized />
+          ) : (
+            <svg className={styles.mark} viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="12" cy="16" r="8.5" />
+              <circle cx="20" cy="16" r="8.5" />
+            </svg>
+          )}
+          <span>{BRAND.name}</span>
+        </>
+      }
+      actions={<AccountControl locale={locale} />}
+    />
   );
 }
 
@@ -134,8 +71,9 @@ export function SiteHeader({ current }: { current?: keyof typeof ROUTES }) {
  * page with no room. Here the spacer is the room at the very end of the page,
  * and globals.css gives the bar and the spacer one height (`--sk-tabbar-height`).
  */
-export function SiteTabs({ current }: { current?: keyof typeof ROUTES }) {
+export function SiteTabs({ locale }: { locale: OutputLanguage }) {
   const pathname = usePathname() || '/';
-  const currentPath = (current ? ROUTES[current] : pathname).replace(/^\//, '');
-  return <SiteTabBar items={[...navigation]} currentPath={currentPath} Link={Link} />;
+  return (
+    <SiteTabBar items={navigation(locale)} currentPath={pathname.replace(/^\//, '')} Link={Link} />
+  );
 }

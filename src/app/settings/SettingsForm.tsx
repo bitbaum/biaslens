@@ -52,6 +52,21 @@ export function SettingsForm() {
   };
   return (
     <div className={styles.groups}>
+      {/* The account first: at 390px Sign out sat under the tab bar at the end of the page. */}
+      {session && (
+        <section className={styles.group} aria-labelledby="session-heading">
+          <h2 id="session-heading">Your account</h2>
+          <p className={styles.meta}>Signed in as {session.user.name || session.user.email}.</p>
+          <button
+            type="button"
+            className="bb-button bb-button--secondary"
+            disabled={leaving}
+            onClick={() => void signOut()}
+          >
+            {leaving ? 'Signing out…' : 'Sign out'}
+          </button>
+        </section>
+      )}
       <section className={styles.group} aria-labelledby="reading-heading">
         <h2 id="reading-heading">Reading</h2>
         <fieldset className={styles.field}>
@@ -115,20 +130,6 @@ export function SettingsForm() {
           Forget edit links on this device
         </button>
       </section>
-      {session && (
-        <section className={styles.group} aria-labelledby="session-heading">
-          <h2 id="session-heading">Your account</h2>
-          <p className={styles.meta}>Signed in as {session.user.name || session.user.email}.</p>
-          <button
-            type="button"
-            className="bb-button bb-button--secondary"
-            disabled={leaving}
-            onClick={() => void signOut()}
-          >
-            {leaving ? 'Signing out…' : 'Sign out'}
-          </button>
-        </section>
-      )}
       <p role="status" className={styles.meta}>
         {status}
       </p>

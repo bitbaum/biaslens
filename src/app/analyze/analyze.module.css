@@ -203,26 +203,12 @@
 .conversation {
   display: grid;
   gap: 18px;
-  margin-top: 40px;
-  padding: clamp(18px, 3vw, 28px);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-surface-muted);
 }
-
-.conversationHeader h3 {
-  margin-top: 5px;
-  font: var(--type-card-title);
-}
-
-.conversationHeader > div > p:last-child {
+.conversationIntro {
   max-width: 68ch;
-  margin-top: 8px;
   color: var(--color-text-muted);
-  font: var(--type-body);
-  font-size: 13px;
+  font: var(--type-meta);
 }
-
 .conversationThread {
   min-width: 0;
 }
@@ -304,12 +290,18 @@
 
 .exportBtn {
   min-height: 44px;
-  border-color: var(--color-brand);
-  color: var(--color-brand);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  font: var(--type-meta);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .exportBtn:hover {
-  background: var(--color-surface-muted);
+  color: var(--color-text);
 }
 
 .reportTarget:focus {
@@ -317,15 +309,9 @@
 }
 
 .exampleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px clamp(20px, 3.6vw, 40px) 0;
-  font-size: 12px;
-  color: var(--color-text-muted);
+  margin: 0;
+  padding: 0 clamp(20px, 3.6vw, 40px) 12px;
 }
-
 .exampleRow button {
   min-height: 44px;
   background: none;
@@ -335,16 +321,6 @@
   font-weight: 600;
   cursor: pointer;
   flex-shrink: 0;
-}
-
-@media (max-width: 720px) {
-  .exampleRow {
-    display: grid;
-    gap: 0;
-  }
-  .exampleRow button {
-    justify-self: start;
-  }
 }
 
 @media (max-width: 800px) {
@@ -367,15 +343,22 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin: 0 0 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: var(--color-surface-muted);
-  font-size: 14px;
-  line-height: 1.5;
+  gap: 4px 12px;
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--type-meta);
+}
+.copyLink {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: var(--type-label);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 .savedLink a {
   color: var(--color-brand);
@@ -388,4 +371,62 @@
   align-items: center;
   gap: 10px;
   margin-top: 28px;
+}
+
+/* The report language: one compact row, its explanation for screen readers. */
+.languageRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: var(--type-label);
+  color: var(--color-text-muted);
+}
+.languageRow select {
+  flex: 0 1 auto;
+  width: auto;
+  min-height: 44px;
+  font: var(--type-label);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* After a reading: the way back to the form, quiet, at the end. */
+.another {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+/* At 390px the whole form (field, language, Examine and its one hint line)
+   sits above the tab bar at rest: a compact heading, tighter spacing. */
+@media (max-width: 720px) {
+  .page {
+    padding-block: 16px 32px;
+  }
+  .page :global(.sk-hero) {
+    margin-bottom: 16px;
+  }
+  .page :global(.sk-hero-title) {
+    margin-block: 4px 8px;
+  }
+  .page :global(.sk-hero-lead) {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .form {
+    gap: 10px;
+    padding: 16px;
+  }
+  .formBottom {
+    margin-top: 2px;
+  }
+  .exampleRow {
+    padding-inline: 16px;
+  }
 }

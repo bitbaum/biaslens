@@ -94,6 +94,9 @@ who they are and whether they support the main claim.
 - [x] Figures checked for a source, a sample size and contradictions within the article
 - [x] The article shown with its passages highlighted, one tap to see why
 - [x] The report in the reader's language, including Swiss German
+- [x] The report in the chosen language end to end (reading, rewrite, questions), the site around it in the reader's
+- [x] A home page with one action, a header with visible navigation, a reading that unfolds
+- [ ] `<details>` blocks in articles (needs bip-kit and chatkit first)
 
 ## Next
 
