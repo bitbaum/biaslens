@@ -259,9 +259,6 @@ export function AnalyzeWorkspace({
                   maxLength={2048}
                   autoComplete="url"
                 />
-                {mode === 'url' && (
-                  <p className={styles.hint}>Web pages and PDF links, including press clippings.</p>
-                )}
               </>
             )}
 
@@ -300,6 +297,9 @@ export function AnalyzeWorkspace({
                 >
                   {analysis.busy ? 'Examining…' : 'Examine text'}
                 </button>
+                {mode === 'url' && (
+                  <p className={styles.hint}>Web pages and PDF links, including press clippings.</p>
+                )}
                 <p className={styles.hint}>
                   AI-generated reading. Every marked passage is the text’s own words; the judgements
                   are not a fact check.

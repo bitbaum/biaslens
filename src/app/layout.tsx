@@ -1,4 +1,4 @@
-import { SiteHeader } from './_components/Chrome';
+import { SiteHeader, SiteTabs } from './_components/Chrome';
 import { SiteFooter } from './_components/Footer';
 import { PreferencesApplier } from './_components/Preferences';
 import type { Metadata } from 'next';
@@ -36,6 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         {children}
         <SiteFooter />
+        <SiteTabs />
         <PreferencesApplier />
       </body>
     </html>

@@ -71,16 +71,21 @@ body > main {
   flex: 1;
 }
 
-/* Below 48rem sitekit's tab bar is fixed to the bottom of the screen. Leave its
-   room (its height plus the phone's home-indicator inset) at the end of every
-   page, and clear it when a focused field or a button is scrolled into view, so
-   the form's last line and its Examine button are never underneath it. */
+/* Below 48rem sitekit's tab bar is fixed to the bottom of the screen. Its
+   height is ONE token, --sk-tabbar-height, set here and used three times: the
+   bar is given exactly that height (plus the phone's home-indicator inset),
+   sitekit's end-of-page spacer (rendered after the footer, see SiteTabs) is
+   the same height, and scroll-padding keeps a focused field or a button that
+   is scrolled into view clear of it. Nothing measures or guesses the bar. */
+:root {
+  --sk-tabbar-height: 60px;
+}
 @media (max-width: 47.999rem) {
   html {
-    scroll-padding-bottom: calc(var(--sk-tabbar-height, 56px) + env(safe-area-inset-bottom) + 16px);
+    scroll-padding-bottom: calc(var(--sk-tabbar-height) + env(safe-area-inset-bottom) + 16px);
   }
-  body {
-    padding-bottom: calc(var(--sk-tabbar-height, 56px) + env(safe-area-inset-bottom));
+  .sk-tabbar {
+    height: calc(var(--sk-tabbar-height) + env(safe-area-inset-bottom));
   }
 }
 
