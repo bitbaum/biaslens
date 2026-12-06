@@ -101,5 +101,13 @@
   "desk.feed.simulatedReply": ["voice", "title"],
   "desk.investigations.versions": ["count"],
   "desk.investigations.review": ["count"],
-  "desk.investigations.flags": ["count"]
+  "desk.investigations.flags": ["count"],
+  "write.publishedNote": ["name"],
+  "write.confirmPublish": ["title", "name"],
+  "write.minutes": ["count"],
+  "write.restored": ["time"],
+  "settings.ownUsing": ["model", "hint"],
+  "settings.getKey": ["vendor"],
+  "settings.keyKept": ["vendor"],
+  "settings.deviceNote": ["count"]
 }

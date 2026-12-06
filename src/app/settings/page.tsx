@@ -1,29 +1,35 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { settingsCopy } from '@/lib/config/settings-copy';
+import { uiLocale } from '@/lib/i18n/ui-locale';
+
 import { AccountTabs } from '../_components/AccountTabs';
+import { PlanSlot } from '../_components/PlanSlot';
 import { OwnModelSettings } from './OwnModel';
 import { SettingsForm } from './SettingsForm';
 import styles from './settings.module.css';
-import { BRAND } from '@/lib/config/brand';
 
-export const metadata = {
-  title: 'Settings',
-  description: 'Reading preferences and what this device keeps.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = settingsCopy(await uiLocale());
+  return { title: t.title, description: t.dek };
+}
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  const language = await uiLocale();
+  const t = settingsCopy(language);
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
-      <p className={styles.kicker}>Your {BRAND.name}</p>
-      <h1>Settings</h1>
+      <p className={styles.kicker}>{t.kicker}</p>
+      <h1>{t.title}</h1>
       <AccountTabs current="/settings" />
-      <SettingsForm />
+      <PlanSlot where="settings" />
+      <SettingsForm language={language} />
       <div id="own-model" className={styles.groups}>
-        <OwnModelSettings />
+        <OwnModelSettings language={language} />
       </div>
       <p className={styles.meta}>
-        Sign-in, passkeys and two-factor live under{' '}
-        <Link href="/account">Profile &amp; security</Link>.
+        {t.security} <Link href="/account">{t.securityLink}</Link>.
       </p>
     </main>
   );

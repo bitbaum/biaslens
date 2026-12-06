@@ -33,7 +33,8 @@ import {
   type Panel,
 } from './WritingTools';
 import styles from './write.module.css';
-import { BRAND } from '@/lib/config/brand';
+import type { OutputLanguage } from '@/lib/config/languages';
+import { writeCopy } from '@/lib/config/write-copy';
 
 export interface Source {
   url: string;
@@ -112,6 +113,8 @@ const signInHere = () =>
  * loses it.
  */
 type ComposerProps = {
+  /** The language of the page's own words (the article is in whatever language its writer uses). */
+  language: OutputLanguage;
   user: { id: string; name: string } | null;
   wire: WireItem[];
   topics: Topic[];
@@ -131,6 +134,7 @@ export function Composer(props: ComposerProps) {
 }
 
 function ComposerEditor({
+  language,
   user,
   wire,
   topics,
@@ -139,6 +143,7 @@ function ComposerEditor({
   respondTo,
   initial,
 }: ComposerProps) {
+  const w = writeCopy(language);
   const router = useRouter();
   const editingId = initial?.id ?? null;
   const key = draftKey(user?.id ?? null, editingId);
@@ -370,17 +375,14 @@ function ComposerEditor({
         })
           .then((response) => response.json())
           .catch(() => {
-            throw new Error(
-              'Writing help could not be reached. Check your connection and try again.',
-            );
+            throw new Error(w.helpUnreachable);
           })) as {
           ok?: boolean;
           title?: string;
           body?: string;
           error?: { message?: string };
         };
-        if (!payload.ok || !payload.body)
-          throw new Error(payload.error?.message ?? 'Writing help could not answer. Try again.');
+        if (!payload.ok || !payload.body) throw new Error(payload.error?.message ?? w.helpFailed);
         return { title: payload.title || before.title, body: payload.body };
       },
       (after) => {
@@ -418,7 +420,7 @@ function ComposerEditor({
         const { error } = await authClient.updateUser({ name: penName.trim().slice(0, 80) });
         if (!writing.isActive()) return;
         if (error) {
-          setProblems([error.message ?? 'The byline could not be saved. Try again.']);
+          setProblems([error.message ?? w.bylineFailed]);
           return;
         }
       }
@@ -444,7 +446,7 @@ function ComposerEditor({
         setProblems(
           payload.error?.problems?.length
             ? payload.error.problems
-            : [payload.error?.message ?? 'The article could not be saved. Try again.'],
+            : [payload.error?.message ?? w.saveFailed],
         );
         return;
       }
@@ -466,7 +468,7 @@ function ComposerEditor({
         router.replace(`/articles/${payload.id}/edit`);
       }
     } catch {
-      setProblems(['The article could not be sent. Check your connection and try again.']);
+      setProblems([w.sendFailed]);
     } finally {
       setBusy(null);
     }
@@ -500,42 +502,35 @@ function ComposerEditor({
     browserKept,
     time: zurichTime,
   });
-  const draftLabel =
-    busy === 'draft' ? 'Saving draft…' : isLive ? 'Unpublish, keep as draft' : 'Save draft';
+  const draftLabel = busy === 'draft' ? w.savingDraft : isLive ? w.unpublish : w.saveDraft;
 
   const publishLabel = !user
-    ? 'Sign in to publish'
+    ? w.signInToPublish
     : busy === 'published'
-      ? 'Publishing…'
+      ? w.publishing
       : isLive
-        ? 'Save changes'
-        : 'Publish…';
+        ? w.saveChanges
+        : w.publish;
 
   return (
     <div className={styles.page} onKeyDown={onKey}>
       <header className={styles.head}>
-        <p className={styles.kicker}>{editingId ? 'Edit' : 'Write'}</p>
+        <p className={styles.kicker}>{editingId ? w.edit : w.write}</p>
         <h1>
           {editingId
             ? isLive
-              ? 'Edit your article'
-              : 'Edit your draft'
+              ? w.editArticle
+              : w.editDraft
             : answering
-              ? 'Write a response'
-              : 'Write'}
+              ? w.writeResponse
+              : w.write}
         </h1>
-        {!editingId && (
-          <p className={styles.dek}>
-            {answering
-              ? 'Say where you agree, where you don’t, and what the other piece left out.'
-              : 'Your own article, from scratch or about what is happening. Publish it, share it, then let the evidence check it.'}
-          </p>
-        )}
+        {!editingId && <p className={styles.dek}>{answering ? w.responseDek : w.dek}</p>}
       </header>
 
       {answering && (
         <p className={styles.context}>
-          In response to <Link href={`/articles/${answering.id}`}>{answering.title}</Link> by{' '}
+          {w.inResponseTo} <Link href={`/articles/${answering.id}`}>{answering.title}</Link> {w.by}{' '}
           {answering.authorName}.
         </p>
       )}
@@ -543,14 +538,14 @@ function ComposerEditor({
       {source ? (
         <div className={styles.context}>
           <span>
-            About:{' '}
+            {w.about}{' '}
             <a href={source.url} rel="noreferrer">
               {source.title}
             </a>{' '}
             <span className={styles.meta}>· {source.source}</span>
           </span>
           <button type="button" className={styles.linkButton} onClick={() => setSource(null)}>
-            Remove
+            {w.remove}
           </button>
         </div>
       ) : (
@@ -558,10 +553,10 @@ function ComposerEditor({
         !answering &&
         wire.length > 0 && (
           <section className={styles.topics} aria-labelledby="topics-heading">
-            <h2 id="topics-heading">Writing about what is happening?</h2>
+            <h2 id="topics-heading">{w.topicsTitle}</h2>
             {topics.length > 0 && (
-              <div className={styles.chips} role="group" aria-label="Topics on more than one wire">
-                <span className={styles.meta}>On the wires now:</span>
+              <div className={styles.chips} role="group" aria-label={w.topicsLabel}>
+                <span className={styles.meta}>{w.wiresNow}</span>
                 {topics.map((t) => (
                   <button
                     key={t.label}
@@ -593,12 +588,12 @@ function ComposerEditor({
                       bodyRef.current?.focus();
                     }}
                   >
-                    Write about it
+                    {w.writeAbout}
                   </button>
                 </li>
               ))}
             </ul>
-            <p className={styles.meta}>Or write about anything else. Nothing here is required.</p>
+            <p className={styles.meta}>{w.topicsNote}</p>
           </section>
         )
       )}
@@ -606,7 +601,7 @@ function ComposerEditor({
       {offered && (
         <section className={styles.panel} aria-labelledby="offered-heading">
           <div className={styles.panelHead}>
-            <h2 id="offered-heading">An unfinished draft is in this browser</h2>
+            <h2 id="offered-heading">{w.offeredTitle}</h2>
             <p className={styles.meta}>
               “{offered.draft.title.trim() || offered.draft.body.trim().slice(0, 80) + '…'}”, last
               changed {zurichTime(offered.draft.savedAt)}. It is not on your account.
@@ -614,19 +609,17 @@ function ComposerEditor({
           </div>
           <div className={styles.panelActions}>
             <button type="button" className="bb-button bb-button--primary" onClick={resumeOffered}>
-              {title.trim() || body.trim()
-                ? 'Resume draft (replaces what you typed)'
-                : 'Resume draft'}
+              {title.trim() || body.trim() ? w.resumeReplace : w.resume}
             </button>
             <button
               type="button"
               className="bb-button bb-button--secondary"
               onClick={discardOffered}
             >
-              Start empty
+              {w.startEmpty}
             </button>
           </div>
-          <p className={styles.meta}>Start empty deletes that draft from this browser.</p>
+          <p className={styles.meta}>{w.startEmptyNote}</p>
         </section>
       )}
 
@@ -639,23 +632,23 @@ function ComposerEditor({
         }}
       >
         <label className={styles.label} htmlFor="write-title">
-          Title
+          {w.title}
         </label>
         <DictationField
           id="write-title"
-          ariaLabel="Title"
+          ariaLabel={w.title}
           className={styles.title}
           multiline={false}
           value={title}
           onValueChange={setTitle}
           maxLength={WRITING_LIMITS.title}
-          placeholder="Say it in one line"
+          placeholder={w.titlePlaceholder}
           inputProps={{ autoComplete: 'off' }}
           disabled={!!busy}
           voice={{ transcribeUrl: '/api/transcribe', rememberKey: 'biaslens:dictation' }}
         />
         <div className={styles.editorHead}>
-          <div className={styles.tabs} role="tablist" aria-label="Write or preview">
+          <div className={styles.tabs} role="tablist" aria-label={w.tabsLabel}>
             <button
               type="button"
               role="tab"
@@ -663,7 +656,7 @@ function ComposerEditor({
               className={styles.tab}
               onClick={() => setTab('write')}
             >
-              Write
+              {w.write}
             </button>
             <button
               type="button"
@@ -672,18 +665,18 @@ function ComposerEditor({
               className={styles.tab}
               onClick={() => setTab('preview')}
             >
-              Preview
+              {w.preview}
             </button>
           </div>
-          <div className={styles.toolbar} role="toolbar" aria-label="Writing tools">
+          <div className={styles.toolbar} role="toolbar" aria-label={w.toolsLabel}>
             <button
               type="button"
               className={styles.tool}
               aria-pressed={panel === 'speak'}
               onClick={() => toggle('speak')}
-              title="Speak: dictate the text, or say what you want written"
+              title={w.speakTitle}
             >
-              Speak
+              {w.speak}
             </button>
             <button
               type="button"
@@ -691,77 +684,73 @@ function ComposerEditor({
               aria-pressed={panel === 'improve'}
               onClick={() => toggle('improve')}
               disabled={!body.trim()}
-              title={
-                body.trim()
-                  ? 'Improve: ask writing help to tighten, correct or rework your text'
-                  : 'Improve: write some text first, then ask writing help to rework it'
-              }
+              title={body.trim() ? w.improveTitle : w.improveTitleEmpty}
             >
-              Improve
+              {w.improve}
             </button>
             <button
               type="button"
               className={styles.tool}
               aria-pressed={panel === 'photo'}
               onClick={() => toggle('photo')}
-              title="Photo: add an openly licensed photo from Wikimedia Commons, with its credit"
+              title={w.photoTitle}
             >
-              Photo
+              {w.photo}
             </button>
             <button
               type="button"
               className={styles.tool}
               aria-pressed={panel === 'chart'}
               onClick={() => toggle('chart')}
-              title="Chart: add a bar, line or area chart drawn from numbers you type"
+              title={w.chartTitle}
             >
-              Chart
+              {w.chart}
             </button>
             <span className={styles.toolGap} aria-hidden="true" />
             <button
               type="button"
               className={styles.tool}
-              onClick={() => wrapSelection(bodyRef, body, '## ', '', 'Heading', setBody)}
-              aria-label="Heading"
-              title="Heading: make the line a section heading"
+              onClick={() => wrapSelection(bodyRef, body, '## ', '', w.heading, setBody)}
+              aria-label={w.heading}
+              title={w.headingTitle}
             >
               H
             </button>
             <button
               type="button"
               className={styles.tool}
-              onClick={() => wrapSelection(bodyRef, body, '**', '**', 'bold', setBody)}
-              aria-label="Bold"
-              title="Bold: make the selected words bold"
+              onClick={() => wrapSelection(bodyRef, body, '**', '**', w.inBold, setBody)}
+              aria-label={w.bold}
+              title={w.boldTitle}
             >
               B
             </button>
             <button
               type="button"
               className={styles.tool}
-              onClick={() => wrapSelection(bodyRef, body, '> ', '', 'A quotation', setBody)}
-              aria-label="Quote"
-              title="Quote: set the line as a quotation"
+              onClick={() => wrapSelection(bodyRef, body, '> ', '', w.inQuote, setBody)}
+              aria-label={w.quote}
+              title={w.quoteTitle}
             >
               “
             </button>
             <button
               type="button"
               className={styles.tool}
-              onClick={() => wrapSelection(bodyRef, body, '- ', '', 'First point', setBody)}
-              aria-label="List"
-              title="List: start a bulleted list"
+              onClick={() => wrapSelection(bodyRef, body, '- ', '', w.inPoint, setBody)}
+              aria-label={w.list}
+              title={w.listTitle}
             >
               •
             </button>
             <button
               type="button"
               className={styles.tool}
-              onClick={() => wrapSelection(bodyRef, body, '[', '](https://)', 'link text', setBody)}
-              aria-label="Link"
-              title="Link: turn the selected words into a link"
+              onClick={() => wrapSelection(bodyRef, body, '[', '](https://)', w.inLink, setBody)}
+              aria-label={w.link}
+              title={w.linkTitle}
             >
-              Link
+              {w.link}
             </button>
           </div>
         </div>
@@ -789,7 +778,7 @@ function ComposerEditor({
 
         {writing.busy && (
           <button type="button" className="bb-button bb-button--secondary" onClick={writing.cancel}>
-            Cancel writing help
+            {w.cancelHelp}
           </button>
         )}
         {writing.error && (
@@ -801,35 +790,35 @@ function ComposerEditor({
           <textarea
             id="write-body"
             ref={bodyRef}
-            aria-label="Article"
+            aria-label={w.articleLabel}
             className={`${styles.body} bb-control`}
             value={body}
             onChange={(event) => setBody(event.target.value)}
             maxLength={WRITING_LIMITS.body}
-            placeholder="Write here — or press Speak and say what you want written. Paragraphs are enough; Markdown works for headings, lists, links and quotes."
+            placeholder={w.bodyPlaceholder}
             disabled={!!busy}
           />
         ) : (
-          <div className={`${styles.preview} journalTheme`} aria-label="Preview">
+          <div className={`${styles.preview} journalTheme`} aria-label={w.preview}>
             {body.trim() ? (
               <Markdown text={previewMarkdown(body)} />
             ) : (
-              <p className={styles.meta}>Nothing to preview yet.</p>
+              <p className={styles.meta}>{w.nothingToPreview}</p>
             )}
           </div>
         )}
         {canUndo && (
           <p className={styles.meta}>
-            The text was changed by writing help.{' '}
+            {w.changed}{' '}
             <button type="button" className={styles.linkButton} onClick={undoChange}>
-              Undo
+              {w.undo}
             </button>
           </p>
         )}
         {needsName && (
           <>
             <label className={styles.label} htmlFor="write-byline">
-              Byline — the name readers see
+              {w.byline}
             </label>
             <input
               id="write-byline"
@@ -837,16 +826,16 @@ function ComposerEditor({
               value={penName}
               onChange={(event) => setPenName(event.target.value)}
               maxLength={80}
-              placeholder="Your name, or a pen name"
+              placeholder={w.bylinePlaceholder}
               autoComplete="nickname"
               disabled={!!busy}
             />
-            <p className={styles.meta}>Kept on your account; change it any time under Profile.</p>
+            <p className={styles.meta}>{w.bylineNote}</p>
           </>
         )}
         <p className={styles.meta} aria-live="polite">
-          {words} {words === 1 ? 'word' : 'words'} · {readingMinutes(body)} min read
-          {restored ? ` · Draft from ${zurichTime(restored)} restored` : ''}
+          {words} {words === 1 ? w.word : w.words} · {w.minutes(readingMinutes(body))}
+          {restored ? ` · ${w.restored(zurichTime(restored))}` : ''}
         </p>
         {saveLine && (
           <p className={styles.meta} role="status">
@@ -867,8 +856,7 @@ function ComposerEditor({
         {confirmingPublish && user && (
           <div className={styles.panel} role="alertdialog" aria-labelledby="publish-confirm">
             <p id="publish-confirm">
-              Publish “{title.trim()}” as {user.name.trim() || penName.trim() || 'you'}? Anyone with
-              the link can read it. You can unpublish it later.
+              {w.confirmPublish(title.trim(), user.name.trim() || penName.trim() || w.you)}
             </p>
             <div className={styles.panelActions}>
               <button
@@ -880,14 +868,14 @@ function ComposerEditor({
                   void save('published');
                 }}
               >
-                Yes, publish
+                {w.yesPublish}
               </button>
               <button
                 type="button"
                 className="bb-button bb-button--secondary"
                 onClick={() => setConfirmingPublish(false)}
               >
-                Not yet
+                {w.notYet}
               </button>
             </div>
           </div>
@@ -900,11 +888,7 @@ function ComposerEditor({
                 type="submit"
                 className={`${styles.primary} bb-button bb-button--primary`}
                 disabled={!ready}
-                title={
-                  ready
-                    ? 'Save to your account. Only you can see a draft; it is listed on My desk.'
-                    : 'Give it a title and some text to save a draft.'
-                }
+                title={ready ? w.saveNote : w.saveNeeds}
               >
                 {draftLabel}
               </button>
@@ -931,7 +915,7 @@ function ComposerEditor({
                   type="button"
                   className="bb-button bb-button--secondary"
                   disabled={!ready}
-                  title="Take it off the public page and keep it as a draft only you can see."
+                  title={w.unpublishTitle}
                   onClick={() => void save('draft')}
                 >
                   {draftLabel}
@@ -940,17 +924,17 @@ function ComposerEditor({
                 <button
                   type="button"
                   className="bb-button bb-button--secondary"
-                  title="Drafts are saved to your account. This one stays in this browser while you sign in."
+                  title={w.signInSaveTitle}
                   onClick={() => router.push(signInHere())}
                 >
-                  Sign in to save a draft
+                  {w.signInToSave}
                 </button>
               )}
             </>
           )}
           {editingId && (
             <Link className="bb-button bb-button--secondary" href={`/articles/${editingId}`}>
-              Cancel
+              {w.cancel}
             </Link>
           )}
           {editingId && !isLive && (
@@ -971,10 +955,10 @@ function ComposerEditor({
         </div>
         <p className={styles.meta}>
           {!user
-            ? `Drafts are saved to ${BRAND.name} only when you are signed in. Until then this one stays in this browser, and signing in or creating an account keeps it.`
+            ? w.signedOutNote
             : isLive
-              ? `Published as ${user.name.trim() || penName.trim() || 'you'}. Anyone with the link can read it; saving changes updates it. Ctrl/⌘ + Enter saves your changes.`
-              : 'This is a draft: only you can see it, and it is listed on My desk. Publishing asks you to confirm first. Ctrl/⌘ + Enter saves the draft.'}
+              ? w.publishedNote(user.name.trim() || penName.trim() || w.you)
+              : w.draftNote}
         </p>
       </form>
     </div>

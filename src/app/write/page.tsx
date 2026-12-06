@@ -1,3 +1,4 @@
+import { uiLocale } from '@/lib/i18n/ui-locale';
 import type { Metadata } from 'next';
 
 import { getSession } from '@/lib/auth';
@@ -51,6 +52,7 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
   return (
     <main id="main-content" className="bb-frame">
       <Composer
+        language={await uiLocale()}
         user={session ? { id: session.user.id, name: session.user.name } : null}
         wire={wire.items}
         topics={trendingTopics(wire.items)}

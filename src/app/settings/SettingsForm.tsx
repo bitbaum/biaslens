@@ -8,15 +8,19 @@ import { authClient } from '@/lib/auth-client';
 import { forgetEditLinks, myInvestigationIds, PREFS } from '@/lib/client/local';
 
 import { applyPrefs, DEFAULT_PREFS, readPrefs, type Prefs } from '../_components/Preferences';
+import type { OutputLanguage } from '@/lib/config/languages';
+import { settingsCopy } from '@/lib/config/settings-copy';
+
 import styles from './settings.module.css';
 
 const SIZES = [
-  ['normal', 'Normal'],
-  ['large', 'Large'],
-  ['x-large', 'Extra large'],
+  ['normal', 'normal'],
+  ['large', 'large'],
+  ['x-large', 'xlarge'],
 ] as const;
 
-export function SettingsForm() {
+export function SettingsForm({ language }: { language: OutputLanguage }) {
+  const t = settingsCopy(language);
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [links, setLinks] = useState(0);
   const [status, setStatus] = useState('');
@@ -27,7 +31,7 @@ export function SettingsForm() {
     setLeaving(true);
     const result = await authClient.signOut();
     if (result.error) {
-      setStatus('Sign-out could not be completed. Try again.');
+      setStatus(t.signOutFailed);
       setLeaving(false);
       return;
     }
@@ -48,14 +52,14 @@ export function SettingsForm() {
       /* storage blocked */
     }
     applyPrefs(next);
-    setStatus('Saved on this device.');
+    setStatus(t.saved);
   };
   return (
     <div className={styles.groups}>
       {/* The account first: at 390px Sign out sat under the tab bar at the end of the page. */}
       {session && (
         <section className={styles.group} aria-labelledby="session-heading">
-          <h2 id="session-heading">Your account</h2>
+          <h2 id="session-heading">{t.account}</h2>
           <p className={styles.meta}>Signed in as {session.user.name || session.user.email}.</p>
           <button
             type="button"
@@ -63,14 +67,14 @@ export function SettingsForm() {
             disabled={leaving}
             onClick={() => void signOut()}
           >
-            {leaving ? 'Signing out…' : 'Sign out'}
+            {leaving ? t.signingOut : t.signOut}
           </button>
         </section>
       )}
       <section className={styles.group} aria-labelledby="reading-heading">
-        <h2 id="reading-heading">Reading</h2>
+        <h2 id="reading-heading">{t.reading}</h2>
         <fieldset className={styles.field}>
-          <legend>Text size</legend>
+          <legend>{t.textSize}</legend>
           {SIZES.map(([size, label]) => (
             <label key={size} className={styles.choice}>
               <input
@@ -79,12 +83,12 @@ export function SettingsForm() {
                 checked={prefs.textSize === size}
                 onChange={() => save({ ...prefs, textSize: size })}
               />
-              {label}
+              {t[label]}
             </label>
           ))}
         </fieldset>
         <fieldset className={styles.field}>
-          <legend>Animation</legend>
+          <legend>{t.animation}</legend>
           <label className={styles.choice}>
             <input
               type="radio"
@@ -92,7 +96,7 @@ export function SettingsForm() {
               checked={prefs.motion === 'system'}
               onChange={() => save({ ...prefs, motion: 'system' })}
             />
-            Follow my device
+            {t.followDevice}
           </label>
           <label className={styles.choice}>
             <input
@@ -101,33 +105,25 @@ export function SettingsForm() {
               checked={prefs.motion === 'reduce'}
               onChange={() => save({ ...prefs, motion: 'reduce' })}
             />
-            Reduce motion
+            {t.reduceMotion}
           </label>
         </fieldset>
       </section>
       <section className={styles.group} aria-labelledby="data-heading">
-        <h2 id="data-heading">This device</h2>
-        <p className={styles.meta}>
-          Edit links for {links} investigation{links === 1 ? '' : 's'}, your follows, visit streak
-          and these settings are kept in this browser only.
-        </p>
+        <h2 id="data-heading">{t.device}</h2>
+        <p className={styles.meta}>{t.deviceNote(links)}</p>
         <button
           type="button"
           className="bb-button bb-button--secondary"
           disabled={links === 0}
           onClick={() => {
-            if (
-              !window.confirm(
-                'Forget the edit links on this device? You can still read those investigations, but not change them from here.',
-              )
-            )
-              return;
+            if (!window.confirm(t.forgetConfirm)) return;
             forgetEditLinks();
             setLinks(0);
-            setStatus('Edit links removed from this device.');
+            setStatus(t.forgotten);
           }}
         >
-          Forget edit links on this device
+          {t.forget}
         </button>
       </section>
       <p role="status" className={styles.meta}>

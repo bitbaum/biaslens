@@ -6,7 +6,8 @@ import { useEffect, useState } from 'react';
 import { readOwnModel, saveOwnModel, type OwnModel } from '@/lib/client/local';
 
 import styles from './settings.module.css';
-import { BRAND } from '@/lib/config/brand';
+import type { OutputLanguage } from '@/lib/config/languages';
+import { settingsCopy } from '@/lib/config/settings-copy';
 
 type Probe = { ok: boolean; message: string; models: string[]; suggested: string | null };
 
@@ -16,7 +17,8 @@ type Probe = { ok: boolean; message: string; models: string[]; suggested: string
  * and keeps nothing. Three steps, one at a time: vendor, key (checked with
  * the vendor), model.
  */
-export function OwnModelSettings() {
+export function OwnModelSettings({ language }: { language: OutputLanguage }) {
+  const t = settingsCopy(language);
   const [saved, setSaved] = useState<OwnModel | null>(null);
   const [vendor, setVendor] = useState('anthropic');
   const [apiKey, setApiKey] = useState('');
@@ -45,13 +47,13 @@ export function OwnModelSettings() {
         error?: { message?: string };
       };
       if (!payload.ok || !payload.probe) {
-        setStatus(payload.error?.message ?? 'The key could not be checked right now.');
+        setStatus(payload.error?.message ?? t.checkFailed);
       } else {
         setProbe(payload.probe);
         if (payload.probe.ok) setModel(payload.probe.suggested ?? payload.probe.models[0] ?? '');
       }
     } catch {
-      setStatus('The key could not be checked right now.');
+      setStatus(t.checkFailed);
     }
     setChecking(false);
   };
@@ -59,15 +61,9 @@ export function OwnModelSettings() {
   if (saved) {
     return (
       <section className={styles.group} aria-labelledby="own-model-heading">
-        <h2 id="own-model-heading">Your own AI model</h2>
-        <p>
-          Simulated voices are written by <strong>{byokLabel(saved as never)}</strong>, on your key
-          ending {byokKeyHint(saved.apiKey)}.
-        </p>
-        <p className={styles.meta}>
-          The key is kept in this browser only. {BRAND.name} passes it to the vendor with each
-          request and stores nothing; the vendor bills your account.
-        </p>
+        <h2 id="own-model-heading">{t.ownTitle}</h2>
+        <p>{t.ownUsing(byokLabel(saved as never), byokKeyHint(saved.apiKey))}</p>
+        <p className={styles.meta}>{t.ownKept}</p>
         <button
           type="button"
           className="bb-button bb-button--secondary"
@@ -76,10 +72,10 @@ export function OwnModelSettings() {
             setSaved(null);
             setApiKey('');
             setProbe(null);
-            setStatus('Removed from this device. Simulations use the free models again.');
+            setStatus(t.ownRemoved);
           }}
         >
-          Remove key from this device
+          {t.ownRemove}
         </button>
         <p role="status" className={styles.meta}>
           {status}
@@ -90,13 +86,10 @@ export function OwnModelSettings() {
 
   return (
     <section className={styles.group} aria-labelledby="own-model-heading">
-      <h2 id="own-model-heading">Your own AI model</h2>
-      <p>
-        A simulated voice is only as good as the model that writes it. {BRAND.name} uses free models
-        by default; with your own key, simulations are written by the model you choose.
-      </p>
+      <h2 id="own-model-heading">{t.ownTitle}</h2>
+      <p>{t.ownIntro}</p>
       <label className={styles.stack}>
-        <span>Vendor</span>
+        <span>{t.vendor}</span>
         <select
           className="bb-control"
           value={vendor}
@@ -114,7 +107,7 @@ export function OwnModelSettings() {
         </select>
       </label>
       <label className={styles.stack}>
-        <span>API key</span>
+        <span>{t.apiKey}</span>
         <input
           className="bb-control"
           type="password"
@@ -131,10 +124,9 @@ export function OwnModelSettings() {
       {info && (
         <p className={styles.meta}>
           <a href={info.keyUrl} target="_blank" rel="noreferrer">
-            Get a key from {info.label}
+            {t.getKey(info.label)}
           </a>
-          . It is kept in this browser only and sent to {info.label} through {BRAND.name}, which
-          stores nothing.
+          . {t.keyKept(info.label)}
         </p>
       )}
       {!probe?.ok && (
@@ -144,7 +136,7 @@ export function OwnModelSettings() {
           disabled={checking || apiKey.trim().length < 8}
           onClick={() => void check()}
         >
-          {checking ? 'Checking with the vendor…' : 'Check key'}
+          {checking ? t.checking : t.check}
         </button>
       )}
       {probe && !probe.ok && <p role="alert">{probe.message}</p>}
@@ -152,7 +144,7 @@ export function OwnModelSettings() {
         <>
           <p className={styles.meta}>{probe.message}</p>
           <label className={styles.stack}>
-            <span>Model</span>
+            <span>{t.model}</span>
             {probe.models.length ? (
               <select
                 className="bb-control"
@@ -183,10 +175,10 @@ export function OwnModelSettings() {
               const next = { vendor, apiKey: apiKey.trim(), model: model.trim() };
               saveOwnModel(next);
               setSaved(next);
-              setStatus('Saved on this device.');
+              setStatus(t.saved);
             }}
           >
-            Use this model for simulations
+            {t.use}
           </button>
         </>
       )}

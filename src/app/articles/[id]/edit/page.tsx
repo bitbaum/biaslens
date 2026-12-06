@@ -1,3 +1,4 @@
+import { uiLocale } from '@/lib/i18n/ui-locale';
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 
@@ -22,6 +23,7 @@ export default async function EditWrittenArticle({ params }: { params: Promise<{
   return (
     <main id="main-content" className="bb-frame">
       <Composer
+        language={await uiLocale()}
         user={{ id: session.user.id, name: session.user.name }}
         wire={[]}
         topics={[]}
