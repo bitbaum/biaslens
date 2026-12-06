@@ -234,6 +234,7 @@ interruption, and a speaker label is not independently verified.
 ### Article examination
 
 - [x] Examine an article from a link or pasted text, with an exact passage behind each quoted claim
+- [x] A byline never shows a bare role word ("auteur", "Autor/in") as an author
 - [x] Ask questions about the article, answered from its text only
 - [x] Choose the language of the analysis
 - [x] Download a report with the method version and a digest of the examined text

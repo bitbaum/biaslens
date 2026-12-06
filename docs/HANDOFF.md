@@ -6,6 +6,10 @@ Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 
 As of 2026-11-03 the product direction is `docs/plans/2026-11-one-loop.md`: collapse Examine/Investigate/Rewrite/notebook into one article page (Read · Talk · Check · Rewrite), add chat, a followed-sources feed and sitekit nav. Its last section is a ready-to-paste build brief for phase 1. The briefs further down are superseded where they conflict.
 
+## A role word is no author (6 Dec 2026)
+
+`cleanByline` drops an author that is only a role word ("auteur", "Autor/in", "Redaktion"; `authorName` in `src/lib/analysis/byline.ts`), at make, load and show. Not done: reading a visible "Autor:/Von:/By:" line from the page text when metadata names nobody.
+
 ## One action per screen, chrome in the reader's language (6 Dec 2026)
 
 Home (`src/app/page.tsx`, `today.module.css`): the hero's link box is the only
