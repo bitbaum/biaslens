@@ -25,7 +25,8 @@ const limiter = slidingWindow({ limit: 240, windowMs: 60 * 60_000 });
 export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const page = httpsUrl(params.get('u'));
-  const none = () => new Response(null, { status: 404, headers: { 'cache-control': 'no-store' } });
+  // No picture is not an error the browser should log: 204, and the card shows its tile.
+  const none = () => new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
   if (!page || !verifyPreview(page, params.get('s') ?? '')) return none();
   if (!limiter.check('preview-image:' + clientIp(request.headers)).allowed) return none();
 

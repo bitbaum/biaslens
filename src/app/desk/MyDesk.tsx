@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { DeleteDraft } from '@/app/_components/writing/DeleteDraft';
 import { follows, myInvestigationIds } from '@/lib/client/local';
-import type { DeskCopy } from '@/lib/config/desk-copy';
+import { deskCopy } from '@/lib/config/desk-copy';
 import type { OutputLanguage } from '@/lib/config/languages';
 import type { Investigation } from '@/lib/domain/investigation';
 import { zurichTime } from '@/lib/format-time';
@@ -54,13 +54,12 @@ const INVESTIGATION_TIMEOUT_MS = 10_000;
 /** The writing panel: drafts and published pieces, each with its next step. */
 export function Writing({
   written,
-  copy,
   language,
 }: {
   written: WrittenState;
-  copy: DeskCopy['writing'];
   language: OutputLanguage;
 }) {
+  const copy = deskCopy(language).writing;
   const router = useRouter();
   const [gone, setGone] = useState<string[]>([]);
   if (written.kind === 'unavailable') return <p className={styles.meta}>{copy.unavailable}</p>;
@@ -121,7 +120,8 @@ export function Writing({
  * Investigations this browser holds (yours and the ones you follow). Nothing
  * at all when there are none: a first visit is not shown a row of zeros.
  */
-export function Investigations({ copy }: { copy: DeskCopy['investigations'] }) {
+export function Investigations({ language }: { language: OutputLanguage }) {
+  const copy = deskCopy(language).investigations;
   const [rows, setRows] = useState<Row[] | null>(null);
   useEffect(() => {
     queueMicrotask(async () => {

@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LanguageSwitcher } from '@bitbaum/langkit/react';
 import { switchLocaleHref } from '@bitbaum/langkit';
@@ -7,7 +6,12 @@ import { switchLocaleHref } from '@bitbaum/langkit';
 import type { OutputLanguage } from '@/lib/config/languages';
 import { SITE_LANGUAGES, siteLanguageOf } from '@/lib/i18n/languages';
 
-/** This page in English, German or French (langkit's row of real links; the choice is remembered). */
+/**
+ * This page in English, German or French (langkit's row of real links; the
+ * choice is remembered). Plain anchors, never next/link: a Link is prefetched
+ * in production, and prefetching `/api/locale?to=…` would run it and set the
+ * language cookie without a click.
+ */
 export function SiteLanguages({
   locale,
   label,
@@ -27,7 +31,6 @@ export function SiteLanguages({
       hrefFor={(to) => switchLocaleHref(to, pathname)}
       label={label}
       show={show}
-      Link={Link}
       className={className}
     />
   );

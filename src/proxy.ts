@@ -16,7 +16,8 @@ export function proxy(request: NextRequest) {
   if (prefixed) {
     const next = prefixed[2] && prefixed[2] !== '/' ? prefixed[2] : '/';
     const params = new URLSearchParams({ to: prefixed[1]!.toLowerCase(), next });
-    return new NextResponse(null, { status: 307, headers: { location: `/api/locale?${params}` } });
+    // An absolute address: the proxy refuses a relative Location.
+    return NextResponse.redirect(new URL(`/api/locale?${params}`, request.url), 307);
   }
   const match = raw.match(/^\/(https?):\/+(.+)$/i);
   if (!match) return NextResponse.next();

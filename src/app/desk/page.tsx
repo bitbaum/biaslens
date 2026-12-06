@@ -100,7 +100,7 @@ export default async function DeskPage() {
             </Link>
           </p>
         </header>
-        <Investigations copy={copy.investigations} />
+        <Investigations language={language} />
       </main>
     );
   }
@@ -129,7 +129,7 @@ export default async function DeskPage() {
 
         <section className={styles.panel} aria-labelledby="writing-heading">
           <h2 id="writing-heading">{copy.writing.title}</h2>
-          <Writing written={written} copy={copy.writing} language={language} />
+          <Writing written={written} language={language} />
         </section>
 
         <section className={styles.panel} aria-labelledby="following-heading">
@@ -197,7 +197,7 @@ export default async function DeskPage() {
           </ul>
         </section>
       )}
-      <Investigations copy={copy.investigations} />
+      <Investigations language={language} />
     </main>
   );
 }
