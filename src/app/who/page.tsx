@@ -3,38 +3,51 @@ import Link from 'next/link';
 
 import { getSession } from '@/lib/auth';
 import { ROUTES } from '@/lib/config/routes';
+import type { OutputLanguage } from '@/lib/config/languages';
+import { whoCopy, type WhoCopy } from '@/lib/config/who-copy';
 import { db } from '@/lib/db/client';
 import { backfillSimulations, listProfiles, type ProfileListItem } from '@/lib/entities/store';
+import { uiLocale } from '@/lib/i18n/ui-locale';
+import { simulatedTag } from '@/lib/voices/label';
 
+import { EditorialHead } from '../_components/editorial/Editorial';
 import { FindProfile } from './FindProfile';
 import styles from './who.module.css';
-import { BRAND } from '@/lib/config/brand';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = {
-  title: 'Who is speaking',
-  description: `The authors, outlets and public voices ${BRAND.name} has met: their public record, their own work, and what was written here about or as them.`,
-};
 
-function holds(item: ProfileListItem): string {
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = whoCopy(await uiLocale()).index;
+  return { title: copy.metaTitle, description: copy.metaDescription };
+}
+
+function holds(item: ProfileListItem, copy: WhoCopy['index']): string {
   const parts = [
-    item.readings ? `${item.readings} reading${item.readings === 1 ? '' : 's'}` : '',
-    item.simulations ? `${item.simulations} AI simulation${item.simulations === 1 ? '' : 's'}` : '',
+    item.readings ? copy.readings(item.readings) : '',
+    item.simulations ? copy.simulations(item.simulations) : '',
   ].filter(Boolean);
   return parts.join(' · ');
 }
 
-function Group({ title, items }: { title: string; items: ProfileListItem[] }) {
+function Group({
+  title,
+  items,
+  copy,
+}: {
+  title: string;
+  items: ProfileListItem[];
+  copy: WhoCopy['index'];
+}) {
   if (!items.length) return null;
   return (
     <section className={styles.section}>
-      <h2>{title}</h2>
+      <h3>{title}</h3>
       <ul className={styles.list}>
         {items.map((item) => (
           <li key={item.qid} className={styles.item}>
             <Link href={`${ROUTES.who}/${item.qid}`}>{item.label}</Link>
             {item.description && <p className={styles.meta}>{item.description}</p>}
-            {holds(item) && <p className={styles.meta}>{holds(item)}</p>}
+            {holds(item, copy) && <p className={styles.meta}>{holds(item, copy)}</p>}
           </li>
         ))}
       </ul>
@@ -44,8 +57,18 @@ function Group({ title, items }: { title: string; items: ProfileListItem[] }) {
 
 type Props = { searchParams: Promise<{ find?: string }> };
 
+const KINDS = ['person', 'outlet', 'organisation', 'country'] as const;
+
+/**
+ * The Voices page: what a voice is (a public figure answering an article, in
+ * a simulated voice that says so), the one thing to do first, then finding
+ * one, then everyone who has a page. Editorial at the top, as the contract
+ * says; the search and the list below keep the house look.
+ */
 export default async function WhoIndex({ searchParams }: Props) {
   const find = (await searchParams).find?.trim().slice(0, 120) ?? '';
+  const language: OutputLanguage = await uiLocale();
+  const copy = whoCopy(language).index;
   let items: ProfileListItem[] = [];
   const signedIn = !!(await getSession().catch(() => null))?.user;
   if (process.env.DATABASE_URL) {
@@ -54,39 +77,37 @@ export default async function WhoIndex({ searchParams }: Props) {
     items = await listProfiles(db);
   }
   return (
-    <main id="main-content" className={`bb-frame ${styles.page}`}>
-      <p className={styles.kicker}>Who is speaking</p>
-      <h1>Profiles</h1>
-      <p className={styles.dek}>
-        Everyone {BRAND.name} has met gets a page: the author and outlet of each article examined
-        here, each public figure a reader asked it to simulate, and anyone on the public record a
-        reader looks up. A page shows their public record, their own work, and, kept apart and
-        labelled, what AI wrote in their voice.
-      </p>
-      <FindProfile signedIn={signedIn} initial={find} />
-      <p>
-        <Link className="bb-button bb-button--secondary" href={`${ROUTES.who}/new`}>
-          Create your own profile
-        </Link>
-      </p>
-      {items.length === 0 ? (
-        <section className={styles.section}>
-          <p>No profiles yet. Examine an article and its author and outlet appear here.</p>
-          <Link className="bb-button bb-button--secondary" href={ROUTES.analyze}>
-            Examine an article
-          </Link>
-        </section>
-      ) : (
-        <div className={styles.groups}>
-          <Group title="People" items={items.filter((item) => item.kind === 'person')} />
-          <Group title="Outlets" items={items.filter((item) => item.kind === 'outlet')} />
-          <Group
-            title="Organisations"
-            items={items.filter((item) => item.kind === 'organisation')}
-          />
-          <Group title="Countries" items={items.filter((item) => item.kind === 'country')} />
-        </div>
-      )}
+    <main id="main-content" className={`editorial bb-frame ${styles.page} ${styles.voices}`}>
+      <EditorialHead
+        locale={language}
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        dek={copy.dek(simulatedTag(language))}
+        action={{ href: ROUTES.analyze, label: copy.action, primary: true }}
+        picture="subscribers"
+      />
+      <FindProfile signedIn={signedIn} initial={find} language={language} />
+      <section className={styles.section} aria-labelledby="pages-title">
+        <h2 id="pages-title">{copy.pagesTitle}</h2>
+        <p className={styles.note}>{copy.pagesIntro}</p>
+        {items.length === 0 ? (
+          <p>{copy.none}</p>
+        ) : (
+          <div className={styles.groups}>
+            {KINDS.map((kind) => (
+              <Group
+                key={kind}
+                title={copy.groups[kind]}
+                items={items.filter((item) => item.kind === kind)}
+                copy={copy}
+              />
+            ))}
+          </div>
+        )}
+        <p>
+          <Link href={`${ROUTES.who}/new`}>{copy.own} →</Link>
+        </p>
+      </section>
     </main>
   );
 }

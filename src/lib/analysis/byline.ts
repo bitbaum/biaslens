@@ -22,15 +22,48 @@ const ROLE =
 const LIST = /\s*[,;·|&]\s*|\s+\/\s+|\s+and\s+/i;
 
 /**
- * An author's name worth showing: byline text that is not just a role word.
- * "Charlotte Onfroy-Barrier / RTS" is kept; "auteur" and "Autor, Redaktion" are not.
+ * One word in lower case is not a name. SRF's "Von aussen sieht man…" gave
+ * the byline "aussen" (7 Dec 2026): the first words of the body, read as "By
+ * aussen". The news agencies that sign in lower case are the exception.
+ */
+const LOWER_WORD = /^\p{Ll}[\p{L}\p{M}'’.-]*$/u;
+const AGENCY = /^(?:dpa|sda|apa|afp|ap|ats|epd|kna|sid|ddp|ansa|efe)$/;
+
+function notAName(part: string): boolean {
+  return ROLE.test(part) || PLACEHOLDER.test(part) || (LOWER_WORD.test(part) && !AGENCY.test(part));
+}
+
+/** Escapes a name for use inside a regular expression. */
+function literal(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Whether a one-word "author" is only the start of a sentence of the body:
+ * "Von aussen sieht man", "By far the most…". The word follows "by" (von,
+ * par, di, de, da) where a sentence begins and the sentence goes on in lower
+ * case, which a byline ("Von Reuters" on its own line) does not. A name of
+ * two words or more is never judged this way: it may well appear in the body.
+ */
+export function bylineFromBody(name: string, body: string): boolean {
+  const word = name.trim();
+  if (!word || /\s/.test(word)) return false;
+  const pattern = new RegExp(
+    `(?:^|[\\n.!?:]\\s*)(?:[Vv]on|[Bb]y|[Pp]ar|[Dd]i|[Dd]e|[Dd]a)\\s+${literal(word)}[ \\t]+\\p{Ll}`,
+    'u',
+  );
+  return pattern.test(body);
+}
+
+/**
+ * An author's name worth showing: byline text that is not just a role word
+ * or a single lower-case word. "Charlotte Onfroy-Barrier / RTS" and "dpa" are
+ * kept; "auteur", "Autor, Redaktion" and "aussen" are not.
  */
 export function authorName(value: unknown): string | null {
   const text = bylineText(value);
   if (!text) return null;
-  if (text.split(LIST).every((part) => !part || ROLE.test(part) || PLACEHOLDER.test(part))) {
-    return null;
-  }
+  if (text.split(LIST).every((part) => !part || notAName(part))) return null;
   return text;
 }
 

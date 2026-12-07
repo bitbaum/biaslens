@@ -119,6 +119,16 @@ test('the home page has one primary action and the analyze form keeps touch-safe
   assert.match(analyzeCss, /\.exportBtn\s*\{\s*min-height:\s*44px/);
 });
 
+test('a settings option is a 44px tap target, its label wrapping the radio', () => {
+  const settings = read('src/app/settings/SettingsForm.tsx');
+  const settingsCss = read('src/app/settings/settings.module.css');
+  assert.match(
+    settings,
+    /<label key=\{size\} className=\{styles\.choice\}>\s*<input\s+type="radio"/,
+  );
+  assert.match(settingsCss, /\.choice\s*\{[^}]*min-height:\s*44px;[^}]*min-width:\s*44px;/);
+});
+
 test('focus and reduced motion are explicit, not browser-dependent promises', () => {
   assert.match(globals, /a:focus-visible/);
   assert.match(globals, /button:focus-visible/);

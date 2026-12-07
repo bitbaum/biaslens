@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { CommonsImage } from '@/app/_components/profile/CommonsImage';
+import type { OutputLanguage } from '@/lib/config/languages';
+import { whoCopy } from '@/lib/config/who-copy';
 
 import { badLink } from './new/CreateProfile';
 import styles from './who.module.css';
@@ -25,25 +27,24 @@ type Found = {
 type NotOffered = { qid: string; label: string; description: string | null; reason: string };
 type Source = { url: string; title: string | null; problem: string | null };
 
-const KIND_LABEL: Record<Found['kind'], string> = {
-  person: 'Person',
-  outlet: 'Outlet',
-  organisation: 'Organisation',
-  country: 'Country',
-};
-
-const PROBLEM: Record<string, string> = {
-  unreadable: 'could not be opened',
-  social: 'a social media profile does not count',
-  does_not_name: 'does not name them in full',
-};
-
 /**
  * Find a person or outlet on the public record and open their page, or
  * start one for a public person who is not there. The reader always picks;
- * nothing is guessed.
+ * nothing is guessed. In the reader's language.
  */
-export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; initial?: string }) {
+export function FindProfile({
+  signedIn,
+  initial = '',
+  language,
+}: {
+  signedIn: boolean;
+  initial?: string;
+  language: OutputLanguage;
+}) {
+  const all = whoCopy(language);
+  const copy = all.find;
+  const problem = (code: string): string =>
+    code in copy.problems ? copy.problems[code as keyof typeof copy.problems] : code;
   const router = useRouter();
   const [name, setName] = useState(initial);
   const [busy, setBusy] = useState<string | null>(null);
@@ -65,12 +66,14 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
     setSuggesting(false);
     setSent(false);
     try {
-      const response = await fetch(`/api/profile/find?name=${encodeURIComponent(typed)}&lang=en`);
+      const response = await fetch(
+        `/api/profile/find?name=${encodeURIComponent(typed)}&lang=${language}`,
+      );
       const payload = await response.json();
-      if (!payload.ok) setError(payload.error?.message ?? 'The search did not work.');
+      if (!payload.ok) setError(payload.error?.message ?? copy.searchFailed);
       else setResult({ found: payload.found, notOffered: payload.notOffered });
     } catch {
-      setError('Could not reach the service. Check your connection and try again.');
+      setError(copy.unreachable);
     }
     setBusy(null);
   };
@@ -97,9 +100,9 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
       });
       const payload = await response.json();
       if (payload.ok) return router.push(payload.path);
-      setError(payload.error?.message ?? 'The page could not be made.');
+      setError(payload.error?.message ?? copy.makeFailed);
     } catch {
-      setError('Could not reach the service. Check your connection and try again.');
+      setError(copy.unreachable);
     }
     setBusy(null);
   };
@@ -108,9 +111,7 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
     event.preventDefault();
     const bad = badLink(links);
     if (bad) {
-      setError(
-        `Link ${bad} is not a full web address. Start it with https:// or leave the field empty.`,
-      );
+      setError(copy.badLink(bad));
       return;
     }
     setBusy('suggest');
@@ -129,20 +130,18 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
       const payload = await response.json();
       setSources(payload.sources ?? payload.error?.sources ?? null);
       if (payload.ok && payload.path) return router.push(payload.path);
-      setError(payload.error?.message ?? 'The profile could not be started.');
+      setError(payload.error?.message ?? copy.startFailed);
     } catch {
-      setError('Could not reach the service. Check your connection and try again.');
+      setError(copy.unreachable);
     }
     setBusy(null);
   };
 
   return (
     <section className={styles.section} aria-labelledby="find-title">
-      <h2 id="find-title">Find or add a profile</h2>
+      <h2 id="find-title">{copy.title}</h2>
       <form className={styles.find} onSubmit={search} role="search">
-        <label htmlFor="find-name">
-          Name of a person, a media outlet, a company or organisation, or a country
-        </label>
+        <label htmlFor="find-name">{copy.label}</label>
         <div className={styles.findRow}>
           <input
             id="find-name"
@@ -152,20 +151,17 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
             minLength={2}
             maxLength={120}
             autoComplete="off"
-            placeholder="e.g. Alex Karp, Republik, Palantir, Switzerland"
+            placeholder={copy.placeholder}
           />
           <button
             type="submit"
             className="bb-button bb-button--primary"
             disabled={!!busy || name.trim().length < 2}
           >
-            {busy === 'search' ? 'Searching…' : 'Search'}
+            {busy === 'search' ? copy.searching : copy.search}
           </button>
         </div>
-        <p className={styles.note}>
-          Searches the public record (Wikidata). A profile is made only for someone with a Wikipedia
-          article, so it is never about a private person or the wrong one.
-        </p>
+        <p className={styles.note}>{copy.note}</p>
       </form>
 
       {result && (
@@ -173,10 +169,7 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
           {result.found.length > 0 ? (
             <>
               {result.found.length > 1 && (
-                <p className={styles.note}>
-                  {result.found.length} matches. Pick the one you mean; the description tells them
-                  apart.
-                </p>
+                <p className={styles.note}>{copy.matches(result.found.length)}</p>
               )}
               <ul className={styles.list}>
                 {result.found.map((item) => (
@@ -193,8 +186,8 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
                     <div>
                       <strong>{item.label}</strong>
                       <p className={styles.meta}>
-                        {item.description ?? KIND_LABEL[item.kind]}
-                        {item.died ? ` · died ${item.died}` : ''} ·{' '}
+                        {item.description ?? all.kind[item.kind]}
+                        {item.died ? ` · ${copy.died(item.died)}` : ''} ·{' '}
                         <a href={item.wikipediaUrl} target="_blank" rel="noopener noreferrer">
                           Wikipedia
                         </a>{' '}
@@ -209,11 +202,7 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
                         disabled={!!busy}
                         onClick={() => void open(item)}
                       >
-                        {busy === item.qid
-                          ? 'Opening…'
-                          : item.exists
-                            ? 'Open the profile'
-                            : 'Make and open the profile'}
+                        {busy === item.qid ? copy.opening : item.exists ? copy.open : copy.make}
                       </button>
                     </div>
                   </li>
@@ -221,30 +210,26 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
               </ul>
             </>
           ) : (
-            <p>Nothing with a Wikipedia article was found under that name.</p>
+            <p>{copy.nothing}</p>
           )}
           {result.notOffered.length > 0 && (
             <details className={styles.note}>
-              <summary>
-                {result.notOffered.length} more on Wikidata that cannot have a profile
-              </summary>
+              <summary>{copy.notOffered(result.notOffered.length)}</summary>
               <ul>
                 {result.notOffered.map((item) => (
                   <li key={item.qid}>
                     {item.label}
                     {item.description ? `, ${item.description}` : ''}:{' '}
-                    {item.reason === 'no_article'
-                      ? 'no Wikipedia article'
-                      : 'not a person, outlet, organisation or country'}
+                    {item.reason === 'no_article' ? copy.noArticle : copy.notKind}
                   </li>
                 ))}
               </ul>
             </details>
           )}
           <p>
-            Not the one you mean?{' '}
+            {copy.notThisOne}{' '}
             <button type="button" className={styles.linkButton} onClick={() => setSuggesting(true)}>
-              Add this person
+              {copy.addPerson}
             </button>
           </p>
         </div>
@@ -254,31 +239,25 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
         (signedIn ? (
           sent ? null : (
             <form className={styles.find} onSubmit={suggest} noValidate>
-              <p className={styles.note}>
-                For someone with a public role who is not on Wikipedia. Give links to public sources
-                that name them in full: a news article, a publisher&apos;s or employer&apos;s page.
-                Each link is opened and checked. The profile is made at once and says plainly that a
-                reader started it, that it is not verified, and that it shows only what these
-                sources say. The person can hold it or have it removed.
-              </p>
+              <p className={styles.note}>{copy.suggestNote}</p>
               <DictationField
-                label="Their public role, in one line"
+                label={copy.role}
                 value={about}
                 onValueChange={setAbout}
                 maxLength={300}
                 rows={2}
-                placeholder="e.g. translator and union officer, quoted in the press on aid work"
+                placeholder={copy.rolePlaceholder}
                 voice={{ transcribeUrl: '/api/transcribe', rememberKey: 'biaslens:dictation' }}
               />
               <fieldset className={styles.links}>
-                <legend>1 to 3 links to public sources that name them</legend>
+                <legend>{copy.linksLegend}</legend>
                 {links.map((link, index) => (
                   <input
                     key={index}
                     type="url"
                     inputMode="url"
-                    aria-label={`Link ${index + 1}`}
-                    placeholder={index === 0 ? 'https://' : 'Another link (optional)'}
+                    aria-label={copy.link(index + 1)}
+                    placeholder={index === 0 ? 'https://' : copy.anotherLink}
                     value={link}
                     onChange={(event) =>
                       setLinks(links.map((old, at) => (at === index ? event.target.value : old)))
@@ -291,17 +270,17 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
                 className="bb-button bb-button--primary"
                 disabled={!!busy || about.trim().length < 10 || !links.some((link) => link.trim())}
               >
-                {busy === 'suggest'
-                  ? 'Checking the links…'
-                  : `Start the profile of ${name.trim() || 'this person'}`}
+                {busy === 'suggest' ? copy.checking : copy.start(name.trim() || copy.thisPerson)}
               </button>
             </form>
           )
         ) : (
-          <p>
-            <Link href="/sign-in?next=%2Fwho">Sign in</Link> to add a person. Starting a profile
-            needs an account, so the person can be asked about it and have it removed.
-          </p>
+          <>
+            <p>
+              <Link href="/sign-in?next=%2Fwho">{copy.signIn}</Link>
+            </p>
+            <p className={styles.note}>{copy.signInToAdd}</p>
+          </>
         ))}
 
       {sources && sources.length > 0 && (
@@ -311,7 +290,7 @@ export function FindProfile({ signedIn, initial = '' }: { signedIn: boolean; ini
               <a href={source.url} target="_blank" rel="noopener noreferrer">
                 {source.title || source.url}
               </a>
-              : {source.problem ? PROBLEM[source.problem] : 'names them'}
+              : {source.problem ? problem(source.problem) : copy.namesThem}
             </li>
           ))}
         </ul>

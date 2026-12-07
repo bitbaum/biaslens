@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { bylineDay, bylineSource, cleanByline, formatByline, formatBylineDate } from './byline';
+import {
+  bylineDay,
+  bylineFromBody,
+  bylineSource,
+  cleanByline,
+  formatByline,
+  formatBylineDate,
+} from './byline';
 
 const empty = { authors: [], publication: null, date: null };
 
@@ -167,5 +174,40 @@ describe('placeholders in any case, in lists and on cards', () => {
       'Al Jazeera · Jane Doe',
     );
     expect(bylineSource({ authors: ['unknown'], publication: 'UNKNOWN', date: null })).toBe('');
+  });
+});
+
+describe('false bylines taken from the body', () => {
+  // SRF, 7 Dec 2026: the body begins "Von aussen sieht man eine riesige … Lagerhalle".
+  const srf =
+    'Von aussen sieht man eine riesige, hochgesicherte Lagerhalle aus Beton und Stahl.\n\nIm Kanton Waadt steht seit 2017 ein Rechenzentrum.';
+
+  it('drops a single lower-case word where a name belongs', () => {
+    for (const word of ['aussen', 'außen', 'weitem', 'loin']) {
+      expect(cleanByline({ ...empty, authors: [word] }).authors, word).toEqual([]);
+    }
+    expect(
+      formatByline({ authors: ['aussen'], publication: 'SRF', date: '2026-12-05' }, 'en-GB'),
+    ).toBe('SRF · 5 Dec 2026');
+  });
+
+  it('keeps the agencies that sign in lower case, and names written in lower case', () => {
+    for (const name of ['dpa', 'sda', 'afp', 'danah boyd', 'Anna Muster, dpa']) {
+      expect(cleanByline({ ...empty, authors: [name] }).authors, name).toEqual([name]);
+    }
+  });
+
+  it('knows a one-word author that is only the start of a sentence of the body', () => {
+    expect(bylineFromBody('aussen', srf)).toBe(true);
+    expect(bylineFromBody('Weitem', 'Ein Satz.  Von Weitem sieht man den Turm.')).toBe(true);
+    expect(bylineFromBody('far', 'By far the largest data centre in the canton.')).toBe(true);
+  });
+
+  it('keeps a real byline, and never judges a name of two words or more', () => {
+    expect(bylineFromBody('Reuters', 'By Reuters\nGeneva is…')).toBe(false);
+    expect(bylineFromBody('Reuters', 'By Reuters. The talks…')).toBe(false);
+    expect(bylineFromBody('aussen', 'Die Halle ist von aussen grau.')).toBe(false);
+    expect(bylineFromBody('Anna Muster', 'Von Anna Muster gibt es heute…')).toBe(false);
+    expect(bylineFromBody('', srf)).toBe(false);
   });
 });

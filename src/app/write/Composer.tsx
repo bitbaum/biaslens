@@ -774,6 +774,7 @@ function ComposerEditor({
 
         {panel === 'speak' && (
           <SpeakPanel
+            copy={w}
             onEdit={writing.invalidate}
             busy={assisting}
             canDraft={!!user}
@@ -783,6 +784,7 @@ function ComposerEditor({
         )}
         {panel === 'improve' && (
           <ImprovePanel
+            copy={w}
             onEdit={writing.invalidate}
             busy={assisting}
             canUndo={canUndo}
@@ -790,7 +792,7 @@ function ComposerEditor({
             onImprove={(instruction) => void assist('improve', instruction)}
           />
         )}
-        {panel === 'photo' && <PhotoPanel onPick={insert} />}
+        {panel === 'photo' && <PhotoPanel copy={w} onPick={insert} />}
         {panel === 'image' && (
           <ImagePanel
             key={droppedImage ? droppedImage.name + droppedImage.size : 'pick'}
@@ -802,7 +804,7 @@ function ComposerEditor({
             }}
           />
         )}
-        {panel === 'chart' && <ChartPanel onInsert={insert} />}
+        {panel === 'chart' && <ChartPanel copy={w} onInsert={insert} />}
 
         {writing.busy && (
           <button type="button" className="bb-button bb-button--secondary" onClick={writing.cancel}>
