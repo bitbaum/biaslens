@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased — the redesign, finished where a first-time reader looked
+
+From the first-time-reader walk of the redesign on a local production build (7 Dec 2026).
+
+- **Sign in, sign up, Profile & security** in the reader's language: the forms' words are the account package's (`authLabelsFor`, so "Continue with OrangeCat", "Or with email", "Password" are German or French too), the heading, the line saying why you are signing in (`authPurpose`) and the notes are in `messages/*.json` → `account`.
+- **Voices (`/who`)** is the Voices page: an editorial head that says what a voice is (a public figure answering an article, in an AI-written voice marked with the one "simulated" tag), one primary action (Examine an article), then "Find a voice" and everyone with a page. In English, German and French (`messages/*.json` → `who`).
+- **`/who/new`** and the writing tools' Speak, Improve, Photo and Chart panels in the reader's language.
+- **Footer note and the share image** of a simulated answer that has no public picture now open with the home page's line, "Question the news.", in each language.
+- **`/settings`**: each text-size and motion option is one tap target at least 44 px each way, its label wrapping the radio.
+- **A false byline is dropped.** An SRF article showed the author "aussen", the first words of its body ("Von aussen sieht man…"). A single lower-case word is no author (news agencies that sign in lower case, such as dpa or sda, are kept), a one-word author the model took from the start of a body sentence is refused (`bylineFromBody`), and a page's schema.org microdata byline (`itemprop="author"`, where SRF states it) is read before the model is asked.
+- **Still English**: the profile page `/who/<id>` and its share image.
+
 ## Unreleased — a new face: "Question the news." over a photograph, pages in the reader's language
 
 - **Home**: "Question the news." over a public-domain press-room photograph (Library of Congress, 1902; credit under it), one Examine box, three articles from the wires (shown as "For you" when signed in), and four tools: Voices, Write, Investigations, My desk.

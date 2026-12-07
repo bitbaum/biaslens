@@ -110,5 +110,15 @@
   "settings.getKey": ["vendor"],
   "settings.keyKept": ["vendor"],
   "settings.deviceNote": ["count"],
-  "write.chipSources": ["count"]
+  "write.chipSources": ["count"],
+  "who.index.dek": ["tag"],
+  "who.index.readings": ["count"],
+  "who.index.simulations": ["count"],
+  "who.find.matches": ["count"],
+  "who.find.died": ["date"],
+  "who.find.notOffered": ["count"],
+  "who.find.link": ["number"],
+  "who.find.start": ["name"],
+  "who.find.badLink": ["number"],
+  "write.photoFound": ["count"]
 }

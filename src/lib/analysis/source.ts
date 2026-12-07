@@ -327,6 +327,17 @@ export function pageMetadata(html: string): PageMetadata | null {
     );
     if (author) authors = author.split(/\s*(?:,|;| und | and )\s*/);
   }
+  // Schema.org microdata: SRF states its author only as
+  // <span itemprop="author" …><span itemprop="name">Charlotte Onfroy-Barrier / RTS</span>.
+  if (!authors.length) {
+    authors = [
+      ...html.matchAll(
+        /itemprop\s*=\s*["']author["'][^>]*>\s*(?:<[^>]+>\s*)*?<[^>]*itemprop\s*=\s*["']name["'][^>]*>([^<]{2,160})</gi,
+      ),
+    ]
+      .map((match) => decode(match[1]!).trim())
+      .filter((name) => !/^https?:\/\//.test(name) && bylineText(name));
+  }
   publication ??= metaContent(html, 'og:site_name');
   // A date that cannot be read is no date: it would show as "Invalid Date".
   date ??= firstMeta(html, DATE_META, (value) => !!bylineDay(value));

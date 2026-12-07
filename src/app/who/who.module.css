@@ -284,3 +284,21 @@
 .quoteCard p {
   font-size: 19px;
 }
+
+/* The Voices page: the editorial head runs the frame's full width (with its
+   photograph); the search and the list below keep the reading measure. */
+.voices {
+  max-width: none;
+  padding-block: 0 clamp(56px, 8vw, 112px);
+}
+.voices h1 {
+  font: var(--type-page-title);
+  margin: 0;
+}
+.voices > section {
+  max-width: 860px;
+}
+.voices h3 {
+  font-size: 18px;
+  margin: 0 0 4px;
+}

@@ -4,6 +4,8 @@ import { getProfile, getSimulation, PROFILE_ID } from '@/lib/entities/store';
 import { CARD_FORMATS, renderCard } from '@/lib/replies/card';
 import { PUBLIC_ID } from '@/lib/reports/store';
 import { BRAND } from '@/lib/config/brand';
+import { siteCopy } from '@/lib/config/site-copy';
+import { uiLocale } from '@/lib/i18n/ui-locale';
 
 export const alt = `A labelled AI simulation on ${BRAND.name}: how a named person might answer an article`;
 export const size = CARD_FORMATS.og;
@@ -27,12 +29,14 @@ export default async function Image({ params }: { params: Promise<{ qid: string;
     : [null, null];
   // A draft has no public picture either.
   if (!profile || !simulation || simulation.held) {
+    // The home page's line, in the language the request asks for (English for a crawler that asks for none).
+    const home = siteCopy(await uiLocale().catch(() => 'en' as const)).home;
     return renderCard(
       {
         kicker: '',
         title: `${BRAND.name}`,
         source: null,
-        finding: 'See how an article argues, and how the people it names might answer.',
+        finding: `${home.statement} ${home.lead}`,
         passage: null,
         more: [],
         note: '',

@@ -41,12 +41,25 @@
   font-weight: 600;
   margin-bottom: 6px;
 }
+/* Each option is one tap target: the label wraps its radio and is at least
+   44px each way, so a finger anywhere on the row chooses it. */
 .choice {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 44px;
-  margin-right: 16px;
+  min-width: 44px;
+  padding-inline: 4px 12px;
+  margin-right: 8px;
+  cursor: pointer;
+}
+
+.choice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  cursor: pointer;
 }
 
 .stack {
