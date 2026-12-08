@@ -14,6 +14,10 @@ export interface RewriteCopy {
   lengths: Record<RewriteLength, string>;
   axesLabel: string;
   outletLabel: string;
+  otherOutlet: string;
+  customOutletLabel: string;
+  customOutletPlaceholder: string;
+  customOutletHint: string;
   personLabel: string;
   personPlaceholder: string;
   personHint: string;

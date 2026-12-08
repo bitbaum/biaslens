@@ -6,7 +6,9 @@
 import { user as users } from '@bitbaum/accountkit/auth/schema';
 import { and, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 
+import type { ClaimSupport, Report } from '@/lib/analysis/report';
 import type { Voice } from '@/lib/config/rewrite-modes';
+import { isTechniqueId, type TechniqueId } from '@/lib/domain/techniques';
 import { profileLinks, profiles, rewrites, savedReports } from '@/lib/db/schema';
 import type { Db } from '@/lib/reports/store';
 
@@ -510,4 +512,94 @@ export async function argumentOf(db: Db, rewriteId: string): Promise<Argument | 
       depth,
     })),
   };
+}
+
+export interface ProfileTrackRecord {
+  readings: number;
+  claims: number;
+  claimsBySupport: Record<ClaimSupport, number>;
+  figures: number;
+  figuresWithoutSource: number;
+  pollsWithoutSample: number;
+  oneSided: number;
+  missingResponse: number;
+  topTechniques: { technique: TechniqueId; count: number }[];
+}
+
+/**
+ * Pure aggregation of factual report metrics across a profile's examined
+ * articles. Never invents a rating or bias score.
+ */
+export function computeTrackRecord(reports: ReadonlyArray<Report>): ProfileTrackRecord | null {
+  if (reports.length === 0) return null;
+  const claimsBySupport: Record<ClaimSupport, number> = {
+    data: 0,
+    citation: 0,
+    quoted_view: 0,
+    none: 0,
+  };
+  let claims = 0;
+  let figures = 0;
+  let figuresWithoutSource = 0;
+  let pollsWithoutSample = 0;
+  let oneSided = 0;
+  let missingResponse = 0;
+  const techniques = new Map<TechniqueId, number>();
+
+  for (const report of reports) {
+    for (const claim of report.claims ?? []) {
+      claims++;
+      if (claim.support in claimsBySupport) claimsBySupport[claim.support]++;
+    }
+    const metrics = report.metrics;
+    if (metrics) {
+      figures += metrics.figures ?? 0;
+      figuresWithoutSource += metrics.figuresWithoutSource ?? 0;
+      pollsWithoutSample += metrics.pollsWithoutSample ?? 0;
+      if (metrics.oneSided) oneSided++;
+      if (metrics.missingResponse) missingResponse++;
+    }
+    for (const detection of report.detections ?? []) {
+      if (!isTechniqueId(detection.technique)) continue;
+      techniques.set(detection.technique, (techniques.get(detection.technique) ?? 0) + 1);
+    }
+  }
+
+  const topTechniques = [...techniques.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 5)
+    .map(([technique, count]) => ({ technique, count }));
+
+  return {
+    readings: reports.length,
+    claims,
+    claimsBySupport,
+    figures,
+    figuresWithoutSource,
+    pollsWithoutSample,
+    oneSided,
+    missingResponse,
+    topTechniques,
+  };
+}
+
+/** Aggregate factual report counts from all public readings tied to a profile. */
+export async function profileTrackRecord(db: Db, qid: string): Promise<ProfileTrackRecord | null> {
+  if (!PROFILE_ID.test(qid)) return null;
+  const rows = await db
+    .selectDistinct({ reportId: savedReports.id, result: savedReports.result })
+    .from(profileLinks)
+    .innerJoin(savedReports, eq(savedReports.id, profileLinks.reportId))
+    .where(
+      and(
+        eq(profileLinks.qid, qid),
+        inArray(profileLinks.relation, ['author', 'outlet']),
+        eq(savedReports.visibility, 'public'),
+      ),
+    )
+    .limit(200);
+  const reports = rows
+    .map((row) => (row.result as { report?: Report } | null)?.report)
+    .filter((report): report is Report => !!report);
+  return computeTrackRecord(reports);
 }

@@ -125,7 +125,7 @@ person who opens it sees something they had not noticed within ten seconds.
 - [ ] Interviews, podcasts and videos beyond the Internet Archive (podcast indexes, broadcaster archives), each attributed by a record, not a title
 - [ ] Profiles for quoted people, and for people without a Wikidata item
 - [ ] A reader can add a missing work with its link; shown as added by a reader until checked
-- [ ] What BiasLens reports on an author's or outlet's articles show, with the number of articles and its limits stated
+- [x] What BiasLens reports on an author's or outlet's articles show, with the number of articles and its limits stated
 
 ### Rewrite studio
 
@@ -133,7 +133,7 @@ person who opens it sees something they had not noticed within ten seconds.
 - [ ] Each change in the neutral version linked to the passage it fixes
 - [x] A response to the article: from BiasLens, as a letter to the editor, or as a draft of your own
 - [x] The same facts written from stated values (the eight smartvote dimensions) instead of a political label
-- [x] "How would this outlet write it", always marked as a simulation
+- [x] "How would this outlet write it", always marked as a simulation (any outlet from Wikidata or named directly, beyond the quick presets)
 - [x] "How would this public figure answer it", only for people with a public body of work, always marked as a simulation
 - [x] A check that a rewrite kept the original facts and added none
 - [x] Rewrites that cite findings from a linked investigation, each marked, and list what the original left out

@@ -6,6 +6,13 @@ Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 
 As of 2026-11-03 the product direction is `docs/plans/2026-11-one-loop.md`: collapse Examine/Investigate/Rewrite/notebook into one article page (Read · Talk · Check · Rewrite), add chat, a followed-sources feed and sitekit nav. Its last section is a ready-to-paste build brief for phase 1. The briefs further down are superseded where they conflict.
 
+## Model transparency, localized profiles, track records & flexible outlets (8 Dec 2026)
+
+- **Model transparency**: `src/app/_components/models/ModelCredit.tsx` links every reading (`ReportView`), rewrite/response (`RewriteResultView`), investigation draft (`VersionHistory`), and article-chat reply (`/api/article-chat` + `ArticleConversation`) to `/models/[slug]`. `/models/[slug]` now uses `uiLocale()` + `pagesCopy`.
+- **Voices & track records**: `/who/[qid]` is localized via `uiLocale()` (`whoCopy().detail`, `profileCopy`, `claimCopy`). `profileTrackRecord` (`src/lib/entities/store.ts`) computes factual claim/figure/technique counts across public readings; `recordCitedPositions` (`src/lib/claims/voice.ts`) extracts `cited` positions from public readings in `attachReportProfiles` and feeds them to both person and outlet simulations.
+- **Flexible outlets & direct debates**: `RewriteStudio` + `/api/rewrite` + `rewrite-modes.ts` support any named outlet beyond `STYLE_PRESETS` (with Wikidata resolution and profile linking). `/who` now includes `DebateLauncher` (`src/app/who/DebateLauncher.tsx`) to launch a two-voice `/argument/[id]` thread from a headline or URL.
+- **Next**: account-backed reader interest profile (places, languages, topics, default lens) + Russian (`ru`) and multi-language news wires.
+
 ## The site redesign: photograph, editorial pages, the reader's language everywhere (6 Dec 2026)
 
 Supersedes the locale line above: `uiLocale()` now reads the `bl_lang` cookie

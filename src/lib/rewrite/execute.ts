@@ -224,7 +224,6 @@ export async function executeRewrite(
       reportId: context.reportId,
       rewriteId: id,
     }).catch(() => null);
-    if (context.voice.kind === 'outlet') profileQid = null;
   }
   return {
     id,

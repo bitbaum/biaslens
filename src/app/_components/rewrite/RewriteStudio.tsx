@@ -52,7 +52,9 @@ function RewriteWorkspace({ reportId, result }: Props) {
   );
   const [kind, setKind] = useState<VoiceKind>(form === 'rewrite' ? 'neutral' : 'biaslens');
   const [axes, setAxes] = useState<PerspectiveId[]>([]);
-  const [outlet, setOutlet] = useState<StylePresetId>('weltwoche');
+  const [outlet, setOutlet] = useState<StylePresetId | '__other__'>('weltwoche');
+  const [customOutlet, setCustomOutlet] = useState('');
+  const [customOutletQid, setCustomOutletQid] = useState<string | null>(null);
   const [person, setPerson] = useState('');
   const [personQid, setPersonQid] = useState<string | null>(null);
   const [candidates, setCandidates] = useState<Candidate[]>([]);
@@ -83,6 +85,8 @@ function RewriteWorkspace({ reportId, result }: Props) {
       kind,
       axes,
       outlet,
+      customOutlet,
+      customOutletQid,
       person,
       personQid,
       length,
@@ -93,7 +97,12 @@ function RewriteWorkspace({ reportId, result }: Props) {
 
   const voice = (): Voice | null => {
     if (kind === 'perspective') return axes.length ? { kind, axes } : null;
-    if (kind === 'outlet') return { kind, outlet };
+    if (kind === 'outlet') {
+      if (outlet !== '__other__') return { kind, outlet };
+      return customOutlet.trim().length >= 2
+        ? { kind, outlet: null, name: customOutlet.trim(), qid: customOutletQid }
+        : null;
+    }
     if (kind === 'person')
       return person.trim().length >= 3 ? { kind, name: person.trim(), qid: personQid } : null;
     return { kind } as Voice;
@@ -288,20 +297,62 @@ function RewriteWorkspace({ reportId, result }: Props) {
           )}
 
           {kind === 'outlet' && (
-            <label className={styles.field}>
-              <span>{copy.outletLabel}</span>
+            <div className={styles.field}>
+              <label htmlFor="studio-outlet">{copy.outletLabel}</label>
               <select
+                id="studio-outlet"
                 className="bb-control"
                 value={outlet}
-                onChange={(event) => setOutlet(event.target.value as StylePresetId)}
+                onChange={(event) => {
+                  setOutlet(event.target.value as StylePresetId | '__other__');
+                  setCandidates([]);
+                }}
               >
                 {STYLE_PRESETS.map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.name}
                   </option>
                 ))}
+                <option value="__other__">{copy.otherOutlet}</option>
               </select>
-            </label>
+              {outlet === '__other__' && (
+                <>
+                  <label htmlFor="studio-custom-outlet">{copy.customOutletLabel}</label>
+                  <input
+                    id="studio-custom-outlet"
+                    className="bb-control"
+                    value={customOutlet}
+                    maxLength={120}
+                    placeholder={copy.customOutletPlaceholder}
+                    onChange={(event) => {
+                      setCustomOutlet(event.target.value);
+                      setCustomOutletQid(null);
+                    }}
+                  />
+                  <p className={styles.hint}>{copy.customOutletHint}</p>
+                  {candidates.length > 0 && (
+                    <div className={styles.candidates} role="group" aria-label={copy.pickPerson}>
+                      <p>{copy.pickPerson}</p>
+                      {candidates.map((candidate) => (
+                        <button
+                          key={candidate.qid}
+                          type="button"
+                          aria-pressed={customOutletQid === candidate.qid}
+                          onClick={() => {
+                            setCustomOutletQid(candidate.qid);
+                            setCustomOutlet(candidate.label);
+                            setError(null);
+                          }}
+                        >
+                          <strong>{candidate.label}</strong>
+                          {candidate.description && <span>{candidate.description}</span>}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
           )}
 
           {kind === 'person' && (

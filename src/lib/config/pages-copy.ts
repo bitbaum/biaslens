@@ -21,9 +21,15 @@ export type PagesCopy = Omit<Raw, 'about' | 'method' | 'numbers' | 'models' | 'j
     capacityLine: (available: number, total: number) => string;
     cooling: (time: string) => string;
   };
-  models: Omit<Raw['models'], 'freeNow' | 'fallback'> & {
+  models: Omit<Raw['models'], 'freeNow' | 'fallback' | 'detail'> & {
     freeNow: (available: number, total: number) => string;
     fallback: (date: string) => string;
+    detail: Omit<Raw['models']['detail'], 'metaTitle' | 'metaDescription' | 'dek' | 'readFrom'> & {
+      metaTitle: (name: string, developer: string) => string;
+      metaDescription: (name: string) => string;
+      dek: (developer: string) => string;
+      readFrom: (date: string) => string;
+    };
   };
   journal: Omit<Raw['journal'], 'minutes'> & { minutes: Count };
 };

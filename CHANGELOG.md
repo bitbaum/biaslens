@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased — model transparency everywhere, flexible outlets, profile track records, and direct debates
+
+- **Model transparency everywhere**: `ModelCredit` (`src/app/_components/models/ModelCredit.tsx`) links every reading (masthead and provenance passes), rewrite and response (including neutral, perspective and BiasLens outputs), investigation draft version (`VersionHistory`), and article-chat answer (`/api/article-chat` + `ArticleConversation`) directly to `/models/[slug]`. `/models/[slug]` now renders in the reader's language (`uiLocale()` + `pagesCopy`).
+- **Profile track records, cited positions, and localization (`/who/[qid]`)**: `/who/[qid]` now follows `uiLocale()` across EN/DE/DE-CH/FR. `profileTrackRecord` (`src/lib/entities/store.ts`) aggregates factual claim support, figure sourcing, one-sidedness, and recurring flagged techniques across public examined articles with explicit sample-size limits. `attachReportProfiles` now records deduplicated `cited` positions (`recordCitedPositions` in `src/lib/claims/voice.ts`) from public examined readings and passes them into simulations for both people and outlets.
+- **Any media outlet in Rewrite Studio**: `Voice` (`src/lib/config/rewrite-modes.ts`), `/api/rewrite`, `attachSimulation`, and `RewriteStudio` accept any named outlet (with Wikidata lookup and disambiguation) beyond the 15 quick presets, and keep `profileQid` linked for outlet simulations.
+- **Direct two-voice debate launcher (`/who`)**: `DebateLauncher` (`src/app/who/DebateLauncher.tsx`) lets readers pick any two public voices (people or outlets) and a headline or URL to generate a shareable `/argument/[id]` thread directly from `/who`.
+
 ## Unreleased — the redesign, finished where a first-time reader looked
 
 From the first-time-reader walk of the redesign on a local production build (7 Dec 2026).

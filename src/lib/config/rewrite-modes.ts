@@ -17,7 +17,14 @@ export type RewriteLength = (typeof REWRITE_LENGTHS)[number];
 export type Voice =
   | { kind: 'neutral' }
   | { kind: 'perspective'; axes: PerspectiveId[] }
-  | { kind: 'outlet'; outlet: StylePresetId }
+  | {
+      kind: 'outlet';
+      outlet?: StylePresetId | null;
+      /** Any media outlet beyond the quick presets: name, optional Wikidata/local id and short description. */
+      name?: string;
+      qid?: string | null;
+      description?: string | null;
+    }
   | {
       kind: 'person';
       name: string;
@@ -125,11 +132,21 @@ export function parseRewriteRequest(
       voice = { kind: 'perspective', axes: axes as PerspectiveId[] };
       break;
     }
-    case 'outlet':
-      if (typeof v.outlet !== 'string' || !stylePreset(v.outlet))
-        return { ok: false, error: 'Unknown outlet.' };
-      voice = { kind: 'outlet', outlet: v.outlet as StylePresetId };
+    case 'outlet': {
+      if (typeof v.outlet === 'string' && stylePreset(v.outlet)) {
+        voice = { kind: 'outlet', outlet: v.outlet as StylePresetId };
+        break;
+      }
+      const name = typeof v.name === 'string' ? v.name.trim().replace(/\s+/g, ' ') : '';
+      if (name.length < 2 || name.length > 120)
+        return { ok: false, error: 'Enter the media outlet’s name or choose one above.' };
+      const qid =
+        typeof v.qid === 'string' && /^(?:Q\d+|L[a-z][a-z0-9]{11})$/.test(v.qid) ? v.qid : null;
+      const description =
+        typeof v.description === 'string' ? v.description.trim().slice(0, 240) || null : null;
+      voice = { kind: 'outlet', outlet: null, name, qid, description };
       break;
+    }
     case 'person': {
       const name = typeof v.name === 'string' ? v.name.trim().replace(/\s+/g, ' ') : '';
       if (name.length < 3 || name.length > 80)

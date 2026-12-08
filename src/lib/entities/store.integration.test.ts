@@ -255,4 +255,103 @@ describe('profiles', () => {
     expect(calls).toBe(after);
     expect(await loadFreshProfile(db, 'Q999', counting)).toBeNull();
   });
+
+  it('computes factual track records and records deduplicated cited positions for public readings', async () => {
+    const { citedPositions, promptPositions, recordCitedPositions } =
+      await import('@/lib/claims/voice');
+    const { profileTrackRecord } = await import('./store');
+    const before = await profileTrackRecord(db, 'Q300');
+    const freshResult = await analyzeArticle(
+      {
+        mode: 'text',
+        url: null,
+        text: FIXTURE_ARTICLE + '\n\nZusätzlicher Absatz für einen eigenen Bericht.',
+        outputLanguage: 'de',
+      },
+      {
+        readSource: async () => ({ ok: false, url: '', reason: '' }),
+        complete: async (_m, pass) => ({
+          text: JSON.stringify(pass === 'reading' ? FIXTURE_READING : FIXTURE_ASSESSMENT),
+          modelId: null,
+        }),
+      },
+    );
+    const reportId = await saveReport(db, freshResult);
+    // Unlisted readings do not change the public track record.
+    await attachReportProfiles(
+      db,
+      reportId,
+      {
+        report: {
+          ...freshResult.report,
+          byline: {
+            ...freshResult.report.byline,
+            authors: ['Dana Muster'],
+            publication: 'Der Bote',
+          },
+        },
+        origin: freshResult.origin,
+      },
+      world,
+    );
+    expect((await profileTrackRecord(db, 'Q300'))?.readings ?? 0).toBe(before?.readings ?? 0);
+
+    // Mark the reading public: the track record increments.
+    await db
+      .update(schema.savedReports)
+      .set({ visibility: 'public', url: 'https://example.org/story-1' })
+      .where(eq(schema.savedReports.id, reportId));
+    const record = await profileTrackRecord(db, 'Q300');
+    expect(record).toMatchObject({
+      readings: (before?.readings ?? 0) + 1,
+      claims: (before?.claims ?? 0) + freshResult.report.claims.length,
+    });
+
+    const added = await recordCitedPositions(db, 'Q300', [
+      {
+        text: 'Housing supply elasticity determines long-run rent responses.',
+        sourceUrl: 'https://example.org/story-1',
+        sourceTitle: 'Story 1',
+        passage: 'Supply elasticity determines long-run rent responses.',
+      },
+      {
+        text: 'Housing supply elasticity determines long-run rent responses.',
+        sourceUrl: 'https://example.org/story-1',
+        sourceTitle: 'Story 1',
+        passage: null,
+      },
+    ]);
+    expect(added).toBe(1);
+    expect(await citedPositions(db, 'Q300')).toHaveLength(1);
+    expect(await promptPositions(db, 'Q300')).toMatchObject([
+      {
+        origin: 'cited',
+        text: 'Housing supply elasticity determines long-run rent responses.',
+        source: 'Story 1',
+      },
+    ]);
+
+    // Custom outlet simulation with QID links directly without preset.
+    const customRewriteId = await saveRewrite(
+      db,
+      {
+        reportId,
+        form: 'rewrite',
+        voice: { kind: 'outlet', outlet: null, name: 'Der Bote', qid: 'Q300' },
+        length: 'short',
+      },
+      written,
+    );
+    const linked = await attachSimulation(
+      db,
+      {
+        voice: { kind: 'outlet', outlet: null, name: 'Der Bote', qid: 'Q300' },
+        personDescription: null,
+        reportId,
+        rewriteId: customRewriteId,
+      },
+      world,
+    );
+    expect(linked).toBe('Q300');
+  });
 });

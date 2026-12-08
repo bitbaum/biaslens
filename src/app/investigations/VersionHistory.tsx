@@ -2,6 +2,7 @@ import { zurichTime } from '@/lib/format-time';
 import { GAP_ACTIONS, isGapAction } from '@/lib/domain/gaps';
 import type { Investigation } from '@/lib/domain/investigation';
 
+import { ModelCredit } from '@/app/_components/models/ModelCredit';
 import { DatasetChart } from './EvidenceCharts';
 import styles from './investigation.module.css';
 
@@ -126,8 +127,13 @@ export function VersionHistory({ investigation }: { investigation: Investigation
             </ul>
             <p className={styles.meta}>
               Method: {draft.promptVersion}
-              {draft.modelId ? ' · model run ' + draft.modelId.slice(0, 24) : ''} · from gap “
-              {draft.gapId}”
+              {draft.modelId && (
+                <>
+                  {' · '}
+                  <ModelCredit modelId={draft.modelId} />
+                </>
+              )}{' '}
+              · from gap “{draft.gapId}”
             </p>
           </details>
         );
