@@ -8,6 +8,7 @@ import { whoCopy, type WhoCopy } from '@/lib/config/who-copy';
 import { db } from '@/lib/db/client';
 import { backfillSimulations, listProfiles, type ProfileListItem } from '@/lib/entities/store';
 import { uiLocale } from '@/lib/i18n/ui-locale';
+import { CORE_PLACES, isValidPlaceCode, placeLabel } from '@/lib/places/catalog';
 import { simulatedTag } from '@/lib/voices/label';
 
 import { loadWire } from '@/lib/wire/load';
@@ -58,7 +59,7 @@ function Group({
   );
 }
 
-type Props = { searchParams: Promise<{ find?: string }> };
+type Props = { searchParams: Promise<{ find?: string; place?: string }> };
 
 const KINDS = ['person', 'outlet', 'organisation', 'country'] as const;
 
@@ -69,7 +70,10 @@ const KINDS = ['person', 'outlet', 'organisation', 'country'] as const;
  * says; the search and the list below keep the house look.
  */
 export default async function WhoIndex({ searchParams }: Props) {
-  const find = (await searchParams).find?.trim().slice(0, 120) ?? '';
+  const params = await searchParams;
+  const find = params.find?.trim().slice(0, 120) ?? '';
+  const rawPlace = params.place?.trim() ?? '';
+  const selectedPlace = rawPlace && isValidPlaceCode(rawPlace) ? rawPlace.toUpperCase() : null;
   const language: OutputLanguage = await uiLocale();
   const copy = whoCopy(language).index;
   let items: ProfileListItem[] = [];
@@ -83,6 +87,10 @@ export default async function WhoIndex({ searchParams }: Props) {
     await backfillSimulations(db).catch(() => 0);
     items = await listProfiles(db);
   }
+  const availablePlaces = CORE_PLACES.filter((p) => p.code !== 'WORLD').map((p) => p.code);
+  const visibleItems = selectedPlace
+    ? items.filter((item) => item.places.includes(selectedPlace))
+    : items;
   const headlines = wire.items.slice(0, 6).map((item) => ({
     title: item.title,
     link: item.link,
@@ -103,15 +111,34 @@ export default async function WhoIndex({ searchParams }: Props) {
       <section className={styles.section} aria-labelledby="pages-title">
         <h2 id="pages-title">{copy.pagesTitle}</h2>
         <p className={styles.note}>{copy.pagesIntro}</p>
-        {items.length === 0 ? (
-          <p>{copy.none}</p>
+        <nav className={styles.placeFilters} aria-label={copy.placeFilterLabel}>
+          <Link
+            href={ROUTES.who}
+            className={styles.placePill}
+            aria-current={!selectedPlace ? 'true' : undefined}
+          >
+            {copy.placeAll}
+          </Link>
+          {availablePlaces.map((code) => (
+            <Link
+              key={code}
+              href={`${ROUTES.who}?place=${encodeURIComponent(code)}`}
+              className={styles.placePill}
+              aria-current={selectedPlace === code ? 'true' : undefined}
+            >
+              {placeLabel(code, language)}
+            </Link>
+          ))}
+        </nav>
+        {visibleItems.length === 0 ? (
+          <p>{selectedPlace ? copy.noneInPlace : copy.none}</p>
         ) : (
           <div className={styles.groups}>
             {KINDS.map((kind) => (
               <Group
                 key={kind}
                 title={copy.groups[kind]}
-                items={items.filter((item) => item.kind === kind)}
+                items={visibleItems.filter((item) => item.kind === kind)}
                 copy={copy}
               />
             ))}

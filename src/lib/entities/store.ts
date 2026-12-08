@@ -10,6 +10,7 @@ import type { ClaimSupport, Report } from '@/lib/analysis/report';
 import type { Voice } from '@/lib/config/rewrite-modes';
 import { isTechniqueId, type TechniqueId } from '@/lib/domain/techniques';
 import { profileLinks, profiles, rewrites, savedReports } from '@/lib/db/schema';
+import { placesOfProfile } from '@/lib/places/catalog';
 import type { Db } from '@/lib/reports/store';
 
 import { asProfileKind, type Profile, type ProfileKind } from './profile';
@@ -142,6 +143,7 @@ export interface ProfileListItem {
   description: string | null;
   readings: number;
   simulations: number;
+  places: string[];
 }
 
 /** Every profile, with how much BiasLens holds on it (public readings only). */
@@ -152,6 +154,7 @@ export async function listProfiles(db: Db): Promise<ProfileListItem[]> {
       kind: profiles.kind,
       label: profiles.label,
       description: profiles.description,
+      record: profiles.record,
       readings: sql<number>`count(*) filter (where ${profileLinks.relation} <> 'simulated' and ${savedReports.visibility} = 'public')::int`,
       simulations: sql<number>`count(*) filter (where ${profileLinks.relation} = 'simulated' and not coalesce(${rewrites.held}, false))::int`,
     })
@@ -165,7 +168,15 @@ export async function listProfiles(db: Db): Promise<ProfileListItem[]> {
   // A profile whose name is still its bare id is left out until a refresh names it.
   return rows
     .filter((row) => !QID.test(row.label))
-    .map((row) => ({ ...row, kind: asProfileKind(row.kind) }));
+    .map((row) => ({
+      qid: row.qid,
+      kind: asProfileKind(row.kind),
+      label: row.label,
+      description: row.description,
+      readings: row.readings,
+      simulations: row.simulations,
+      places: placesOfProfile((row.record ?? null) as Profile | null, row.description),
+    }));
 }
 
 export interface ProfileReading {

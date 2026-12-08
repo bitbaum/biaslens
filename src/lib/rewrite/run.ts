@@ -181,10 +181,13 @@ export function rewriteLabel(voice: Voice, language: OutputLanguage, supplied = 
   switch (voice.kind) {
     case 'neutral':
       return labels.neutral;
-    case 'perspective':
-      return labels.perspective(
-        voice.axes.map((axis) => localized(perspective(axis)!.premise, language)).join(' '),
-      );
+    case 'perspective': {
+      const parts = [
+        ...voice.axes.map((axis) => localized(perspective(axis)!.premise, language)),
+        ...(voice.custom ? [voice.custom] : []),
+      ];
+      return labels.perspective(parts.join(' '));
+    }
     case 'outlet':
       return labels.outlet(voiceName(voice) ?? '');
     case 'person':
@@ -211,12 +214,17 @@ function voiceInstruction(input: RewriteInput): string {
             `- "${d.quote.text}" (${d.technique})${d.alternative ? ' → ' + d.alternative : ''}`,
         ),
       ].join('\n');
-    case 'perspective':
+    case 'perspective': {
+      const premises = [
+        ...voice.axes.map((axis) => '- ' + perspective(axis)!.premise.en),
+        ...(voice.custom ? ['- ' + voice.custom] : []),
+      ];
       return (
         'Write openly from these stated value premises, in the opinion register, as someone who holds them:\n' +
-        voice.axes.map((axis) => '- ' + perspective(axis)!.premise.en).join('\n') +
+        premises.join('\n') +
         '\nArgue from the values; keep the facts exactly as the article gives them.'
       );
+    }
     case 'outlet': {
       const preset = voice.outlet ? stylePreset(voice.outlet) : null;
       const name = preset?.name ?? voice.name ?? 'the outlet';

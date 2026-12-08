@@ -11,6 +11,7 @@ import { followedProfiles, readerInterests, type ReaderInterests } from '@/lib/f
 import { freshness, pickCards, type Interests } from '@/lib/home/cards';
 import { uiLocale } from '@/lib/i18n/ui-locale';
 import { loadFeatured } from '@/lib/investigations/featured';
+import { CORE_PLACES, isValidPlaceCode, placeLabel } from '@/lib/places/catalog';
 import { previewImageSrc } from '@/lib/preview/sign';
 import { simulatedTag } from '@/lib/voices/label';
 import { loadWire } from '@/lib/wire/load';
@@ -66,28 +67,51 @@ const FEATURES: {
   { key: 'desk', href: ROUTES.desk, photo: 'newspaperReader' },
 ];
 
+type HomeProps = {
+  searchParams?: Promise<{ place?: string }>;
+};
+
 /**
  * One screen, one action: a question over a photograph, and the link box with
  * Examine, the page's only primary button. Under it three articles to start
- * from (the reader's interests first when signed in), what else the product
- * does as four pictures, and one worked investigation.
+ * from (the reader's interests or chosen place edition first), what else the
+ * product does as four pictures, and one worked investigation.
  */
-export default async function Home() {
+export default async function Home({ searchParams }: HomeProps = {}) {
+  const rawPlace = (await searchParams)?.place?.trim() ?? '';
+  const selectedPlace = rawPlace && isValidPlaceCode(rawPlace) ? rawPlace.toUpperCase() : null;
   const locale = await uiLocale();
   const site = siteCopy(locale);
   const copy = site.home;
   const [featured, feedState] = await Promise.all([loadFeatured(), readerFeedState()]);
+  const activePlaces = selectedPlace ? [selectedPlace] : feedState.prefs?.places;
   const wire = await loadWire(undefined, {
     extraFeeds: feedState.prefs?.feedUrls,
-    places: feedState.prefs?.places,
-    languages: feedState.prefs?.languages.length
-      ? feedState.prefs.languages
-      : [locale === 'de-CH' ? 'de' : locale],
+    places: activePlaces,
+    languages: selectedPlace
+      ? undefined
+      : feedState.prefs?.languages.length
+        ? feedState.prefs.languages
+        : [locale === 'de-CH' ? 'de' : locale],
   });
-  const mine = feedState.interests;
+  const mine: Interests | null = selectedPlace
+    ? {
+        outlets: feedState.interests?.outlets ?? [],
+        people: feedState.interests?.people ?? [],
+        topics: feedState.interests?.topics ?? [],
+        places: [selectedPlace],
+      }
+    : feedState.interests;
   const lead = featured[0];
   const cards = pickCards(wire.items, mine);
   const rest = wire.items.filter((item) => !cards.items.includes(item));
+  const editionCodes = [
+    ...new Set([
+      ...CORE_PLACES.map((p) => p.code),
+      ...(feedState.prefs?.places ?? []),
+      ...(selectedPlace ? [selectedPlace] : []),
+    ]),
+  ];
   const hero = photo('pressRoom');
   const when = (item: WireItem) => {
     const fresh = freshness(item.published);
@@ -140,8 +164,33 @@ export default async function Home() {
 
       <section className={`bb-frame ${styles.cards}`} aria-labelledby="cards-heading">
         <header className={styles.sectionHead}>
-          <h2 id="cards-heading">{cards.personal ? copy.forYou : copy.today}</h2>
+          <h2 id="cards-heading">
+            {selectedPlace
+              ? placeLabel(selectedPlace, locale)
+              : cards.personal
+                ? copy.forYou
+                : copy.today}
+          </h2>
           <p className={styles.note}>{cards.personal ? copy.forYouNote : copy.todayNote}</p>
+          <nav className={styles.editions} aria-label={copy.editionsLabel}>
+            <Link
+              href="/"
+              className={styles.editionLink}
+              aria-current={!selectedPlace ? 'true' : undefined}
+            >
+              {copy.editionAll}
+            </Link>
+            {editionCodes.map((code) => (
+              <Link
+                key={code}
+                href={`/?place=${encodeURIComponent(code)}`}
+                className={styles.editionLink}
+                aria-current={selectedPlace === code ? 'true' : undefined}
+              >
+                {placeLabel(code, locale)}
+              </Link>
+            ))}
+          </nav>
         </header>
         {wire.items.length === 0 ? (
           <p className={styles.note}>{copy.noWire}</p>

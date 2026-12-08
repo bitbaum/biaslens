@@ -16,7 +16,7 @@ export type RewriteLength = (typeof REWRITE_LENGTHS)[number];
 
 export type Voice =
   | { kind: 'neutral' }
-  | { kind: 'perspective'; axes: PerspectiveId[] }
+  | { kind: 'perspective'; axes: PerspectiveId[]; custom?: string | null }
   | {
       kind: 'outlet';
       outlet?: StylePresetId | null;
@@ -122,14 +122,31 @@ export function parseRewriteRequest(
   switch (v.kind) {
     case 'perspective': {
       const axes = Array.isArray(v.axes) ? [...new Set(v.axes)] : [];
-      if (
-        axes.length < 1 ||
-        axes.length > 2 ||
-        !axes.every((axis) => typeof axis === 'string' && perspective(axis))
-      ) {
-        return { ok: false, error: 'Choose one or two value premises.' };
+      const custom =
+        typeof v.custom === 'string'
+          ? v.custom
+              .replace(/[\x00-\x1f\x7f]/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim()
+          : '';
+      if (custom.length > 240) {
+        return { ok: false, error: 'Keep your custom premise under 240 characters.' };
       }
-      voice = { kind: 'perspective', axes: axes as PerspectiveId[] };
+      if (custom.length > 0 && custom.length < 8) {
+        return { ok: false, error: 'State your custom premise in at least a short phrase.' };
+      }
+      if (
+        axes.length > 2 ||
+        !axes.every((axis) => typeof axis === 'string' && perspective(axis)) ||
+        (axes.length === 0 && custom.length === 0)
+      ) {
+        return { ok: false, error: 'Choose one or two value premises, or write your own.' };
+      }
+      voice = {
+        kind: 'perspective',
+        axes: axes as PerspectiveId[],
+        ...(custom ? { custom } : {}),
+      };
       break;
     }
     case 'outlet': {

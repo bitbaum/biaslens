@@ -51,8 +51,8 @@ See `docs/plans/2026-11-one-loop.md`. BiasLens becomes one simple loop: a feed f
 - [ ] Phase 2: Talk (chatkit) with Explain / Dig deeper / What's missing chips
 - [ ] Phase 3: source registry, follow sources, Today feed, paywall headline mode
   - [x] Today leads with headlines from public wires tagged by place and language, each linked to Examine
-  - [x] Followed places (with Solon places SSOT lookup), topics, feed languages, and custom RSS feeds personalize Today alongside followed profiles; Russian (`ru`, `/ru`, Cyrillic matching) supported end to end
-- [ ] Phase 4: chosen lens and tailored rewrites, always labelled (reader default lens in Settings pre-selects RewriteStudio lens)
+  - [x] Followed places (with Solon places SSOT lookup), topics, feed languages, and custom RSS feeds personalize Today alongside followed profiles; one-tap `?place=` edition switcher on Today and `/who`; Russian (`ru`, `/ru`, Cyrillic matching) supported end to end
+- [ ] Phase 4: chosen lens and tailored rewrites, always labelled (reader default lens in Settings, custom stated premises in RewriteStudio, arbitrary outlets, and turn-by-turn Listen mode on debates and rewrites)
 - [ ] Phase 5: outlet track records and visible method changelog
 - [ ] Phase 6: profiles on Loki (fix stale "bias scores" text), OrangeCat and Solon
 

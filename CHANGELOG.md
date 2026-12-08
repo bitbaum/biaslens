@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — place editions on Home & Voices, custom studio premise, and turn-by-turn audio playback
+
+- **Place edition switcher & Voices by place**: added a one-tap `?place=` edition bar on `/` (`src/app/page.tsx`) and place filters on `/who` (`src/app/who/page.tsx`) backed by `placesOfProfile` (`src/lib/places/catalog.ts`) reading stored Wikidata country/citizenship facts (`P17`, `P27`) and multilingual descriptions in `listProfiles`.
+- **Custom stated premise in Rewrite Studio**: extended `Voice` (`kind: 'perspective'`) in `src/lib/config/rewrite-modes.ts`, `src/lib/rewrite/run.ts`, and `RewriteStudio` to accept any reader-written premise (8–240 chars) alongside or instead of the 8 smartvote axes, always shown verbatim in the rewrite label and checked against original facts.
+- **Turn-by-turn Listen mode**: added `ListenPlayer` (`src/app/_components/audio/ListenPlayer.tsx`) on `/argument/[id]` debates and `RewriteResultView` using Web Speech synthesis with per-speaker voice/pitch differentiation across `en`, `de`, `de-CH`, `fr`, and `ru`.
+
 ## Unreleased — reader profile (places, topics, languages, custom RSS feeds, default lens) and full Russian (`ru`) support
 
 - **Full Russian (`ru`, `/ru`) language support**: added `ru` to `LANGUAGES` and `SITE_LANGUAGES`, added `/ru` route prefix handling in `src/proxy.ts`, translated all ICU messages into `messages/ru.json` (verified with `langkit check` including Russian plural forms), added Russian translations in `perspectives.ts`, `techniques.ts`, `style-presets.ts` (`meduza`, `kommersant`, `novayagazeta`, plus `lemonde`), and added Cyrillic/Russian support to `language-check.ts`, `byline.ts`, `entities/profile.ts` (`MEDIA_WORDS`), `entities/wikidata.ts`, and `claims/voice.ts`.

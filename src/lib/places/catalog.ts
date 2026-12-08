@@ -112,3 +112,79 @@ export async function searchSolonPlaces(
     return local;
   }
 }
+
+const WIKIDATA_PLACE_QID: Record<string, string> = {
+  Q39: 'CH',
+  Q159: 'RU',
+  Q30: 'US',
+  Q145: 'GB',
+  Q183: 'DE',
+  Q142: 'FR',
+  Q212: 'UA',
+};
+
+const PLACE_PATTERNS: ReadonlyArray<{ code: string; pattern: RegExp }> = [
+  {
+    code: 'CH',
+    pattern: /(?<!\p{L})(switzerland|swiss|schweiz\p{L}*|suisse\p{L}*|швейцар\p{L}*)(?!\p{L})/iu,
+  },
+  {
+    code: 'RU',
+    pattern:
+      /(?<!\p{L})(russia\p{L}*|russland\p{L}*|russie|россий\p{L}*|русск\p{L}*|россия)(?!\p{L})/iu,
+  },
+  {
+    code: 'US',
+    pattern:
+      /(?<!\p{L})(united states|u\.s\.a?\.|american|vereinigte staaten|états-unis|сша|американ\p{L}*)(?!\p{L})/iu,
+  },
+  {
+    code: 'GB',
+    pattern:
+      /(?<!\p{L})(united kingdom|britain|british|england|english|scotland|wales|grossbritannien|großbritannien|royaume-uni|великобритан\p{L}*|британ\p{L}*)(?!\p{L})/iu,
+  },
+  {
+    code: 'DE',
+    pattern:
+      /(?<!\p{L})(germany|german|deutsch\p{L}*|allemagne|allemand\p{L}*|герман\p{L}*|немец\p{L}*)(?!\p{L})/iu,
+  },
+  {
+    code: 'FR',
+    pattern:
+      /(?<!\p{L})(france|french|frankreich|französ\p{L}*|français\p{L}*|франц\p{L}*)(?!\p{L})/iu,
+  },
+  { code: 'UA', pattern: /(?<!\p{L})(ukraine|ukrainian|ukrain\p{L}*|украин\p{L}*)(?!\p{L})/iu },
+];
+
+type PlaceRecord = {
+  facts?: Array<{
+    property: string;
+    values: Array<{ label: string; qid: string | null }>;
+  }>;
+} | null;
+
+/**
+ * Derive ISO/core place codes for a profile from its stored Wikidata facts
+ * (P17 country, P27 citizenship) and short description.
+ */
+export function placesOfProfile(
+  record: PlaceRecord,
+  description: string | null | undefined,
+): string[] {
+  const found = new Set<string>();
+  for (const fact of record?.facts ?? []) {
+    if (fact.property !== 'P17' && fact.property !== 'P27') continue;
+    for (const val of fact.values) {
+      if (val.qid && WIKIDATA_PLACE_QID[val.qid]) found.add(WIKIDATA_PLACE_QID[val.qid]!);
+      for (const { code, pattern } of PLACE_PATTERNS) {
+        if (pattern.test(val.label)) found.add(code);
+      }
+    }
+  }
+  if (description) {
+    for (const { code, pattern } of PLACE_PATTERNS) {
+      if (pattern.test(description)) found.add(code);
+    }
+  }
+  return [...found].sort();
+}

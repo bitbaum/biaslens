@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
+import { ListenPlayer } from '@/app/_components/audio/ListenPlayer';
 import { ShareBar } from '@/app/_components/share/ShareBar';
 import { BRAND } from '@/lib/config/brand';
 import { isOutputLanguage, OUTPUT_LANGUAGES, writingLanguage } from '@/lib/config/languages';
@@ -69,6 +70,12 @@ export default async function ArgumentPage({ params }: Props) {
   const root = argument.items[0]!;
   // The thread is read from its first text; a link to any text in it lands here.
   const byId = new Map(argument.items.map((item) => [item.id, item]));
+  const listenTurns = argument.items.map((item) => ({
+    id: item.id,
+    speaker: voiceName(item.voice) ?? BRAND.name,
+    title: item.title,
+    text: item.text,
+  }));
   return (
     <main
       id="main-content"
@@ -95,6 +102,7 @@ export default async function ArgumentPage({ params }: Props) {
         text={`${copy.page.argumentTitle(argument.report.title)}. ${copy.page.argumentIntro}`}
         language={language}
       />
+      <ListenPlayer turns={listenTurns} language={language} />
       <ol className={styles.thread}>
         {argument.items.map((item) => {
           // A named voice is simulated and says so; the product's own responses carry its name alone.
