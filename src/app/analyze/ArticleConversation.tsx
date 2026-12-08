@@ -3,6 +3,7 @@
 import { ChatStarters, ChatThread, Composer, type ChatMessageData } from '@bitbaum/chatkit/react';
 import { useRef, useState } from 'react';
 
+import { ModelCredit } from '@/app/_components/models/ModelCredit';
 import { errorText, type ApiError } from '@/lib/client/api-error';
 import { BRAND } from '@/lib/config/brand';
 import { OUTPUT_LANGUAGES, type OutputLanguage } from '@/lib/config/languages';
@@ -31,6 +32,7 @@ export function ArticleConversation({
 }) {
   const [messages, setMessages] = useState<ChatMessageData[]>([]);
   const [quotes, setQuotes] = useState<Record<string, string>>({});
+  const [models, setModels] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
   const [sending, setSending] = useState(false);
   const [draft, setDraft] = useState('');
@@ -65,6 +67,7 @@ export function ArticleConversation({
         ok?: boolean;
         answer?: string;
         sourceQuote?: string | null;
+        modelId?: string | null;
         error?: ApiError;
       };
       if (!response.ok || !payload.ok || !payload.answer) {
@@ -83,6 +86,7 @@ export function ArticleConversation({
       setMessages((current) => [...current, answer]);
       if (payload.sourceQuote)
         setQuotes((current) => ({ ...current, [answerId]: payload.sourceQuote! }));
+      if (payload.modelId) setModels((current) => ({ ...current, [answerId]: payload.modelId! }));
       return true;
     } catch {
       setMessages((current) => current.filter((message) => message.id !== userMessage.id));
@@ -103,12 +107,23 @@ export function ArticleConversation({
           live={sending ? { status: copy.live } : null}
           renderFooter={(message) => {
             const quote = quotes[message.id];
-            return quote ? (
-              <blockquote className={styles.chatQuote}>
-                <p>{quote}</p>
-                <cite>{copy.passageFrom(title)}</cite>
-              </blockquote>
-            ) : null;
+            const modelId = models[message.id];
+            if (!quote && !modelId) return null;
+            return (
+              <>
+                {quote && (
+                  <blockquote className={styles.chatQuote}>
+                    <p>{quote}</p>
+                    <cite>{copy.passageFrom(title)}</cite>
+                  </blockquote>
+                )}
+                {modelId && (
+                  <p className={styles.conversationNote}>
+                    <ModelCredit modelId={modelId} />
+                  </p>
+                )}
+              </>
+            );
           }}
           empty={
             <ChatStarters

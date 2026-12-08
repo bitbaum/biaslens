@@ -1,33 +1,35 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-
-import { VoiceName } from '@/app/_components/voices/VoiceName';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
-
-import { CommonsImage } from '@/app/_components/profile/CommonsImage';
-import { ShareBar } from '@/app/_components/share/ShareBar';
-import { getSession } from '@/lib/auth';
-import { claimOf, verifiedClaim } from '@/lib/claims/store';
-import { claimCopy } from '@/lib/config/claim-copy';
-import { profileCopy } from '@/lib/config/profile-copy';
-import { PROJECT_LINKS, ROUTES } from '@/lib/config/routes';
-import { db } from '@/lib/db/client';
 import { inArray } from 'drizzle-orm';
 
-import { profiles } from '@/lib/db/schema';
 import { FollowButton } from '@/app/_components/follow/FollowButton';
+import { CommonsImage } from '@/app/_components/profile/CommonsImage';
+import { ShareBar } from '@/app/_components/share/ShareBar';
+import { VoiceName } from '@/app/_components/voices/VoiceName';
+import { getSession } from '@/lib/auth';
+import { claimOf, verifiedClaim } from '@/lib/claims/store';
+import { citedPositions } from '@/lib/claims/voice';
+import { BRAND } from '@/lib/config/brand';
+import { claimCopy } from '@/lib/config/claim-copy';
+import { OUTPUT_LANGUAGES } from '@/lib/config/languages';
+import { profileCopy } from '@/lib/config/profile-copy';
+import { PROJECT_LINKS, ROUTES } from '@/lib/config/routes';
+import { whoCopy, type WhoCopy } from '@/lib/config/who-copy';
+import { db } from '@/lib/db/client';
+import { profiles } from '@/lib/db/schema';
+import { techniqueName } from '@/lib/domain/techniques';
 import { loadFreshProfile } from '@/lib/entities/attach';
 import { aliasOf } from '@/lib/entities/own';
-import { listArticlesByAuthor } from '@/lib/writing/store';
-import { isFollowing } from '@/lib/follows/store';
-import type { ProfileKind } from '@/lib/entities/profile';
-import { PROFILE_ID, profileMaterial } from '@/lib/entities/store';
+import { PROFILE_ID, profileMaterial, profileTrackRecord } from '@/lib/entities/store';
 import type { Work } from '@/lib/entities/works';
+import { isFollowing } from '@/lib/follows/store';
 import { zurichTime } from '@/lib/format-time';
+import { uiLocale } from '@/lib/i18n/ui-locale';
+import { listArticlesByAuthor } from '@/lib/writing/store';
 
 import styles from '../who.module.css';
-import { BRAND } from '@/lib/config/brand';
 
 export const dynamic = 'force-dynamic';
 
@@ -38,11 +40,12 @@ const load = cache(async (qid: string) =>
 );
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const profile = await load((await params).qid);
-  if (!profile) return { title: 'Profile not found' };
+  const [profile, language] = await Promise.all([load((await params).qid), uiLocale()]);
+  const detail = whoCopy(language).detail;
+  if (!profile) return { title: detail.notFound };
   return {
     title: profile.label,
-    description: `${profile.label}${profile.description ? ', ' + profile.description : ''}: public record, own work, and what ${BRAND.name} holds.`,
+    description: detail.metaDescription(profile.label, profile.description),
     // People are named here next to AI text in their voice; kept out of search until reviewed.
     robots: { index: false },
     openGraph: { title: profile.label, type: 'profile' },
@@ -67,23 +70,7 @@ const LINKED = new Set([
   'P6',
 ]);
 
-const KIND_LABEL: Record<ProfileKind, string> = {
-  person: 'Person',
-  outlet: 'Outlet',
-  organisation: 'Organisation',
-  country: 'Country',
-};
-
-const KIND: Record<Work['kind'], string> = {
-  book: 'Book',
-  lecture: 'Lecture',
-  article: 'Article',
-  video: 'Video',
-  audio: 'Audio',
-  work: 'Work',
-};
-
-function WorkList({ works }: { works: Work[] }) {
+function WorkList({ works, detail }: { works: Work[]; detail: WhoCopy['detail'] }) {
   return (
     <ul className={styles.list}>
       {works.map((work) => (
@@ -92,12 +79,12 @@ function WorkList({ works }: { works: Work[] }) {
             {work.title}
           </a>
           <p className={styles.meta}>
-            {[KIND[work.kind], work.year, work.by ? 'published by ' + work.by : null]
+            {[detail.workKind[work.kind], work.year, work.by ? detail.publishedBy(work.by) : null]
               .filter(Boolean)
               .join(' · ')}{' '}
             ·{' '}
             <a href={work.source.url} target="_blank" rel="noreferrer">
-              source: {work.source.name}
+              {detail.workSource(work.source.name)}
             </a>
           </p>
         </li>
@@ -108,14 +95,18 @@ function WorkList({ works }: { works: Work[] }) {
 
 export default async function ProfilePage({ params }: Props) {
   const { qid } = await params;
-  const profile = await load(qid);
+  const [profile, language] = await Promise.all([load(qid), uiLocale()]);
   if (!profile) {
     // A profile merged into another (a local one that found its Wikidata item) leads there.
     const moved = process.env.DATABASE_URL ? await aliasOf(db, qid).catch(() => null) : null;
     if (moved) redirect(`${ROUTES.who}/${moved}`);
     notFound();
   }
-  const { readings, simulations, answers } = await profileMaterial(db, qid);
+  const [{ readings, simulations, answers }, trackRecord, cited] = await Promise.all([
+    profileMaterial(db, qid),
+    profileTrackRecord(db, qid).catch(() => null),
+    citedPositions(db, qid).catch(() => []),
+  ]);
   const self = profile.origin === 'self';
   const started = profile.origin === 'reader';
   // What a profile made by its holder has written here.
@@ -125,8 +116,10 @@ export default async function ProfilePage({ params }: Props) {
           (article) => article.status === 'published',
         )
       : [];
-  const copy = profileCopy('en');
-  const claims = claimCopy('en');
+  const who = whoCopy(language);
+  const detail = who.detail;
+  const copy = profileCopy(language);
+  const claims = claimCopy(language);
   const user = (await getSession().catch(() => null))?.user ?? null;
   const following = user ? await isFollowing(db, user.id, qid).catch(() => false) : false;
   const [holder, mine] = await Promise.all([
@@ -161,19 +154,23 @@ export default async function ProfilePage({ params }: Props) {
     encodeURIComponent(`Profile: ${profile.label} (${profile.qid})`);
 
   return (
-    <main id="main-content" className={`bb-frame ${styles.page}`}>
+    <main
+      id="main-content"
+      className={`bb-frame ${styles.page}`}
+      lang={OUTPUT_LANGUAGES[language].html}
+    >
       <p className={styles.kicker}>
-        <Link href={ROUTES.who}>Who is speaking</Link> · {KIND_LABEL[profile.kind]}
+        <Link href={ROUTES.who}>{detail.kicker}</Link> · {who.kind[profile.kind]}
       </p>
       {record?.image && (
         <CommonsImage
           src={record.image.src}
           alt={
             person
-              ? `Portrait of ${profile.label}`
+              ? detail.portraitAlt(profile.label)
               : country
-                ? `Flag of ${profile.label}`
-                : `Logo of ${profile.label}`
+                ? detail.flagAlt(profile.label)
+                : detail.logoAlt(profile.label)
           }
           width={240}
           eager
@@ -182,22 +179,19 @@ export default async function ProfilePage({ params }: Props) {
       )}
       <h1>{profile.label}</h1>
       {profile.description && <p className={styles.dek}>{profile.description}</p>}
-      {started && (
-        <p className={styles.simulation}>
-          Started by a reader from the sources below. Not verified, and not written or approved by{' '}
-          {profile.label}. It says only what those sources were read to say.
-        </p>
-      )}
+      {started && <p className={styles.simulation}>{detail.startedNotice(profile.label)}</p>}
       <ShareBar
         path={`${ROUTES.who}/${profile.qid}`}
         imagePath={`${ROUTES.who}/${profile.qid}/opengraph-image`}
         title={profile.label}
         text={
           speaks
-            ? `${profile.label} on ${BRAND.name}: public record, own work with sources, and AI text in ${person ? 'their' : 'its'} voice kept apart.`
-            : `${profile.label} on ${BRAND.name}: the public record, each fact with its source.`
+            ? person
+              ? detail.sharePerson(profile.label)
+              : detail.shareOutlet(profile.label)
+            : detail.shareRecord(profile.label)
         }
-        language="en"
+        language={language}
       />
       <FollowButton qid={profile.qid} name={profile.label} signedIn={!!user} initial={following} />
 
@@ -208,7 +202,7 @@ export default async function ProfilePage({ params }: Props) {
             <>
               <span className={styles.held}>
                 {holder.method === 'account' || !holder.address
-                  ? `Made by ${profile.label}’s own account for itself, ${zurichTime(holder.verifiedAt.toISOString())}. The name is theirs to choose: ${BRAND.name} has not checked who is behind it.`
+                  ? detail.selfClaim(profile.label, zurichTime(holder.verifiedAt.toISOString()))
                   : claims.publicVerified(
                       profile.label,
                       holder.address,
@@ -228,9 +222,8 @@ export default async function ProfilePage({ params }: Props) {
             <Link href={claimHref}>{claims.publicPending}</Link>
           ) : started ? (
             <>
-              Is this you? Write to <a href={`mailto:${BRAND.contact}`}>{BRAND.contact}</a> to hold
-              this profile or to have it removed. A request to remove it is followed without
-              argument.
+              {detail.startedContact(BRAND.contact)} (
+              <a href={`mailto:${BRAND.contact}`}>{BRAND.contact}</a>)
             </>
           ) : (
             <>
@@ -243,11 +236,9 @@ export default async function ProfilePage({ params }: Props) {
 
       {profile.origin !== 'wikidata' && (
         <section className={styles.section}>
-          <h2>{self ? 'Their links' : 'Sources'}</h2>
+          <h2>{self ? detail.theirLinks : detail.sourcesTitle}</h2>
           <p className={styles.note}>
-            {self
-              ? `Links ${profile.label} gave for themselves. ${BRAND.name} has not checked them.`
-              : `Each was opened when the profile was started and names ${profile.label} in full.`}
+            {self ? detail.selfLinksIntro(profile.label) : detail.readerSourcesIntro(profile.label)}
           </p>
           {profile.sources.length ? (
             <ul className={styles.list}>
@@ -256,18 +247,20 @@ export default async function ProfilePage({ params }: Props) {
                   <a href={source.url} target="_blank" rel="noopener noreferrer">
                     {source.title || source.url}
                   </a>
-                  {source.readAt && <p className={styles.meta}>Read {zurichTime(source.readAt)}</p>}
+                  {source.readAt && (
+                    <p className={styles.meta}>{detail.readAt(zurichTime(source.readAt))}</p>
+                  )}
                 </li>
               ))}
             </ul>
           ) : (
-            <p className={styles.meta}>No links given yet.</p>
+            <p className={styles.meta}>{detail.noLinks}</p>
           )}
         </section>
       )}
       {self && (
         <section className={styles.section}>
-          <h2>Written here</h2>
+          <h2>{detail.writtenHereTitle}</h2>
           {written.length ? (
             <ul className={styles.list}>
               {written.map((article) => (
@@ -280,14 +273,14 @@ export default async function ProfilePage({ params }: Props) {
               ))}
             </ul>
           ) : (
-            <p className={styles.meta}>Nothing published here yet.</p>
+            <p className={styles.meta}>{detail.nothingPublished}</p>
           )}
         </section>
       )}
       {profile.origin === 'wikidata' && (
         <>
           <section className={styles.section}>
-            <h2>Public record</h2>
+            <h2>{detail.publicRecordTitle}</h2>
             <p className={styles.note}>{copy.intro}</p>
             {record ? (
               <>
@@ -346,19 +339,16 @@ export default async function ProfilePage({ params }: Props) {
 
           {answers.length > 0 && (
             <section className={styles.section}>
-              <h2>Answers {profile.label} wrote here</h2>
-              <p className={styles.note}>
-                Written by {profile.label} on {BRAND.name}, from the account that holds this profile
-                with proof. Not written by AI.
-              </p>
+              <h2>{detail.answersTitle(profile.label)}</h2>
+              <p className={styles.note}>{detail.answersIntro(profile.label)}</p>
               <ul className={styles.list}>
                 {answers.map((answer) => (
                   <li key={answer.rewriteId} className={styles.item}>
                     <Link href={`${ROUTES.who}/${profile.qid}/as/${answer.rewriteId}`}>
-                      {answer.title || 'Untitled'}
+                      {answer.title || detail.untitled}
                     </Link>
                     <p className={styles.meta}>
-                      Answering «{answer.about.title}» ·{' '}
+                      {detail.answeringPrefix(answer.about.title)} ·{' '}
                       {zurichTime(answer.createdAt.toISOString())}
                     </p>
                   </li>
@@ -371,26 +361,19 @@ export default async function ProfilePage({ params }: Props) {
 
       {!country && profile.origin === 'wikidata' && (
         <section className={styles.section}>
-          <h2>{person ? 'In their own words' : 'What it publishes'}</h2>
+          <h2>{person ? detail.wordsTitlePerson : detail.wordsTitleOutlet}</h2>
           <p className={styles.note}>
-            Works that a public catalogue lists under {person ? 'their' : 'its'} name, each with the
-            record that says so. No catalogue is complete: interviews, columns and podcasts that no
-            open catalogue attributes to {person ? 'them' : 'it'} are not here yet.
+            {person ? detail.wordsIntroPerson : detail.wordsIntroOutlet}
           </p>
           {works?.written.length ? (
-            <WorkList works={works.written} />
+            <WorkList works={works.written} detail={detail} />
           ) : (
-            <p className={styles.meta}>
-              {works
-                ? 'No open catalogue lists a work under this name yet.'
-                : 'The catalogues could not be reached right now.'}
-            </p>
+            <p className={styles.meta}>{works ? detail.noWorks : detail.cataloguesDown}</p>
           )}
           {works && works.channels.length > 0 && (
             <>
               <p className={styles.note}>
-                Where {person ? 'they publish and are recorded' : 'it publishes'}, from{' '}
-                {person ? 'their' : 'its'} Wikidata record:
+                {person ? detail.channelsPerson : detail.channelsOutlet}
               </p>
               <ul className={styles.channels}>
                 {works.channels.map((channel) => (
@@ -412,39 +395,89 @@ export default async function ProfilePage({ params }: Props) {
             </>
           )}
           {works && works.failed.length > 0 && (
-            <p className={styles.meta}>Not reached this time: {works.failed.join(', ')}.</p>
+            <p className={styles.meta}>{detail.notReached(works.failed.join(', '))}</p>
           )}
         </section>
       )}
 
       {works && works.recordings.length > 0 && (
         <section className={styles.section}>
-          <h2>Talks and interviews, found by title</h2>
-          <p className={styles.note}>
-            Videos and audio on the Internet Archive whose title names {profile.label} as the
-            speaker. Found by title and not checked by a person; each publisher speaks for itself.
-          </p>
-          <WorkList works={works.recordings} />
+          <h2>{detail.recordingsTitle}</h2>
+          <p className={styles.note}>{detail.recordingsIntro(profile.label)}</p>
+          <WorkList works={works.recordings} detail={detail} />
+        </section>
+      )}
+
+      {speaks && trackRecord && (
+        <section className={styles.section}>
+          <h2>{detail.trackTitle}</h2>
+          <p className={styles.note}>{detail.trackIntro(trackRecord.readings)}</p>
+          <ul className={styles.list}>
+            <li className={styles.item}>
+              <p className={styles.meta}>
+                {detail.trackClaims(
+                  trackRecord.claims,
+                  trackRecord.claimsBySupport.data,
+                  trackRecord.claimsBySupport.citation,
+                  trackRecord.claimsBySupport.quoted_view,
+                  trackRecord.claimsBySupport.none,
+                )}
+              </p>
+            </li>
+            {trackRecord.figures > 0 && (
+              <li className={styles.item}>
+                <p className={styles.meta}>
+                  {detail.trackFigures(
+                    trackRecord.figures,
+                    trackRecord.figuresWithoutSource,
+                    trackRecord.pollsWithoutSample,
+                  )}
+                </p>
+              </li>
+            )}
+            {trackRecord.oneSided > 0 && (
+              <li className={styles.item}>
+                <p className={styles.meta}>{detail.trackOneSided(trackRecord.oneSided)}</p>
+              </li>
+            )}
+            {trackRecord.missingResponse > 0 && (
+              <li className={styles.item}>
+                <p className={styles.meta}>
+                  {detail.trackMissingResponse(trackRecord.missingResponse)}
+                </p>
+              </li>
+            )}
+          </ul>
+          {trackRecord.topTechniques.length > 0 && (
+            <>
+              <h3>{detail.trackTechniquesTitle}</h3>
+              <ul className={styles.channels}>
+                {trackRecord.topTechniques.map((item) => (
+                  <li key={item.technique} className={styles.meta}>
+                    {techniqueName(item.technique, language)} ({item.count})
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </section>
       )}
 
       {speaks && (
         <section className={styles.section}>
-          <h2>
-            {person ? 'Articles by them, examined here' : 'Articles it published, examined here'}
-          </h2>
+          <h2>{person ? detail.readingsTitlePerson : detail.readingsTitleOutlet}</h2>
           {readings.length ? (
             <ul className={styles.list}>
               {readings.map((reading) => (
                 <li key={reading.relation + reading.reportId} className={styles.item}>
                   <Link href={`/r/${reading.reportId}`}>{reading.title}</Link>
                   <p className={styles.meta}>
-                    {BRAND.name} reading · {zurichTime(reading.createdAt.toISOString())}
+                    {detail.readingSource} · {zurichTime(reading.createdAt.toISOString())}
                     {reading.url && (
                       <>
                         {' · '}
                         <a href={reading.url} target="_blank" rel="noreferrer">
-                          original
+                          {detail.originalLink}
                         </a>
                       </>
                     )}
@@ -454,45 +487,63 @@ export default async function ProfilePage({ params }: Props) {
             </ul>
           ) : (
             <p className={styles.meta}>
-              None yet. Examine one of {person ? 'their' : 'its'} articles from its link and it
-              appears here.
+              {person ? detail.noReadingsPerson : detail.noReadingsOutlet}
             </p>
           )}
           <Link className="bb-button bb-button--secondary" href={ROUTES.analyze}>
-            Examine an article
+            {detail.examineAction}
           </Link>
+        </section>
+      )}
+
+      {cited.length > 0 && (
+        <section className={styles.section}>
+          <h2>{detail.citedTitle}</h2>
+          <p className={styles.note}>{detail.citedIntro}</p>
+          <ul className={styles.list}>
+            {cited.map((item) => (
+              <li key={item.id} className={styles.item}>
+                <p>{item.text}</p>
+                {(item.sourceTitle || item.sourceUrl) && (
+                  <p className={styles.meta}>
+                    {item.sourceUrl ? (
+                      <a href={item.sourceUrl} target="_blank" rel="noreferrer">
+                        {item.sourceTitle ?? detail.citedSource}
+                      </a>
+                    ) : (
+                      item.sourceTitle
+                    )}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
       {speaks && (
         <section className={styles.section}>
           <h2>
-            <VoiceName name={profile.label} language="en" />
+            <VoiceName name={profile.label} language={language} />
           </h2>
           {simulations.length > 0 && (
-            <p className={styles.simulation}>
-              Simulations · written by AI, not by {profile.label}. Each was asked for or brought by
-              a reader, named on it, who wanted to see how {profile.label} might answer or tell a
-              story.
-            </p>
+            <p className={styles.simulation}>{detail.simulationsIntro(profile.label)}</p>
           )}
           {simulations.length ? (
             <ul className={styles.list}>
               {simulations.map((simulation) => (
                 <li key={simulation.rewriteId} className={styles.item}>
                   <span className={simulation.approved ? styles.tagDone : styles.tag}>
-                    {simulation.approved
-                      ? `AI simulation · approved by ${profile.label}`
-                      : 'AI simulation'}
+                    {simulation.approved ? detail.approvedTag(profile.label) : detail.simulationTag}
                   </span>
                   <Link href={`${ROUTES.who}/${profile.qid}/as/${simulation.rewriteId}`}>
-                    {simulation.title || 'Untitled'}
+                    {simulation.title || detail.untitled}
                   </Link>
                   <p className={styles.meta}>
-                    {simulation.form === 'response' ? 'A response to' : 'A retelling of'} «
+                    {simulation.form === 'response' ? detail.responseTo : detail.retellingOf} «
                     {simulation.about.title}» ·{' '}
-                    {simulation.supplied ? 'brought by' : 'asked for by'}{' '}
-                    {simulation.authorName ?? 'a reader who was not signed in'} ·{' '}
+                    {simulation.supplied ? detail.broughtBy : detail.askedBy}{' '}
+                    {simulation.authorName ?? detail.anonReader} ·{' '}
                     {zurichTime(simulation.createdAt.toISOString())}
                   </p>
                 </li>
@@ -500,9 +551,9 @@ export default async function ProfilePage({ params }: Props) {
             </ul>
           ) : (
             <p className={styles.meta}>
-              None yet. Examine an article, then ask in its rewrite studio how {profile.label} would
-              answer it; the labelled text is kept here, apart from {person ? 'their' : 'its'} own
-              work.
+              {person
+                ? detail.noSimulationsPerson(profile.label)
+                : detail.noSimulationsOutlet(profile.label)}
             </p>
           )}
         </section>
@@ -513,7 +564,7 @@ export default async function ProfilePage({ params }: Props) {
           {copy.wrong}
         </a>
         {profile.fetchedAt &&
-          ` · Public sources read ${zurichTime(profile.fetchedAt.toISOString())}`}
+          ` · ${detail.sourcesReadAt(zurichTime(profile.fetchedAt.toISOString()))}`}
       </p>
     </main>
   );

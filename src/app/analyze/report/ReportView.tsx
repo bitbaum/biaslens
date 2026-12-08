@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Fragment, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { ModelCredit, distinctModelIds } from '@/app/_components/models/ModelCredit';
 import { ProfileName } from '@/app/_components/profile/ProfileName';
 import { AskVoice } from '@/app/_components/voices/AskVoice';
 
@@ -266,6 +267,12 @@ export function ReportView({
         <p className={styles.meta}>
           {originLine}
           {report.byline.source === 'page-metadata' && ' · ' + copy.bylineFromPage}
+          {distinctModelIds(result.run.passes).map((modelId) => (
+            <Fragment key={modelId}>
+              {' · '}
+              <ModelCredit modelId={modelId} />
+            </Fragment>
+          ))}
         </p>
         {result.origin.url && (
           <a className={styles.textLink} href={result.origin.url} target="_blank" rel="noreferrer">
@@ -338,11 +345,13 @@ export function ReportView({
         )}
         <p>
           {copy.run(result.run.methodVersion, result.run.promptVersion)} ·{' '}
-          {result.run.passes
-            .map(
-              (pass) => `${copy.provenance.passes[pass.pass] ?? pass.pass}: ${pass.modelId ?? '—'}`,
-            )
-            .join(' · ')}{' '}
+          {result.run.passes.map((pass, index) => (
+            <Fragment key={pass.pass}>
+              {index > 0 && ' · '}
+              {copy.provenance.passes[pass.pass] ?? pass.pass}:{' '}
+              {pass.modelId ? <ModelCredit modelId={pass.modelId} /> : '—'}
+            </Fragment>
+          ))}{' '}
           · {result.run.generatedAt}
         </p>
         <p>

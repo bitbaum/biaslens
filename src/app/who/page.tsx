@@ -10,7 +10,10 @@ import { backfillSimulations, listProfiles, type ProfileListItem } from '@/lib/e
 import { uiLocale } from '@/lib/i18n/ui-locale';
 import { simulatedTag } from '@/lib/voices/label';
 
+import { loadWire } from '@/lib/wire/load';
+
 import { EditorialHead } from '../_components/editorial/Editorial';
+import { DebateLauncher } from './DebateLauncher';
 import { FindProfile } from './FindProfile';
 import styles from './who.module.css';
 
@@ -70,12 +73,21 @@ export default async function WhoIndex({ searchParams }: Props) {
   const language: OutputLanguage = await uiLocale();
   const copy = whoCopy(language).index;
   let items: ProfileListItem[] = [];
-  const signedIn = !!(await getSession().catch(() => null))?.user;
+  const [session, wire] = await Promise.all([
+    getSession().catch(() => null),
+    loadWire().catch(() => ({ items: [], failed: [] })),
+  ]);
+  const signedIn = !!session?.user;
   if (process.env.DATABASE_URL) {
     // Simulations written before profiles existed are tied to theirs here, once.
     await backfillSimulations(db).catch(() => 0);
     items = await listProfiles(db);
   }
+  const headlines = wire.items.slice(0, 6).map((item) => ({
+    title: item.title,
+    link: item.link,
+    source: item.source,
+  }));
   return (
     <main id="main-content" className={`editorial bb-frame ${styles.page} ${styles.voices}`}>
       <EditorialHead
@@ -87,6 +99,7 @@ export default async function WhoIndex({ searchParams }: Props) {
         picture="subscribers"
       />
       <FindProfile signedIn={signedIn} initial={find} language={language} />
+      <DebateLauncher headlines={headlines} language={language} />
       <section className={styles.section} aria-labelledby="pages-title">
         <h2 id="pages-title">{copy.pagesTitle}</h2>
         <p className={styles.note}>{copy.pagesIntro}</p>

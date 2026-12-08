@@ -7,10 +7,14 @@
  * All of this runs after the reader has their answer; a failed lookup costs
  * nothing but the tie, and the next reading tries again.
  */
+import { and, eq } from 'drizzle-orm';
+
 import { cleanByline } from '@/lib/analysis/byline';
 import type { ReportResult } from '@/lib/analysis/run';
+import { recordCitedPositions } from '@/lib/claims/voice';
 import type { Voice } from '@/lib/config/rewrite-modes';
 import { stylePreset } from '@/lib/config/style-presets';
+import { savedReports } from '@/lib/db/schema';
 import type { Db } from '@/lib/reports/store';
 
 import { resolveProfile } from './profile';
@@ -71,33 +75,68 @@ async function attachByName(
 export async function attachReportProfiles(
   db: Db,
   reportId: string,
-  result: Pick<ReportResult, 'report'>,
+  result: Pick<ReportResult, 'report'> & { origin?: ReportResult['origin'] },
   fetchImpl: Fetch = globalThis.fetch,
 ): Promise<string[]> {
   const { authors, publication } = cleanByline(result.report.byline);
   const attached: string[] = [];
   // Tied before (a reading served from the cache): nothing to look up again.
   if (await reportHasProfiles(db, reportId)) return attached;
-  const add = (qid: string | null) => {
-    if (qid) attached.push(qid);
-  };
+  let outletQid: string | null = null;
+  const authorQids: string[] = [];
   if (publication) {
-    add(
-      await attachByName(
-        db,
-        { name: publication, role: 'outlet', context: null, relation: 'outlet', reportId },
-        fetchImpl,
-      ).catch(() => null),
-    );
+    outletQid = await attachByName(
+      db,
+      { name: publication, role: 'outlet', context: null, relation: 'outlet', reportId },
+      fetchImpl,
+    ).catch(() => null);
+    if (outletQid) attached.push(outletQid);
   }
   for (const author of authors.slice(0, 2)) {
-    add(
-      await attachByName(
-        db,
-        { name: author, role: 'author', context: publication, relation: 'author', reportId },
-        fetchImpl,
-      ).catch(() => null),
-    );
+    const qid = await attachByName(
+      db,
+      { name: author, role: 'author', context: publication, relation: 'author', reportId },
+      fetchImpl,
+    ).catch(() => null);
+    if (qid) {
+      attached.push(qid);
+      authorQids.push(qid);
+    }
+  }
+  // Only public readings (with a source URL, never unlisted pasted texts) feed cited positions.
+  if (attached.length > 0) {
+    const [row] = await db
+      .select({ visibility: savedReports.visibility, url: savedReports.url })
+      .from(savedReports)
+      .where(and(eq(savedReports.id, reportId), eq(savedReports.visibility, 'public')))
+      .limit(1)
+      .catch(() => []);
+    if (row) {
+      const sourceUrl = result.origin?.url ?? row.url ?? null;
+      const sourceTitle = result.report.title;
+      const authorClaims = (result.report.claims ?? [])
+        .filter((claim) => claim.speaker === 'author')
+        .slice(0, 3)
+        .map((claim) => ({
+          text: claim.text,
+          sourceUrl,
+          sourceTitle,
+          passage: claim.quote?.text ?? null,
+        }));
+      for (const qid of authorQids) {
+        await recordCitedPositions(db, qid, authorClaims).catch(() => 0);
+      }
+      if (outletQid && result.report.centralClaim?.text) {
+        await recordCitedPositions(db, outletQid, [
+          {
+            text: result.report.centralClaim.text,
+            sourceUrl,
+            sourceTitle,
+            passage: result.report.centralClaim.quote?.text ?? null,
+          },
+        ]).catch(() => 0);
+      }
+    }
   }
   return attached;
 }
@@ -131,12 +170,28 @@ export async function attachSimulation(
     return voice.qid;
   }
   if (voice.kind === 'outlet') {
-    const preset = stylePreset(voice.outlet);
-    if (!preset) return null;
+    const preset = voice.outlet ? stylePreset(voice.outlet) : null;
+    const name = preset?.name ?? voice.name?.trim() ?? null;
+    if (voice.qid && QID.test(voice.qid) && name) {
+      await ensureProfile(db, {
+        qid: voice.qid,
+        kind: 'outlet',
+        label: name,
+        description: voice.description ?? null,
+      });
+      await linkProfile(db, {
+        qid: voice.qid,
+        relation: 'simulated',
+        reportId: input.reportId,
+        rewriteId: input.rewriteId,
+      });
+      return voice.qid;
+    }
+    if (!name) return null;
     return attachByName(
       db,
       {
-        name: preset.name,
+        name,
         role: 'outlet',
         context: null,
         relation: 'simulated',

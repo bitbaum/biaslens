@@ -167,6 +167,7 @@ export async function POST(request: Request) {
         answer: localizeSpelling(parsed.answer.trim(), input.outputLanguage),
         sourceQuote: quote,
         sourceDigest: digest,
+        modelId: response.id ?? null,
       },
       { headers },
     );

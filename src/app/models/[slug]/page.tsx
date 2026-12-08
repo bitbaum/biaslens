@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { BRAND } from '@/lib/config/brand';
 import { MODELS, MODELS_READ, modelBySlug } from '@/lib/config/models';
+import { pagesCopy } from '@/lib/config/pages-copy';
+import { uiLocale } from '@/lib/i18n/ui-locale';
 
 import styles from '../../who/who.module.css';
 
@@ -15,45 +16,43 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const model = modelBySlug((await params).slug);
-  if (!model) return { title: 'Model not found' };
+  const copy = pagesCopy(await uiLocale()).models;
+  if (!model) return { title: copy.model };
   return {
-    title: `${model.name}, an AI model by ${model.developer}`,
-    description: `Who made ${model.name}, whether its weights are open, and how ${BRAND.name} uses it.`,
+    title: copy.detail.metaTitle(model.name, model.developer),
+    description: copy.detail.metaDescription(model.name),
   };
 }
 
 export default async function ModelPage({ params }: Props) {
   const model = modelBySlug((await params).slug);
   if (!model) notFound();
+  const locale = await uiLocale();
+  const copy = pagesCopy(locale).models.detail;
   const rows: [string, string][] = [
-    ['Made by', model.developer],
-    ...(model.size ? ([['Size', model.size]] as [string, string][]) : []),
+    [copy.madeBy, model.developer],
+    ...(model.size ? ([[copy.sizeLabel, model.size]] as [string, string][]) : []),
     [
-      'Weights',
+      copy.weightsLabel,
       model.openWeights === true
-        ? 'Published: anyone can download and run the model'
+        ? copy.weightsOpen
         : model.openWeights === false
-          ? 'Not published'
-          : 'No public record read',
+          ? copy.weightsClosed
+          : copy.weightsUnknown,
     ],
-    ...(model.licence ? ([['Licence', model.licence]] as [string, string][]) : []),
-    ...(model.published
-      ? ([['Weights first published', model.published]] as [string, string][])
-      : []),
-    ['Here', 'A free model, shared by every reader'],
+    ...(model.licence ? ([[copy.licenceLabel, model.licence]] as [string, string][]) : []),
+    ...(model.published ? ([[copy.publishedLabel, model.published]] as [string, string][]) : []),
+    [copy.hereLabel, copy.hereValue],
   ];
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
       <p className={styles.kicker}>
-        <Link href="/models">AI models</Link> · AI model
+        <Link href="/models">{copy.kicker}</Link> · {copy.subtitle}
       </p>
       <h1>{model.name}</h1>
-      <p className={styles.dek}>
-        An AI model by {model.developer}. On {BRAND.name} it is one of the free models that write
-        simulations and readings.
-      </p>
+      <p className={styles.dek}>{copy.dek(model.developer)}</p>
       <section className={styles.section}>
-        <h2>On record</h2>
+        <h2>{copy.onRecord}</h2>
         <ul className={styles.list}>
           {rows.map(([label, value]) => (
             <li key={label} className={styles.item}>
@@ -63,7 +62,7 @@ export default async function ModelPage({ params }: Props) {
           ))}
         </ul>
         <p className={styles.note}>
-          Read {MODELS_READ} from:{' '}
+          {copy.readFrom(MODELS_READ)}{' '}
           {model.sources.map((source, index) => (
             <span key={source.url}>
               {index > 0 ? ', ' : ''}
@@ -76,15 +75,11 @@ export default async function ModelPage({ params }: Props) {
         </p>
       </section>
       <section className={styles.section}>
-        <h2>What to expect from it</h2>
-        <p>
-          A free model answers the points of an article, but rarely sounds like the person it
-          simulates, and it knows less about them. Every position it puts in a person&apos;s mouth
-          is marked on the text as from the article, from their record, or assumed.
-        </p>
+        <h2>{copy.expectTitle}</h2>
+        <p>{copy.expectText}</p>
         <p>
           <Link className="bb-button bb-button--secondary" href="/models#stronger">
-            How to use a stronger model
+            {copy.howStronger}
           </Link>
         </p>
       </section>

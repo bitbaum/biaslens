@@ -817,3 +817,61 @@ describe('the label of an AI voice', () => {
     );
   });
 });
+
+describe('flexible outlets beyond presets', () => {
+  it('parses, labels, and injects cited positions for any named media outlet', async () => {
+    const parsed = parseRewriteRequest({
+      reportId: 'abcdEFGH23',
+      form: 'rewrite',
+      voice: {
+        kind: 'outlet',
+        name: 'Meduza',
+        qid: 'Q18340732',
+        description: 'independent Russian news website',
+      },
+      length: 'short',
+    });
+    expect(parsed.ok && parsed.data.voice).toEqual({
+      kind: 'outlet',
+      outlet: null,
+      name: 'Meduza',
+      qid: 'Q18340732',
+      description: 'independent Russian news website',
+    });
+    const custom = parsed.ok ? parsed.data.voice : { kind: 'outlet' as const, name: 'Meduza' };
+    expect(rewriteLabel(custom, 'en')).toContain('Meduza');
+
+    const result = await fixture();
+    let seenSystem = '';
+    let seenUser = '';
+    const complete = vi.fn(
+      async (messages: { role: string; content: string }[], pass: 'write' | 'facts') => {
+        if (pass === 'write') {
+          seenSystem = messages[0]!.content;
+          seenUser = messages[1]!.content;
+          return { text: JSON.stringify({ title: 'Meduza', text: body }), modelId: 'm' };
+        }
+        return {
+          text: JSON.stringify({ facts: [{ n: 1, status: 'kept' }], added: [] }),
+          modelId: 'm',
+        };
+      },
+    );
+    const out = await writeRewrite(
+      {
+        result,
+        text: result.sourceText,
+        form: 'rewrite',
+        voice: custom,
+        length: 'short',
+        positions: [
+          { origin: 'cited', text: 'Independent verification matters.', source: 'Report A' },
+        ],
+      },
+      { complete },
+    );
+    expect(seenSystem).toContain('Meduza');
+    expect(seenUser).toContain('cited: Report A');
+    expect(out.simulated).toBe(true);
+  });
+});

@@ -222,6 +222,39 @@ export async function POST(request: Request) {
       personDescription = check.description;
       voice.died = check.died;
     }
+  } else if (input.voice.kind === 'outlet' && !input.voice.outlet) {
+    const voice = input.voice;
+    if (voice.qid && !LOCAL_ID.test(voice.qid)) {
+      const [entity] = await getEntities([voice.qid], result.language).catch(() => []);
+      if (entity) {
+        voice.name = entity.label;
+        voice.description = entity.description;
+      }
+    } else if (voice.name) {
+      const resolved = await resolveProfile({
+        name: voice.name,
+        role: 'outlet',
+        context: null,
+        language: result.language,
+      }).catch(() => ({ status: 'lookup_failed' as const }));
+      if (resolved.status === 'ambiguous') {
+        return fail(
+          'PERSON',
+          'Several media outlets match that name. Pick one below.',
+          422,
+          headers,
+          {
+            reason: 'ambiguous',
+            candidates: resolved.candidates,
+          },
+        );
+      }
+      if (resolved.status === 'found') {
+        voice.qid = resolved.profile.qid;
+        voice.name = resolved.profile.label;
+        voice.description = resolved.profile.description;
+      }
+    }
   }
 
   let evidence: { investigationId: string; findings: string[]; omissions: string[] } | null = null;
@@ -315,11 +348,12 @@ export async function POST(request: Request) {
     ties = await tiesRead;
     personRecord = personCard(record, ties);
   }
-  // What the person holds, from the person or a cited work: never a reader's change.
-  const positions =
-    input.voice.kind === 'person' && input.voice.qid
-      ? await promptPositions(db, input.voice.qid).catch(() => [])
-      : [];
+  // What the person or outlet holds, from the verified holder or a cited work: never a reader's change.
+  const positionQid =
+    (input.voice.kind === 'person' || input.voice.kind === 'outlet') && input.voice.qid
+      ? input.voice.qid
+      : null;
+  const positions = positionQid ? await promptPositions(db, positionQid).catch(() => []) : [];
   // It never guesses what a person who is not a public figure thinks: it asks them first.
   if (privateVoice && !input.supplied && !privateVoiceReady(positions))
     return fail('PERSON', personError('no_positions'), 422, headers, {

@@ -260,6 +260,65 @@ export async function statedPositions(db: Db, qid: string): Promise<StoredPositi
   return rows.map((row) => ({ ...row, origin: row.origin as PositionOrigin }));
 }
 
+/** Positions cited from examined articles for a profile page. */
+export async function citedPositions(db: Db, qid: string, limit = 12): Promise<StoredPosition[]> {
+  if (!PROFILE_ID.test(qid)) return [];
+  const rows = await db
+    .select()
+    .from(positions)
+    .where(
+      and(eq(positions.qid, qid), eq(positions.origin, 'cited'), isNull(positions.withdrawnAt)),
+    )
+    .orderBy(desc(positions.createdAt))
+    .limit(limit);
+  return rows.map((row) => ({ ...row, origin: row.origin as PositionOrigin }));
+}
+
+/**
+ * Record positions cited from a public examined work, deduplicated by text and
+ * source URL so re-attaching a reading does not duplicate entries.
+ */
+export async function recordCitedPositions(
+  db: Db,
+  qid: string,
+  entries: {
+    text: string;
+    sourceUrl: string | null;
+    sourceTitle: string | null;
+    passage: string | null;
+  }[],
+): Promise<number> {
+  if (!PROFILE_ID.test(qid) || entries.length === 0) return 0;
+  const existing = await db
+    .select({ text: positions.text, sourceUrl: positions.sourceUrl })
+    .from(positions)
+    .where(
+      and(eq(positions.qid, qid), eq(positions.origin, 'cited'), isNull(positions.withdrawnAt)),
+    );
+  const seen = new Set(
+    existing.map((row) => `${row.sourceUrl ?? ''}::${row.text.trim().toLowerCase()}`),
+  );
+  let added = 0;
+  for (const entry of entries) {
+    const text = entry.text.trim().replace(/\s+/g, ' ').slice(0, 600);
+    if (text.length < 15) continue;
+    const key = `${entry.sourceUrl ?? ''}::${text.toLowerCase()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    await db.insert(positions).values({
+      id: createId(),
+      qid,
+      origin: 'cited',
+      text,
+      sourceUrl: entry.sourceUrl?.slice(0, 500) ?? null,
+      sourceTitle: entry.sourceTitle?.slice(0, 300) ?? null,
+      passage: entry.passage?.trim().slice(0, 400) ?? null,
+    });
+    added++;
+  }
+  return added;
+}
+
 /** The holder takes back something they stated; later simulations no longer get it. */
 /**
  * A position the holder states directly, written or dictated on My voice: kept

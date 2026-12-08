@@ -5,8 +5,10 @@ import { useState } from 'react';
 import type { OutputLanguage } from '@/lib/config/languages';
 import type { Voice } from '@/lib/config/rewrite-modes';
 import { rewriteCopy } from '@/lib/config/rewrite-copy';
+import { stylePreset } from '@/lib/config/style-presets';
 import type { RewriteResult, SuggestedVoice, VoiceNote } from '@/lib/rewrite/run';
 
+import { ModelCredit } from '../models/ModelCredit';
 import { ShareBar } from '../share/ShareBar';
 import { AnnotatedText } from './AnnotatedText';
 import notesStyles from './annotated.module.css';
@@ -82,10 +84,10 @@ export function RewriteResultView({
         </p>
       )}
       {rewrite.tier === 'supplied' && <p className={styles.label}>{copy.ownApp.supplied}</p>}
-      {rewrite.simulated && rewrite.modelId && (
+      {rewrite.modelId && (
         <p className={styles.label}>
-          {copy.model.wrote(rewrite.modelId)}
-          {rewrite.tier === 'free' && (
+          {copy.model.writtenBy}: <ModelCredit modelId={rewrite.modelId} />.
+          {rewrite.simulated && rewrite.tier === 'free' && (
             <>
               {' '}
               {copy.model.weak} <a href="/settings#own-model">{copy.model.add}</a>
@@ -167,19 +169,26 @@ export function RewriteResultView({
           </ul>
         </section>
       )}
-      {rewrite.profileQid && rewrite.id && rewrite.voice?.kind === 'person' && (
-        <ShareBar
-          path={`/who/${rewrite.profileQid}/as/${rewrite.id}`}
-          imagePath={`/who/${rewrite.profileQid}/as/${rewrite.id}/opengraph-image`}
-          title={rewrite.title || rewrite.voice.name}
-          text={copy.shareText(
-            rewrite.title || rewrite.voice.name,
-            rewrite.voice.name,
-            articleTitle ?? '',
-          )}
-          language={language}
-        />
-      )}
+      {rewrite.profileQid &&
+        rewrite.id &&
+        (rewrite.voice?.kind === 'person' || rewrite.voice?.kind === 'outlet') &&
+        (() => {
+          const shareVoice =
+            rewrite.voice.kind === 'person'
+              ? rewrite.voice.name
+              : ((rewrite.voice.outlet ? stylePreset(rewrite.voice.outlet)?.name : null) ??
+                rewrite.voice.name ??
+                '');
+          return (
+            <ShareBar
+              path={`/who/${rewrite.profileQid}/as/${rewrite.id}`}
+              imagePath={`/who/${rewrite.profileQid}/as/${rewrite.id}/opengraph-image`}
+              title={rewrite.title || shareVoice}
+              text={copy.shareText(rewrite.title || shareVoice, shareVoice, articleTitle ?? '')}
+              language={language}
+            />
+          );
+        })()}
       {rewrite.profileQid && rewrite.id && (
         <a className={styles.textButton} href={`/who/${rewrite.profileQid}`}>
           {copy.onProfile} →
