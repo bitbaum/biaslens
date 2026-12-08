@@ -29,6 +29,8 @@ import {
 import { PUBLIC_ID } from '@/lib/reports/store';
 import { zurichTime } from '@/lib/format-time';
 import { voiceName, type VoiceNotes } from '@/lib/rewrite/run';
+import { voiceLabel } from '@/lib/voices/label';
+import { VoiceName } from '@/app/_components/voices/VoiceName';
 
 import styles from '../../../who.module.css';
 
@@ -135,8 +137,10 @@ export default async function SimulationPage({ params }: Props) {
           <Link href={`${ROUTES.who}/${profile.qid}`}>{voice.ownKicker(profile.label)}</Link>
         ) : (
           <>
-            <Link href={`${ROUTES.who}/${profile.qid}`}>{copy.by.aiName(profile.label)}</Link> ·{' '}
-            {copy.page.simulation}
+            <Link href={`${ROUTES.who}/${profile.qid}`}>
+              <VoiceName name={profile.label} language={language} />
+            </Link>{' '}
+            · {copy.page.simulation}
           </>
         )}
       </p>
@@ -169,7 +173,10 @@ export default async function SimulationPage({ params }: Props) {
       {parent && (
         <p className={styles.meta}>
           <Link href={itemHref(parent)}>
-            {copy.page.inReplyTo(voiceName(parent.voice) ?? '', parent.title)}
+            {copy.page.inReplyTo(
+              voiceName(parent.voice) ? voiceLabel(voiceName(parent.voice)!, language) : '',
+              parent.title,
+            )}
           </Link>
         </p>
       )}
@@ -219,7 +226,7 @@ export default async function SimulationPage({ params }: Props) {
           language={language}
         />
       ) : (
-        <article className={styles.text} lang={simulation.language}>
+        <article className={`${styles.text} ${styles.quoteCard}`} lang={simulation.language}>
           {notes ? (
             <AnnotatedText
               text={simulation.text}

@@ -1,5 +1,35 @@
 # Changelog
 
+## Unreleased — the redesign, finished where a first-time reader looked
+
+From the first-time-reader walk of the redesign on a local production build (7 Dec 2026).
+
+- **Sign in, sign up, Profile & security** in the reader's language: the forms' words are the account package's (`authLabelsFor`, so "Continue with OrangeCat", "Or with email", "Password" are German or French too), the heading, the line saying why you are signing in (`authPurpose`) and the notes are in `messages/*.json` → `account`.
+- **Voices (`/who`)** is the Voices page: an editorial head that says what a voice is (a public figure answering an article, in an AI-written voice marked with the one "simulated" tag), one primary action (Examine an article), then "Find a voice" and everyone with a page. In English, German and French (`messages/*.json` → `who`).
+- **`/who/new`** and the writing tools' Speak, Improve, Photo and Chart panels in the reader's language.
+- **Footer note and the share image** of a simulated answer that has no public picture now open with the home page's line, "Question the news.", in each language.
+- **`/settings`**: each text-size and motion option is one tap target at least 44 px each way, its label wrapping the radio.
+- **A false byline is dropped.** An SRF article showed the author "aussen", the first words of its body ("Von aussen sieht man…"). A single lower-case word is no author (news agencies that sign in lower case, such as dpa or sda, are kept), a one-word author the model took from the start of a body sentence is refused (`bylineFromBody`), and a page's schema.org microdata byline (`itemprop="author"`, where SRF states it) is read before the model is asked.
+- **Still English**: the profile page `/who/<id>` and its share image.
+
+## Unreleased — a new face: "Question the news." over a photograph, pages in the reader's language
+
+- **Home**: "Question the news." over a public-domain press-room photograph (Library of Congress, 1902; credit under it), one Examine box, three articles from the wires (shown as "For you" when signed in), and four tools: Voices, Write, Investigations, My desk.
+- **Header and footer**: Examine, Voices, Write, Method, Journal; a language row (EN · DE · FR) that remembers the choice; `/de`, `/fr`, `/en` open the site in that language. The footer has three columns (Product, Method, Project); Privacy and Terms with 44 px targets, and no link to the private repository (it answered 404).
+- **About, Methodology, Numbers, Models, Journal, Tools, 404**: rewritten as editorial pages with credited pictures, in English, German and French. The methodology opens with "In 60 seconds"; its prompt rules stay in English, folded and marked as such. Privacy, Terms and the white paper are English, marked `lang="en"` with a notice in the reader's language.
+- **Voices**: every simulated voice is named "{name}, simulated" (never "AI {name}"), from one message; the product's own answers carry its name alone.
+- **My desk**: a dashboard of your readings, your writing and who you follow, with one button: Examine an article.
+- **Write and Settings** in the reader's language; every writing tool is 44 px; writers can add their own picture with required alt text (location and camera details removed). Until image storage is switched on the panel says so.
+- **Moved**: `/workspace` is now `/tools`.
+- **Found on the walk before release**: `/desk` failed to load; `/de` answered 500; the language row could switch the language on its own (prefetch); a draft that needed a name said nothing on a phone.
+
+## Unreleased — the maker of a reading can delete it
+
+From the live walk of the release: a reading made signed in showed no Delete button to the account that made it.
+
+- **Who made a reading survives the scrub.** The page that follows a job has the text taken out of the finished job (`scrubReadings` in `src/lib/jobs/store.ts`), which left `{ savedId }` and dropped the mark `madeReport` looked for, so nobody was ever the maker once their page had loaded. The scrubbed job now keeps `{ savedId, cached }`, and `madeReport` (`src/lib/reports/store.ts`) reads the job before the scrub, after it, and as it was left by the earlier scrub. For a job left without the mark, the first done job that led to the reading counts as its maker; later ones were served the saved copy. An account that got a reading from the cache still cannot delete it.
+- **`/articles/<id>`**: a refused delete is worded in the reader's language (`errorText`), as on `/r/<id>`.
+
 ## Unreleased — a role word is no author
 
 From the pre-deploy walk: an SRF page with no author in its metadata showed "auteur · Schweizer Radio und Fernsehen (SRF)" and every claim label read "CHECKABLE FACT · AUTEUR".

@@ -3,6 +3,9 @@ import { ArticleBody, ReadingProgress } from '@bitbaum/bip-kit/react';
 
 import { PROJECT_LINKS, ROUTES } from '@/lib/config/routes';
 import { getWhitepaper } from '@/lib/content/whitepaper';
+import { uiLocale } from '@/lib/i18n/ui-locale';
+
+import { EnglishOnly } from '../_components/editorial/Editorial';
 
 import styles from '../blog/blog.module.css';
 
@@ -12,14 +15,18 @@ export const metadata = {
     'The evidence model, review protocol, evaluation requirements and limits of open investigation.',
 };
 
-export default function WhitepaperPage() {
+export default async function WhitepaperPage() {
+  const locale = await uiLocale();
   const paper = getWhitepaper();
   if (!paper) throw new Error('The reviewed technical white paper is missing.');
   return (
     <>
       <ReadingProgress />
 
-      <main id="main-content" className={`${styles.article} bb-frame`}>
+      <main id="main-content" className={`editorial ${styles.article} bb-frame`} lang="en">
+        <div lang={locale}>
+          <EnglishOnly locale={locale} />
+        </div>
         <Link className={styles.back} href={ROUTES.methodology}>
           ← Explore the method
         </Link>
@@ -28,12 +35,6 @@ export default function WhitepaperPage() {
             <p className={styles.eyebrow}>Technical white paper / Working draft / {paper.date}</p>
             <h1>{paper.title}</h1>
             <p>{paper.summary}</p>
-            <a
-              className={styles.back}
-              href={`${PROJECT_LINKS.repository}/blob/main/content/research/2026-10-22-open-investigation.md`}
-            >
-              Inspect the versioned source →
-            </a>
           </header>
           <div className={`${styles.articleBody} journalTheme`}>
             <ArticleBody blocks={paper.blocks} />

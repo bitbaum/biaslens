@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { errorText, type ApiError } from '@/lib/client/api-error';
+import type { OutputLanguage } from '@/lib/config/languages';
 
 import styles from './article.module.css';
 
@@ -24,6 +25,7 @@ export function ArticleActions({
   owner,
   published,
   reportId,
+  language = 'en',
 }: {
   id: string;
   title: string;
@@ -31,6 +33,8 @@ export function ArticleActions({
   owner: boolean;
   published: boolean;
   reportId: string | null;
+  /** The reader's language: a refused delete is worded in it. */
+  language?: OutputLanguage;
 }) {
   const router = useRouter();
   const [copied, setCopied] = useState(false);
@@ -64,9 +68,15 @@ export function ArticleActions({
       const response = await fetch(`/api/writing/${id}`, { method: 'DELETE' });
       const payload = (await response.json()) as { ok?: boolean; error?: ApiError };
       if (!payload.ok) {
-        // This page's own words are English; the refusal is worded from its code to match.
+        // The refusal is worded from its code in the reader's language; English stays
+        // the fallback on an English page only.
         setError(
-          errorText(payload.error, 'en', 'The article could not be deleted.', response.status),
+          errorText(
+            payload.error,
+            language,
+            language === 'en' ? 'The article could not be deleted.' : undefined,
+            response.status,
+          ),
         );
         setDeleting(false);
         setConfirming(false);
@@ -75,7 +85,11 @@ export function ArticleActions({
       router.push('/desk');
       router.refresh();
     } catch {
-      setError('The article could not be deleted. Check your connection and try again.');
+      setError(
+        language === 'en'
+          ? 'The article could not be deleted. Check your connection and try again.'
+          : errorText({ code: 'NETWORK' }, language),
+      );
       setDeleting(false);
     }
   };

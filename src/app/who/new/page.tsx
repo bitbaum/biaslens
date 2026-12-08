@@ -4,20 +4,20 @@ import { redirect } from 'next/navigation';
 import { and, eq } from 'drizzle-orm';
 
 import { getSession } from '@/lib/auth';
-import { BRAND } from '@/lib/config/brand';
 import { ROUTES } from '@/lib/config/routes';
+import { whoCopy } from '@/lib/config/who-copy';
 import { db } from '@/lib/db/client';
 import { profiles } from '@/lib/db/schema';
+import { uiLocale } from '@/lib/i18n/ui-locale';
 
 import { CreateProfile } from './CreateProfile';
 import styles from '../who.module.css';
 
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = {
-  title: 'Create your profile',
-  description: `Your own page on ${BRAND.name}: what you write, the positions you hold, and the answers you give.`,
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = whoCopy(await uiLocale()).new;
+  return { title: copy.metaTitle, description: copy.metaDescription, robots: { index: false } };
+}
 
 /**
  * An account makes its own profile: no Wikidata needed, held by the account
@@ -28,6 +28,9 @@ type Props = { searchParams: Promise<{ welcome?: string }> };
 export default async function NewProfile({ searchParams }: Props) {
   // Just signed up: the profile is offered, never required.
   const welcome = (await searchParams).welcome === '1';
+  const language = await uiLocale();
+  const all = whoCopy(language);
+  const copy = all.new;
   const user = (await getSession().catch(() => null))?.user ?? null;
   if (user && process.env.DATABASE_URL) {
     const [mine] = await db
@@ -40,26 +43,26 @@ export default async function NewProfile({ searchParams }: Props) {
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
       <p className={styles.kicker}>
-        <Link href={ROUTES.who}>Who is speaking</Link> · Your profile
+        <Link href={ROUTES.who}>{all.index.eyebrow}</Link> · {copy.kicker}
       </p>
-      <h1>{welcome ? 'Welcome. Make your own profile?' : 'Create your profile'}</h1>
-      <p className={styles.dek}>
-        A page of your own, like the public figures here have: what you write, the positions you
-        hold in your own words, and your answers to articles. You hold it from the start.
-      </p>
+      <h1>{welcome ? copy.welcomeTitle : copy.title}</h1>
+      <p className={styles.dek}>{copy.dek}</p>
       {welcome && (
         <p>
-          Not now? <Link href="/desk">Go to your desk</Link>. You can make it any time from Who is
-          speaking.
+          {copy.notNow} <Link href="/desk">{copy.toDesk}</Link>. {copy.anyTime}
         </p>
       )}
       {user ? (
-        <CreateProfile defaultName={user.name ?? ''} />
+        <CreateProfile defaultName={user.name ?? ''} language={language} />
       ) : (
-        <p>
-          <Link href={`/sign-in?next=${encodeURIComponent(`${ROUTES.who}/new`)}`}>Sign in</Link> to
-          create your profile. It belongs to your account, and deleting the account deletes it.
-        </p>
+        <>
+          <p>
+            <Link href={`/sign-in?next=${encodeURIComponent(`${ROUTES.who}/new`)}`}>
+              {copy.signIn}
+            </Link>
+          </p>
+          <p className={styles.note}>{copy.signInWhy}</p>
+        </>
       )}
     </main>
   );

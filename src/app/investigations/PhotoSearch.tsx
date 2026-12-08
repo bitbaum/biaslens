@@ -3,33 +3,37 @@
 import { useState } from 'react';
 
 import type { InvestigationImage } from '@/lib/domain/investigation';
+import { writeCopy, type WriteCopy } from '@/lib/config/write-copy';
 
 import styles from './investigation.module.css';
 
-/** Finds openly licensed Commons photos; credit and licence come from the file page. */
-export function PhotoSearch({ onPick }: { onPick: (image: InvestigationImage) => void }) {
+/**
+ * Finds openly licensed Commons photos; credit and licence come from the file
+ * page. Speaks the writer's language when the composer passes its words; the
+ * investigation editor, English only, leaves them out.
+ */
+export function PhotoSearch({
+  onPick,
+  copy = writeCopy('en'),
+}: {
+  onPick: (image: InvestigationImage) => void;
+  copy?: WriteCopy;
+}) {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
   const [images, setImages] = useState<InvestigationImage[]>([]);
   async function search() {
-    setStatus('Searching Wikimedia Commons…');
+    setStatus(copy.photoSearching);
     const response = await fetch('/api/images/search?q=' + encodeURIComponent(q));
     const body = await response.json();
-    if (!body.ok) return setStatus(body.error?.message ?? 'Search failed.');
+    if (!body.ok) return setStatus(body.error?.message ?? copy.photoFailed);
     setImages(body.images);
-    setStatus(
-      body.images.length
-        ? `${body.images.length} openly licensed photos.`
-        : 'No openly licensed photos found.',
-    );
+    setStatus(body.images.length ? copy.photoFound(body.images.length) : copy.photoNone);
   }
   return (
     <div className={styles.photoSearch}>
-      <h3>Add a photo</h3>
-      <p className={styles.meta}>
-        From Wikimedia Commons, openly licensed only. The credit and licence are filled in from the
-        file page.
-      </p>
+      <h3>{copy.photoHeading}</h3>
+      <p className={styles.meta}>{copy.photoIntro}</p>
       <form
         className={styles.actions}
         onSubmit={(e) => {
@@ -38,17 +42,17 @@ export function PhotoSearch({ onPick }: { onPick: (image: InvestigationImage) =>
         }}
       >
         <input
-          aria-label="Photo search"
+          aria-label={copy.photoSearchLabel}
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="e.g. Zurich apartment buildings"
+          placeholder={copy.photoPlaceholder}
         />
         <button
           type="submit"
           className="bb-button bb-button--secondary"
           disabled={q.trim().length < 3}
         >
-          Search
+          {copy.photoSearch}
         </button>
       </form>
       <p role="status" className={styles.meta}>
@@ -67,7 +71,7 @@ export function PhotoSearch({ onPick }: { onPick: (image: InvestigationImage) =>
               className="bb-button bb-button--secondary"
               onClick={() => onPick(image)}
             >
-              Use this photo
+              {copy.photoUse}
             </button>
           </figure>
         ))}

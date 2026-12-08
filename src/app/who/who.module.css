@@ -260,3 +260,45 @@
 .turn h2 {
   margin: 4px 0 8px;
 }
+
+/* One simulated answer as a card: a hairline frame, the text at reading size,
+   a large opening mark in the accent. The label and notice stay above it. */
+.quoteCard {
+  position: relative;
+  max-width: 72ch;
+  padding: clamp(28px, 4vw, 44px) clamp(20px, 4vw, 44px) clamp(12px, 2vw, 20px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card, 12px);
+  background: var(--color-surface);
+}
+
+.quoteCard::before {
+  content: '“';
+  position: absolute;
+  top: 2px;
+  left: clamp(14px, 3vw, 34px);
+  color: var(--color-brand);
+  font: 400 64px/1 var(--font-sans);
+}
+
+.quoteCard p {
+  font-size: 19px;
+}
+
+/* The Voices page: the editorial head runs the frame's full width (with its
+   photograph); the search and the list below keep the reading measure. */
+.voices {
+  max-width: none;
+  padding-block: 0 clamp(56px, 8vw, 112px);
+}
+.voices h1 {
+  font: var(--type-page-title);
+  margin: 0;
+}
+.voices > section {
+  max-width: 860px;
+}
+.voices h3 {
+  font-size: 18px;
+  margin: 0 0 4px;
+}

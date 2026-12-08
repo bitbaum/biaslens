@@ -27,3 +27,13 @@ describe('authPurpose', () => {
     expect(authPurpose('/articles/abc123').signIn).toMatch(/conversation/);
   });
 });
+
+describe('authPurpose in the reader’s language', () => {
+  it('speaks German and French, never English, when they are chosen', () => {
+    expect(authPurpose('/desk', 'de').signIn).toMatch(/^Melden Sie sich an/);
+    expect(authPurpose('/write', 'fr').signUp).toMatch(/^Une adresse e-mail/);
+    for (const language of ['de', 'de-CH', 'fr'] as const)
+      for (const next of ['/write', '/desk', '/articles/abc', '/who/Q1/claim', '/who/new', '/'])
+        expect(authPurpose(next, language).signIn).not.toMatch(/Sign in/);
+  });
+});

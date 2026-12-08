@@ -99,3 +99,22 @@ describe('the product name is written out in one place', () => {
     expect(offending).toEqual([]);
   });
 });
+
+describe('the messages name the product only through {product}', () => {
+  it('never write the name out, in any language', async () => {
+    const { readFileSync } = await import('node:fs');
+    const offending: string[] = [];
+    for (const language of ['en', 'de', 'fr']) {
+      const walk = (tree: unknown, path: string) => {
+        if (typeof tree === 'string') {
+          if (/BiasLens|biaslens\.orangecat\.ch/i.test(tree)) offending.push(`${language}:${path}`);
+          return;
+        }
+        for (const [key, value] of Object.entries(tree as Record<string, unknown>))
+          walk(value, path ? `${path}.${key}` : key);
+      };
+      walk(JSON.parse(readFileSync(`messages/${language}.json`, 'utf8')), '');
+    }
+    expect(offending).toEqual([]);
+  });
+});

@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { eq } from 'drizzle-orm';
-import { DEFAULT_AUTH_LABELS, signInMethods } from '@bitbaum/accountkit/auth';
+import { authLabelsFor, signInMethods } from '@bitbaum/accountkit/auth';
 import { returnPath } from '@bitbaum/accountkit/orangecat';
 import { account } from '@bitbaum/accountkit/auth/schema';
 import { authStatus, getSession, mailConfigured } from '@/lib/auth';
+import { accountCopy } from '@/lib/config/account-copy';
+import { OUTPUT_LANGUAGES } from '@/lib/config/languages';
+import { uiLocale } from '@/lib/i18n/ui-locale';
 import { db } from '@/lib/db/client';
 import { AccountForms } from './AccountForms';
 import './account.css';
@@ -25,7 +28,11 @@ export async function AccountScreen({
   const fallback = mode === 'sign-up' ? '/who/new?welcome=1' : '/desk';
   const safeNext = returnPath(requested, fallback);
   const next = /^\/(?:sign-in|sign-up)(?:[/?#]|$)/.test(safeNext) ? fallback : safeNext;
-  const purpose = authPurpose(next);
+  const language = await uiLocale();
+  const copy = accountCopy(language).screen;
+  // The forms' words are the account package's, in the reader's language.
+  const labels = authLabelsFor(language);
+  const purpose = authPurpose(next, language);
   const status = authStatus();
   const session = await getSession();
   if (session && mode !== 'account' && !recovering) redirect(next);
@@ -45,21 +52,21 @@ export async function AccountScreen({
         className={'bb-frame account-screen' + (mode === 'account' ? '' : ' account-screen--auth')}
       >
         <header>
-          <p>YOUR BIASLENS ACCOUNT</p>
+          <p>{copy.kicker}</p>
           <h1>
             {mode === 'account'
-              ? 'Profile & security'
+              ? copy.accountTitle
               : recovering
-                ? DEFAULT_AUTH_LABELS.recovery?.reset
+                ? labels.recovery?.reset
                 : mode === 'sign-up'
-                  ? DEFAULT_AUTH_LABELS.createAccount
-                  : DEFAULT_AUTH_LABELS.signIn}
+                  ? labels.createAccount
+                  : labels.signIn}
           </h1>
           <p>
             {mode === 'account'
-              ? 'Update your profile and manage how you sign in.'
+              ? copy.accountLead
               : recovering
-                ? 'Choose a new password, then sign in again.'
+                ? copy.recoveringLead
                 : mode === 'sign-up'
                   ? purpose.signUp
                   : purpose.signIn}
@@ -74,21 +81,20 @@ export async function AccountScreen({
               next={next}
               user={session?.user}
               linked={linked}
+              labels={labels}
+              locale={OUTPUT_LANGUAGES[language].html}
             />
           ) : (
             <div role="status">
-              <h2>Accounts are being configured</h2>
-              <p>You can examine articles without signing in.</p>
+              <h2>{copy.notReadyTitle}</h2>
+              <p>{copy.notReadyText}</p>
               <Link className="bb-button bb-button--secondary" href="/analyze">
-                Examine an article →
+                {copy.notReadyAction} →
               </Link>
             </div>
           )}
         </div>
-        <p className="account-storage-note">
-          Article examination and investigations work without an account. Your current notebook is
-          saved in this browser, not synced to your account. Export a copy before changing devices.
-        </p>
+        <p className="account-storage-note">{copy.storageNote}</p>
       </main>
     </>
   );

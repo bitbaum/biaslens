@@ -1,0 +1,52 @@
+/* A headline's picture: a fixed 16:10 box, the typographic tile underneath. */
+.cardMedia {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
+}
+
+.tile {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 18px;
+  color: var(--color-text-muted);
+}
+
+.tileInitial {
+  font-family: var(--font-display);
+  font-size: 64px;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.tileName {
+  font: 600 12px/1.4 var(--font-sans);
+  letter-spacing: var(--tracking-caps, 0.16em);
+  text-transform: uppercase;
+}
+
+.cardPhoto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 240ms ease-out;
+}
+
+.cardMedia[data-state='shown'] .cardPhoto {
+  opacity: var(--photo-opacity);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cardPhoto {
+    transition: none;
+  }
+}

@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArticleBody, ReadingProgress } from '@bitbaum/bip-kit/react';
+import { MermaidBlock } from '@bitbaum/bip-kit/react/mermaid';
+import { ArticleChartBlock } from '@bitbaum/writingkit/react/chart';
+import '@bitbaum/chartkit/styles.css';
 import { parseContentBlocks } from '@bitbaum/bip-kit';
 
 import { getSession } from '@/lib/auth';
@@ -12,6 +15,8 @@ import { readingMinutes } from '@/lib/writing/input';
 import { listComments } from '@/lib/writing/comments';
 import { db } from '@/lib/db/client';
 import { loadResponses, loadWrittenArticle } from '@/lib/writing/load';
+
+import { uiLocale } from '@/lib/i18n/ui-locale';
 
 import { ArticleActions } from './ArticleActions';
 import { Comments } from './Comments';
@@ -64,7 +69,8 @@ export default async function WrittenArticlePage({ params }: Props) {
     article.respondToId ? loadWrittenArticle(article.respondToId) : null,
     article.status === 'published' && process.env.DATABASE_URL ? listComments(db, article.id) : [],
   ]);
-  const blocks = parseContentBlocks(article.body);
+  // Lenient: a chart bip-kit's own spec cannot read is handed to writingkit's renderer, never fails the page.
+  const blocks = parseContentBlocks(article.body, { charts: 'lenient' });
   const owner = session?.user.id === article.authorId;
   const url = BRAND.siteOrigin ? `${BRAND.siteOrigin}/articles/${article.id}` : null;
 
@@ -118,9 +124,13 @@ export default async function WrittenArticlePage({ params }: Props) {
             owner={owner}
             published={article.status === 'published'}
             reportId={article.reportId}
+            language={await uiLocale()}
           />
           <div className={`${styles.body} journalTheme`}>
-            <ArticleBody blocks={blocks} />
+            <ArticleBody
+              blocks={blocks}
+              components={{ chart: ArticleChartBlock, mermaid: MermaidBlock }}
+            />
           </div>
         </article>
 

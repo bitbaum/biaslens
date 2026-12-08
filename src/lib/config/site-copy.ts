@@ -10,16 +10,24 @@ import { cached, copyFrom } from './copy';
 
 export interface SiteCopy {
   nav: {
-    today: string;
+    home: string;
     examine: string;
     voices: string;
     write: string;
     desk: string;
+    method: string;
+    journal: string;
     signIn: string;
     skip: string;
     main: string;
     menu: string;
   };
+  lang: Record<'label' | 'en' | 'de' | 'fr' | 'englishOnly', string>;
+  credit: (title: string, author: string, year: string, license: string) => string;
+  photos: Record<
+    'pressRoom' | 'linotype' | 'readingRoom' | 'subscribers' | 'newspaperReader' | 'monkBySea',
+    string
+  >;
   account: {
     write: string;
     desk: string;
@@ -31,35 +39,54 @@ export interface SiteCopy {
     menu: string;
     trigger: (name: string) => string;
   };
-  beta: string;
   tagline: string;
   footer: {
     note: string;
-    group: string;
+    product: string;
+    methodGroup: string;
+    project: string;
     examine: string;
-    method: string;
+    voices: string;
+    write: string;
+    desk: string;
+    how: string;
+    methodology: string;
+    whitepaper: string;
+    numbers: string;
+    models: string;
     about: string;
     journal: string;
+    roadmap: string;
+    changelog: string;
+    tools: string;
     privacy: string;
     terms: string;
     source: string;
-    beta: string;
+    betaLine: string;
   };
   home: {
     statement: string;
     lead: string;
+    eyebrow: string;
     linkLabel: string;
     placeholder: string;
     examine: string;
     alternative: string;
     promise: string;
-    stepsLabel: string;
-    steps: Record<'who' | 'whoText' | 'rests' | 'restsText' | 'missing' | 'missingText', string>;
-    headlines: string;
-    headlinesNote: string;
+    today: string;
+    todayNote: string;
+    forYou: string;
+    forYouNote: string;
+    more: (count: number) => string;
+    minutesAgo: (count: number) => string;
+    hoursAgo: (count: number) => string;
     examineIt: string;
     writeAbout: string;
     noWire: string;
+    featuresTitle: string;
+    features: {
+      voices: { title: string; text: (tag: string) => string; link: string };
+    } & Record<'write' | 'investigations' | 'desk', { title: string; text: string; link: string }>;
     investigation: string;
     investigationOpen: string;
   };

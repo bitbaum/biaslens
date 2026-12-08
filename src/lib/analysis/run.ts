@@ -6,7 +6,7 @@ import { forbiddenLabelsIn, stripForbiddenSentences } from '@/lib/config/vocabul
 import { METHOD_VERSION } from '@/lib/domain/epistemic-graph';
 
 import type { AnalyzeInput } from './input';
-import { cleanByline } from './byline';
+import { bylineFromBody, cleanByline } from './byline';
 import { computeMetrics } from './metrics';
 import {
   articleBlock,
@@ -330,8 +330,10 @@ export async function analyzeArticle(
     date: metadata?.date ?? null,
   });
   const fromModel = cleanByline(reading.data.byline);
+  // Nor may the model name the first words of the body ("Von aussen sieht man…" gave "aussen").
+  const modelAuthors = fromModel.authors.filter((name) => !bylineFromBody(name, body));
   const byline = {
-    authors: fromPage.authors.length ? fromPage.authors : fromModel.authors,
+    authors: fromPage.authors.length ? fromPage.authors : modelAuthors,
     publication: fromPage.publication ?? fromModel.publication,
     date: fromPage.date ?? fromModel.date,
     source: fromPage.authors.length ? ('page-metadata' as const) : ('model' as const),

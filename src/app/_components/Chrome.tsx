@@ -1,6 +1,5 @@
 'use client';
 import { usePathname } from 'next/navigation';
-import Image from 'next/image';
 import Link from 'next/link';
 import { SiteMasthead, SiteTabBar, SiteIcon } from '@bitbaum/sitekit/react';
 import { BRAND } from '@/lib/config/brand';
@@ -8,17 +7,30 @@ import type { OutputLanguage } from '@/lib/config/languages';
 import { ROUTES } from '@/lib/config/routes';
 import { siteCopy } from '@/lib/config/site-copy';
 import { AccountControl } from './AccountControl';
-import styles from './Chrome.module.css';
+import { BrandMark } from './BrandMark';
+import { SiteLanguages } from './SiteLanguages';
 
 /**
- * The five places a reader goes, the same in the desktop nav and the phone
- * tab bar: read, examine, see who speaks, write, come back to their own work.
- * Everything else (method, journal, tools) is one step away in the footer.
+ * The places a reader goes from any page. Desktop: what the product does and
+ * how (examine, voices, write, method, journal); the wordmark is home, and a
+ * signed-in reader's desk sits by their account. Phone tab bar: home, the
+ * three tools and the desk, one tap each. Everything else is in the footer.
  */
-function navigation(locale: OutputLanguage) {
+function headerItems(locale: OutputLanguage) {
   const nav = siteCopy(locale).nav;
   return [
-    { path: ROUTES.home.slice(1), label: nav.today, icon: <SiteIcon name="home" /> },
+    { path: ROUTES.analyze.slice(1), label: nav.examine },
+    { path: ROUTES.who.slice(1), label: nav.voices },
+    { path: ROUTES.write.slice(1), label: nav.write },
+    { path: ROUTES.methodology.slice(1), label: nav.method },
+    { path: ROUTES.blog.slice(1), label: nav.journal },
+  ];
+}
+
+function tabItems(locale: OutputLanguage) {
+  const nav = siteCopy(locale).nav;
+  return [
+    { path: ROUTES.home.slice(1), label: nav.home, icon: <SiteIcon name="home" /> },
     { path: ROUTES.analyze.slice(1), label: nav.examine, icon: <SiteIcon name="search" /> },
     { path: ROUTES.who.slice(1), label: nav.voices, icon: <SiteIcon name="user" /> },
     { path: ROUTES.write.slice(1), label: nav.write, icon: <SiteIcon name="write" /> },
@@ -27,9 +39,9 @@ function navigation(locale: OutputLanguage) {
 }
 
 /**
- * Product configuration only; sitekit owns the shell. `tabBar` makes the
- * phone tab bar the navigation below 48rem (no second menu); from 48rem up the
- * same five places are a visible row in the header, never behind a button.
+ * Product configuration only; sitekit owns the shell, langkit the language
+ * row. `tabBar` makes the phone tab bar the navigation below 48rem (no second
+ * menu); from 48rem up the places are a visible row, never behind a button.
  */
 export function SiteHeader({ locale }: { locale: OutputLanguage }) {
   const pathname = usePathname() || '/';
@@ -39,27 +51,20 @@ export function SiteHeader({ locale }: { locale: OutputLanguage }) {
       appearance="application"
       tabBar
       chrome={{ name: BRAND.name, tagline: copy.tagline, footerNote: copy.footer.note }}
-      navItems={navigation(locale).map(({ path, label }) => ({ path, label }))}
+      navItems={headerItems(locale)}
       currentPath={pathname.replace(/^\//, '')}
       mainId="main-content"
       skipLabel={copy.nav.skip}
       navLabel={copy.nav.main}
       menuLabel={copy.nav.menu}
       Link={Link}
-      brand={
+      brand={<BrandMark />}
+      actions={
         <>
-          {BRAND.logoPath ? (
-            <Image src={BRAND.logoPath} width={32} height={32} alt="" unoptimized />
-          ) : (
-            <svg className={styles.mark} viewBox="0 0 32 32" aria-hidden="true">
-              <circle cx="12" cy="16" r="8.5" />
-              <circle cx="20" cy="16" r="8.5" />
-            </svg>
-          )}
-          <span>{BRAND.name}</span>
+          <SiteLanguages locale={locale} label={copy.lang.label} className="site-language" />
+          <AccountControl locale={locale} />
         </>
       }
-      actions={<AccountControl locale={locale} />}
     />
   );
 }
@@ -74,6 +79,6 @@ export function SiteHeader({ locale }: { locale: OutputLanguage }) {
 export function SiteTabs({ locale }: { locale: OutputLanguage }) {
   const pathname = usePathname() || '/';
   return (
-    <SiteTabBar items={navigation(locale)} currentPath={pathname.replace(/^\//, '')} Link={Link} />
+    <SiteTabBar items={tabItems(locale)} currentPath={pathname.replace(/^\//, '')} Link={Link} />
   );
 }

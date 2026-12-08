@@ -1,190 +1,175 @@
-import {
-  METHOD_VERSION,
-  auditEpistemicGraph,
-  type EpistemicGraph,
-} from '@/lib/domain/epistemic-graph';
+import type { Metadata } from 'next';
 
-import { ArticleMethod } from './ArticleMethod';
+import { ONE_SIDED } from '@/lib/analysis/metrics';
+import { REPORT_PROMPT_VERSION } from '@/lib/analysis/prompts';
+import { pagesCopy } from '@/lib/config/pages-copy';
+import { PROJECT_LINKS } from '@/lib/config/routes';
+import { SYSTEM_FORBIDDEN_LABELS } from '@/lib/config/vocabulary';
+import { METHOD_VERSION } from '@/lib/domain/epistemic-graph';
+import { TECHNIQUES, techniqueName, techniqueShort } from '@/lib/domain/techniques';
+import { uiLocale } from '@/lib/i18n/ui-locale';
+
+import { EditorialHead, Numbered, NextStep } from '../_components/editorial/Editorial';
 import styles from './methodology.module.css';
-import { BRAND } from '@/lib/config/brand';
 
-export const metadata = {
-  title: 'Open Epistemic Method',
-  description:
-    'An open, challengeable protocol for investigating claims, evidence, causal links and history.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const copy = pagesCopy(await uiLocale()).method;
+  return { title: copy.title, description: copy.dek };
+}
 
-const example: EpistemicGraph = {
-  methodVersion: METHOD_VERSION,
-  question: 'Does a flat tax cause faster economic growth?',
-  claims: [
-    {
-      id: 'tax',
-      text: 'Flat taxes improve the business environment',
-      kind: 'causal',
-      scope: 'Jurisdiction and years to be specified',
-    },
-    {
-      id: 'investment',
-      text: 'A better business environment increases productive investment',
-      kind: 'causal',
-    },
-    {
-      id: 'growth',
-      text: 'Higher investment increases long-run real growth',
-      kind: 'causal',
-    },
-  ],
-  evidence: [],
-  relations: [
-    {
-      id: 'link-1',
-      fromClaimId: 'tax',
-      toClaimId: 'investment',
-      kind: 'proposed_cause',
-      review: 'candidate',
-      evidenceIds: [],
-      rationale: 'Hypothesis connecting policy to incentives and investment',
-    },
-    {
-      id: 'link-2',
-      fromClaimId: 'investment',
-      toClaimId: 'growth',
-      kind: 'proposed_cause',
-      review: 'candidate',
-      evidenceIds: [],
-      rationale: 'Hypothesis connecting investment and growth',
-    },
-  ],
-  challenges: [],
-};
+/**
+ * The method, in three layers: the 60-second version, how a reading is made
+ * (rendered from the config the pipeline runs on, so it cannot drift), and the
+ * catalogue. The rules the model receives are shown exactly, in English, in a
+ * fold: they are the prompt text, and a translation would not be what runs.
+ */
+export default async function MethodologyPage() {
+  const locale = await uiLocale();
+  const copy = pagesCopy(locale).method;
+  const quick = [
+    [copy.quick.one, copy.quick.oneText],
+    [copy.quick.two, copy.quick.twoText],
+    [copy.quick.three, copy.quick.threeText],
+  ] as const;
+  const read = [
+    [copy.read.one, copy.read.oneText],
+    [copy.read.two, copy.read.twoText],
+    [copy.read.three, copy.read.threeText],
+  ] as const;
+  const m = copy.measures;
+  const measures = [
+    [m.voices, m.voicesText],
+    [m.oneSided, m.oneSidedText(ONE_SIDED.minKnown, Math.round(ONE_SIDED.share * 100))],
+    [m.quoted, m.quotedText],
+    [m.unsourced, m.unsourcedText],
+    [m.sameSource, m.sameSourceText],
+    [m.polls, m.pollsText],
+  ] as const;
+  const s = copy.steps;
+  const steps = [
+    [s.capture, s.captureText],
+    [s.decompose, s.decomposeText],
+    [s.test, s.testText],
+    [s.attribute, s.attributeText],
+    [s.compare, s.compareText],
+    [s.challenge, s.challengeText],
+  ] as const;
+  const p = copy.principles;
 
-const audit = auditEpistemicGraph(example);
-
-const steps = [
-  ['01', 'Capture', 'Preserve what was actually said, by whom, when and where.'],
-  ['02', 'Decompose', 'Separate historical, empirical, causal, predictive and value claims.'],
-  ['03', 'Test', 'Specify what would disconfirm each proposition or mechanism.'],
-  ['04', 'Attribute', 'Trace every source, excerpt, method and relationship.'],
-  ['05', 'Compare', 'Examine independent evidence, rival accounts and missing context.'],
-  ['06', 'Challenge', 'Invite counterexamples, criticism, corrections and transparent responses.'],
-];
-
-export default function MethodologyPage() {
   return (
-    <>
-      <main id="main-content" className={`${styles.page} bb-frame`}>
-        <header className={styles.hero}>
-          <p className={styles.eyebrow}>Public method / Version {METHOD_VERSION} / Provisional</p>
-          <h1>How {BRAND.name} works.</h1>
-          <p className={styles.lead}>
-            Every claim should be open to inspection. Every piece of evidence should have an origin.
-            Every connection should say why it exists. Every conclusion should be challengeable.
-          </p>
-          <div className={`${styles.actions} bb-actions`}>
-            <a
-              className={`${styles.actionPrimary} bb-button bb-button--primary`}
-              href="https://github.com/bitbaum/biaslens/issues/new?template=methodology-challenge.yml"
-            >
-              Challenge the method →
-            </a>
-            <a
-              className={`${styles.actionSecondary} bb-button bb-button--secondary`}
-              href="https://github.com/bitbaum/biaslens/blob/main/docs/methodology/open-epistemic-method-v0.1.md"
-            >
-              Read the complete protocol →
-            </a>
-          </div>
-          <p className={styles.caveat}>
-            This is an evolving research method, not an automated arbiter of truth. Some linked
-            features are proposed and are not yet operational.
-          </p>
-        </header>
+    <main id="main-content" className={`editorial bb-frame ${styles.page}`}>
+      <EditorialHead
+        locale={locale}
+        eyebrow={copy.eyebrow(METHOD_VERSION)}
+        title={copy.title}
+        dek={copy.dek}
+        picture="linotype"
+      >
+        <p className={styles.caveat}>{copy.caveat}</p>
+      </EditorialHead>
 
-        <section aria-labelledby="method-heading" className={styles.section}>
-          <div className={styles.sectionIntro}>
-            <p className={styles.eyebrow}>How the method works</p>
-            <h2 id="method-heading">Evidence before conclusions.</h2>
-            <p>
-              A news article, an ancient manuscript and a causal economic theory require different
-              kinds of investigation, but share the same standards of provenance and criticism.
-            </p>
-          </div>
-          <ol className={styles.stepGrid}>
-            {steps.map(([number, title, description]) => (
-              <li className={styles.step} key={number}>
-                <span className={styles.stepNumber}>{number}</span>
-                <h3>{title}</h3>
-                <p>{description}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
+      <section className={styles.quick} id="in-60-seconds" aria-labelledby="quick-title">
+        <h2 id="quick-title" className={styles.quickTitle}>
+          {copy.quickTitle}
+        </h2>
+        <ol className={styles.quickSteps}>
+          {quick.map(([title, text], index) => (
+            <li key={title}>
+              <span className={styles.step} aria-hidden="true">
+                {index + 1}
+              </span>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <ArticleMethod />
+      <Numbered n={1} id="reading" title={copy.readTitle}>
+        <p className={styles.version}>{REPORT_PROMPT_VERSION}</p>
+        <p>{copy.readIntro}</p>
+        <ol className={styles.rules}>
+          {read.map(([title, text]) => (
+            <li key={title}>
+              <strong>{title}.</strong> {text}
+            </li>
+          ))}
+        </ol>
+      </Numbered>
 
-        <section aria-labelledby="graph-heading" className={styles.graphSection}>
-          <div className={styles.sectionIntro}>
-            <p className={styles.eyebrow}>An example, not a finding</p>
-            <h2 id="graph-heading">Connect the dots. Audit the connections.</h2>
-            <p>
-              Here is a possible economic argument. We have deliberately attached no evidence. The
-              method shows uncertainty instead of manufacturing an answer.
-            </p>
-          </div>
-          <div className={styles.graphFlow}>
-            {example.claims.map((claim, index) => (
-              <div className={styles.graphSegment} key={claim.id}>
-                <div className={styles.graphCard}>
-                  <span className={styles.graphLabel}>Hypothesis {index + 1}</span>
-                  <strong>{claim.text}</strong>
-                  <p>{audit.claims[index]?.gaps.join(' · ')}</p>
-                </div>
-                {index < example.claims.length - 1 && (
-                  <div className={styles.graphArrow} aria-label="Causal relation not demonstrated">
-                    ↓ <span>Unverified connection</span>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-          <p className={styles.warning}>
-            Two plausible arrows do not establish a causal effect. Missing definitions, confounders
-            and unexamined source relationships are research questions, not hidden assumptions.
-          </p>
-        </section>
-
-        <section aria-labelledby="participate-heading" className={styles.section}>
-          <div className={styles.sectionIntro}>
-            <p className={styles.eyebrow}>Open by design</p>
-            <h2 id="participate-heading">The methodology can be wrong too.</h2>
-            <p>
-              Challenge our rules. Propose counterexamples. Cite original records. We should retain
-              dissent and explanations for decisions, including when a conclusion is revised.
-            </p>
-          </div>
-          <div className={styles.principles}>
-            <div>
-              <h3>Histories are revisable</h3>
-              <p>
-                Manuscripts, artefacts, later accounts and political incentives must be
-                distinguished.
-              </p>
+      <Numbered n={2} id="measures" title={copy.measuresTitle}>
+        <dl className={styles.spec}>
+          {measures.map(([term, text]) => (
+            <div key={term}>
+              <dt>{term}</dt>
+              <dd>{text}</dd>
             </div>
-            <div>
-              <h3>Bias is not falsehood</h3>
-              <p>An accurate claim can be selectively presented. Both axes deserve inspection.</p>
+          ))}
+        </dl>
+      </Numbered>
+
+      <Numbered n={3} id="labels" title={copy.labelsTitle}>
+        <p>{copy.labelsText}</p>
+        <p className={styles.vocabulary} lang="en">
+          {Object.values(SYSTEM_FORBIDDEN_LABELS).flat().join(' · ')}
+        </p>
+      </Numbered>
+
+      <Numbered n={4} id="techniques" title={copy.catalogueTitle}>
+        <p>{copy.catalogueIntro(TECHNIQUES.length)}</p>
+        <ul className={styles.techniques}>
+          {TECHNIQUES.map((item) => (
+            <li key={item.id} id={'t-' + item.id} className={styles.technique}>
+              <h3>{techniqueName(item.id, locale)}</h3>
+              <p>{techniqueShort(item.id, locale)}</p>
+              <details className={styles.rulesFold}>
+                <summary>{copy.rulesSummary}</summary>
+                <dl lang="en">
+                  <dt>{copy.counts}</dt>
+                  <dd>{item.countsWhen}</dd>
+                  <dt>{copy.notCounts}</dt>
+                  <dd>{item.doesNotCountWhen}</dd>
+                  <dt>{copy.matters}</dt>
+                  <dd>{item.whyItMatters}</dd>
+                </dl>
+              </details>
+            </li>
+          ))}
+        </ul>
+      </Numbered>
+
+      <Numbered n={5} id="wider" title={copy.wideTitle}>
+        <p>{copy.wideIntro}</p>
+        <dl className={styles.spec}>
+          {steps.map(([term, text]) => (
+            <div key={term}>
+              <dt>{term}</dt>
+              <dd>{text}</dd>
             </div>
-            <div>
-              <h3>People can challenge AI</h3>
-              <p>Model responses will be labelled, sourced and subject to human correction.</p>
+          ))}
+        </dl>
+      </Numbered>
+
+      <Numbered n={6} id="challenge" title={copy.wrongTitle}>
+        <p>{copy.wrongText}</p>
+        <dl className={styles.spec}>
+          {[
+            [p.history, p.historyText],
+            [p.bias, p.biasText],
+            [p.people, p.peopleText],
+          ].map(([term, text]) => (
+            <div key={term}>
+              <dt>{term}</dt>
+              <dd>{text}</dd>
             </div>
-          </div>
-          <a className={styles.bottomLink} href="https://github.com/bitbaum/biaslens/issues">
-            Browse public discussions and challenges →
-          </a>
-        </section>
-      </main>
-    </>
+          ))}
+        </dl>
+        <p>
+          <a href={PROJECT_LINKS.challenge}>{copy.challenge} →</a>
+        </p>
+      </Numbered>
+
+      <NextStep href="/" label={copy.next} />
+    </main>
   );
 }

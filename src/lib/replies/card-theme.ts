@@ -7,7 +7,7 @@ export const CARD_THEME = {
   ink: '#1c2028',
   muted: '#5d6470',
   accent: '#3949ab',
-  paper: '#f7f8fa',
+  paper: '#f8f6f1',
   white: '#ffffff',
 } as const;
 

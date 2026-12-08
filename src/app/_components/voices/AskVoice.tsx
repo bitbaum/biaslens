@@ -1,5 +1,6 @@
 'use client';
 
+import { simulatedTag } from '@/lib/voices/label';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -12,7 +13,7 @@ import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import styles from './voices.module.css';
 
 /**
- * "Write AI Alex Karp's answer": the next voice in the argument, one tap from
+ * "Write Alex Karp’s answer (simulated)": the next voice in the argument, one tap from
  * the one just read. With `inReplyTo` it answers that text, so the argument
  * becomes a thread (see `/argument/<id>`). The answer is made from the same reading, published on
  * that person's profile under its label, and opened.
@@ -32,7 +33,7 @@ export function AskVoice({
   inReplyTo?: string | null;
   /** The profile's id, when it is known (an own profile has no Wikidata item to look up). */
   qid?: string | null;
-  /** The button's words, when not the usual "Write AI …'s answer". */
+  /** The button's words, when not the usual "Write …’s answer (tag)". */
   label?: string;
 }) {
   const copy = rewriteCopy(language);
@@ -87,7 +88,10 @@ export function AskVoice({
       >
         {busy
           ? copy.by.asking
-          : (label ?? (inReplyTo ? copy.by.answerThis(name) : copy.by.ask(name)))}
+          : (label ??
+            (inReplyTo
+              ? copy.by.answerThis(name, simulatedTag(language))
+              : copy.by.ask(name, simulatedTag(language))))}
       </button>
       {busy && waiting && (
         <p className={styles.error} aria-live="polite">

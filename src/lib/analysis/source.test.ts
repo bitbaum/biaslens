@@ -37,6 +37,20 @@ describe('cleanPdfPages', () => {
 });
 
 describe('pageMetadata', () => {
+  it('reads the author from schema.org microdata when there is no JSON-LD or meta author', () => {
+    // SRF, 7 Dec 2026: without this the body's "Von aussen sieht man…" became the byline.
+    const html =
+      '<meta property="og:site_name" content="Schweizer Radio und Fernsehen (SRF)">' +
+      '<p class="article-author__name"><span class="h-offscreen">Autor:&nbsp;</span>\n' +
+      '<span itemprop="author" itemscope itemtype="https://schema.org/Person">\n' +
+      '      <span itemprop="name">Charlotte Onfroy-Barrier / RTS</span>\n        </span></p>' +
+      '<div itemprop="articleBody"><p>Von aussen sieht man eine riesige Lagerhalle.</p></div>';
+    expect(pageMetadata(html)).toMatchObject({
+      authors: ['Charlotte Onfroy-Barrier / RTS'],
+      publication: 'Schweizer Radio und Fernsehen (SRF)',
+    });
+  });
+
   it('reads author, publisher and date from JSON-LD', () => {
     const html = `<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NewsArticle","headline":"Treue Fans","author":[{"@type":"Person","name":"Anna Muster"}],"publisher":{"@type":"Organization","name":"Seeländer Zeitung"},"datePublished":"2026-10-26T05:00:00Z"}]}</script>`;
     expect(pageMetadata(html)).toEqual({

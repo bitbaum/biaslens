@@ -15,9 +15,20 @@ function Hint() {
 }
 
 /** "Examine" beside a headline: opens the examination of that link, and shows it is on its way. */
-export function ExamineLink({ url, label = 'Examine' }: { url: string; label?: string }) {
+export function ExamineLink({
+  url,
+  label = 'Examine',
+  className,
+}: {
+  url: string;
+  label?: string;
+  className?: string;
+}) {
   return (
-    <Link className={styles.link} href={`/analyze?u=${encodeURIComponent(url)}`}>
+    <Link
+      className={[styles.link, className].filter(Boolean).join(' ')}
+      href={`/analyze?u=${encodeURIComponent(url)}`}
+    >
       {label}
       <Hint />
     </Link>

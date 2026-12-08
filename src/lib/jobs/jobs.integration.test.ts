@@ -177,12 +177,31 @@ describe('readings as jobs', () => {
     await claimNextJob(db);
     await setStage(db, id, 'assessing');
     expect((await getJob(db, id))?.stage).toBe('assessing');
-    await finishJob(db, id, { result: { sourceText: 'Der ganze Artikel.', saved: { id: 'r1' } } });
+    await finishJob(db, id, {
+      result: { sourceText: 'Der ganze Artikel.', saved: { id: 'r1', cached: false } },
+    });
     const done = await getJob(db, id);
     expect(done).toMatchObject({ state: 'done', input: {}, stage: null });
     expect(JSON.stringify(done?.result)).toContain('Der ganze Artikel.');
     await scrubReadings(db, { id });
-    expect((await getJob(db, id))?.result).toEqual({ savedId: 'r1' });
+    // The link stays, and whether this job made the reading: that is who may delete it.
+    expect((await getJob(db, id))?.result).toEqual({ savedId: 'r1', cached: false });
+    // Scrubbing again changes nothing.
+    await scrubReadings(db, { id });
+    expect((await getJob(db, id))?.result).toEqual({ savedId: 'r1', cached: false });
+  });
+
+  it('keeps that a job was served a cached reading, and never reads a missing flag as "made it"', async () => {
+    const finished = async (saved: unknown) => {
+      const id = await enqueueJob(db, { kind: 'analyze', requester: 'account:b', input: {} });
+      await claimNextJob(db);
+      await finishJob(db, id, { result: { saved } });
+      await scrubReadings(db, { id });
+      return (await getJob(db, id))?.result;
+    };
+    expect(await finished({ id: 'r2', cached: true })).toEqual({ savedId: 'r2', cached: true });
+    expect(await finished({ id: 'r3' })).toEqual({ savedId: 'r3', cached: true });
+    expect(await finished(null)).toEqual({ savedId: null, cached: null });
   });
 
   it('counts readings and simulations against separate allowances', async () => {

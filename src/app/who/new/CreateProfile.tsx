@@ -4,6 +4,9 @@ import { DictationField } from '@bitbaum/chatkit/react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import type { OutputLanguage } from '@/lib/config/languages';
+import { whoCopy } from '@/lib/config/who-copy';
+
 import styles from '../who.module.css';
 
 /** The first link that is not a full web address, by its number, or null. */
@@ -14,7 +17,14 @@ export function badLink(links: string[]): number | null {
   return index < 0 ? null : index + 1;
 }
 
-export function CreateProfile({ defaultName }: { defaultName: string }) {
+export function CreateProfile({
+  defaultName,
+  language,
+}: {
+  defaultName: string;
+  language: OutputLanguage;
+}) {
+  const { find, new: copy } = whoCopy(language);
   const router = useRouter();
   const [name, setName] = useState(defaultName);
   const [about, setAbout] = useState('');
@@ -26,9 +36,7 @@ export function CreateProfile({ defaultName }: { defaultName: string }) {
     event.preventDefault();
     const bad = badLink(links);
     if (bad) {
-      setError(
-        `Link ${bad} is not a full web address. Start it with https:// or leave the field empty.`,
-      );
+      setError(find.badLink(bad));
       return;
     }
     setBusy(true);
@@ -49,9 +57,9 @@ export function CreateProfile({ defaultName }: { defaultName: string }) {
         error?: { message?: string };
       };
       if (payload.ok && payload.path) return router.push(payload.path);
-      setError(payload.error?.message ?? 'The profile could not be made.');
+      setError(payload.error?.message ?? copy.failed);
     } catch {
-      setError('Could not reach the service. Check your connection and try again.');
+      setError(find.unreachable);
     }
     setBusy(false);
   };
@@ -59,7 +67,7 @@ export function CreateProfile({ defaultName }: { defaultName: string }) {
   return (
     // The page says what is wrong with a field, in its own words, not the browser's bubble.
     <form className={styles.find} onSubmit={submit} noValidate>
-      <label htmlFor="own-name">The name you are known by</label>
+      <label htmlFor="own-name">{copy.name}</label>
       <input
         id="own-name"
         value={name}
@@ -70,22 +78,22 @@ export function CreateProfile({ defaultName }: { defaultName: string }) {
         required
       />
       <DictationField
-        label="What you do, in one line (optional)"
+        label={copy.about}
         value={about}
         onValueChange={setAbout}
         maxLength={300}
         rows={2}
-        placeholder="e.g. translator and union officer in Bern"
+        placeholder={copy.aboutPlaceholder}
         voice={{ transcribeUrl: '/api/transcribe', rememberKey: 'biaslens:dictation' }}
       />
       <fieldset className={styles.links}>
-        <legend>Your links (optional): your website, where you publish</legend>
+        <legend>{copy.links}</legend>
         {links.map((link, index) => (
           <input
             key={index}
             type="url"
             inputMode="url"
-            aria-label={`Link ${index + 1}`}
+            aria-label={find.link(index + 1)}
             placeholder="https://"
             value={link}
             onChange={(event) =>
@@ -94,16 +102,13 @@ export function CreateProfile({ defaultName }: { defaultName: string }) {
           />
         ))}
       </fieldset>
-      <p className={styles.note}>
-        The page says it was made by your account for itself. Nobody checks the name, so use your
-        own. You can change what you hold on it at any time, and deleting your account deletes it.
-      </p>
+      <p className={styles.note}>{copy.note}</p>
       <button
         type="submit"
         className="bb-button bb-button--primary"
         disabled={busy || name.trim().length < 2}
       >
-        {busy ? 'Making your profile…' : 'Create my profile'}
+        {busy ? copy.making : copy.submit}
       </button>
       {error && (
         <p role="alert" className={styles.error}>

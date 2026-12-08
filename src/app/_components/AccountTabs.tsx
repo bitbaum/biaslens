@@ -1,19 +1,26 @@
 import Link from 'next/link';
 
+import { deskCopy } from '@/lib/config/desk-copy';
+import { settingsCopy } from '@/lib/config/settings-copy';
+import { uiLocale } from '@/lib/i18n/ui-locale';
+
 import styles from './AccountTabs.module.css';
-import { BRAND } from '@/lib/config/brand';
 
-const TABS = [
-  { href: '/desk', label: 'My desk' },
-  { href: '/settings', label: 'Settings' },
-  { href: '/account', label: 'Profile & security' },
-] as const;
+type Tab = '/desk' | '/settings' | '/account';
 
-/** One place for everything that is yours: desk, settings, account. */
-export function AccountTabs({ current }: { current: (typeof TABS)[number]['href'] }) {
+/** One place for everything that is yours: desk, settings, account, in the reader's language. */
+export async function AccountTabs({ current }: { current: Tab }) {
+  const language = await uiLocale();
+  const desk = deskCopy(language);
+  const settings = settingsCopy(language);
+  const tabs: { href: Tab; label: string }[] = [
+    { href: '/desk', label: desk.title },
+    { href: '/settings', label: settings.title },
+    { href: '/account', label: settings.securityLink },
+  ];
   return (
-    <nav className={styles.tabs} aria-label={`Your ${BRAND.name}`}>
-      {TABS.map((t) => (
+    <nav className={styles.tabs} aria-label={settings.kicker}>
+      {tabs.map((t) => (
         <Link key={t.href} href={t.href} aria-current={t.href === current ? 'page' : undefined}>
           {t.label}
         </Link>

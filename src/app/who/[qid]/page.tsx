@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+
+import { VoiceName } from '@/app/_components/voices/VoiceName';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 
@@ -465,7 +467,7 @@ export default async function ProfilePage({ params }: Props) {
       {speaks && (
         <section className={styles.section}>
           <h2>
-            AI {profile.label}: written in {person ? 'their' : 'its'} voice
+            <VoiceName name={profile.label} language="en" />
           </h2>
           {simulations.length > 0 && (
             <p className={styles.simulation}>

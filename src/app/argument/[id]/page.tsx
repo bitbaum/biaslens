@@ -14,6 +14,8 @@ import { argumentOf } from '@/lib/entities/store';
 import { zurichTime } from '@/lib/format-time';
 import { PUBLIC_ID } from '@/lib/reports/store';
 import { voiceName } from '@/lib/rewrite/run';
+import { voiceLabel } from '@/lib/voices/label';
+import { VoiceName } from '@/app/_components/voices/VoiceName';
 
 import styles from '../../who/who.module.css';
 
@@ -35,8 +37,16 @@ function languageOf(argument: NonNullable<Awaited<ReturnType<typeof load>>>) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const argument = await load((await params).id);
   if (!argument) return { title: 'Not found' };
-  const copy = rewriteCopy(languageOf(argument));
-  const voices = [...new Set(argument.items.map((item) => voiceName(item.voice)).filter(Boolean))];
+  const language = languageOf(argument);
+  const copy = rewriteCopy(language);
+  const voices = [
+    ...new Set(
+      argument.items
+        .map((item) => voiceName(item.voice))
+        .filter((name): name is string => Boolean(name))
+        .map((name) => voiceLabel(name, language)),
+    ),
+  ];
   return {
     title: copy.page.argumentTitle(argument.report.title),
     description: `${copy.page.argumentKicker}: ${voices.join(', ')}.`,
@@ -87,8 +97,11 @@ export default async function ArgumentPage({ params }: Props) {
       />
       <ol className={styles.thread}>
         {argument.items.map((item) => {
-          const name = voiceName(item.voice) ?? BRAND.name;
+          // A named voice is simulated and says so; the product's own responses carry its name alone.
+          const voice = voiceName(item.voice);
+          const who = voice ? <VoiceName name={voice} language={language} /> : BRAND.name;
           const parent = item.inReplyToId ? byId.get(item.inReplyToId) : null;
+          const parentVoice = parent ? voiceName(parent.voice) : null;
           const model = modelProfile(item.modelId);
           return (
             <li
@@ -99,13 +112,15 @@ export default async function ArgumentPage({ params }: Props) {
             >
               <p className={styles.kicker}>
                 {item.profileQid ? (
-                  <Link href={`${ROUTES.who}/${item.profileQid}`}>{copy.by.aiName(name)}</Link>
+                  <Link href={`${ROUTES.who}/${item.profileQid}`}>{who}</Link>
                 ) : (
-                  copy.by.aiName(name)
+                  who
                 )}{' '}
                 ·{' '}
                 {parent
-                  ? copy.page.answersText(voiceName(parent.voice) ?? BRAND.name)
+                  ? copy.page.answersText(
+                      parentVoice ? voiceLabel(parentVoice, language) : BRAND.name,
+                    )
                   : copy.page.answersArticle}
               </p>
               <p className={styles.simulation}>{item.label}</p>

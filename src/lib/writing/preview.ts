@@ -26,3 +26,32 @@ export function previewMarkdown(text: string): string {
     })
     .join('\n');
 }
+
+/** A piece of a body for the Preview: prose for Markdown, or a chart or diagram drawn as published. */
+export type PreviewPart =
+  | { kind: 'text'; text: string }
+  | { kind: 'chart'; source: string }
+  | { kind: 'mermaid'; code: string };
+
+/**
+ * Split a body at its ```chart and ```mermaid fences, so the Preview draws
+ * them with the published page's own renderers (writingkit's chart, bip-kit's
+ * mermaid) instead of showing their source. An unclosed fence stays text.
+ */
+export function previewParts(text: string): PreviewPart[] {
+  const parts: PreviewPart[] = [];
+  const re = /^```(chart|mermaid)[^\n]*\n([\s\S]*?)^```[ \t]*$/gm;
+  let last = 0;
+  for (const m of text.matchAll(re)) {
+    const before = text.slice(last, m.index);
+    if (before.trim()) parts.push({ kind: 'text', text: before });
+    const inner = m[2]!.replace(/\n$/, '');
+    parts.push(
+      m[1] === 'chart' ? { kind: 'chart', source: inner } : { kind: 'mermaid', code: inner },
+    );
+    last = m.index + m[0].length;
+  }
+  const rest = text.slice(last);
+  if (rest.trim()) parts.push({ kind: 'text', text: rest });
+  return parts;
+}
