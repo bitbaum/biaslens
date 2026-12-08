@@ -104,7 +104,7 @@ describe('the messages name the product only through {product}', () => {
   it('never write the name out, in any language', async () => {
     const { readFileSync } = await import('node:fs');
     const offending: string[] = [];
-    for (const language of ['en', 'de', 'fr']) {
+    for (const language of ['en', 'de', 'fr', 'ru']) {
       const walk = (tree: unknown, path: string) => {
         if (typeof tree === 'string') {
           if (/BiasLens|biaslens\.orangecat\.ch/i.test(tree)) offending.push(`${language}:${path}`);

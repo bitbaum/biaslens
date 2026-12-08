@@ -97,7 +97,7 @@ export const MEDIA_TYPES = new Set([
 ]);
 /** When an outlet's item has an unusual type, its description still says what it is. */
 export const MEDIA_WORDS =
-  /newspaper|magazine|news|broadcast|publisher|zeitung|magazin|nachrichten|verlag|sender|rundfunk|wochenblatt|journal|quotidien|hebdomadaire|média|radio|télévision|television/i;
+  /newspaper|magazine|news|broadcast|publisher|zeitung|magazin|nachrichten|verlag|sender|rundfunk|wochenblatt|journal|quotidien|hebdomadaire|média|radio|télévision|television|газета|журнал|издание|новости|информационное агентство|телеканал|радиостанция|медиа|портал/iu;
 const JOURNALISTIC = new Set([
   'Q1930187',
   'Q36180',

@@ -9,7 +9,7 @@
 
 /** Words that stand for "not known" rather than for a name, a place or a date. */
 const PLACEHOLDER =
-  /^(?:unknown|unbekannt|inconnu|sconosciut[oa]|desconocid[oa]|n\/?a|none|null|undefined|nil|not (?:stated|given|available|specified|known)|nicht (?:angegeben|bekannt)|keine angabe|non (?:précisé|indiqué|connu)|tbd|[-–—?.\s]+)(?:\s+(?:author|authors|date|publication|outlet|autor(?:in)?|datum))?$/i;
+  /^(?:unknown|unbekannt|inconnu|sconosciut[oa]|desconocid[oa]|неизвестн(?:о|ый|ая)|не\s+указан[оа]?|нет\s+данных|n\/?a|none|null|undefined|nil|not (?:stated|given|available|specified|known)|nicht (?:angegeben|bekannt)|keine angabe|non (?:précisé|indiqué|connu)|tbd|[-–—?.\s]+)(?:\s+(?:author|authors|date|publication|outlet|autor(?:in)?|datum|автор|дата|издание))?$/i;
 
 /**
  * A bare role word where a name belongs ("auteur", "Autor/in", "Redaktion"):
@@ -17,7 +17,7 @@ const PLACEHOLDER =
  * whole part is that word, never inside a real name.
  */
 const ROLE =
-  /^(?:(?:the|der|die|la|le|il)\s+|l['’]\s?)?(?:authors?|auteure?s?|autor(?:[:*_/]?in(?:nen)?|en)?|autore|autrice|r[eé]da[ck]tion|editorial staff|staff|writer|journalist)\s*:?$/i;
+  /^(?:(?:the|der|die|la|le|il)\s+|l['’]\s?)?(?:authors?|auteure?s?|autor(?:[:*_/]?in(?:nen)?|en)?|autore|autrice|r[eé]da[ck]tion|editorial staff|staff|writer|journalist|автор|редакция|корреспондент|журналист)\s*:?$/i;
 
 const LIST = /\s*[,;·|&]\s*|\s+\/\s+|\s+and\s+/i;
 

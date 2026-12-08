@@ -17,12 +17,14 @@ describe('report languages, on the fleet package', () => {
     expect(languageFromLocales(['fr-CH', 'de-CH'])).toBe('fr');
     expect(languageFromLocales(['en-GB'])).toBe('en');
     expect(languageFromLocales(['it', 'fr-FR'])).toBe('fr');
+    expect(languageFromLocales(['ru-RU', 'en'])).toBe('ru');
     expect(languageFromLocales(['ja', 'ko'])).toBe('en');
     expect(languageFromLocales([])).toBe('en');
   });
 
   it("puts the reader's own choice before the browser's guess", () => {
     expect(readerLanguage('fr', ['de-CH'])).toBe('fr');
+    expect(readerLanguage('ru', ['en'])).toBe('ru');
     expect(readerLanguage(null, ['de-CH'])).toBe('de-CH');
     // A stale or foreign value is no choice.
     expect(readerLanguage('xx', ['de-CH'])).toBe('de-CH');
@@ -31,6 +33,7 @@ describe('report languages, on the fleet package', () => {
   it('names each language in itself and marks it for the page', () => {
     expect(OUTPUT_LANGUAGES['de-CH']).toMatchObject({ label: 'Deutsch (Schweiz)', html: 'de-CH' });
     expect(OUTPUT_LANGUAGES.de.model).toBe('German');
+    expect(OUTPUT_LANGUAGES.ru).toMatchObject({ model: 'Russian', html: 'ru' });
     expect(OUTPUT_LANGUAGES['de-CH'].model).toMatch(/never use the letter ß/);
   });
 

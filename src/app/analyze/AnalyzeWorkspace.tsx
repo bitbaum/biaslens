@@ -14,6 +14,7 @@ import {
   readerLanguage,
   type OutputLanguage,
 } from '@/lib/config/languages';
+import type { PerspectiveId } from '@/lib/config/perspectives';
 import { reportCopy } from '@/lib/config/report-copy';
 import { siteCopy, type SiteCopy } from '@/lib/config/site-copy';
 
@@ -60,12 +61,14 @@ export function AnalyzeWorkspace({
   incoming,
   incomingArticle = null,
   incomingLanguage = null,
+  defaultLens = null,
 }: {
   locale: OutputLanguage;
   incoming: string | null;
   /** The report language chosen before arriving (`?lang=`, from the home page). */
   incomingLanguage?: OutputLanguage | null;
   incomingArticle?: IncomingArticle | null;
+  defaultLens?: PerspectiveId | 'neutral' | null;
 }) {
   const copy = siteCopy(locale).examine;
   const [mode, setMode] = useState<Mode>(incomingArticle ? 'text' : 'url');
@@ -187,7 +190,7 @@ export function AnalyzeWorkspace({
     return (
       <main id="main-content" className={`${styles.page} bb-frame`}>
         <div ref={reportRef} tabIndex={-1} className={styles.reportTarget}>
-          <AnalysisResult result={analysis.result} />
+          <AnalysisResult result={analysis.result} defaultLens={defaultLens} />
         </div>
         <p className={styles.another}>
           <button
@@ -390,7 +393,13 @@ export function AnalyzeWorkspace({
  * A reading with its one next action (send a reply) and, folded under it, the
  * rewrite studio and the questions: every word in the report's language.
  */
-function AnalysisResult({ result }: { result: ReportResult }) {
+function AnalysisResult({
+  result,
+  defaultLens = null,
+}: {
+  result: ReportResult;
+  defaultLens?: PerspectiveId | 'neutral' | null;
+}) {
   const copy = reportCopy(result.language);
   const saveJson = () => {
     const exported = {
@@ -430,7 +439,9 @@ function AnalysisResult({ result }: { result: ReportResult }) {
                 id: 'rewrite',
                 title: copy.tabs.rewrite,
                 hint: copy.tabs.rewriteHint,
-                content: <RewriteStudio reportId={saved.id} result={result} />,
+                content: (
+                  <RewriteStudio reportId={saved.id} result={result} defaultLens={defaultLens} />
+                ),
               },
             ]
           : []),

@@ -11,15 +11,20 @@ describe('model text in the wrong language', () => {
     expect(wrongLanguage([live], 'en')).toEqual([]);
   });
 
-  it('accepts German and French text, and never judges short or mixed strings', () => {
+  it('accepts German, French and Russian text, and never judges short or mixed strings', () => {
     const german =
       'Der Text kritisiert die Vergangenheit von Karp, gibt aber seine Antwort auf die Vorwürfe nicht wieder.';
     const french =
       'Le texte critique le passé de Karp mais ne donne pas sa réponse aux accusations, ce qui laisse le lecteur avec un seul côté.';
+    const russian =
+      'Этот текст критикует позицию автора, но не приводит ответ другой стороны и оставляет читателя с одной точкой зрения.';
     expect(clearLanguageOf(german)).toBe('de');
     expect(clearLanguageOf(french)).toBe('fr');
+    expect(clearLanguageOf(russian)).toBe('ru');
     expect(wrongLanguage([german], 'de')).toEqual([]);
     expect(wrongLanguage([french], 'fr')).toEqual([]);
+    expect(wrongLanguage([russian], 'ru')).toEqual([]);
+    expect(wrongLanguage([russian], 'en')).toHaveLength(1);
     expect(clearLanguageOf('Palantir Technologies, Denver')).toBeNull();
     expect(clearLanguageOf('Die Firma «Palantir» und the company')).toBeNull();
   });

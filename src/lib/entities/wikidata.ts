@@ -151,7 +151,7 @@ export async function getEntities(
     for (const entity of unnamed) {
       const labels = more.entities?.[entity.id]?.labels ?? {};
       const name =
-        ['en', 'de', 'fr', 'it', 'es'].map((code) => labels[code]?.value).find(Boolean) ??
+        ['en', 'de', 'fr', 'ru', 'it', 'es'].map((code) => labels[code]?.value).find(Boolean) ??
         Object.values(labels)[0]?.value;
       if (name) anyName.set(entity.id, name);
     }

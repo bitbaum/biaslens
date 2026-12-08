@@ -6,13 +6,17 @@ Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 
 As of 2026-11-03 the product direction is `docs/plans/2026-11-one-loop.md`: collapse Examine/Investigate/Rewrite/notebook into one article page (Read · Talk · Check · Rewrite), add chat, a followed-sources feed and sitekit nav. Its last section is a ready-to-paste build brief for phase 1. The briefs further down are superseded where they conflict.
 
+## Reader profile, regional wires & Russian (`ru`) support (8 Dec 2026)
+
+- **Reader interests without a migration**: `src/lib/follows/store.ts` (`FOLLOW_KINDS`) now stores `'place'`, `'topic'`, `'feed_lang'`, `'feed_url'`, and `'lens'` alongside `'profile'` in `follows` (`deleteAccount` already deletes all `follows` rows per account). Managed via `/api/profile/interests` (custom `feedUrls` SSRF-validated via `validateFetchTarget`), `/api/places/search` (`src/lib/places/catalog.ts`, Solon places SSOT at `solon.orangecat.ch/api/v1/places` with `CORE_PLACES` fallback), and `src/app/settings/FeedPreferences.tsx`.
+- **Wire & Home personalization**: `WIRE_SOURCES` (`src/lib/wire/load.ts`) is tagged by `place` and `language` with verified multilingual feeds (`RTS Info`, `Tagesschau`, `France 24`, `Meduza`, `BBC Russian`, `Kommersant`) and boosts matching places/languages and custom RSS URLs. `src/lib/home/cards.ts` uses `\p{L}\p{N}` folding so Cyrillic/Unicode titles and names match properly. Signed-in `lens` initializes `RewriteStudio` via `defaultLens` on `/r/[id]` and `/analyze`.
+- **Russian (`ru`, `/ru`)**: full UI + report language parity (`messages/ru.json` checked via `langkit check` with Russian plural rules), `language-check.ts`, `byline.ts`, `perspectives.ts`, `techniques.ts`, `style-presets.ts`, `entities/profile.ts` Cyrillic `MEDIA_WORDS`, and `/ru` proxy routing.
+
 ## Model transparency, localized profiles, track records & flexible outlets (8 Dec 2026)
 
 - **Model transparency**: `src/app/_components/models/ModelCredit.tsx` links every reading (`ReportView`), rewrite/response (`RewriteResultView`), investigation draft (`VersionHistory`), and article-chat reply (`/api/article-chat` + `ArticleConversation`) to `/models/[slug]`. `/models/[slug]` now uses `uiLocale()` + `pagesCopy`.
 - **Voices & track records**: `/who/[qid]` is localized via `uiLocale()` (`whoCopy().detail`, `profileCopy`, `claimCopy`). `profileTrackRecord` (`src/lib/entities/store.ts`) computes factual claim/figure/technique counts across public readings; `recordCitedPositions` (`src/lib/claims/voice.ts`) extracts `cited` positions from public readings in `attachReportProfiles` and feeds them to both person and outlet simulations.
 - **Flexible outlets & direct debates**: `RewriteStudio` + `/api/rewrite` + `rewrite-modes.ts` support any named outlet beyond `STYLE_PRESETS` (with Wikidata resolution and profile linking). `/who` now includes `DebateLauncher` (`src/app/who/DebateLauncher.tsx`) to launch a two-voice `/argument/[id]` thread from a headline or URL.
-- **Next**: account-backed reader interest profile (places, languages, topics, default lens) + Russian (`ru`) and multi-language news wires.
-
 ## The site redesign: photograph, editorial pages, the reader's language everywhere (6 Dec 2026)
 
 Supersedes the locale line above: `uiLocale()` now reads the `bl_lang` cookie

@@ -8,7 +8,7 @@ describe('technique catalogue', () => {
   it('has unique ids and every field in every language', () => {
     expect(new Set(TECHNIQUES.map((item) => item.id)).size).toBe(TECHNIQUES.length);
     for (const item of TECHNIQUES) {
-      for (const language of ['en', 'de', 'fr'] as const) {
+      for (const language of ['en', 'de', 'fr', 'ru'] as const) {
         expect(item.name[language].trim(), item.id).not.toBe('');
         expect(item.short[language].trim(), item.id).not.toBe('');
       }

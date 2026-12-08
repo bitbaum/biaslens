@@ -12,7 +12,14 @@ import { ensureProfile, linkProfile } from '@/lib/entities/store';
 import { saveReport, saveRewrite, type Db } from '@/lib/reports/store';
 import { rewriteLabel } from '@/lib/rewrite/run';
 
-import { feedFor, followedProfiles, isFollowing, setFollow } from './store';
+import {
+  feedFor,
+  followedProfiles,
+  isFollowing,
+  readerInterests,
+  setFollow,
+  setReaderInterests,
+} from './store';
 
 const pg = new PGlite();
 const db = drizzle(pg, { schema }) as unknown as Db;
@@ -120,5 +127,44 @@ describe('following a profile', () => {
       [],
     );
     expect(await feedFor(db, 'nobody')).toEqual([]);
+  });
+
+  it('stores reader interests independently of followed profiles', async () => {
+    await setFollow(db, { accountId: 'reader2', qid: 'Q1', follow: true });
+    const saved = await setReaderInterests(db, 'reader2', {
+      places: ['ch', 'ru', 'BAD PLACE!'],
+      topics: ['  AI   regulation ', 'a', 'AI regulation', 'Энергетика'],
+      languages: ['ru', 'de-CH'],
+      feedUrls: ['https://meduza.io/rss/all'],
+      lens: 'neutral',
+    });
+    expect(saved).toEqual({
+      ok: true,
+      interests: {
+        places: ['CH', 'RU'],
+        topics: ['AI regulation', 'Энергетика'],
+        languages: ['de-CH', 'ru'],
+        feedUrls: ['https://meduza.io/rss/all'],
+        lens: 'neutral',
+      },
+    });
+    expect((await followedProfiles(db, 'reader2')).map((p) => p.qid)).toEqual(['Q1']);
+    expect(await setReaderInterests(db, 'reader2', { feedUrls: ['javascript:alert(1)'] })).toEqual({
+      ok: false,
+      reason: 'invalid',
+    });
+
+    const updated = await setReaderInterests(db, 'reader2', { lens: null, topics: ['Trade'] });
+    expect(updated).toEqual({
+      ok: true,
+      interests: {
+        places: ['CH', 'RU'],
+        topics: ['Trade'],
+        languages: ['de-CH', 'ru'],
+        feedUrls: ['https://meduza.io/rss/all'],
+        lens: null,
+      },
+    });
+    expect(await readerInterests(db, 'reader2')).toEqual(updated.ok ? updated.interests : null);
   });
 });

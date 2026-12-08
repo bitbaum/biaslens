@@ -14,6 +14,9 @@ describe('the proxy', () => {
     expect(at('/fr/about').headers.get('location')).toBe(
       'https://site.test/api/locale?to=fr&next=%2Fabout',
     );
+    expect(at('/ru/about').headers.get('location')).toBe(
+      'https://site.test/api/locale?to=ru&next=%2Fabout',
+    );
   });
 
   it('opens an article link put after the address in /analyze', () => {

@@ -52,7 +52,7 @@ describe('errorText: a failed request in the page’s language', () => {
   it('never shows English on a German or French page for a known code', () => {
     for (const code of KNOWN_ERROR_CODES) {
       const en = errorText({ code }, 'en');
-      for (const language of ['de', 'de-CH', 'fr'] as const) {
+      for (const language of ['de', 'de-CH', 'fr', 'ru'] as const) {
         const text = errorText({ code, message: 'English from the server.' }, language);
         expect(text, `${code} in ${language}`).not.toBe(en);
         expect(text).not.toContain('English from the server');

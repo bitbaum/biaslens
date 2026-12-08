@@ -156,5 +156,6 @@
   "who.detail.noSimulationsOutlet": ["label"],
   "who.detail.sourcesReadAt": ["date"],
   "who.debate.stepFirst": ["name"],
-  "who.debate.stepSecond": ["name"]
+  "who.debate.stepSecond": ["name"],
+  "settings.removeItem": ["item"]
 }

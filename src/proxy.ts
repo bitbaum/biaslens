@@ -12,7 +12,7 @@ export function proxy(request: NextRequest) {
   // /de, /fr, /en (and /de/about …): the same page in that language. The site
   // keeps the language in a cookie, not the path, so the prefix goes through
   // the switch's route, which remembers it and sends the reader to the page.
-  const prefixed = raw.match(/^\/(en|de|fr)(\/[^?#]*)?(?:[?#]|$)/i);
+  const prefixed = raw.match(/^\/(en|de|fr|ru)(\/[^?#]*)?(?:[?#]|$)/i);
   if (prefixed) {
     const next = prefixed[2] && prefixed[2] !== '/' ? prefixed[2] : '/';
     const params = new URLSearchParams({ to: prefixed[1]!.toLowerCase(), next });

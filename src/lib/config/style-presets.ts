@@ -9,7 +9,7 @@ export interface StylePreset {
   id: string;
   name: string;
   country: string;
-  language: 'de' | 'fr' | 'en';
+  language: 'de' | 'fr' | 'en' | 'ru';
   format: string;
   url: string;
 }
@@ -80,6 +80,14 @@ export const STYLE_PRESETS = [
     url: 'https://www.letemps.ch',
   },
   {
+    id: 'lemonde',
+    name: 'Le Monde',
+    country: 'FR',
+    language: 'fr',
+    format: 'daily newspaper',
+    url: 'https://www.lemonde.fr',
+  },
+  {
     id: 'guardian',
     name: 'The Guardian',
     country: 'GB',
@@ -134,6 +142,30 @@ export const STYLE_PRESETS = [
     language: 'en',
     format: 'monthly magazine',
     url: 'https://reason.com',
+  },
+  {
+    id: 'meduza',
+    name: 'Meduza',
+    country: 'RU',
+    language: 'ru',
+    format: 'independent online news outlet',
+    url: 'https://meduza.io',
+  },
+  {
+    id: 'kommersant',
+    name: 'Kommersant',
+    country: 'RU',
+    language: 'ru',
+    format: 'business daily newspaper',
+    url: 'https://www.kommersant.ru',
+  },
+  {
+    id: 'novayagazeta',
+    name: 'Novaya Gazeta Europe',
+    country: 'RU',
+    language: 'ru',
+    format: 'independent newspaper',
+    url: 'https://novayagazeta.eu',
   },
 ] as const satisfies readonly StylePreset[];
 

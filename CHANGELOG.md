@@ -1,12 +1,17 @@
 # Changelog
 
+## Unreleased — reader profile (places, topics, languages, custom RSS feeds, default lens) and full Russian (`ru`) support
+
+- **Full Russian (`ru`, `/ru`) language support**: added `ru` to `LANGUAGES` and `SITE_LANGUAGES`, added `/ru` route prefix handling in `src/proxy.ts`, translated all ICU messages into `messages/ru.json` (verified with `langkit check` including Russian plural forms), added Russian translations in `perspectives.ts`, `techniques.ts`, `style-presets.ts` (`meduza`, `kommersant`, `novayagazeta`, plus `lemonde`), and added Cyrillic/Russian support to `language-check.ts`, `byline.ts`, `entities/profile.ts` (`MEDIA_WORDS`), `entities/wikidata.ts`, and `claims/voice.ts`.
+- **Reader interest profile (zero schema migration)**: extended the `follows` table's `kind` values in `src/lib/follows/store.ts` with `'place'`, `'topic'`, `'feed_lang'`, `'feed_url'`, and `'lens'`, exposed `GET/POST /api/profile/interests` (SSRF-guarded via `validateFetchTarget`) and `GET /api/places/search` (querying Solon's places SSOT with `CORE_PLACES` fallback in `src/lib/places/catalog.ts`), and added UI controls in `src/app/settings/FeedPreferences.tsx`.
+- **Regional & custom wires + personalized front page and studio default lens**: tagged `WIRE_SOURCES` with `place` and `language` plus verified regional feeds (RTS Info, Tagesschau, France 24, Meduza, BBC Russian, Kommersant), supported up to 6 SSRF-checked custom RSS feeds in `loadWire`, fixed Unicode/Cyrillic normalization in `src/lib/home/cards.ts`, and wired reader preferences into `src/app/page.tsx` and `RewriteStudio` (`defaultLens` via `/r/[id]` and `/analyze`).
+
 ## Unreleased — model transparency everywhere, flexible outlets, profile track records, and direct debates
 
 - **Model transparency everywhere**: `ModelCredit` (`src/app/_components/models/ModelCredit.tsx`) links every reading (masthead and provenance passes), rewrite and response (including neutral, perspective and BiasLens outputs), investigation draft version (`VersionHistory`), and article-chat answer (`/api/article-chat` + `ArticleConversation`) directly to `/models/[slug]`. `/models/[slug]` now renders in the reader's language (`uiLocale()` + `pagesCopy`).
 - **Profile track records, cited positions, and localization (`/who/[qid]`)**: `/who/[qid]` now follows `uiLocale()` across EN/DE/DE-CH/FR. `profileTrackRecord` (`src/lib/entities/store.ts`) aggregates factual claim support, figure sourcing, one-sidedness, and recurring flagged techniques across public examined articles with explicit sample-size limits. `attachReportProfiles` now records deduplicated `cited` positions (`recordCitedPositions` in `src/lib/claims/voice.ts`) from public examined readings and passes them into simulations for both people and outlets.
 - **Any media outlet in Rewrite Studio**: `Voice` (`src/lib/config/rewrite-modes.ts`), `/api/rewrite`, `attachSimulation`, and `RewriteStudio` accept any named outlet (with Wikidata lookup and disambiguation) beyond the 15 quick presets, and keep `profileQid` linked for outlet simulations.
 - **Direct two-voice debate launcher (`/who`)**: `DebateLauncher` (`src/app/who/DebateLauncher.tsx`) lets readers pick any two public voices (people or outlets) and a headline or URL to generate a shareable `/argument/[id]` thread directly from `/who`.
-
 ## Unreleased — the redesign, finished where a first-time reader looked
 
 From the first-time-reader walk of the redesign on a local production build (7 Dec 2026).

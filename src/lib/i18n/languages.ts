@@ -10,7 +10,10 @@ import type { OutputLanguage } from '@/lib/config/languages';
 export const LANGUAGE_COOKIE = 'bl_lang';
 
 /** The languages the site's own words are offered in; Swiss German readers get de-CH from the browser. */
-export const SITE_LANGUAGES = defineLanguages({ locales: ['en', 'de', 'fr'], defaultLocale: 'en' });
+export const SITE_LANGUAGES = defineLanguages({
+  locales: ['en', 'de', 'fr', 'ru'],
+  defaultLocale: 'en',
+});
 export type SiteLanguage = (typeof SITE_LANGUAGES.locales)[number];
 
 /** The switcher's cell for a page language (de-CH is shown as DE). */
