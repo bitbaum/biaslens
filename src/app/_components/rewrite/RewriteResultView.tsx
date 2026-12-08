@@ -8,6 +8,7 @@ import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { stylePreset } from '@/lib/config/style-presets';
 import type { RewriteResult, SuggestedVoice, VoiceNote } from '@/lib/rewrite/run';
 
+import { ListenPlayer } from '../audio/ListenPlayer';
 import { ModelCredit } from '../models/ModelCredit';
 import { ShareBar } from '../share/ShareBar';
 import { AnnotatedText } from './AnnotatedText';
@@ -71,6 +72,18 @@ export function RewriteResultView({
     <div className={styles.result}>
       <p className={rewrite.simulated ? styles.simulationLabel : styles.label}>{rewrite.label}</p>
       {rewrite.title && <h4>{rewrite.title}</h4>}
+      <ListenPlayer
+        turns={[
+          {
+            id: rewrite.id ?? 'rewrite',
+            speaker: rewrite.title || copy.result,
+            title: rewrite.title,
+            text: rewrite.text,
+          },
+        ]}
+        language={language}
+        label={copy.listen}
+      />
       {rewrite.revisesId && <p className={styles.label}>{copy.notes.corrected}</p>}
       {rewrite.simulated && rewrite.authorName !== undefined && (
         <p className={styles.label}>

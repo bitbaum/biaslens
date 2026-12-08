@@ -62,6 +62,7 @@ function RewriteWorkspace({ reportId, result, defaultLens }: Props) {
   const [axes, setAxes] = useState<PerspectiveId[]>(() =>
     defaultLens && defaultLens !== 'neutral' ? [defaultLens] : [],
   );
+  const [customPremise, setCustomPremise] = useState('');
   const [outlet, setOutlet] = useState<StylePresetId | '__other__'>('weltwoche');
   const [customOutlet, setCustomOutlet] = useState('');
   const [customOutletQid, setCustomOutletQid] = useState<string | null>(null);
@@ -94,6 +95,7 @@ function RewriteWorkspace({ reportId, result, defaultLens }: Props) {
       form,
       kind,
       axes,
+      customPremise,
       outlet,
       customOutlet,
       customOutletQid,
@@ -106,7 +108,11 @@ function RewriteWorkspace({ reportId, result, defaultLens }: Props) {
   const busy = writing.busy;
 
   const voice = (): Voice | null => {
-    if (kind === 'perspective') return axes.length ? { kind, axes } : null;
+    if (kind === 'perspective') {
+      const custom = customPremise.trim();
+      if (!axes.length && custom.length < 8) return null;
+      return { kind, axes, ...(custom.length >= 8 ? { custom } : {}) };
+    }
     if (kind === 'outlet') {
       if (outlet !== '__other__') return { kind, outlet };
       return customOutlet.trim().length >= 2
@@ -302,6 +308,18 @@ function RewriteWorkspace({ reportId, result, defaultLens }: Props) {
                     </span>
                   </label>
                 ))}
+              </div>
+              <div className={styles.field}>
+                <label htmlFor="studio-custom-premise">{copy.customPremiseLabel}</label>
+                <input
+                  id="studio-custom-premise"
+                  className="bb-control"
+                  value={customPremise}
+                  maxLength={240}
+                  placeholder={copy.customPremisePlaceholder}
+                  onChange={(event) => setCustomPremise(event.target.value)}
+                />
+                <p className={styles.hint}>{copy.customPremiseHint}</p>
               </div>
             </fieldset>
           )}

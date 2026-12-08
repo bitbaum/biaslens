@@ -1,0 +1,18 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 10px;
+}
+
+.bar button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.status {
+  margin: 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}

@@ -13,6 +13,9 @@ export interface RewriteCopy {
   lengthLabel: string;
   lengths: Record<RewriteLength, string>;
   axesLabel: string;
+  customPremiseLabel: string;
+  customPremisePlaceholder: string;
+  customPremiseHint: string;
   outletLabel: string;
   otherOutlet: string;
   customOutletLabel: string;
@@ -31,6 +34,14 @@ export interface RewriteCopy {
   result: string;
   copy: string;
   copied: string;
+  listen: string;
+  listenDebate: string;
+  listenPause: string;
+  listenResume: string;
+  listenStop: string;
+  listenNext: string;
+  listenSpeaking: (speaker: string, index: number, total: number) => string;
+  listenUnsupported: string;
   /** Link under a simulation: it is kept on that person's or outlet's profile. */
   onProfile: string;
   /** Why a simulated person's text says what it says. */

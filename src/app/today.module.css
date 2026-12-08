@@ -438,3 +438,30 @@
     font-size: 16px;
   }
 }
+
+.editions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.editionLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.editionLink[aria-current='true'] {
+  border-color: var(--color-brand);
+  color: var(--color-brand);
+  font-weight: 700;
+}

@@ -874,4 +874,31 @@ describe('flexible outlets beyond presets', () => {
     expect(seenUser).toContain('cited: Report A');
     expect(out.simulated).toBe(true);
   });
+
+  it('supports a custom stated premise in perspective mode and labels it transparently', async () => {
+    const parsed = parseRewriteRequest({
+      reportId: 'abcdEFGH23',
+      form: 'rewrite',
+      voice: {
+        kind: 'perspective',
+        axes: [],
+        custom: 'Judge energy policy strictly by grid reliability and winter baseload.',
+      },
+      length: 'short',
+    });
+    expect(parsed.ok).toBe(true);
+    const voice = parsed.ok
+      ? parsed.data.voice
+      : { kind: 'perspective' as const, axes: [], custom: '' };
+    expect(rewriteLabel(voice, 'en')).toContain('grid reliability and winter baseload');
+
+    expect(
+      parseRewriteRequest({
+        reportId: 'abcdEFGH23',
+        form: 'rewrite',
+        voice: { kind: 'perspective', axes: [], custom: 'too' },
+        length: 'short',
+      }).ok,
+    ).toBe(false);
+  });
 });

@@ -77,6 +77,8 @@ export interface SiteCopy {
     todayNote: string;
     forYou: string;
     forYouNote: string;
+    editionsLabel: string;
+    editionAll: string;
     more: (count: number) => string;
     minutesAgo: (count: number) => string;
     hoursAgo: (count: number) => string;

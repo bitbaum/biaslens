@@ -157,5 +157,6 @@
   "who.detail.sourcesReadAt": ["date"],
   "who.debate.stepFirst": ["name"],
   "who.debate.stepSecond": ["name"],
-  "settings.removeItem": ["item"]
+  "settings.removeItem": ["item"],
+  "rewrite.listenSpeaking": ["speaker", "index", "total"]
 }
