@@ -18,7 +18,9 @@ import { authClient } from '@/lib/auth-client';
 import type { WireItem } from '@/lib/wire/parse';
 import { DeleteDraft } from '@/app/_components/writing/DeleteDraft';
 import { draftState, type ServerCopy } from '@/lib/writing/draft-state';
-import { previewMarkdown } from '@/lib/writing/preview';
+import { MermaidBlock } from '@bitbaum/bip-kit/react/mermaid';
+import { ArticleChartBlock } from '@bitbaum/writingkit/react/chart';
+import { previewMarkdown, previewParts } from '@/lib/writing/preview';
 import { readingMinutes, WRITING_LIMITS, type WritingStatus } from '@/lib/writing/input';
 import type { Topic } from '@/lib/writing/trending';
 import { zurichTime } from '@/lib/format-time';
@@ -851,7 +853,15 @@ function ComposerEditor({
         ) : (
           <div className={`${styles.preview} journalTheme`} aria-label={w.preview}>
             {body.trim() ? (
-              <Markdown text={previewMarkdown(body)} />
+              previewParts(body).map((part, i) =>
+                part.kind === 'chart' ? (
+                  <ArticleChartBlock key={i} source={part.source} showProblem />
+                ) : part.kind === 'mermaid' ? (
+                  <MermaidBlock key={i} code={part.code} />
+                ) : (
+                  <Markdown key={i} text={previewMarkdown(part.text)} />
+                ),
+              )
             ) : (
               <p className={styles.meta}>{w.nothingToPreview}</p>
             )}
