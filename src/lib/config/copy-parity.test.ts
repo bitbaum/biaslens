@@ -115,7 +115,7 @@ describe.each(Object.entries(TABLES))('%s in Swiss German', (_name, table) => {
 
 describe.each(Object.entries(TABLES))('%s', (_name, table) => {
   it('builds every entry in every language without an error', () => {
-    for (const lang of ['en', 'de', 'de-CH', 'fr'] as const) {
+    for (const lang of ['en', 'de', 'de-CH', 'fr', 'ru'] as const) {
       const keys = outputs(table(lang)).map(([key]) => key);
       expect(keys).toEqual(outputs(table('en')).map(([key]) => key));
     }

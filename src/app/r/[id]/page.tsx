@@ -16,6 +16,7 @@ import { ReportView } from '@/app/analyze/report/ReportView';
 import { RewriteStudio } from '@/app/_components/rewrite/RewriteStudio';
 import { reportCopy } from '@/lib/config/report-copy';
 import { siteCopy } from '@/lib/config/site-copy';
+import { readerInterests } from '@/lib/follows/store';
 import { uiLocale } from '@/lib/i18n/ui-locale';
 import { madeReport, PUBLIC_ID } from '@/lib/reports/store';
 import { loadReport } from '@/lib/reports/load';
@@ -53,17 +54,19 @@ export default async function SavedReportPage({ params, searchParams }: Props) {
   const parent = reply && PUBLIC_ID.test(reply) ? reply : null;
   // A signed-in account with its own profile can let its AI voice answer.
   const user = (await getSession().catch(() => null))?.user ?? null;
-  const own =
+  const [ownRows, interests] =
     user && process.env.DATABASE_URL
-      ? ((
-          await db
+      ? await Promise.all([
+          db
             .select({ qid: profiles.qid, label: profiles.label })
             .from(profiles)
             .where(and(eq(profiles.createdBy, user.id), eq(profiles.origin, 'self')))
             .limit(1)
-            .catch(() => [])
-        )[0] ?? null)
-      : null;
+            .catch(() => []),
+          readerInterests(db, user.id).catch(() => null),
+        ])
+      : [[], null];
+  const own = ownRows[0] ?? null;
   // Only the account whose examination made the reading may delete it (checked again on DELETE).
   const canDelete =
     !!user && !!process.env.DATABASE_URL
@@ -89,7 +92,13 @@ export default async function SavedReportPage({ params, searchParams }: Props) {
             id: 'rewrite',
             title: copy.tabs.rewrite,
             hint: copy.tabs.rewriteHint,
-            content: <RewriteStudio reportId={saved.id} result={saved.result} />,
+            content: (
+              <RewriteStudio
+                reportId={saved.id}
+                result={saved.result}
+                defaultLens={interests?.lens ?? null}
+              />
+            ),
           },
         ]}
         after={

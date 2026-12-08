@@ -4,19 +4,26 @@ import type { WireItem } from '@/lib/wire/parse';
 
 import { freshness, pickCards } from './cards';
 
-const item = (title: string, source: string): WireItem =>
+const item = (
+  title: string,
+  source: string,
+  extra?: Partial<Pick<WireItem, 'place' | 'language'>>,
+): WireItem =>
   ({
     title,
     source,
     link: `https://example.ch/${encodeURIComponent(title)}`,
     published: null,
+    ...extra,
   }) as WireItem;
 
 const WIRE = [
-  item('Budget passes the council', 'SRF'),
-  item('Rail strike ends', 'NZZ'),
-  item('Peter Thiel buys a newspaper', 'Le Temps'),
-  item('Snow in June', 'Watson'),
+  item('Budget passes the council', 'SRF', { place: 'CH', language: 'de' }),
+  item('Rail strike ends', 'NZZ', { place: 'CH', language: 'de' }),
+  item('Peter Thiel buys a newspaper', 'Le Temps', { place: 'CH', language: 'fr' }),
+  item('Snow in June', 'Watson', { place: 'CH', language: 'de' }),
+  item('Алексей Навальный и суд в Москве', 'Meduza', { place: 'RU', language: 'ru' }),
+  item('Semiconductor export rules tighten', 'BBC News', { place: 'GB', language: 'en' }),
 ];
 
 describe('pickCards', () => {
@@ -32,6 +39,18 @@ describe('pickCards', () => {
 
   it('does not match a single word as a person', () => {
     expect(pickCards(WIRE, { outlets: [], people: ['Snow'] }).personal).toBe(false);
+  });
+
+  it('matches Cyrillic person names, topics, places, and languages', () => {
+    const picked = pickCards(WIRE, {
+      outlets: [],
+      people: ['Алексей Навальный'],
+      topics: ['semiconductor'],
+      places: ['RU'],
+      languages: ['fr'],
+    });
+    expect(picked.personal).toBe(true);
+    expect(picked.items.map((i) => i.source)).toEqual(['Meduza', 'BBC News', 'Le Temps']);
   });
 });
 

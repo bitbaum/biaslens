@@ -8,7 +8,7 @@
  */
 import type { OutputLanguage } from '@/lib/config/languages';
 
-const COMMON: Record<'en' | 'de' | 'fr', Set<string>> = {
+const COMMON: Record<'en' | 'de' | 'fr' | 'ru', Set<string>> = {
   en: new Set(
     'the of and to is are was were does not that this which its his her their with from but for as by be has have it'.split(
       ' ',
@@ -24,13 +24,18 @@ const COMMON: Record<'en' | 'de' | 'fr', Set<string>> = {
       ' ',
     ),
   ),
+  ru: new Set(
+    'и в не на что с по как для от к из у о это он она они его её было будет также при но или'.split(
+      ' ',
+    ),
+  ),
 };
 
 /** The language a text is clearly written in, or null when it is short or mixed. */
-export function clearLanguageOf(text: string): 'en' | 'de' | 'fr' | null {
+export function clearLanguageOf(text: string): 'en' | 'de' | 'fr' | 'ru' | null {
   const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
   if (words.length < 8) return null;
-  const counts = (Object.keys(COMMON) as ('en' | 'de' | 'fr')[]).map((language) => ({
+  const counts = (Object.keys(COMMON) as ('en' | 'de' | 'fr' | 'ru')[]).map((language) => ({
     language,
     hits: words.filter((word) => COMMON[language].has(word)).length,
   }));
@@ -42,7 +47,13 @@ export function clearLanguageOf(text: string): 'en' | 'de' | 'fr' | null {
 
 /** The strings clearly written in another language than the reading's (at most three, shortened). */
 export function wrongLanguage(strings: string[], language: OutputLanguage): string[] {
-  const want = language.startsWith('de') ? 'de' : language.startsWith('fr') ? 'fr' : 'en';
+  const want = language.startsWith('de')
+    ? 'de'
+    : language.startsWith('fr')
+      ? 'fr'
+      : language === 'ru'
+        ? 'ru'
+        : 'en';
   return strings
     .filter((text) => {
       const found = clearLanguageOf(text);

@@ -11,7 +11,7 @@
 import { defineLanguages, pickLocale } from '@bitbaum/langkit';
 
 export const LANGUAGES = defineLanguages({
-  locales: ['en', 'de', 'de-CH', 'fr'],
+  locales: ['en', 'de', 'de-CH', 'fr', 'ru'],
   defaultLocale: 'en',
 });
 
@@ -23,6 +23,7 @@ const MODEL: Record<OutputLanguage, string> = {
   de: 'German',
   'de-CH': 'Swiss Standard German (Schweizer Hochdeutsch): never use the letter ß, always write ss',
   fr: 'French',
+  ru: 'Russian',
 };
 
 export const OUTPUT_LANGUAGES: Record<

@@ -44,13 +44,16 @@ describe('parseAnalyzeInput', () => {
     expect(result.ok && result.data.mode).toBe('text');
   });
 
-  it.each(['en', 'de', 'fr'] as const)('accepts %s as the analysis output language', (language) => {
-    const result = parseAnalyzeInput({
-      url: 'https://example.org/article',
-      outputLanguage: language,
-    });
-    expect(result.ok && result.data.outputLanguage).toBe(language);
-  });
+  it.each(['en', 'de', 'fr', 'ru'] as const)(
+    'accepts %s as the analysis output language',
+    (language) => {
+      const result = parseAnalyzeInput({
+        url: 'https://example.org/article',
+        outputLanguage: language,
+      });
+      expect(result.ok && result.data.outputLanguage).toBe(language);
+    },
+  );
 
   it('rejects unsupported analysis languages', () => {
     expect(parseAnalyzeInput({ url: 'https://example.org/article', outputLanguage: 'it' }).ok).toBe(

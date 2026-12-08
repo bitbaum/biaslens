@@ -1,8 +1,12 @@
+import type { OutputLanguage } from '@/lib/config/languages';
+
 export type WireItem = {
   title: string;
   link: string;
   source: string;
   published: string | null;
+  place?: string;
+  language?: OutputLanguage;
 };
 
 const NAMED: Record<string, string> = {
@@ -52,7 +56,11 @@ function publishedIso(raw: string | null): string | null {
 }
 
 /** Headlines actually present in an RSS or Atom document. Nothing is filled in. */
-export function parseFeed(xml: string, source: string): WireItem[] {
+export function parseFeed(
+  xml: string,
+  source: string,
+  meta?: { place?: string; language?: OutputLanguage },
+): WireItem[] {
   const blocks = xml.match(/<item\b[\s\S]*?<\/item>|<entry\b[\s\S]*?<\/entry>/gi) ?? [];
   const items: WireItem[] = [];
   for (const block of blocks) {
@@ -66,6 +74,8 @@ export function parseFeed(xml: string, source: string): WireItem[] {
       published: publishedIso(
         element(block, 'pubDate') ?? element(block, 'updated') ?? element(block, 'published'),
       ),
+      ...(meta?.place ? { place: meta.place } : {}),
+      ...(meta?.language ? { language: meta.language } : {}),
     });
   }
   return items;

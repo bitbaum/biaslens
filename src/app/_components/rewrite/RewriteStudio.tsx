@@ -41,17 +41,27 @@ const OWN_APPS = [
  * carries a label written by code, and a rewrite of the article comes with a
  * check of which facts it kept, changed, dropped or added.
  */
-type Props = { reportId: string; result: ReportResult };
+type Props = {
+  reportId: string;
+  result: ReportResult;
+  defaultLens?: PerspectiveId | 'neutral' | null;
+};
 export function RewriteStudio(props: Props) {
   return <RewriteWorkspace key={props.reportId} {...props} />;
 }
-function RewriteWorkspace({ reportId, result }: Props) {
+function RewriteWorkspace({ reportId, result, defaultLens }: Props) {
   const copy = rewriteCopy(result.language);
   const [form, setForm] = useState<RewriteForm>(
     result.sourceText || result.origin.url ? 'rewrite' : 'response',
   );
-  const [kind, setKind] = useState<VoiceKind>(form === 'rewrite' ? 'neutral' : 'biaslens');
-  const [axes, setAxes] = useState<PerspectiveId[]>([]);
+  const [kind, setKind] = useState<VoiceKind>(() => {
+    if (form !== 'rewrite') return 'biaslens';
+    if (defaultLens && defaultLens !== 'neutral') return 'perspective';
+    return 'neutral';
+  });
+  const [axes, setAxes] = useState<PerspectiveId[]>(() =>
+    defaultLens && defaultLens !== 'neutral' ? [defaultLens] : [],
+  );
   const [outlet, setOutlet] = useState<StylePresetId | '__other__'>('weltwoche');
   const [customOutlet, setCustomOutlet] = useState('');
   const [customOutletQid, setCustomOutletQid] = useState<string | null>(null);

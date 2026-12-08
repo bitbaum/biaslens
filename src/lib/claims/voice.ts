@@ -47,6 +47,7 @@ const DATE_LOCALE: Record<OutputLanguage, string> = {
   de: 'de-DE',
   'de-CH': 'de-CH',
   fr: 'fr-CH',
+  ru: 'ru-RU',
 };
 
 export function labelDate(date: Date, language: OutputLanguage): string {

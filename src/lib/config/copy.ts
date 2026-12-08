@@ -21,12 +21,13 @@ import ARGS from '../../../messages/_args.json';
 import de from '../../../messages/de.json';
 import en from '../../../messages/en.json';
 import fr from '../../../messages/fr.json';
+import ru from '../../../messages/ru.json';
 import { BRAND } from './brand';
 import { LANGUAGES, type OutputLanguage } from './languages';
 
 export const MESSAGES = createMessages({
   languages: LANGUAGES,
-  tables: { en, de, fr },
+  tables: { en, de, fr, ru },
   // A message that cannot be formatted says so in the server log and shows
   // its key, rather than breaking the page it is on.
   onError: (error) => {

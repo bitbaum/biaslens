@@ -7,7 +7,7 @@ import { ROUTES } from '@/lib/config/routes';
 import { siteCopy } from '@/lib/config/site-copy';
 import { photo, type PhotoId } from '@/lib/content/photos';
 import { db } from '@/lib/db/client';
-import { followedProfiles } from '@/lib/follows/store';
+import { followedProfiles, readerInterests, type ReaderInterests } from '@/lib/follows/store';
 import { freshness, pickCards, type Interests } from '@/lib/home/cards';
 import { uiLocale } from '@/lib/i18n/ui-locale';
 import { loadFeatured } from '@/lib/investigations/featured';
@@ -25,19 +25,33 @@ import styles from './today.module.css';
 
 export const dynamic = 'force-dynamic';
 
-/** What a signed-in reader follows, as names to match headlines against; null when signed out. */
-async function interests(): Promise<Interests | null> {
-  if (!process.env.DATABASE_URL) return null;
+/** What a signed-in reader follows (profiles + places + topics + feed languages + custom feeds). */
+async function readerFeedState(): Promise<{
+  prefs: ReaderInterests | null;
+  interests: Interests | null;
+}> {
+  if (!process.env.DATABASE_URL) return { prefs: null, interests: null };
   try {
     const session = await getSession();
-    if (!session) return null;
-    const followed = await followedProfiles(db, session.user.id);
+    if (!session) return { prefs: null, interests: null };
+    const [followed, prefs] = await Promise.all([
+      followedProfiles(db, session.user.id),
+      readerInterests(db, session.user.id),
+    ]);
+    const outlets = followed.filter((f) => f.kind === 'outlet').map((f) => f.label);
+    const people = followed.filter((f) => f.kind === 'person').map((f) => f.label);
     return {
-      outlets: followed.filter((f) => f.kind === 'outlet').map((f) => f.label),
-      people: followed.filter((f) => f.kind === 'person').map((f) => f.label),
+      prefs,
+      interests: {
+        outlets,
+        people,
+        places: prefs.places,
+        languages: prefs.languages,
+        topics: prefs.topics,
+      },
     };
   } catch {
-    return null;
+    return { prefs: null, interests: null };
   }
 }
 
@@ -62,7 +76,15 @@ export default async function Home() {
   const locale = await uiLocale();
   const site = siteCopy(locale);
   const copy = site.home;
-  const [featured, wire, mine] = await Promise.all([loadFeatured(), loadWire(), interests()]);
+  const [featured, feedState] = await Promise.all([loadFeatured(), readerFeedState()]);
+  const wire = await loadWire(undefined, {
+    extraFeeds: feedState.prefs?.feedUrls,
+    places: feedState.prefs?.places,
+    languages: feedState.prefs?.languages.length
+      ? feedState.prefs.languages
+      : [locale === 'de-CH' ? 'de' : locale],
+  });
+  const mine = feedState.interests;
   const lead = featured[0];
   const cards = pickCards(wire.items, mine);
   const rest = wire.items.filter((item) => !cards.items.includes(item));
