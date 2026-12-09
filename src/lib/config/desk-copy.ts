@@ -7,7 +7,10 @@ type Raw = Texts<(typeof en)['desk']>;
 type Count = (count: number) => string;
 
 /** The desk's words; the sentences that take a value are functions (messages/_args.json). */
-export type DeskCopy = Omit<Raw, 'hello' | 'writing' | 'following' | 'feed' | 'investigations'> & {
+export type DeskCopy = Omit<
+  Raw,
+  'hello' | 'writing' | 'following' | 'feed' | 'investigations' | 'profile'
+> & {
   hello: (name: string) => string;
   writing: Omit<Raw['writing'], 'updated'> & { updated: (time: string) => string };
   following: Omit<Raw['following'], 'quiet'> & { quiet: (days: number, count: number) => string };
@@ -21,6 +24,9 @@ export type DeskCopy = Omit<Raw, 'hello' | 'writing' | 'following' | 'feed' | 'i
     versions: Count;
     review: Count;
     flags: Count;
+  };
+  profile: Omit<Raw['profile'], 'feeds'> & {
+    feeds: Count;
   };
 };
 

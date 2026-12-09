@@ -5,6 +5,7 @@ import { cache } from 'react';
 
 import { ListenPlayer } from '@/app/_components/audio/ListenPlayer';
 import { ShareBar } from '@/app/_components/share/ShareBar';
+import { ContinueDebate } from './ContinueDebate';
 import { BRAND } from '@/lib/config/brand';
 import { isOutputLanguage, OUTPUT_LANGUAGES, writingLanguage } from '@/lib/config/languages';
 import { modelProfile } from '@/lib/config/models';
@@ -161,6 +162,15 @@ export default async function ArgumentPage({ params }: Props) {
           );
         })}
       </ol>
+      <ContinueDebate
+        reportId={argument.report.id}
+        turns={listenTurns.map((t) => ({
+          id: t.id,
+          speaker: t.speaker,
+          title: t.title ?? '',
+        }))}
+        language={language}
+      />
     </main>
   );
 }

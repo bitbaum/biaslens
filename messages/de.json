@@ -1089,6 +1089,15 @@
       "next": "Nächster Vorschlag",
       "following": "Abonniert",
       "note": "Recherchen und die, denen Sie folgen, bleiben in diesem Browser; sie geräteübergreifend zu behalten, kommt als Nächstes."
+    },
+    "profile": {
+      "title": "Ihr Feed & Ihre Region",
+      "empty": "Noch keine Orte, Themen oder eigenen Feeds gespeichert.",
+      "places": "Orte",
+      "topics": "Themen",
+      "feeds": "{count, plural, one {# eigener RSS-Feed} other {# eigene RSS-Feeds}}",
+      "lens": "Standard-Linse",
+      "edit": "In den Einstellungen ändern"
     }
   },
   "write": {
@@ -1489,7 +1498,17 @@
       "stepFirst": "Eröffnung von {name} wird geschrieben…",
       "stepSecond": "Antwort von {name} wird geschrieben…",
       "sameVoice": "Wählen Sie zwei verschiedene Stimmen.",
-      "needSource": "Wählen Sie eine Schlagzeile oder geben Sie einen Artikellink ein."
+      "needSource": "Wählen Sie eine Schlagzeile oder geben Sie einen Artikellink ein.",
+      "recentTitle": "Aktuelle Streitgespräche",
+      "recentIntro": "Mehrstimmige Debatten von Leserinnen und Lesern — lesen, Zug um Zug anhören oder eine weitere Stimme hinzufügen.",
+      "recentTurns": "{count, plural, one {# Beitrag} other {# Beiträge}}",
+      "addTitle": "Weitere Stimme zu diesem Streit hinzufügen",
+      "addIntro": "Wählen Sie eine öffentliche Person oder ein Medium, das auf einen der Beiträge oben antwortet.",
+      "replyToLabel": "Antwort auf",
+      "voiceLabel": "Nächste Stimme (Person oder Medium)",
+      "voicePlaceholder": "z. B. The Economist oder Sam Altman",
+      "addSubmit": "Stimme hinzufügen",
+      "adding": "Antwort von {name} wird geschrieben…"
     }
   }
 }

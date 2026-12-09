@@ -11,7 +11,7 @@ import * as schema from '@/lib/db/schema';
 import { saveReport, saveRewrite, type Db } from '@/lib/reports/store';
 import { rewriteLabel, type RewriteResult } from '@/lib/rewrite/run';
 
-import { argumentOf } from './store';
+import { argumentOf, recentArguments } from './store';
 
 const pg = new PGlite();
 const db = drizzle(pg, { schema }) as unknown as Db;
@@ -92,6 +92,23 @@ describe('an argument between voices', () => {
     const argument = await argumentOf(db, b);
     expect(argument?.items.map((item) => [item.title, item.inReplyToId])).toEqual([
       ['Zweite', null],
+    ]);
+  });
+
+  it('lists recent public multi-voice arguments grouped under their root turn', async () => {
+    await db
+      .update(schema.savedReports)
+      .set({ visibility: 'public' })
+      .where(eq(schema.savedReports.id, reportId));
+    const root = await write('Opening', 'Elon Musk');
+    await write('Reply', 'Dario Amodei', root);
+    const list = await recentArguments(db, 10);
+    const found = list.find((item) => item.rootId === root);
+    expect(found).toBeDefined();
+    expect(found?.turns).toBe(2);
+    expect(found?.voices.map((v) => (v.kind === 'person' ? v.name : ''))).toEqual([
+      'Elon Musk',
+      'Dario Amodei',
     ]);
   });
 });

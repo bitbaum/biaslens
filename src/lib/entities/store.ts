@@ -525,6 +525,117 @@ export async function argumentOf(db: Db, rewriteId: string): Promise<Argument | 
   };
 }
 
+export interface RecentArgument {
+  rootId: string;
+  reportId: string;
+  articleTitle: string;
+  voices: Voice[];
+  turns: number;
+  latestAt: Date;
+}
+
+/**
+ * Recent public multi-voice arguments (threads with at least one reply on a
+ * public reading), newest activity first. Withdrawn and held turns are omitted.
+ */
+export async function recentArguments(db: Db, limit = 8): Promise<RecentArgument[]> {
+  const replies = await db
+    .select({
+      id: rewrites.id,
+      reportId: rewrites.reportId,
+      articleTitle: savedReports.title,
+      createdAt: rewrites.createdAt,
+    })
+    .from(rewrites)
+    .innerJoin(savedReports, eq(savedReports.id, rewrites.reportId))
+    .where(
+      and(
+        isNotNull(rewrites.inReplyToId),
+        isNull(rewrites.withdrawnAt),
+        eq(rewrites.held, false),
+        eq(savedReports.visibility, 'public'),
+      ),
+    )
+    .orderBy(desc(rewrites.createdAt))
+    .limit(Math.max(limit * 4, 16));
+  if (!replies.length) return [];
+
+  const reportIds = [...new Set(replies.map((r) => r.reportId))];
+  const titleByReport = new Map(replies.map((r) => [r.reportId, r.articleTitle]));
+  const allRows = await db
+    .select({
+      id: rewrites.id,
+      reportId: rewrites.reportId,
+      inReplyToId: rewrites.inReplyToId,
+      voice: rewrites.voice,
+      createdAt: rewrites.createdAt,
+    })
+    .from(rewrites)
+    .where(
+      and(
+        inArray(rewrites.reportId, reportIds),
+        isNull(rewrites.withdrawnAt),
+        eq(rewrites.held, false),
+      ),
+    );
+  const byId = new Map(allRows.map((row) => [row.id, row]));
+  const rootOf = (id: string): string | null => {
+    let cur = byId.get(id);
+    if (!cur) return null;
+    const seen = new Set<string>([cur.id]);
+    while (cur.inReplyToId) {
+      const parent = byId.get(cur.inReplyToId);
+      if (!parent || seen.has(parent.id)) break;
+      seen.add(parent.id);
+      cur = parent;
+    }
+    return cur.id;
+  };
+
+  const groups = new Map<
+    string,
+    {
+      rootId: string;
+      reportId: string;
+      articleTitle: string;
+      rows: typeof allRows;
+      latestAt: Date;
+    }
+  >();
+  for (const row of allRows) {
+    const rId = rootOf(row.id);
+    if (!rId) continue;
+    const entry = groups.get(rId) ?? {
+      rootId: rId,
+      reportId: row.reportId,
+      articleTitle: titleByReport.get(row.reportId) ?? '',
+      rows: [],
+      latestAt: row.createdAt,
+    };
+    entry.rows.push(row);
+    if (row.createdAt.getTime() > entry.latestAt.getTime()) entry.latestAt = row.createdAt;
+    groups.set(rId, entry);
+  }
+
+  return [...groups.values()]
+    .filter((g) => g.rows.length >= 2)
+    .sort((a, b) => b.latestAt.getTime() - a.latestAt.getTime())
+    .slice(0, limit)
+    .map((g) => {
+      const chronological = [...g.rows].sort(
+        (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
+      );
+      return {
+        rootId: g.rootId,
+        reportId: g.reportId,
+        articleTitle: g.articleTitle,
+        voices: chronological.map((r) => r.voice as Voice),
+        turns: chronological.length,
+        latestAt: g.latestAt,
+      };
+    });
+}
+
 export interface ProfileTrackRecord {
   readings: number;
   claims: number;

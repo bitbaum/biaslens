@@ -92,9 +92,11 @@ export type WhoCopy = Omit<Raw, 'index' | 'find' | 'detail' | 'debate'> & {
     noSimulationsOutlet: (label: string) => string;
     sourcesReadAt: (date: string) => string;
   };
-  debate: Omit<Raw['debate'], 'stepFirst' | 'stepSecond'> & {
+  debate: Omit<Raw['debate'], 'stepFirst' | 'stepSecond' | 'recentTurns' | 'adding'> & {
     stepFirst: (name: string) => string;
     stepSecond: (name: string) => string;
+    recentTurns: Count;
+    adding: (name: string) => string;
   };
 };
 

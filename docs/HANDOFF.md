@@ -6,6 +6,11 @@ Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 
 As of 2026-11-03 the product direction is `docs/plans/2026-11-one-loop.md`: collapse Examine/Investigate/Rewrite/notebook into one article page (Read · Talk · Check · Rewrite), add chat, a followed-sources feed and sitekit nav. Its last section is a ready-to-paste build brief for phase 1. The briefs further down are superseded where they conflict.
 
+## Recent debates feed, ContinueDebate & Desk feed profile (9 Dec 2026)
+
+- **Debates discovery & continuation**: `recentArguments(db, limit)` (`src/lib/entities/store.ts`) surfaces recent public multi-voice `/argument/[id]` threads on `/who`; `src/app/argument/[id]/ContinueDebate.tsx` lets any reader add a new public figure or outlet replying to any turn directly on `/argument/[id]`.
+- **Desk feed profile**: `/desk` (`src/app/desk/page.tsx`) now displays the signed-in reader's saved places (linked to `/?place=<code>`), topics, custom RSS feed count, and default lens with a shortcut to `/settings`.
+
 ## Place editions, custom studio premises & turn-by-turn Listen mode (8 Dec 2026)
 
 - **Place editions & Voices by place**: `/` (`src/app/page.tsx`) and `/who` (`src/app/who/page.tsx`) support `?place=<code>` one-tap edition bars. `listProfiles` (`src/lib/entities/store.ts`) derives `places` via `placesOfProfile` (`src/lib/places/catalog.ts`) from stored Wikidata `P17`/`P27` facts and multilingual descriptions.
