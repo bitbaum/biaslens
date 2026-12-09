@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — Twitterbot share-card access and `@bitbaum/writingkit` 0.6.0
+
+- **Shared readings, replies, and voice cards show their image on X**: updated `src/app/robots.ts` to allow `Twitterbot` on `/r/`, `/a/`, and `/who/` (for `opengraph-image` social cards) while keeping search engines (`*`) out of those routes, covered by `src/app/robots.test.ts`.
+- **Upgraded `@bitbaum/writingkit` to `^0.6.0`**: keeps BiasLens aligned with the fleet's shared `rich-blocks` article package.
+
 ## Unreleased — place editions on Home & Voices, custom studio premise, and turn-by-turn audio playback
 
 - **Place edition switcher & Voices by place**: added a one-tap `?place=` edition bar on `/` (`src/app/page.tsx`) and place filters on `/who` (`src/app/who/page.tsx`) backed by `placesOfProfile` (`src/lib/places/catalog.ts`) reading stored Wikidata country/citizenship facts (`P17`, `P27`) and multilingual descriptions in `listProfiles`.
