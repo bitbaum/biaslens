@@ -1089,6 +1089,15 @@
       "next": "Suggestion suivante",
       "following": "Suivies",
       "note": "Les enquêtes et celles que vous suivez sont gardées dans ce navigateur ; les garder d’un appareil à l’autre est la prochaine étape."
+    },
+    "profile": {
+      "title": "Votre fil et édition",
+      "empty": "Aucun lieu, sujet ou flux personnalisé enregistré pour l’instant.",
+      "places": "Lieux",
+      "topics": "Sujets",
+      "feeds": "{count, plural, one {# flux RSS personnalisé} other {# flux RSS personnalisés}}",
+      "lens": "Prisme par défaut",
+      "edit": "Modifier dans les réglages"
     }
   },
   "write": {
@@ -1489,7 +1498,17 @@
       "stepFirst": "Rédaction de l’ouverture de {name}…",
       "stepSecond": "Rédaction de la réponse de {name}…",
       "sameVoice": "Choisissez deux voix différentes.",
-      "needSource": "Choisissez un titre ou entrez le lien d’un article."
+      "needSource": "Choisissez un titre ou entrez le lien d’un article.",
+      "recentTitle": "Débats récents",
+      "recentIntro": "Des échanges à plusieurs voix lancés par des lecteurs — à lire, écouter tour par tour ou prolonger avec une nouvelle voix.",
+      "recentTurns": "{count, plural, one {# intervention} other {# interventions}}",
+      "addTitle": "Ajouter une autre voix à cet échange",
+      "addIntro": "Choisissez une personnalité publique ou un média pour répondre à l’une des interventions ci-dessus.",
+      "replyToLabel": "En réponse à",
+      "voiceLabel": "Voix suivante (personne ou média)",
+      "voicePlaceholder": "ex. The Economist ou Sam Altman",
+      "addSubmit": "Ajouter la voix",
+      "adding": "Rédaction de la réponse de {name}…"
     }
   }
 }

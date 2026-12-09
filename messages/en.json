@@ -1089,6 +1089,15 @@
       "next": "Next suggestion",
       "following": "Followed",
       "note": "Investigations and the ones you follow are kept in this browser; keeping them across devices is next."
+    },
+    "profile": {
+      "title": "Your feed & edition",
+      "empty": "No places, topics or custom feeds saved yet.",
+      "places": "Places",
+      "topics": "Topics",
+      "feeds": "{count, plural, one {# custom RSS feed} other {# custom RSS feeds}}",
+      "lens": "Default lens",
+      "edit": "Edit in Settings"
     }
   },
   "write": {
@@ -1489,7 +1498,17 @@
       "stepFirst": "Writing {name}’s opening…",
       "stepSecond": "Writing {name}’s reply…",
       "sameVoice": "Pick two different voices.",
-      "needSource": "Choose a headline or enter an article link."
+      "needSource": "Choose a headline or enter an article link.",
+      "recentTitle": "Recent arguments",
+      "recentIntro": "Multi-voice threads created by readers — read them, listen turn by turn, or add another voice.",
+      "recentTurns": "{count, plural, one {# turn} other {# turns}}",
+      "addTitle": "Add another voice to this argument",
+      "addIntro": "Pick any public figure or media outlet to answer one of the turns above.",
+      "replyToLabel": "Replying to",
+      "voiceLabel": "Next voice (person or outlet)",
+      "voicePlaceholder": "e.g. The Economist or Sam Altman",
+      "addSubmit": "Add voice",
+      "adding": "Writing {name}’s reply…"
     }
   }
 }

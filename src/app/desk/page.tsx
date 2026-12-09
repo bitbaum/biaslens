@@ -5,11 +5,20 @@ import { getSession } from '@/lib/auth';
 import { claimsOfAccount } from '@/lib/claims/store';
 import { deskCopy, type DeskCopy } from '@/lib/config/desk-copy';
 import type { OutputLanguage } from '@/lib/config/languages';
+import { localized, perspective } from '@/lib/config/perspectives';
+import { rewriteCopy } from '@/lib/config/rewrite-copy';
 import { ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
-import { feedFor, FEED_DAYS, followedProfiles, type FeedItem } from '@/lib/follows/store';
+import {
+  feedFor,
+  FEED_DAYS,
+  followedProfiles,
+  readerInterests,
+  type FeedItem,
+} from '@/lib/follows/store';
 import { zurichTime } from '@/lib/format-time';
 import { uiLocale } from '@/lib/i18n/ui-locale';
+import { placeLabel } from '@/lib/places/catalog';
 import { readingsOfAccount, type AccountReading } from '@/lib/reports/store';
 import { voiceLabel } from '@/lib/voices/label';
 import { listArticlesByAuthor } from '@/lib/writing/store';
@@ -31,12 +40,13 @@ type Session = NonNullable<Awaited<ReturnType<typeof getSession>>>;
 async function load(session: Session) {
   const id = session.user.id;
   const quiet = <T,>(promise: Promise<T>) => promise.catch(() => null);
-  const [articles, readings, claims, followed, feed] = await Promise.all([
+  const [articles, readings, claims, followed, feed, interests] = await Promise.all([
     quiet(listArticlesByAuthor(db, id)),
     quiet(readingsOfAccount(db, id)),
     quiet(claimsOfAccount(db, id)),
     quiet(followedProfiles(db, id)),
     quiet(feedFor(db, id)),
+    quiet(readerInterests(db, id)),
   ]);
   const written: WrittenState = articles
     ? {
@@ -57,7 +67,7 @@ async function load(session: Session) {
         })),
       }
     : { kind: 'unavailable' };
-  return { written, readings, claims: claims ?? [], followed, feed: feed ?? [] };
+  return { written, readings, claims: claims ?? [], followed, feed: feed ?? [], interests };
 }
 
 function feedLine(item: FeedItem, copy: DeskCopy['feed'], language: OutputLanguage) {
@@ -105,7 +115,7 @@ export default async function DeskPage() {
     );
   }
 
-  const { written, readings, claims, followed, feed } = await load(session);
+  const { written, readings, claims, followed, feed, interests } = await load(session);
   const name = session.user.name?.trim().split(/\s+/)[0];
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
@@ -177,6 +187,60 @@ export default async function DeskPage() {
           )}
         </section>
       </div>
+
+      <section className={styles.panel} aria-labelledby="feed-profile-heading">
+        <h2 id="feed-profile-heading">{copy.profile.title}</h2>
+        {!interests ||
+        (!interests.places.length &&
+          !interests.topics.length &&
+          !interests.feedUrls.length &&
+          !interests.lens) ? (
+          <p className={styles.meta}>{copy.profile.empty}</p>
+        ) : (
+          <ul className={styles.list}>
+            {interests.places.length > 0 && (
+              <li className={styles.item}>
+                <span className={styles.meta}>{copy.profile.places}: </span>
+                {interests.places.map((code, idx) => (
+                  <span key={code}>
+                    {idx > 0 ? ', ' : ''}
+                    <Link href={`/?place=${encodeURIComponent(code)}`}>
+                      {placeLabel(code, language)}
+                    </Link>
+                  </span>
+                ))}
+              </li>
+            )}
+            {interests.topics.length > 0 && (
+              <li className={styles.item}>
+                <span className={styles.meta}>{copy.profile.topics}: </span>
+                {interests.topics.join(', ')}
+              </li>
+            )}
+            {interests.feedUrls.length > 0 && (
+              <li className={styles.item}>
+                <span className={styles.meta}>{copy.profile.feeds(interests.feedUrls.length)}</span>
+              </li>
+            )}
+            {interests.lens && (
+              <li className={styles.item}>
+                <span className={styles.meta}>{copy.profile.lens}: </span>
+                {interests.lens === 'neutral'
+                  ? rewriteCopy(language).voices.neutral
+                  : (() => {
+                      const p = perspective(interests.lens);
+                      return p ? localized(p.label, language) : interests.lens;
+                    })()}
+              </li>
+            )}
+          </ul>
+        )}
+        <p>
+          <Link className={styles.textLink} href="/settings">
+            {copy.profile.edit} →
+          </Link>
+        </p>
+      </section>
 
       {claims.length > 0 && (
         <section className={styles.panel} aria-labelledby="claims-heading">

@@ -20,7 +20,7 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [x] Journal posts can be posted on OrangeCat in one tap (bip-kit cross-post)
 - [ ] Change the tone or length of a simulation, or ask for another take, in one tap
 - [x] The product's name used from one place everywhere (`src/lib/config/brand.ts`), so a rename is one change; a test keeps it there
-- [x] A voice answers a voice: the argument as one page people send each other (`/argument/<id>`)
+- [x] A voice answers a voice: the argument as one page people send each other (`/argument/<id>`), with a public recent-arguments feed on `/who`, interactive continuation (`ContinueDebate`), and turn-by-turn Listen playback
 - [x] A voice stands by the organisations it founded, runs or chairs (read from Wikidata), and may agree with the voice it answers
 - [x] The AI voice of an own profile argues only from what its holder stated, and asks for that first
 - [x] Claim a profile with a code read back from the X account or website its public record lists; pending, verified, revoked

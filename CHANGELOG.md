@@ -1,10 +1,15 @@
 # Changelog
 
+## Unreleased — recent public debates feed, interactive continue-debate replies, and Desk feed profile card
+
+- **Recent public arguments feed (`/who`)**: added `recentArguments` (`src/lib/entities/store.ts`) listing recent public multi-voice `/argument/[id]` threads grouped under their root turn and surfaced them on `/who` right under `DebateLauncher` so readers can browse, read, and listen to live debates.
+- **Continue any debate (`/argument/[id]`)**: added `ContinueDebate` (`src/app/argument/[id]/ContinueDebate.tsx`) at the bottom of `/argument/[id]` so readers can pick any turn and add another public figure or media outlet directly into the thread.
+- **Feed & edition summary on `/desk`**: wired `readerInterests` into `src/app/desk/page.tsx` with clickable place edition links (`/?place=<code>`), followed topics, custom RSS feed count, default lens, and a quick link to `/settings`.
+
 ## Unreleased — Twitterbot share-card access and `@bitbaum/writingkit` 0.6.0
 
 - **Shared readings, replies, and voice cards show their image on X**: updated `src/app/robots.ts` to allow `Twitterbot` on `/r/`, `/a/`, and `/who/` (for `opengraph-image` social cards) while keeping search engines (`*`) out of those routes, covered by `src/app/robots.test.ts`.
 - **Upgraded `@bitbaum/writingkit` to `^0.6.0`**: keeps BiasLens aligned with the fleet's shared `rich-blocks` article package.
-
 ## Unreleased — place editions on Home & Voices, custom studio premise, and turn-by-turn audio playback
 
 - **Place edition switcher & Voices by place**: added a one-tap `?place=` edition bar on `/` (`src/app/page.tsx`) and place filters on `/who` (`src/app/who/page.tsx`) backed by `placesOfProfile` (`src/lib/places/catalog.ts`) reading stored Wikidata country/citizenship facts (`P17`, `P27`) and multilingual descriptions in `listProfiles`.

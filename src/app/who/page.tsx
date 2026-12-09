@@ -6,9 +6,17 @@ import { ROUTES } from '@/lib/config/routes';
 import type { OutputLanguage } from '@/lib/config/languages';
 import { whoCopy, type WhoCopy } from '@/lib/config/who-copy';
 import { db } from '@/lib/db/client';
-import { backfillSimulations, listProfiles, type ProfileListItem } from '@/lib/entities/store';
+import {
+  backfillSimulations,
+  listProfiles,
+  recentArguments,
+  type ProfileListItem,
+  type RecentArgument,
+} from '@/lib/entities/store';
+import { zurichTime } from '@/lib/format-time';
 import { uiLocale } from '@/lib/i18n/ui-locale';
 import { CORE_PLACES, isValidPlaceCode, placeLabel } from '@/lib/places/catalog';
+import { voiceName } from '@/lib/rewrite/run';
 import { simulatedTag } from '@/lib/voices/label';
 
 import { loadWire } from '@/lib/wire/load';
@@ -75,8 +83,10 @@ export default async function WhoIndex({ searchParams }: Props) {
   const rawPlace = params.place?.trim() ?? '';
   const selectedPlace = rawPlace && isValidPlaceCode(rawPlace) ? rawPlace.toUpperCase() : null;
   const language: OutputLanguage = await uiLocale();
-  const copy = whoCopy(language).index;
+  const who = whoCopy(language);
+  const copy = who.index;
   let items: ProfileListItem[] = [];
+  let debates: RecentArgument[] = [];
   const [session, wire] = await Promise.all([
     getSession().catch(() => null),
     loadWire().catch(() => ({ items: [], failed: [] })),
@@ -85,7 +95,10 @@ export default async function WhoIndex({ searchParams }: Props) {
   if (process.env.DATABASE_URL) {
     // Simulations written before profiles existed are tied to theirs here, once.
     await backfillSimulations(db).catch(() => 0);
-    items = await listProfiles(db);
+    [items, debates] = await Promise.all([
+      listProfiles(db),
+      recentArguments(db, 6).catch(() => []),
+    ]);
   }
   const availablePlaces = CORE_PLACES.filter((p) => p.code !== 'WORLD').map((p) => p.code);
   const visibleItems = selectedPlace
@@ -108,6 +121,34 @@ export default async function WhoIndex({ searchParams }: Props) {
       />
       <FindProfile signedIn={signedIn} initial={find} language={language} />
       <DebateLauncher headlines={headlines} language={language} />
+      {debates.length > 0 && (
+        <section className={styles.section} aria-labelledby="recent-debates-title">
+          <h2 id="recent-debates-title">{who.debate.recentTitle}</h2>
+          <p className={styles.note}>{who.debate.recentIntro}</p>
+          <ul className={styles.list}>
+            {debates.map((debate) => {
+              const speakers = [
+                ...new Set(
+                  debate.voices.map((v) => voiceName(v)).filter((n): n is string => Boolean(n)),
+                ),
+              ];
+              return (
+                <li key={debate.rootId} className={styles.item}>
+                  <Link href={`/argument/${debate.rootId}`}>
+                    {speakers.length > 0
+                      ? `${speakers.join(' · ')} — ${debate.articleTitle}`
+                      : debate.articleTitle}
+                  </Link>
+                  <p className={styles.meta}>
+                    {who.debate.recentTurns(debate.turns)} ·{' '}
+                    {zurichTime(debate.latestAt.toISOString())}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
       <section className={styles.section} aria-labelledby="pages-title">
         <h2 id="pages-title">{copy.pagesTitle}</h2>
         <p className={styles.note}>{copy.pagesIntro}</p>
