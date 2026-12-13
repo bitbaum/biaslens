@@ -59,7 +59,7 @@ export async function POST(request: Request) {
     });
     return Response.json({ ok: true, ...parseNames(response.text), model: true }, { headers });
   } catch (error) {
-    console.error('BiasLens first-person check failed', error instanceof Error ? error.name : '');
+    console.error('BiasLens first person check failed', error instanceof Error ? error.name : '');
     return Response.json({ ok: true, people: [], venues: [], model: false }, { headers });
   }
 }
