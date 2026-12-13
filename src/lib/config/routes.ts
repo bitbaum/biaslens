@@ -7,6 +7,8 @@ export const ROUTES = {
   /** Behind FEATURE_FIRST_PERSON (src/lib/config/features.ts): 404 while it is off. */
   whatHappened: '/write/what-happened',
   articles: '/articles',
+  /** Behind FEATURE_AUTHOR_PROFILE: `/author/<handle>`, 404 while it is off. */
+  author: '/author',
   who: '/who',
   tools: '/tools',
   explore: '/explore',

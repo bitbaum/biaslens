@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import { authorBylines } from '@/lib/authors/load';
 import { db } from '@/lib/db/client';
 import { zurichTime } from '@/lib/format-time';
 import { listPublishedArticles } from '@/lib/writing/store';
 
+import { AuthorName } from '../_components/author/AuthorName';
 import styles from './articles.module.css';
 
 export const dynamic = 'force-dynamic';
@@ -16,6 +18,8 @@ export const metadata: Metadata = {
 
 export default async function ArticlesIndex() {
   const articles = process.env.DATABASE_URL ? await listPublishedArticles(db) : [];
+  // FEATURE_AUTHOR_PROFILE: empty while it is off, and every byline reads as before.
+  const bylines = await authorBylines(articles.map((a) => a.authorId));
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
       <p className={styles.kicker}>Written here</p>
@@ -48,7 +52,7 @@ export default async function ArticlesIndex() {
               </h2>
               {a.excerpt && <p className={styles.excerpt}>{a.excerpt}</p>}
               <p className={styles.meta}>
-                {a.authorName}
+                <AuthorName authorId={a.authorId} name={a.authorName} bylines={bylines} />
                 {a.publishedAt ? ` · ${zurichTime(a.publishedAt.toISOString())}` : ''}
               </p>
             </li>

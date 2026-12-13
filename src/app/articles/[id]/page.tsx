@@ -8,6 +8,7 @@ import '@bitbaum/chartkit/styles.css';
 import { parseContentBlocks } from '@bitbaum/bip-kit';
 
 import { getSession } from '@/lib/auth';
+import { authorBylines } from '@/lib/authors/load';
 import { BRAND } from '@/lib/config/brand';
 import { zurichTime } from '@/lib/format-time';
 import { PUBLIC_ID } from '@/lib/reports/store';
@@ -18,6 +19,7 @@ import { loadResponses, loadWrittenArticle } from '@/lib/writing/load';
 
 import { uiLocale } from '@/lib/i18n/ui-locale';
 
+import { AuthorName } from '../../_components/author/AuthorName';
 import { ArticleActions } from './ArticleActions';
 import { Comments } from './Comments';
 import styles from './article.module.css';
@@ -31,6 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = PUBLIC_ID.test(id) ? await loadWrittenArticle(id) : null;
   if (!article) return { title: 'Article not found', robots: { index: false } };
   const published = article.status === 'published';
+  const byline = (await authorBylines([article.authorId])).get(article.authorId);
   return {
     title: article.title,
     description: article.excerpt,
@@ -41,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: article.excerpt,
       type: 'article',
       publishedTime: article.publishedAt?.toISOString(),
-      authors: [article.authorName],
+      authors: [byline?.displayName ?? article.authorName],
       siteName: BRAND.name,
     },
     twitter: { card: 'summary', title: article.title, description: article.excerpt },
@@ -69,6 +72,12 @@ export default async function WrittenArticlePage({ params }: Props) {
     article.respondToId ? loadWrittenArticle(article.respondToId) : null,
     article.status === 'published' && process.env.DATABASE_URL ? listComments(db, article.id) : [],
   ]);
+  // FEATURE_AUTHOR_PROFILE: empty while it is off, and every byline reads as before.
+  const bylines = await authorBylines([
+    article.authorId,
+    ...(parent ? [parent.authorId] : []),
+    ...responses.map((r) => r.authorId),
+  ]);
   // Lenient: a chart bip-kit's own spec cannot read is handed to writingkit's renderer, never fails the page.
   const blocks = parseContentBlocks(article.body, { charts: 'lenient' });
   const owner = session?.user.id === article.authorId;
@@ -94,7 +103,13 @@ export default async function WrittenArticlePage({ params }: Props) {
             </p>
             <h1>{article.title}</h1>
             <p className={styles.byline}>
-              <strong>{article.authorName}</strong>
+              <strong>
+                <AuthorName
+                  authorId={article.authorId}
+                  name={article.authorName}
+                  bylines={bylines}
+                />
+              </strong>
               {article.publishedAt ? ` · ${zurichTime(article.publishedAt.toISOString())}` : ''}
               {` · ${readingMinutes(article.body)} min read`}
               {article.updatedAt.getTime() - (article.publishedAt?.getTime() ?? 0) > 60_000
@@ -104,7 +119,7 @@ export default async function WrittenArticlePage({ params }: Props) {
             {parent && (
               <p className={styles.context}>
                 In response to <Link href={`/articles/${parent.id}`}>{parent.title}</Link> by{' '}
-                {parent.authorName}
+                <AuthorName authorId={parent.authorId} name={parent.authorName} bylines={bylines} />
               </p>
             )}
             {article.sourceUrl && (
@@ -149,7 +164,7 @@ export default async function WrittenArticlePage({ params }: Props) {
                   </h3>
                   {r.excerpt && <p>{r.excerpt}</p>}
                   <p className={styles.meta}>
-                    {r.authorName}
+                    <AuthorName authorId={r.authorId} name={r.authorName} bylines={bylines} />
                     {r.publishedAt ? ` · ${zurichTime(r.publishedAt.toISOString())}` : ''}
                   </p>
                 </li>
