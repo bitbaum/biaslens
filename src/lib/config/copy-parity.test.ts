@@ -12,13 +12,21 @@ import { describe, expect, it } from 'vitest';
 
 import ARGS from '../../../messages/_args.json';
 import en from '../../../messages/en.json';
+import { firstPersonCopy } from './first-person-copy';
 import { profileCopy } from './profile-copy';
 import { replyCopy } from './reply-copy';
 import { reportCopy } from './report-copy';
 import { rewriteCopy } from './rewrite-copy';
 import { voiceCopy } from './voice-copy';
 
-const TABLES = { profileCopy, replyCopy, reportCopy, rewriteCopy, voiceCopy } as const;
+const TABLES = {
+  firstPersonCopy,
+  profileCopy,
+  replyCopy,
+  reportCopy,
+  rewriteCopy,
+  voiceCopy,
+} as const;
 
 /** The arguments a message takes, without the two every message may use. */
 function argumentsOf(message: string): string[] {

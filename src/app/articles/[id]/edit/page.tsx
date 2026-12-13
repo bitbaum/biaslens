@@ -3,6 +3,9 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 
 import { getSession } from '@/lib/auth';
+import { featureEnabled } from '@/lib/config/features';
+import { allAccountLabels } from '@/lib/config/first-person-copy';
+import { readSavedAccount } from '@/lib/first-person/account';
 import { PUBLIC_ID } from '@/lib/reports/store';
 import { loadWrittenArticle } from '@/lib/writing/load';
 
@@ -18,6 +21,13 @@ export default async function EditWrittenArticle({ params }: { params: Promise<{
   if (!session) redirect('/sign-in?next=' + encodeURIComponent(`/articles/${id}/edit`));
   const article = await loadWrittenArticle(id);
   if (!article || article.authorId !== session.user.id) notFound();
+  // A draft written as a first-person account reopens in its guided form, with its check.
+  if (
+    featureEnabled('firstPerson') &&
+    article.status === 'draft' &&
+    readSavedAccount(article.title, article.body, allAccountLabels())
+  )
+    redirect(`/write/what-happened?draft=${article.id}`);
   const parent = article.respondToId ? await loadWrittenArticle(article.respondToId) : null;
   const [sourceTitle, sourceName] = (article.sourceTitle ?? '').split(' — ');
   return (
