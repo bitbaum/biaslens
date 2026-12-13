@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — first-person check: own offences and named-people false positives (flagged, `FEATURE_FIRST_PERSON`)
+
+- **Own offences** (`src/lib/first-person/check.ts`): the pre-publish check now flags the writer admitting possession, use, purchase or sale of a substance ("I admit I had a small amount of cannabis on me", "Ich hatte etwas Cannabis dabei") and outright admissions ("I admit", "ich gebe zu", "j'avoue", "я признаю") in EN/DE/FR/RU, under "Your own conduct" with its "Talk to a lawyer before publishing" note.
+- **Named people** no longer lists laws, codes, institutions or single letters ("Criminal Procedure Code", "G"): `plausiblePersonName` filters both the rules and the names a model suggests, with a four-language stop-list that leaves surnames like Lawson or Banks alone.
+- **"Black out and add"** goes through `withRedactedDocument` (`src/lib/first-person/account.ts`); `Redactor.test.tsx` confirms the redacted copy is uploaded and lands in "Documents and sources".
+
 ## Unreleased — recent public debates feed, interactive continue-debate replies, and Desk feed profile card
 
 - **Recent public arguments feed (`/who`)**: added `recentArguments` (`src/lib/entities/store.ts`) listing recent public multi-voice `/argument/[id]` threads grouped under their root turn and surfaced them on `/who` right under `DebateLauncher` so readers can browse, read, and listen to live debates.

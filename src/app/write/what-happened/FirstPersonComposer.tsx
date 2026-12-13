@@ -14,6 +14,8 @@ import {
   composeAccount,
   EMPTY_ACCOUNT,
   ITEM_KINDS,
+  MAX_DOCUMENTS,
+  withRedactedDocument,
   type FirstPersonAccount,
   type ItemKind,
 } from '@/lib/first-person/account';
@@ -406,7 +408,8 @@ export function FirstPersonComposer({
               onCancel={() => setRedacting(false)}
               onAdd={(doc) => {
                 setRedacting(false);
-                patch({ documents: [...account.documents, { ...doc, link: null }] });
+                setReplaced(null);
+                setAccount((current) => withRedactedDocument(current, doc));
               }}
             />
           ) : (
@@ -415,7 +418,7 @@ export function FirstPersonComposer({
                 type="button"
                 className="bb-button bb-button--secondary"
                 onClick={() => (user ? setRedacting(true) : router.push(signInHere()))}
-                disabled={!!busy || account.documents.length >= 20}
+                disabled={!!busy || account.documents.length >= MAX_DOCUMENTS}
               >
                 {c.addPhoto}
               </button>
@@ -427,7 +430,7 @@ export function FirstPersonComposer({
                     documents: [...account.documents, { caption: '', image: null, link: '' }],
                   })
                 }
-                disabled={!!busy || account.documents.length >= 20}
+                disabled={!!busy || account.documents.length >= MAX_DOCUMENTS}
               >
                 {c.addLink}
               </button>
