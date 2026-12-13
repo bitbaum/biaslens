@@ -38,6 +38,8 @@ import { ImagePanel } from './ImagePanel';
 import styles from './write.module.css';
 import type { OutputLanguage } from '@/lib/config/languages';
 import { writeCopy } from '@/lib/config/write-copy';
+import { firstPersonCopy } from '@/lib/config/first-person-copy';
+import { ROUTES } from '@/lib/config/routes';
 
 export interface Source {
   url: string;
@@ -125,6 +127,8 @@ type ComposerProps = {
   initialSource: Source | null;
   respondTo: RespondTo | null;
   initial?: Initial;
+  /** FEATURE_FIRST_PERSON, decided on the server: offer the guided first-person account. */
+  firstPerson?: boolean;
 };
 
 export function Composer(props: ComposerProps) {
@@ -145,6 +149,7 @@ function ComposerEditor({
   initialSource,
   respondTo,
   initial,
+  firstPerson = false,
 }: ComposerProps) {
   const w = writeCopy(language);
   const router = useRouter();
@@ -536,6 +541,12 @@ function ComposerEditor({
               : w.write}
         </h1>
         {!editingId && <p className={styles.dek}>{answering ? w.responseDek : w.dek}</p>}
+        {firstPerson && !editingId && !answering && (
+          <p className={styles.meta}>
+            {firstPersonCopy(language).entryLead}{' '}
+            <Link href={ROUTES.whatHappened}>{firstPersonCopy(language).entryAction}</Link>
+          </p>
+        )}
       </header>
 
       {answering && (
