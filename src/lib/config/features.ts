@@ -15,6 +15,8 @@
 export const FEATURE_FLAGS = {
   /** B2: "Write about what happened to me", the guided first-person account in Write. */
   firstPerson: 'FEATURE_FIRST_PERSON',
+  /** Author profiles: `/author/<handle>`, its editor, and bylines that link to it. */
+  authorProfile: 'FEATURE_AUTHOR_PROFILE',
   // Next to join: sourceCards: 'FEATURE_SOURCE_CARDS', recordsRequest: 'FEATURE_RECORDS_REQUEST'.
 } as const;
 
