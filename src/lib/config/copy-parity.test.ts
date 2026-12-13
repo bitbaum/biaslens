@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 
 import ARGS from '../../../messages/_args.json';
 import en from '../../../messages/en.json';
+import { authorCopy } from './author-copy';
 import { firstPersonCopy } from './first-person-copy';
 import { profileCopy } from './profile-copy';
 import { replyCopy } from './reply-copy';
@@ -20,6 +21,7 @@ import { rewriteCopy } from './rewrite-copy';
 import { voiceCopy } from './voice-copy';
 
 const TABLES = {
+  authorCopy,
   firstPersonCopy,
   profileCopy,
   replyCopy,
