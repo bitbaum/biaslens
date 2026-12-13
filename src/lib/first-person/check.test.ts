@@ -5,7 +5,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { accountSegments, type FirstPersonAccount } from './account';
-import { checkAccount, checkCount, mergeModelFindings, replaceNameInAccount } from './check';
+import {
+  checkAccount,
+  checkCount,
+  mergeModelFindings,
+  plausiblePersonName,
+  replaceNameInAccount,
+} from './check';
 
 const EN: FirstPersonAccount = {
   title: 'A night with the police after Bar Lindenhof',
@@ -108,6 +114,77 @@ describe('the writer’s own conduct', () => {
   });
 });
 
+describe('the writer admitting an offence of their own', () => {
+  const own = (text: string) =>
+    checkAccount([{ block: 'happened', text }]).ownOffences.map((f) => f.term);
+
+  it('flags having a substance on them, in English', () => {
+    expect(own('I admit I had a small amount of cannabis on me.')).toEqual([
+      'I admit I had a small amount of cannabis',
+    ]);
+    expect(own('That night I bought two pills of ecstasy.')).toHaveLength(1);
+    expect(own('I took LSD once, years ago.')).toHaveLength(1);
+    expect(own('I was carrying some drugs for a friend.')).toHaveLength(1);
+  });
+
+  it('flags it in German, French and Russian', () => {
+    expect(own('Ich hatte etwas Cannabis dabei.')).toEqual(['Ich hatte etwas Cannabis']);
+    expect(own('Ich gebe zu, dass ich zu schnell gefahren bin.')).toEqual(['Ich gebe zu']);
+    expect(own('Dabei hatte ich zwei Gramm Kokain.')).toHaveLength(1);
+    expect(own('Ich habe damals Betäubungsmittel gekauft.')).toHaveLength(1);
+    expect(own("J'avoue que j'avais un peu de cannabis sur moi.")).toEqual([
+      "J'avoue",
+      "j'avais un peu de cannabis",
+    ]);
+    expect(own('Je portais des stupéfiants.')).toHaveLength(1);
+    expect(own('Я признаю, у меня с собой была марихуана.')).toEqual([
+      'Я признаю',
+      'у меня с собой была марихуана',
+    ]);
+    expect(own('Я купил немного наркотиков.')).toHaveLength(1);
+  });
+
+  it('is not flagged when someone else had it, or when nothing is a substance', () => {
+    expect(own('He sold drugs outside the station.')).toEqual([]);
+    expect(own('Er hatte etwas Cannabis dabei.')).toEqual([]);
+    expect(own('I had a coffee and took the tram.')).toEqual([]);
+    expect(own('Ich hatte etwas Geld dabei.')).toEqual([]);
+  });
+});
+
+describe('who counts as a named person', () => {
+  it('is not a law, a code or an institution', () => {
+    const result = checkAccount([
+      {
+        block: 'happened',
+        text:
+          'The prosecutor cited StPO 301 of the Criminal Procedure Code. ' +
+          'Later the Federal Supreme Court wrote to me, and so did Marco Keller.',
+      },
+    ]);
+    expect(result.people.map((p) => p.term)).toEqual(['Marco Keller']);
+  });
+
+  it('is never a single letter, and never a law, in four languages', () => {
+    for (const name of [
+      'G',
+      'G.',
+      'Criminal Procedure Code',
+      'Federal Supreme Court',
+      'Bundesgericht',
+      'Schweizerische Strafprozessordnung',
+      'Code pénal',
+      'Conseil fédéral',
+      'Уголовный кодекс',
+      'Верховный Суд',
+      'friends',
+    ])
+      expect(plausiblePersonName(name), name).toBe(false);
+    for (const name of ['Marco Keller', 'Lawson', 'Courtney Banks', 'Anna K.', 'Ольга Смирнова'])
+      expect(plausiblePersonName(name), name).toBe(true);
+  });
+});
+
 describe('an account with nothing sensitive', () => {
   it('finds nothing', () => {
     const result = checkAccount([
@@ -139,13 +216,25 @@ describe('names a model adds', () => {
   const result = checkAccount(segments);
 
   it('are added when they are in the text', () => {
-    const merged = mergeModelFindings(result, segments, {
-      people: [{ name: 'Marco Keller', accused: true }, { name: 'friends' }],
+    const withLena = [...segments, { block: 'known' as const, text: 'Lena saw it too.' }];
+    const merged = mergeModelFindings(checkAccount(withLena), withLena, {
+      people: [{ name: 'Marco Keller', accused: true }, { name: 'Lena' }],
       venues: [],
     });
-    // "Marco Keller" is known already; "friends" is in the text and is added as the model said.
-    expect(merged.people.map((p) => p.term)).toEqual(['Marco Keller', 'friends']);
+    // "Marco Keller" is known already; "Lena" is in the text and is added.
+    expect(merged.people.map((p) => p.term)).toEqual(['Marco Keller', 'Lena']);
     expect(merged.by).toBe('rules+model');
+  });
+
+  it('are dropped when they are not plausibly a person', () => {
+    const text = 'The officer cited StPO 301 of the Criminal Procedure Code, paragraph G.';
+    const own = [{ block: 'happened' as const, text }];
+    const merged = mergeModelFindings(checkAccount(own), own, {
+      people: [{ name: 'Criminal Procedure Code' }, { name: 'G' }, { name: 'friends' }],
+      venues: [],
+    });
+    expect(merged.people).toEqual([]);
+    expect(merged.by).toBe('rules');
   });
 
   it('are dropped when the model made them up', () => {

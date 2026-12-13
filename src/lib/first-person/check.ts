@@ -13,7 +13,9 @@
  * Rules first, so the check works with no model at all: word lists in
  * English, German, French and Russian, and a pattern for names. A model, when
  * one answers, may add names the rules missed (`mergeModelFindings`); a name
- * it gives that is not in the text is dropped, so it can add, never invent.
+ * it gives that is not in the text, or that is not plausibly a person's (a
+ * law, an institution, a single letter), is dropped, so it can add, never
+ * invent.
  */
 import type { Block, FirstPersonAccount } from './account';
 
@@ -135,6 +137,100 @@ const PROCEEDINGS = phrases([
   'жалоб\\p{L}*',
 ]);
 
+/**
+ * Substances whose possession, purchase or sale can itself be an offence:
+ * the words a writer uses for them, in four languages.
+ */
+const SUBSTANCES = [
+  'cannabis',
+  'weed',
+  'marijuana',
+  'marihuana',
+  'hash(?:ish)?',
+  'Gras',
+  'Haschisch',
+  'LSD',
+  'acid',
+  'coke',
+  'cocaine',
+  'Kokain',
+  'cocaïne',
+  'crack',
+  'ecstasy',
+  'MDMA',
+  'molly',
+  'psilocybin',
+  'psilocybine',
+  'Psilocybin',
+  '(?:magic )?mushrooms',
+  'Pilze',
+  'champignons hallucinogènes',
+  '2C-B',
+  'heroin',
+  'Heroin',
+  'héroïne',
+  'amphetamines?',
+  'Amphetamin\\p{L}*',
+  'speed',
+  'ketamine?',
+  'drugs',
+  'Drogen',
+  'Betäubungsmittel\\p{L}*',
+  'stupéfiants?',
+  'drogues?',
+  'shit',
+  // ru (endings vary by case)
+  'наркотик\\p{L}*',
+  'каннабис\\p{L}*',
+  'марихуан\\p{L}*',
+  'гашиш\\p{L}*',
+  'травк\\p{L}*',
+  'ЛСД',
+  'кокаин\\p{L}*',
+  'экстази',
+  'МДМА',
+  'псилоцибин\\p{L}*',
+  'гриб\\p{L}*',
+  'героин\\p{L}*',
+  'амфетамин\\p{L}*',
+].join('|');
+
+/** Up to five words between the verb and the substance ("a small amount of"; "d'"). */
+const FEW_WORDS = "(?:[^\\s.!?]+\\s+|\\p{L}['’]){0,5}";
+const SUBSTANCE = '(?:' + SUBSTANCES + ')';
+
+/**
+ * The writer saying they had, carried, took, bought or sold a substance, and
+ * the writer admitting something outright. Possession alone can be an
+ * offence, and an admission in a published text can be used against them.
+ */
+const ADMISSIONS = [
+  // en: "I admit I had a small amount of cannabis on me."
+  'I (?:\\p{L}+ ){0,2}(?:had|have|carried|carry|was carrying|took|take|used|use|bought|buy|sold|sell|possessed|smoked|did|was holding|kept)\\s+' +
+    FEW_WORDS +
+    SUBSTANCE,
+  'I (?:admit|admitted|confess|confessed|have to admit|must admit)',
+  // de: "Ich hatte etwas Cannabis dabei."
+  'ich (?:\\p{L}+ ){0,2}(?:hatte|habe|trug|nahm|konsumierte|kaufte|verkaufte|besass|besaß|rauchte|führte)\\s+' +
+    FEW_WORDS +
+    SUBSTANCE,
+  '(?:hatte|habe|trug|nahm|konsumierte|kaufte|verkaufte|besass|besaß|rauchte) ich\\s+' +
+    FEW_WORDS +
+    SUBSTANCE,
+  'ich (?:gebe zu|gestehe|habe zugegeben|habe gestanden)',
+  // fr: "J'avais un peu de cannabis sur moi."
+  "(?:je |j['’])(?:\\p{L}+ ){0,2}(?:avais|ai|portais|transportais|prenais|consommais|achetais|vendais|possédais|fumais|détenais)\\s+" +
+    FEW_WORDS +
+    SUBSTANCE,
+  "(?:j['’]avoue|j['’]admets|je reconnais|j['’]ai avoué|j['’]ai reconnu)",
+  // ru: "Я признаю, у меня с собой была марихуана."
+  'я (?:\\p{L}+ ){0,2}(?:имел|имела|носил|носила|нёс|несла|взял|взяла|принимал|принимала|принял|приняла|употреблял|употребляла|купил|купила|покупал|покупала|продал|продала|продавал|продавала|курил|курила|хранил|хранила)\\s+' +
+    FEW_WORDS +
+    SUBSTANCE,
+  '(?:у меня|при мне) (?:\\p{L}+ ){0,2}(?:был|была|было|были|нашли)\\s+' + FEW_WORDS + SUBSTANCE,
+  'я (?:признаю|признаюсь|признался|призналась|сознаюсь)',
+];
+
 const OWN_OFFENCES = phrases([
   // en
   'I (?:was|got|had been|have been) (?:\\p{L}+ ){0,2}(?:arrested|detained|charged|fined|convicted|cautioned|booked)',
@@ -162,6 +258,7 @@ const OWN_OFFENCES = phrases([
   'я (?:был|была) (?:пьян|пьяна|пьяный|пьяная)',
   'я (?:ударил|ударила|толкнул|толкнула|украл|украла|оскорбил|оскорбила)',
   '(?:дело|протокол|штраф|заявление) (?:против|на) меня',
+  ...ADMISSIONS,
 ]);
 
 const MEDICAL = stems([
@@ -513,6 +610,98 @@ gendarmerie policier policière tribunal hôpital gare rue place
     .split(/\s+/)
     .filter(Boolean),
 );
+/**
+ * Words that make a run of capitals a law, a code or an institution, not a
+ * person: "Criminal Procedure Code", "Bundesgericht", "Code pénal",
+ * "Уголовный кодекс". Three kinds, so a surname like Lawson, Courtney or
+ * Banks is never caught by a word inside it:
+ *
+ *   whole      the word itself (an "s" plural allowed);
+ *   inside     German compounds: the word anywhere in a longer one;
+ *   start      Russian stems, any case ending after them.
+ */
+const INSTITUTION_WHOLE = new Set(
+  `
+code act law statute procedure criminal civil penal federal constitution constitutional
+regulation ordinance article section paragraph court tribunal ministry department office
+council commission committee agency authority police prosecutor prosecution government
+parliament university school hospital clinic insurance association foundation
+institute service national supreme district cantonal state city municipal public
+stpo stgb zgb bv svg btmg
+rat amt bund kanton artikel absatz abs ziff schule
+loi code pénal procédure cour ministère conseil office département préfecture parquet
+gendarmerie université école hôpital fédéral fédérale cantonal cantonale commune ville tribunal
+суд суда суде судом суду суды судов статья статьи статье статью
+`
+    .split(/\s+/)
+    .filter(Boolean),
+);
+const INSTITUTION_INSIDE = [
+  'gesetz',
+  'gericht',
+  'ordnung',
+  'verfassung',
+  'ministerium',
+  'behörde',
+  'polizei',
+  'staatsanwalt',
+  'verwaltung',
+  'departement',
+  'kommission',
+  'regierung',
+  'universität',
+  'hochschule',
+  'versicherung',
+  'krankenkasse',
+  'stiftung',
+  'bundes',
+  'kantons',
+  'prozess',
+];
+const INSTITUTION_START = [
+  'кодекс',
+  'закон',
+  'уголовн',
+  'процессуальн',
+  'гражданск',
+  'конституц',
+  'министерств',
+  'ведомств',
+  'управлени',
+  'прокуратур',
+  'полици',
+  'правительств',
+  'университет',
+  'больниц',
+  'федеральн',
+];
+
+const institutionWord = (raw: string) => {
+  const word = raw.toLowerCase().replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+  if (!word) return false;
+  return (
+    INSTITUTION_WHOLE.has(word) ||
+    (word.endsWith('s') && INSTITUTION_WHOLE.has(word.slice(0, -1))) ||
+    INSTITUTION_INSIDE.some((part) => word.includes(part)) ||
+    INSTITUTION_START.some((stem) => word.startsWith(stem))
+  );
+};
+
+/**
+ * Whether a name is plausibly a person's: it starts with a capital letter,
+ * has at least two letters, at least one word of two letters or more, and
+ * no word of a law, a code or an institution. A single "G" is not a person;
+ * nor is "Criminal Procedure Code".
+ */
+export function plausiblePersonName(name: string): boolean {
+  const trimmed = name.trim();
+  if (!/^\p{Lu}/u.test(trimmed)) return false;
+  const words = trimmed.split(/\s+/);
+  if ((trimmed.match(/\p{L}/gu) ?? []).length < 2) return false;
+  if (!words.some((word) => (word.match(/\p{L}/gu) ?? []).length >= 2)) return false;
+  return !words.some(institutionWord);
+}
+
 const isPlaceWord = (word: string) =>
   /(strasse|straße|gasse|platz|weg|bahnhof|street|road|avenue|rue|polizei)$/i.test(word);
 
@@ -582,7 +771,8 @@ function trimRun(run: string): string | null {
   )
     return null;
   if (words.some(isPlaceWord)) return null;
-  return words.join(' ');
+  const name = words.join(' ');
+  return plausiblePersonName(name) ? name : null;
 }
 
 function peopleIn(segments: Segment[], venues: Finding[]): PersonFinding[] {
@@ -590,7 +780,8 @@ function peopleIn(segments: Segment[], venues: Finding[]): PersonFinding[] {
   const names: Hit[] = [];
   eachMatch(segments, TITLED, (hit) => {
     const name = hit.term.replace(new RegExp('^(?:' + TITLES.join('|') + ')\\s+', 'u'), '');
-    if (!NOT_NAMES.has(name.split(/\s+/)[0].toLowerCase())) names.push({ ...hit, term: name });
+    if (!NOT_NAMES.has(name.split(/\s+/)[0].toLowerCase()) && plausiblePersonName(name))
+      names.push({ ...hit, term: name });
   });
   eachMatch(segments, NAME_RUN, (hit) => {
     const name = trimRun(hit.term);
@@ -686,6 +877,8 @@ export function mergeModelFindings(
   for (const person of model.people.slice(0, 30)) {
     const name = person.name?.trim();
     if (!name || name.length > 80 || known(people, name) || known(venues, name)) continue;
+    // A model sometimes offers a law ("Criminal Procedure Code") or a stray letter.
+    if (!plausiblePersonName(name)) continue;
     const hit = locate(name);
     if (!hit) continue;
     people.push({
