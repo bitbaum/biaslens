@@ -74,6 +74,8 @@ BiasLens is also where you write, not only where you check: the wires suggest wh
 - [x] First-time writer path (dogfood 12 Nov 2026): Save draft to the account that stays in the editor and says when it saved; an honest browser-only line when signed out; sign-in says it is for publishing; named, hover-explained composer tools; a desk that loads on the server with a real empty state; topics on Today that explain themselves
 - [x] Signed-in writer path (dogfood 12 Nov 2026): earlier drafts offered with Resume or Start empty; readable link-buttons; /privacy and /terms
 - [x] Deleting an account deletes the person's articles, comments, texts they brought, claims and positions; their approvals come off, and simulations they asked for stay unsigned
+- [x] Author profiles behind `FEATURE_AUTHOR_PROFILE` (off): `/author/<handle>` with a masthead, the writer's published pieces and one Write action for the writer; edited in settings or on the page; bylines link to it; `/cato` is the owner's (Dec 2026)
+- [ ] Turn on author profiles once the owner has claimed `cato` and reviewed the page
 - [ ] AI illustrations in the composer once the server sets IMAGE_GEN_API / IMAGE_GEN_MODEL
 - [ ] Notify the author of a comment or a response (mail-kit)
 - [ ] Several bylines under one account (Morulia "lives"), so a person can write under more than one name

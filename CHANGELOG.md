@@ -6,6 +6,13 @@
 - **Continue any debate (`/argument/[id]`)**: added `ContinueDebate` (`src/app/argument/[id]/ContinueDebate.tsx`) at the bottom of `/argument/[id]` so readers can pick any turn and add another public figure or media outlet directly into the thread.
 - **Feed & edition summary on `/desk`**: wired `readerInterests` into `src/app/desk/page.tsx` with clickable place edition links (`/?place=<code>`), followed topics, custom RSS feed count, default lens, and a quick link to `/settings`.
 
+## Unreleased — author profiles (flagged off, `FEATURE_AUTHOR_PROFILE`)
+
+- **Author pages (`/author/<handle>`)**: any account can have a public author page in the editorial design: the name set like a masthead, one line about the writer, how many pieces and since when, optional portrait or initial mark and links, then their published pieces (headline, dek, date, reading time, lead image). The writer sees one primary action, Write (and the first-person mode when `FEATURE_FIRST_PERSON` is on); visitors see the page only. Never an email or account name.
+- **Editing**: `AuthorProfileEditor` in `/settings` and on the page (`?edit=1`), through `POST /api/author`; handles are unique, validated and never the site's own words; `cato` and "Cato" are the owner's alone. `/cato` redirects to the owner's page.
+- **Bylines** on `/articles` and `/articles/[id]` link to the author's page when the flag is on and the writer has one; unchanged otherwise.
+- **Data**: one additive table, `AuthorProfile` (`drizzle/0022_author_profiles.sql`); removed with the account.
+
 ## Unreleased — Twitterbot share-card access and `@bitbaum/writingkit` 0.6.0
 
 - **Shared readings, replies, and voice cards show their image on X**: updated `src/app/robots.ts` to allow `Twitterbot` on `/r/`, `/a/`, and `/who/` (for `opengraph-image` social cards) while keeping search engines (`*`) out of those routes, covered by `src/app/robots.test.ts`.
