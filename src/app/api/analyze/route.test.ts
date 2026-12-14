@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FIXTURE_ARTICLE, FIXTURE_ASSESSMENT, FIXTURE_READING } from '@/lib/analysis/test-fixture';
 
@@ -23,6 +23,16 @@ vi.mock('@bitbaum/ai-kit', () => ({
 }));
 
 vi.mock('@/lib/analysis/source', () => ({ readSource: mocks.readSource }));
+
+// These tests drive the in-request path, which runs only without a database.
+// Pin that instead of inheriting it: CI sets DATABASE_URL for its other jobs,
+// and with it set the route queues a Job against a Postgres that is not there.
+beforeEach(() => {
+  vi.stubEnv('DATABASE_URL', '');
+});
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 beforeEach(() => {
   mocks.complete.mockImplementation(
