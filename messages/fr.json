@@ -1562,6 +1562,8 @@
     "checkStale": "Vous avez modifié le récit après la vérification. Vérifiez à nouveau avant de publier.",
     "checkNothing": "Rien des listes de la vérification n’a été trouvé. Elle lit des mots, pas le sens : relisez votre récit comme le ferait un inconnu.",
     "checkFound": "{count, plural, one {# point à regarder avant de publier.} other {# points à regarder avant de publier.}}",
+    "aiCheck": "Vérifier aussi avec l'IA",
+    "aiCheckHint": "Désactivé : votre texte reste dans ce navigateur et n'est vérifié qu'avec des listes de mots. Activé : le texte est envoyé à un fournisseur d'IA pour trouver d'autres noms.",
     "checkByRules": "Vérifié avec des listes de mots en quatre langues.",
     "checkByModel": "Vérifié avec des listes de mots ; noms ajoutés par un modèle de langue.",
     "checkNotAdvice": "Ceci n’est pas un conseil juridique.",

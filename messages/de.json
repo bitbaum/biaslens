@@ -1562,6 +1562,8 @@
     "checkStale": "Sie haben den Bericht nach der Prüfung geändert. Prüfen Sie erneut, bevor Sie veröffentlichen.",
     "checkNothing": "Nichts von den Listen der Prüfung wurde gefunden. Sie liest Wörter, nicht Bedeutung: Lesen Sie Ihren Bericht noch einmal wie eine fremde Person.",
     "checkFound": "{count, plural, one {# Punkt, den Sie vor dem Veröffentlichen ansehen sollten.} other {# Punkte, die Sie vor dem Veröffentlichen ansehen sollten.}}",
+    "aiCheck": "Auch mit KI prüfen",
+    "aiCheckHint": "Aus: Ihr Text bleibt in diesem Browser und wird nur mit Wortlisten geprüft. An: Der Text wird an einen KI-Anbieter gesendet, um weitere Namen zu finden.",
     "checkByRules": "Geprüft mit Wortlisten in vier Sprachen.",
     "checkByModel": "Geprüft mit Wortlisten; Namen von einem Sprachmodell ergänzt.",
     "checkNotAdvice": "Das ist keine Rechtsberatung.",

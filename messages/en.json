@@ -1562,6 +1562,8 @@
     "checkStale": "You changed the account after the check. Check again before publishing.",
     "checkNothing": "Nothing on the check’s lists was found. It reads words, not meaning: read your account once more as a stranger would.",
     "checkFound": "{count, plural, one {# thing to look at before publishing.} other {# things to look at before publishing.}}",
+    "aiCheck": "Also check with AI",
+    "aiCheckHint": "Off: your text stays in this browser and is checked with word lists only. On: the text is sent to an AI provider to find more names.",
     "checkByRules": "Checked with word lists in four languages.",
     "checkByModel": "Checked with word lists, and names added by a language model.",
     "checkNotAdvice": "This is not legal advice.",
