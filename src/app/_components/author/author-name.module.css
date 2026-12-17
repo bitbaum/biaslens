@@ -1,0 +1,11 @@
+/* A byline linked to the author's page: it keeps the line's colour and weight. */
+.link {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.link:hover {
+  text-decoration-thickness: 2px;
+}

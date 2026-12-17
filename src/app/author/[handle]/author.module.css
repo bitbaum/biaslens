@@ -1,0 +1,270 @@
+/* An author's page: editorial direction (design-contract.md). The name is set
+   like a masthead between rules; the pieces read as one newspaper column,
+   hairlines between them. Theme roles only; the serif comes from .editorial. */
+
+.page {
+  max-width: 980px;
+  padding-bottom: clamp(56px, 8vw, 112px);
+}
+
+/* ---- Masthead ---------------------------------------------------------- */
+
+.masthead {
+  display: grid;
+  gap: 16px;
+  margin-top: clamp(24px, 5vw, 56px);
+  padding-block: 14px clamp(28px, 4vw, 44px);
+  border-top: 3px solid var(--color-text);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.eyebrow {
+  color: var(--color-text-muted);
+  font: 600 12px/1.5 var(--font-sans);
+  letter-spacing: var(--tracking-caps, 0.16em);
+  text-transform: uppercase;
+}
+
+.nameplate {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.5vw, 28px);
+  min-width: 0;
+}
+
+.mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: clamp(72px, 9vw, 112px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: clamp(38px, 5vw, 60px);
+  line-height: 1;
+}
+
+.mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.name {
+  min-width: 0;
+  font: var(--type-page-title);
+  letter-spacing: -0.018em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.bio {
+  max-width: var(--measure-lede, 46ch);
+  color: var(--color-text-muted);
+  font-size: clamp(18px, 1.7vw, 21px);
+  line-height: 1.5;
+}
+
+.record {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--color-text-muted);
+  font: 500 13px/1.6 var(--font-sans);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  color: var(--color-border);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+
+.linksLabel {
+  color: var(--color-text-muted);
+  font: 600 12px/1.5 var(--font-sans);
+  letter-spacing: var(--tracking-caps, 0.16em);
+  text-transform: uppercase;
+}
+
+.links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  list-style: none;
+}
+
+.links a,
+.textLink,
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 6px;
+}
+
+.actions :global(.bb-button) {
+  min-height: 48px;
+  padding-inline: 28px;
+}
+
+.actions :global(.bb-button--primary) {
+  color: var(--bb-action-fg);
+}
+
+/* ---- The column of pieces ------------------------------------------------ */
+
+.pieces {
+  padding-top: clamp(28px, 4vw, 48px);
+}
+
+.sectionTitle {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-text);
+  font: var(--type-section-title);
+  letter-spacing: -0.012em;
+}
+
+.list {
+  list-style: none;
+}
+
+.piece {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.piece > article {
+  display: grid;
+  gap: 16px;
+  padding-block: clamp(22px, 3vw, 32px);
+}
+
+.piece > article.withImage {
+  grid-template-columns: minmax(0, 1fr) clamp(104px, 26vw, 280px);
+  align-items: start;
+}
+
+.pieceText {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pieceKicker,
+.pieceMeta {
+  color: var(--color-text-muted);
+  font: 500 12px/1.5 var(--font-sans);
+  letter-spacing: 0.04em;
+}
+
+.pieceKicker span:first-child {
+  font-weight: 700;
+  letter-spacing: var(--tracking-caps, 0.16em);
+  text-transform: uppercase;
+}
+
+.headline {
+  max-width: 30ch;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.6vw, 32px);
+  font-weight: var(--font-display-weight, 400);
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.headline a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.headline a:hover,
+.headline a:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+/* The whole headline is the tap target, at least 44px tall. */
+.headline a {
+  display: inline-block;
+  min-height: 44px;
+}
+
+.dek {
+  max-width: 62ch;
+  color: var(--color-text-muted);
+  font-size: 17px;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lead {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
+}
+
+.lead img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.empty {
+  padding-block: 28px;
+  max-width: 56ch;
+  color: var(--color-text-muted);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* ---- Editing the page ------------------------------------------------------ */
+
+.editing {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+  padding-block: 24px 64px;
+}
+
+@media (max-width: 520px) {
+  .piece > article.withImage {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: 14px;
+  }
+  .lead {
+    aspect-ratio: 1;
+  }
+  .dek {
+    -webkit-line-clamp: 2;
+    font-size: 16px;
+  }
+}

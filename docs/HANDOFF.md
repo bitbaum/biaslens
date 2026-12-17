@@ -6,6 +6,13 @@ Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 
 As of 2026-11-03 the product direction is `docs/plans/2026-11-one-loop.md`: collapse Examine/Investigate/Rewrite/notebook into one article page (Read · Talk · Check · Rewrite), add chat, a followed-sources feed and sitekit nav. Its last section is a ready-to-paste build brief for phase 1. The briefs further down are superseded where they conflict.
 
+## Author profiles, flagged off (13 Dec 2026)
+
+- **Flag**: `FEATURE_AUTHOR_PROFILE=1` (`src/lib/config/features.ts`). Off (the default, and in every deployed environment): `/author/<handle>`, `/cato` and `/api/author` answer 404, settings shows nothing of it and `authorBylines` (`src/lib/authors/load.ts`) returns an empty map, so bylines are unchanged.
+- **Model**: one additive table, `AuthorProfile` (`drizzle/0022_author_profiles.sql`): accountId (PK), unique lowercase `handle`, `displayName`, `bio`, optional `portrait` (a `/media/` upload), up to four https `links`. Not the Wikidata `Profile` table: a citizen author is not a public record. Rules (handle shape, reserved words, owner-only `cato`/"Cato" via the verified `BRAND.contact` address) live in `src/lib/authors/profile.ts`; reads and writes in `src/lib/authors/store.ts`; deleted with the account (`removeAccountData`).
+- **Surfaces**: `/author/[handle]` (editorial masthead, published pieces as a column, `?edit=1` for the writer), `AuthorProfileEditor` in `/settings#author-profile`, `AuthorName` bylines on `/articles` and `/articles/[id]`. Words under `author` in `messages/*.json` (EN/DE/FR/RU).
+- **To switch on**: the owner signs in with the contact address, saves handle `cato` in settings, then the flag can be set.
+
 ## Recent debates feed, ContinueDebate & Desk feed profile (9 Dec 2026)
 
 - **Debates discovery & continuation**: `recentArguments(db, limit)` (`src/lib/entities/store.ts`) surfaces recent public multi-voice `/argument/[id]` threads on `/who`; `src/app/argument/[id]/ContinueDebate.tsx` lets any reader add a new public figure or outlet replying to any turn directly on `/argument/[id]`.

@@ -166,5 +166,12 @@
   "firstPerson.checkFound": ["count"],
   "firstPerson.replaced": ["name"],
   "firstPerson.inBlock": ["block"],
-  "firstPerson.savedDraft": ["time"]
+  "firstPerson.savedDraft": ["time"],
+  "author.pieces": ["count"],
+  "author.since": ["date"],
+  "author.emptyVisitor": ["name"],
+  "author.minutes": ["count"],
+  "author.portraitAlt": ["name"],
+  "author.metaDescription": ["name"],
+  "author.handleHint": ["path"]
 }

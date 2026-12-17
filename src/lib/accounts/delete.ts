@@ -8,6 +8,7 @@ import { and, eq, inArray } from 'drizzle-orm';
 
 import { revokeClaimAsWrong, OWNER_PROMPT_VERSION } from '@/lib/claims/voice';
 import {
+  authorProfiles,
   comments,
   follows,
   jobs,
@@ -32,6 +33,8 @@ export interface Removed {
   follows: number;
   /** The profile the account made for itself, with everything on it. */
   ownProfile: number;
+  /** The account's author page (`/author/<handle>`); its handle is free again. */
+  authorProfile: number;
 }
 
 export async function removeAccountData(db: Db, accountId: string): Promise<Removed> {
@@ -105,6 +108,11 @@ export async function removeAccountData(db: Db, accountId: string): Promise<Remo
     .returning({ qid: profiles.qid });
   await db.update(profiles).set({ createdBy: null }).where(eq(profiles.createdBy, accountId));
 
+  const removedAuthor = await db
+    .delete(authorProfiles)
+    .where(eq(authorProfiles.accountId, accountId))
+    .returning({ accountId: authorProfiles.accountId });
+
   const removedFollows = await db
     .delete(follows)
     .where(eq(follows.accountId, accountId))
@@ -121,5 +129,6 @@ export async function removeAccountData(db: Db, accountId: string): Promise<Remo
     suggestions: removedSuggestions.length,
     follows: removedFollows.length,
     ownProfile: own.length,
+    authorProfile: removedAuthor.length,
   };
 }
