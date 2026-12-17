@@ -61,6 +61,7 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
         initialSource={incomingSource(params)}
         respondTo={respondTo}
         firstPerson={featureEnabled('firstPerson')}
+        articleActions={featureEnabled('articleActions')}
       />
     </main>
   );

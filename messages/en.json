@@ -1663,5 +1663,25 @@
     "portraitInvalid": "Add the picture here, with the button.",
     "linksInvalid": "Each link must be a full address starting with https://.",
     "linksMany": "Up to four links."
+  },
+  "articleEnding": {
+    "title": "What can you do now?",
+    "read": "Read the sources",
+    "watch_listen": "Watch or listen",
+    "go": "Go there",
+    "learn": "Try it yourself",
+    "discuss": "Write a response",
+    "follow": "Follow the author",
+    "on": "on",
+    "endWith": "End with",
+    "endWithHint": "Up to four. The first is the main button. Nothing appears unless you choose it; with none chosen, readers see the sources, a response link and a follow link.",
+    "add": "Add an action",
+    "remove": "Remove",
+    "makeMain": "Make main",
+    "kind": "Kind",
+    "link": "Link (https)",
+    "label": "Label (optional)",
+    "date": "Date (hidden afterwards)",
+    "main": "Main"
   }
 }

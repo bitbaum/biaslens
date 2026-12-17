@@ -1663,5 +1663,25 @@
     "portraitInvalid": "Ajoutez l’image ici, avec le bouton.",
     "linksInvalid": "Chaque lien doit être une adresse complète commençant par https://.",
     "linksMany": "Quatre liens au plus."
+  },
+  "articleEnding": {
+    "title": "Que pouvez-vous faire maintenant ?",
+    "read": "Lire les sources",
+    "watch_listen": "Regarder ou écouter",
+    "go": "Y aller",
+    "learn": "Essayer soi-même",
+    "discuss": "Écrire une réponse",
+    "follow": "Suivre l'auteur",
+    "on": "le",
+    "endWith": "Terminer par",
+    "endWithHint": "Jusqu'à quatre. La première est le bouton principal. Rien n'apparaît sans votre choix ; sans choix, les lecteurs voient les sources, un lien de réponse et un lien pour suivre.",
+    "add": "Ajouter une action",
+    "remove": "Retirer",
+    "makeMain": "Mettre en premier",
+    "kind": "Type",
+    "link": "Lien (https)",
+    "label": "Libellé (facultatif)",
+    "date": "Date (masquée ensuite)",
+    "main": "Principal"
   }
 }

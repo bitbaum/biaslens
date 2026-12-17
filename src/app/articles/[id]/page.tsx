@@ -9,7 +9,9 @@ import { parseContentBlocks } from '@bitbaum/bip-kit';
 
 import { getSession } from '@/lib/auth';
 import { authorBylines } from '@/lib/authors/load';
+import { authorPath } from '@/lib/authors/profile';
 import { BRAND } from '@/lib/config/brand';
+import { featureEnabled } from '@/lib/config/features';
 import { zurichTime } from '@/lib/format-time';
 import { PUBLIC_ID } from '@/lib/reports/store';
 import { readingMinutes } from '@/lib/writing/input';
@@ -21,6 +23,7 @@ import { uiLocale } from '@/lib/i18n/ui-locale';
 
 import { AuthorName } from '../../_components/author/AuthorName';
 import { ArticleActions } from './ArticleActions';
+import { ArticleEnding } from './ArticleEnding';
 import { Comments } from './Comments';
 import styles from './article.module.css';
 
@@ -147,6 +150,22 @@ export default async function WrittenArticlePage({ params }: Props) {
               components={{ chart: ArticleChartBlock, mermaid: MermaidBlock }}
             />
           </div>
+          {featureEnabled('articleActions') && (
+            <ArticleEnding
+              stored={article.actions}
+              language={await uiLocale()}
+              context={{
+                articleId: article.id,
+                sourceUrl: article.sourceUrl,
+                sourceTitle: article.sourceTitle,
+                published: article.status === 'published',
+                authorPath: bylines.get(article.authorId)
+                  ? authorPath(bylines.get(article.authorId)!.handle)
+                  : null,
+                today: new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Zurich' }),
+              }}
+            />
+          )}
         </article>
 
         <section className={styles.responses} aria-labelledby="responses-heading">

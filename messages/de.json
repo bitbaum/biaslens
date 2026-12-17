@@ -1663,5 +1663,25 @@
     "portraitInvalid": "Fügen Sie das Bild hier mit der Schaltfläche hinzu.",
     "linksInvalid": "Jeder Link muss eine vollständige Adresse mit https:// am Anfang sein.",
     "linksMany": "Bis zu vier Links."
+  },
+  "articleEnding": {
+    "title": "Was können Sie jetzt tun?",
+    "read": "Die Quellen lesen",
+    "watch_listen": "Ansehen oder anhören",
+    "go": "Hingehen",
+    "learn": "Selbst ausprobieren",
+    "discuss": "Eine Antwort schreiben",
+    "follow": "Der Autorin oder dem Autor folgen",
+    "on": "am",
+    "endWith": "Enden mit",
+    "endWithHint": "Bis zu vier. Die erste ist die Hauptschaltfläche. Es erscheint nur, was Sie wählen; ohne Auswahl sehen Lesende die Quellen, einen Antwort-Link und einen Folgen-Link.",
+    "add": "Aktion hinzufügen",
+    "remove": "Entfernen",
+    "makeMain": "Zur Hauptaktion machen",
+    "kind": "Art",
+    "link": "Link (https)",
+    "label": "Beschriftung (optional)",
+    "date": "Datum (danach ausgeblendet)",
+    "main": "Haupt"
   }
 }

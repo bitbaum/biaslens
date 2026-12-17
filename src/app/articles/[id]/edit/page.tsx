@@ -40,12 +40,14 @@ export default async function EditWrittenArticle({ params }: { params: Promise<{
         initialTopic={null}
         initialSource={null}
         respondTo={null}
+        articleActions={featureEnabled('articleActions')}
         initial={{
           id: article.id,
           title: article.title,
           body: article.body,
           status: article.status,
           savedAt: article.updatedAt.toISOString(),
+          actions: article.actions ?? [],
           source: article.sourceUrl
             ? {
                 url: article.sourceUrl,

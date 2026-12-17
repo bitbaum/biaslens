@@ -2,6 +2,8 @@
  * What a person may send when writing. Validated as untrusted input on every
  * write, and the limits are stated once, here.
  */
+import { parseActions, type ArticleAction } from '@/lib/actions/model';
+import { featureEnabled } from '@/lib/config/features';
 import { PUBLIC_ID } from '@/lib/reports/public-id';
 
 export const WRITING_LIMITS = {
@@ -23,6 +25,8 @@ export interface WritingInput {
   respondToId: string | null;
   sourceUrl: string | null;
   sourceTitle: string | null;
+  /** The author's chosen endings; undefined leaves what is stored alone (FEATURE_ARTICLE_ACTIONS). */
+  actions?: ArticleAction[];
 }
 
 export type ParsedWriting = { ok: true; data: WritingInput } | { ok: false; problems: string[] };
@@ -83,10 +87,19 @@ export function parseWritingInput(input: unknown): ParsedWriting {
   const sourceTitle = optionalText(r.sourceTitle, WRITING_LIMITS.sourceTitle);
   if (sourceTitle === undefined) problems.push('The source headline is too long.');
 
+  // Read only while the flag is on; off, a sent list is ignored and nothing changes.
+  let actions: ArticleAction[] | undefined;
+  if (featureEnabled('articleActions') && r.actions !== undefined) {
+    const parsed = parseActions(r.actions);
+    if (parsed.ok) actions = parsed.actions;
+    else problems.push(parsed.problem);
+  }
+
   if (problems.length) return { ok: false, problems };
   return {
     ok: true,
     data: {
+      ...(actions ? { actions } : {}),
       title,
       body,
       status: status as WritingStatus,

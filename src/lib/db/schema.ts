@@ -429,6 +429,8 @@ export const writtenArticles = pgTable(
     sourceTitle: text('sourceTitle'),
     /** The saved examination of this text, once the author ran one. */
     reportId: text('reportId'),
+    /** The author's chosen "what can I do now" endings (lib/actions/model.ts), or null. */
+    actions: jsonb('actions'),
     createdAt: createdAt(),
     updatedAt: timestamp('updatedAt', { precision: 3, mode: 'date' }).notNull().defaultNow(),
     publishedAt: timestamp('publishedAt', { precision: 3, mode: 'date' }),

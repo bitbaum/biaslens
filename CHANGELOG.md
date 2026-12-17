@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — "what can I do now" article ending (flagged, `FEATURE_ARTICLE_ACTIONS`)
+
+- Published articles end with up to four plain actions: one primary button, the rest quiet links. Types in v1: read, watch/listen, go (hidden after its date), learn, discuss (write a response), follow (the author's profile page, when they have one). The author picks them in an "End with" step in Write (no dialog); with none chosen, readers get the headline's source, a response link and a follow link. Labels in EN/DE/FR/RU.
+- Nothing is suggested by a model and nothing is sent anywhere: every action is an ordinary link, https only. Left out on purpose until G decides: AI suggestions, `help` (donate or volunteer), `civic` (Solon), click counts, and the move into the shared article kit.
+- Additive migration `0023_article_actions` (nullable `WrittenArticle.actions` jsonb). Flag off: the column is never written, the step and the ending do not render.
+
 ## Unreleased — first-person check: word lists by default, AI only by choice (flagged, `FEATURE_FIRST_PERSON`)
 
 - The pre-publish check runs on word lists in the browser by default and sends nothing anywhere. A small inline toggle, "Also check with AI" (EN/DE/FR/RU, no modal), is off by default and remembered per writer in this browser; it is the only thing that sends text to an AI provider. `/api/writing/what-happened/check` refuses a request without `ai: true`.

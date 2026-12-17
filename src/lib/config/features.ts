@@ -17,6 +17,8 @@ export const FEATURE_FLAGS = {
   firstPerson: 'FEATURE_FIRST_PERSON',
   /** Author profiles: `/author/<handle>`, its editor, and bylines that link to it. */
   authorProfile: 'FEATURE_AUTHOR_PROFILE',
+  /** The article's closing "what can I do now" actions, and the author's "End with" step. */
+  articleActions: 'FEATURE_ARTICLE_ACTIONS',
   // Next to join: sourceCards: 'FEATURE_SOURCE_CARDS', recordsRequest: 'FEATURE_RECORDS_REQUEST'.
 } as const;
 
