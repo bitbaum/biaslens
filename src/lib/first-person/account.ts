@@ -50,6 +50,24 @@ export const EMPTY_ACCOUNT: FirstPersonAccount = {
   asking: '',
 };
 
+/** Documents and sources hold at most this many entries. */
+export const MAX_DOCUMENTS = 20;
+
+/**
+ * The account with a redacted picture added to "Documents and sources", as
+ * "Black out and add" hands it over: the uploaded copy's address and its
+ * caption. Unchanged when the list is full or nothing was uploaded.
+ */
+export function withRedactedDocument(
+  account: FirstPersonAccount,
+  doc: { caption: string; image: string },
+): FirstPersonAccount {
+  const caption = doc.caption.trim();
+  const image = doc.image.trim();
+  if (!image || account.documents.length >= MAX_DOCUMENTS) return account;
+  return { ...account, documents: [...account.documents, { caption, image, link: null }] };
+}
+
 /** The words the Markdown is written with: one set per language. */
 export interface AccountLabels {
   happened: string;

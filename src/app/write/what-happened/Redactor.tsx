@@ -12,7 +12,10 @@ const ACCEPT = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_ORIGINAL_BYTES = 25 * 1024 * 1024;
 
 /** Send the redacted copy (never the original) to the image upload; answer its address. */
-async function upload(file: File, alt: string): Promise<{ url: string } | { code: string | null }> {
+export async function uploadRedacted(
+  file: File,
+  alt: string,
+): Promise<{ url: string } | { code: string | null }> {
   const form = new FormData();
   form.set('file', file);
   form.set('alt', alt);
@@ -140,7 +143,7 @@ export function Redactor({
       }
       // A neutral file name: the original's name could itself say too much.
       const file = new File([blob], 'document.jpg', { type: 'image/jpeg' });
-      const sent = await upload(file, caption.trim());
+      const sent = await uploadRedacted(file, caption.trim());
       if ('url' in sent) onAdd({ caption: caption.trim(), image: sent.url });
       else setProblem(sent.code === 'sign_in' ? copy.imageSignIn : copy.imageFailed);
     } finally {
