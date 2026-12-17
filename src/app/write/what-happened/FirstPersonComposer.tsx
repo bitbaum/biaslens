@@ -44,6 +44,8 @@ export interface SavedAccount {
 const storageKey = (userId: string | null, id: string | null) =>
   `biaslens:what-happened:${id ?? 'new'}:${userId ?? 'anon'}`;
 
+const aiKey = (userId: string) => `biaslens:what-happened:ai-check:${userId}`;
+
 const signInHere = () =>
   '/sign-in?next=' + encodeURIComponent(window.location.pathname + window.location.search);
 
@@ -76,6 +78,8 @@ export function FirstPersonComposer({
   const [penName, setPenName] = useState('');
   const [check, setCheck] = useState<{ for: string; result: CheckResult } | null>(null);
   const [asking, setAsking] = useState(false);
+  // Off unless this writer turned it on; remembered per writer in this browser.
+  const [aiCheck, setAiCheck] = useState(false);
   const [confirmedFor, setConfirmedFor] = useState<string | null>(null);
   const [replaced, setReplaced] = useState<string | null>(null);
   const published = useRef(false);
@@ -105,6 +109,28 @@ export function FirstPersonComposer({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    queueMicrotask(() => {
+      try {
+        setAiCheck(localStorage.getItem(aiKey(user.id)) === 'on');
+      } catch {
+        /* blocked storage: stays off */
+      }
+    });
+  }, [user]);
+
+  const toggleAi = (on: boolean) => {
+    setAiCheck(on);
+    if (!user) return;
+    try {
+      if (on) localStorage.setItem(aiKey(user.id), 'on');
+      else localStorage.removeItem(aiKey(user.id));
+    } catch {
+      /* storage blocked: applies to this visit only */
+    }
+  };
 
   // Keep the account in this browser as it is written.
   useEffect(() => {
@@ -137,13 +163,13 @@ export function FirstPersonComposer({
     const forSnapshot = JSON.stringify(target);
     const rules = checkAccount(segments);
     setCheck({ for: forSnapshot, result: rules });
-    if (!user) return;
+    if (!user || !aiCheck) return;
     setAsking(true);
     try {
       const response = await fetch('/api/writing/what-happened/check', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text: segments.map((s) => s.text).join('\n\n') }),
+        body: JSON.stringify({ ai: true, text: segments.map((s) => s.text).join('\n\n') }),
       });
       if (!response.ok) return;
       const payload = (await response.json()) as { ok?: boolean } & Partial<ModelNames>;
@@ -471,6 +497,19 @@ export function FirstPersonComposer({
               </span>
             )}
           </div>
+          {user && (
+            <label className={styles.confirm}>
+              <input
+                type="checkbox"
+                checked={aiCheck}
+                onChange={(event) => toggleAi(event.target.checked)}
+              />
+              <span>
+                {c.aiCheck}
+                <span className={styles.hint}> {c.aiCheckHint}</span>
+              </span>
+            </label>
+          )}
           {replaced && (
             <p className={styles.hint} role="status">
               {c.replaced(replaced)}

@@ -71,11 +71,11 @@ const draft = () => ({
   sourceUrl: null,
 });
 
-function checkRequest() {
+function checkRequest(ai: boolean | 'absent' = true) {
   return new Request('https://example.test/api/writing/what-happened/check', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ text: 'Marco Keller pushed me.' }),
+    body: JSON.stringify({ ...(ai === 'absent' ? {} : { ai }), text: 'Marco Keller pushed me.' }),
   });
 }
 
@@ -131,6 +131,12 @@ describe('with FEATURE_FIRST_PERSON=1', () => {
       ok: true,
       people: [{ name: 'Marco Keller', accused: true }],
     });
+  });
+
+  it('the check API sends nothing to a model unless the writer asked for it', async () => {
+    const { POST } = await import('@/app/api/writing/what-happened/check/route');
+    expect((await POST(checkRequest('absent'))).status).toBe(400);
+    expect((await POST(checkRequest(false))).status).toBe(400);
   });
 
   it('Write offers the entry point', async () => {

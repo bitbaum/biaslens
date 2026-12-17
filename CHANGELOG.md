@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — first-person check: word lists by default, AI only by choice (flagged, `FEATURE_FIRST_PERSON`)
+
+- The pre-publish check runs on word lists in the browser by default and sends nothing anywhere. A small inline toggle, "Also check with AI" (EN/DE/FR/RU, no modal), is off by default and remembered per writer in this browser; it is the only thing that sends text to an AI provider. `/api/writing/what-happened/check` refuses a request without `ai: true`.
+
 ## Unreleased — first-person check: own offences and named-people false positives (flagged, `FEATURE_FIRST_PERSON`)
 
 - **Own offences** (`src/lib/first-person/check.ts`): the pre-publish check now flags the writer admitting possession, use, purchase or sale of a substance ("I admit I had a small amount of cannabis on me", "Ich hatte etwas Cannabis dabei") and outright admissions ("I admit", "ich gebe zu", "j'avoue", "я признаю") in EN/DE/FR/RU, under "Your own conduct" with its "Talk to a lawyer before publishing" note.

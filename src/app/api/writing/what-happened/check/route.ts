@@ -17,7 +17,7 @@ const fail = (message: string, status: number, headers?: HeadersInit) =>
 
 /**
  * The model's half of the pre-publish check for a first-person account
- * (behind FEATURE_FIRST_PERSON; 404 while it is off). Body: { text }.
+ * (behind FEATURE_FIRST_PERSON; 404 while it is off). Body: { ai: true, text }; without `ai: true` nothing is sent on.
  * Returns the people and businesses a free model found; the browser keeps
  * only names that are in the text and adds them to its own rule-based check,
  * which works without this route. Nothing is stored.
@@ -40,6 +40,9 @@ export async function POST(request: Request) {
       ? fail('The text is too large to send.', 413, headers)
       : fail('Request body must be JSON.', 400, headers);
   }
+  // Text goes to a model only when the writer asked for it with the toggle.
+  if ((body as { ai?: unknown } | null)?.ai !== true)
+    return fail('Send ai: true to check with an AI provider.', 400, headers);
   const text = (body as { text?: unknown } | null)?.text;
   if (typeof text !== 'string' || !text.trim() || text.length > MODEL_TEXT_LIMIT * 2)
     return fail('Send the account as text.', 400, headers);
