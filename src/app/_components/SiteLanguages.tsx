@@ -1,5 +1,6 @@
 'use client';
 import { usePathname } from 'next/navigation';
+import type { SiteLocale } from '@bitbaum/sitekit/react';
 import { LanguageSwitcher } from '@bitbaum/langkit/react';
 import { switchLocaleHref } from '@bitbaum/langkit';
 
@@ -34,4 +35,19 @@ export function SiteLanguages({
       className={className}
     />
   );
+}
+
+/**
+ * The same languages for sitekit's masthead (`locales`): a row of codes while
+ * it fits, one "EN ▾" when it does not. The hrefs are the remembering route,
+ * as above; sitekit renders them as plain anchors.
+ */
+export function siteLocales(locale: OutputLanguage, pathname: string): SiteLocale[] {
+  const current = siteLanguageOf(locale);
+  return SITE_LANGUAGES.locales.map((to) => ({
+    href: switchLocaleHref(to, pathname),
+    label: SITE_LANGUAGES.name(to),
+    hreflang: SITE_LANGUAGES.html(to).lang,
+    current: to === current,
+  }));
 }
