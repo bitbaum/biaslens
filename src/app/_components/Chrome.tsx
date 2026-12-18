@@ -8,7 +8,7 @@ import { ROUTES } from '@/lib/config/routes';
 import { siteCopy } from '@/lib/config/site-copy';
 import { AccountControl } from './AccountControl';
 import { BrandMark } from './BrandMark';
-import { SiteLanguages } from './SiteLanguages';
+import { siteLocales } from './SiteLanguages';
 
 /**
  * The places a reader goes from any page. Desktop: what the product does and
@@ -39,8 +39,9 @@ function tabItems(locale: OutputLanguage) {
 }
 
 /**
- * Product configuration only; sitekit owns the shell, langkit the language
- * row. `tabBar` makes the phone tab bar the navigation below 48rem (no second
+ * Product configuration only; sitekit owns the shell and folds the language
+ * row into one "EN ▾" first when the bar runs short (0.13); langkit owns the
+ * languages. `tabBar` makes the phone tab bar the navigation below 48rem (no second
  * menu); from 48rem up the places are a visible row, never behind a button.
  */
 export function SiteHeader({ locale }: { locale: OutputLanguage }) {
@@ -59,12 +60,9 @@ export function SiteHeader({ locale }: { locale: OutputLanguage }) {
       menuLabel={copy.nav.menu}
       Link={Link}
       brand={<BrandMark />}
-      actions={
-        <>
-          <SiteLanguages locale={locale} label={copy.lang.label} className="site-language" />
-          <AccountControl locale={locale} />
-        </>
-      }
+      locales={siteLocales(locale, pathname)}
+      localesLabel={copy.lang.label}
+      actions={<AccountControl locale={locale} />}
     />
   );
 }

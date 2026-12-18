@@ -20,3 +20,7 @@ minimumReleaseAgeExclude:
 # Keep that loader on the patched API; drizzle-kit check validates config loading.
 overrides:
   '@esbuild-kit/core-utils>esbuild': '^0.25.0'
+  # 2026-12-18: vite >=8.3.0 <8.3.7 (critical: a network-exposed dev server
+  # runs remote code), reached through better-auth's dependency on vitest.
+  # Never served, but a red `pnpm audit --prod` stops the Deploy.
+  'vite@8': '^8.3.7'
