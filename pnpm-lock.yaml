@@ -31,8 +31,8 @@ importers:
         specifier: ^0.45.0
         version: 0.45.0(react@19.3.1)
       '@bitbaum/design-tokens':
-        specifier: ^1.7.1
-        version: 1.7.1
+        specifier: ^1.9.1
+        version: 1.9.1
       '@bitbaum/langkit':
         specifier: ^0.2.0
         version: 0.2.0(@types/react@19.3.0)(react@19.3.1)
@@ -43,8 +43,8 @@ importers:
         specifier: ^0.4.0
         version: 0.4.0
       '@bitbaum/sitekit':
-        specifier: ^0.13.0
-        version: 0.13.0(react@19.3.1)
+        specifier: ^0.13.5
+        version: 0.13.5(react@19.3.1)
       '@bitbaum/writingkit':
         specifier: ^0.6.0
         version: 0.6.0(@bitbaum/chartkit@0.10.0(react@19.3.1))(@bitbaum/chatkit@0.45.0(react@19.3.1))(react@19.3.1)
@@ -356,8 +356,8 @@ packages:
     peerDependencies:
       react: '>=18'
 
-  '@bitbaum/design-tokens@1.7.1':
-    resolution: {integrity: sha512-ejJOZyaN043LTTXkokpCR8kwU6wBt4SNxepUY0cnFX/1ilZRdZwkxnB+vlSlz75DtrMc1pF3KjyOt8C3o5rIqA==}
+  '@bitbaum/design-tokens@1.9.1':
+    resolution: {integrity: sha512-A+75hdBQG2os6uo9WQBJ6pY2PhBQNQIH2VvJZe3Gbj/R6/Lb1JXDoFyJwMrsmDlzaoZGC5orzx5s63UYrj6vFQ==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -384,8 +384,8 @@ packages:
       nodemailer:
         optional: true
 
-  '@bitbaum/sitekit@0.13.0':
-    resolution: {integrity: sha512-18p5zZ0dI6v7mcoonmWkoVocHw21e10Tx1iCmpY6C/sYLWNWUdrv24XNQNo1VNf2HC7QIFqIwDJMwVBOzIdq5Q==}
+  '@bitbaum/sitekit@0.13.5':
+    resolution: {integrity: sha512-keS48PEK2CSQAymC3wMs+ypg8m9Gafy5lX0lUK0uALFU4ezVEqD/XYF7LrA7r0URcZuEEpy+kyoLM1oe/SW37g==}
     engines: {node: '>=20'}
     peerDependencies:
       react: '>=18'
@@ -3968,7 +3968,7 @@ snapshots:
       pdfjs-dist: 6.4.299
       react: 19.3.1
 
-  '@bitbaum/design-tokens@1.7.1': {}
+  '@bitbaum/design-tokens@1.9.1': {}
 
   '@bitbaum/langkit@0.2.0(@types/react@19.3.0)(react@19.3.1)':
     dependencies:
@@ -3983,7 +3983,7 @@ snapshots:
 
   '@bitbaum/mail-kit@0.4.0': {}
 
-  '@bitbaum/sitekit@0.13.0(react@19.3.1)':
+  '@bitbaum/sitekit@0.13.5(react@19.3.1)':
     dependencies:
       react: 19.3.1
       zod: 4.6.7
