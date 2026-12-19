@@ -43,8 +43,8 @@ importers:
         specifier: ^0.4.0
         version: 0.4.0
       '@bitbaum/sitekit':
-        specifier: ^0.13.5
-        version: 0.13.5(react@19.3.1)
+        specifier: ^0.13.6
+        version: 0.13.6(react@19.3.1)
       '@bitbaum/writingkit':
         specifier: ^0.6.0
         version: 0.6.0(@bitbaum/chartkit@0.10.0(react@19.3.1))(@bitbaum/chatkit@0.45.0(react@19.3.1))(react@19.3.1)
@@ -384,8 +384,8 @@ packages:
       nodemailer:
         optional: true
 
-  '@bitbaum/sitekit@0.13.5':
-    resolution: {integrity: sha512-keS48PEK2CSQAymC3wMs+ypg8m9Gafy5lX0lUK0uALFU4ezVEqD/XYF7LrA7r0URcZuEEpy+kyoLM1oe/SW37g==}
+  '@bitbaum/sitekit@0.13.6':
+    resolution: {integrity: sha512-hBli8MV7wRUI48VoTE4nnhFhLEvP23ibIdyY1t/IVwYnKUUMJf8CCasy4THDt1D8HJvZzpZZHT634vpTy22xug==}
     engines: {node: '>=20'}
     peerDependencies:
       react: '>=18'
@@ -3983,7 +3983,7 @@ snapshots:
 
   '@bitbaum/mail-kit@0.4.0': {}
 
-  '@bitbaum/sitekit@0.13.5(react@19.3.1)':
+  '@bitbaum/sitekit@0.13.6(react@19.3.1)':
     dependencies:
       react: 19.3.1
       zod: 4.6.7
