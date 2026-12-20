@@ -115,9 +115,9 @@ pnpm run verify              # SSOT gate: see the `verify` script in package.jso
 
 The `verify` script in `package.json` is the single source of truth for "green"
 (it also runs `design:check` and `check:messages`); run it locally before
-declaring any change done. GitHub Actions are off. A pushed branch ships through
-`forge/verify` on git.orangecat.ch, then the merge bridge, then the deploy
-reconciler.
+declaring any change done. GitHub Actions check every pull request; once it is
+merged, the forge on git.orangecat.ch deploys it (merge bridge, then the deploy
+reconciler).
 
 Drizzle has no codegen: types derive from `src/lib/db/schema.ts` at typecheck
 time, so `pnpm install` is the only prerequisite for `typecheck`/`build`.
