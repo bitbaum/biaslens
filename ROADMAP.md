@@ -2,7 +2,7 @@
 
 - created_date: 2026-10-26
 - last_modified_date: 2026-12-23
-- last_modified_summary: Shared article source with OrangeCat — hood folds, series pages, canonical URL; import behind a flag.
+- last_modified_summary: Paid models on our key run only for a paying subscriber or a reader using their own key.
 
 BiasLens shows how an article argues: who speaks, which claims rest on what, and
 which techniques shape the reader's conclusion. Then it lets a reader send a
@@ -171,7 +171,7 @@ person who opens it sees something they had not noticed within ten seconds.
 - [ ] Order of free voices measured by the eval, not by live texts
 - [ ] The Rudas and Karp cases of 1 Dec 2026 in the voice eval, with sourced quotes; a simulation refused when the public record is too thin
 - [x] Suggested other voices to answer an article, named in it or not
-- [x] Simulated voices written by the best model allowed: the reader's own key, a capped paid model the server names, or the free chain; the text says which
+- [x] Simulated voices written by the best model allowed: the reader's own key, a capped paid model the server names for a paying subscriber, or the free chain; the text says which
 - [x] A simulation written in the reader's own AI app from BiasLens's prompt, or by hand: pasted, formatted, checked and published under a label that says so
 - [ ] A stance eval: a set of articles that target the simulated person, scored by a judge pass, run before prompt changes
 - [ ] "From their record" notes checked against the profile's catalogue, with the work attached

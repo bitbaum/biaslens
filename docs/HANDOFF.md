@@ -2,7 +2,7 @@
 
 - created_date: 2026-11-02
 - last_modified_date: 2026-12-23
-- last_modified_summary: Aligned the shared article source with the writer's keys, both fold forms, series card, and `?import=`.
+- last_modified_summary: Paid models on our key run only for a paying subscriber or a reader using their own key; anonymous and non-paying rewrites stay on the free chain.
 
 Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 
@@ -602,15 +602,29 @@ passages); no verdict from the checker is a failure, never a pass. The check
 is a model's judgement and can miss things: the label, the opt-out list and
 the challenge link remain the backstop.
 
-## Which model writes a voice (29 Nov 2026)
+## Which model writes a voice (23 Dec 2026)
 
-`src/lib/ai/voice-chain.ts` picks the chain for `POST /api/rewrite`: the
-reader's own key (`ownModel` in the request, from Settings; ai-kit `byok`,
-checked by `POST /api/ai/own-model`), else a paid model the server names, else
-the free chain. Spending is decided by ai-kit's `spend` module alone.
+Owner rule (G, 23 Dec 2026): a non-paying reader costs CHF 0. They get the
+free chain, or their own API key. Paid AI on our key runs only for a
+signed-in paying subscriber, within that reader's cap.
 
-To switch on the paid model for simulated voices, the box needs, in
-`/opt/biaslens/shared/.env` (the vendor key may sit in `/opt/fleet/env`):
+`src/lib/ai/voice-chain.ts` picks the chain for `POST /api/rewrite` and for
+the queued job (`serverVoice` in `src/lib/rewrite/execute.ts`): the reader's
+own key (`ownModel` in the request, from Settings; ai-kit `byok`, checked by
+`POST /api/ai/own-model`), else a paid model the server names **only when
+`isPayingSubscriber` is true**, else the free chain. Env flags alone never
+put a non-payer on the paid model. `src/lib/ai/paying.ts` is the check:
+BiasLens has no paykit store yet, and accountkit/limitkit have no plan API,
+so it answers false for every account until a pass is sold.
+
+The live values of `AI_PAID_DISABLED`, `BIASLENS_AI_PAID_OK` and
+`BIASLENS_DAILY_PAID_*` are not in this repository, the deploy workflow, or
+`/api/health`. They are set on the box in `/opt/biaslens/shared/.env` (the
+vendor key may sit in `/opt/fleet/env`). `/api/health` on
+https://biaslens.orangecat.ch reports free providers only.
+
+To switch on the paid model for simulated voices of paying subscribers, the
+box needs:
 
 ```
 BIASLENS_VOICE_MODEL=<vendor>:<model>        # vendor from ai-kit BYOK_VENDORS
@@ -622,12 +636,21 @@ BIASLENS_DAILY_PAID_INPUT_TOKENS=75000
 BIASLENS_DAILY_PAID_OUTPUT_TOKENS=12000
 ```
 
-BiasLens's built-in allowance is 1 call a day, so nothing is spent until the
-three `BIASLENS_DAILY_PAID_*` lines raise it; the fleet's own daily cap
-(90 calls, 120,000 input tokens across every app) still binds on top. The
-caps are counted per process unless the box sets a shared ledger. Not yet
-tried against a real paid vendor from this repo: the first run on the box is
-the test.
+BiasLens's built-in paid allowance is 1 call a day (`@bitbaum/ai-kit`
+`APP_DAILY_PAID.BIASLENS`), so nothing is spent until the three
+`BIASLENS_DAILY_PAID_*` lines raise it; the fleet's own daily cap (90 calls,
+120,000 input tokens across every app) still binds on top. That raised cap
+applies only to paying subscribers: anonymous and non-paying rewrites never
+enter the paid path, so they cannot consume it. The caps are counted per
+process unless the box sets a shared ledger. A per-reader paid cap belongs
+with the paykit pass (ai-kit `plan-keys`); it is not wired yet because no
+pass is sold. Not yet tried against a real paid vendor from this repo.
+
+Readings (`POST /api/analyze`), article chat, writing assist, form assist,
+investigation revise and extra AI lenses use `freeChain('BIASLENS')` only.
+AI illustrations (`POST /api/investigations/<id>/images`) bill per picture
+when switched on; they now refuse a non-paying caller. Live on 23 Dec 2026
+`GET /api/investigations/<id>/images` answered `enabled: false`.
 
 ## Simulations that explain themselves (29 Nov 2026)
 

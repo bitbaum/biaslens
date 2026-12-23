@@ -2,6 +2,7 @@ import { after } from 'next/server';
 
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 
+import { isPayingSubscriber } from '@/lib/ai/paying';
 import { parseOwnModel, voiceChain } from '@/lib/ai/voice-chain';
 import { getSession } from '@/lib/auth';
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
@@ -305,14 +306,17 @@ export async function POST(request: Request) {
   }
 
   // A simulated voice takes the best model it may: the reader's own, then a
-  // paid one the server names (within ai-kit's caps), then the free chain.
+  // paid one the server names for a paying subscriber (within ai-kit's caps),
+  // then the free chain. Anonymous and non-paying readers never reach paid.
   const own = parseOwnModel(input.ownModel);
   if (input.ownModel && !own)
     return fail('OWN_MODEL_INVALID', 'Your own model’s settings are not valid.', 400, headers);
   const simulated = input.voice.kind === 'person' || input.voice.kind === 'outlet';
+  const paidReader = await isPayingSubscriber(author?.id ?? null);
   const voice = voiceChain(process.env, {
     own,
     simulated,
+    paidReader,
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? null,
   });
   if (voice.chain.length === 0)
