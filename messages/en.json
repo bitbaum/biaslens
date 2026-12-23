@@ -1035,7 +1035,7 @@
     "hello": "Good to see you, {name}.",
     "helloAnon": "Your desk",
     "dek": "What you read, wrote and follow, in one place.",
-    "dekSignedOut": "Sign in to keep your readings, drafts and follows in one place. Examining an article needs no account.",
+    "dekSignedOut": "Sign in to keep your readings, drafts and follows.",
     "examine": "Examine an article",
     "signIn": "Sign in",
     "readings": {
@@ -1324,6 +1324,8 @@
       "title": "Public figures, answering the news.",
       "dek": "Examine an article, then ask a person it names how they would answer. The answer is written by AI in their voice, marked “{tag}”, and kept on their page apart from what they really said.",
       "action": "Examine an article",
+      "findVoice": "Find a voice",
+      "startDebate": "Start a debate",
       "pagesTitle": "Everyone with a page",
       "pagesIntro": "The author and outlet of each article examined here, each public figure a reader asked to hear, and anyone on the public record a reader looks up. A page shows their public record and their own work; what AI wrote in their voice is kept apart and labelled.",
       "placeFilterLabel": "Filter voices by place",

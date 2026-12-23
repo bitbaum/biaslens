@@ -48,9 +48,15 @@
   padding: 16px;
   margin-bottom: 24px;
 }
-.topics h2 {
+.topics h2,
+.topics > summary {
   font-size: 17px;
+  font-weight: 600;
   margin: 0 0 10px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
 }
 .chips {
   display: flex;

@@ -155,7 +155,7 @@ export function FindProfile({
           />
           <button
             type="submit"
-            className="bb-button bb-button--primary"
+            className="bb-button bb-button--secondary"
             disabled={!!busy || name.trim().length < 2}
           >
             {busy === 'search' ? copy.searching : copy.search}

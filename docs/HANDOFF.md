@@ -2,7 +2,7 @@
 
 - created_date: 2026-11-02
 - last_modified_date: 2026-12-23
-- last_modified_summary: User-review pass — share a reading, examine headlines here, AI lenses behind a flag.
+- last_modified_summary: First visit to Voices, Write and Desk asks for one action.
 
 Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 
@@ -12,6 +12,7 @@ Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 - **Home**: a headline opens `/analyze?u=…`. "Original" still goes to the publisher. `ContinueReading` reads `biaslens:last-reading` from this browser only.
 - **AI lenses**: `src/lib/config/lenses.ts`, shown in Rewrite only when `FEATURE_AI_LENSES=1`. Off by default.
 - **AI keys**: readings use `@bitbaum/ai-kit` `freeChain('BIASLENS')` with `GROQ_API_KEY` and `OPENROUTER_API_KEY`, the same names OrangeCat and Loki use. Gemini stays off the free chain because it bills.
+- **First visit**: `/who` keeps Examine as the primary action; find, debate and the page list open on request. `/write` opens on the composer. Signed-out `/desk` is one line and Sign in.
 
 
 ## New direction (read first)

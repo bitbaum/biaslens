@@ -105,12 +105,8 @@ export default async function DeskPage() {
             <Link className="bb-button bb-button--primary" href="/sign-in?next=%2Fdesk">
               {copy.signIn}
             </Link>
-            <Link className={styles.textLink} href={ROUTES.analyze}>
-              {copy.examine} →
-            </Link>
           </p>
         </header>
-        <Investigations language={language} />
       </main>
     );
   }

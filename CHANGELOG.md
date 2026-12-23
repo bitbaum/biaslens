@@ -2,7 +2,13 @@
 
 - created_date: 2026-10-26
 - last_modified_date: 2026-12-23
-- last_modified_summary: Reconciled `next` with `main`; author-profile and article-action migrations follow the back office.
+- last_modified_summary: First visit to Voices, Write and Desk asks for one action.
+
+## Unreleased — lighter first visit to Voices, Write and Desk
+
+- `/who` keeps Examine as the one primary action. Finding a voice, starting a debate, recent debates and the page list open when asked.
+- `/write` opens on the composer. Today's headlines stay behind "Writing about what is happening?".
+- Signed-out `/desk` is one line and one Sign in button.
 
 ## Unreleased — user-review: share a reading, examine today's headlines, extra AI lenses (flagged)
 
