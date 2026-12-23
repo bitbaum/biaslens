@@ -80,6 +80,15 @@ export default async function About() {
             <Link href="/numbers">{site.footer.numbers}</Link>
           </li>
           <li>
+            <Link href="/vision">{site.footer.vision}</Link>
+          </li>
+          <li>
+            <Link href="/status">{site.footer.status}</Link>
+          </li>
+          <li>
+            <Link href="/open">{site.footer.open}</Link>
+          </li>
+          <li>
             <Link href="/roadmap">{site.footer.roadmap}</Link>
           </li>
           <li>

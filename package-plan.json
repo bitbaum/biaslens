@@ -62,6 +62,7 @@
       "surfaces": [
         "src/app/roadmap/page.tsx",
         "src/app/changelog/page.tsx",
+        "src/app/vision/page.tsx",
         "src/app/blog/page.tsx"
       ],
       "bindings": [

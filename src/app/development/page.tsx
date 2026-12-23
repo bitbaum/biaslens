@@ -22,16 +22,32 @@ const records = [
     href: ROUTES.changelog,
   },
   {
+    title: 'Vision',
+    detail: 'Problem, solution, mission and vision from the canonical Loki project profile.',
+    href: ROUTES.vision,
+  },
+  {
+    title: 'Status',
+    detail:
+      'The commit this server is running, the health checks, and which built work is switched off.',
+    href: ROUTES.status,
+  },
+  {
+    title: 'Open',
+    detail: 'Open code, decisions made in the open, and the public record of what is running.',
+    href: ROUTES.open,
+  },
+  {
     title: 'Project context & development record',
     detail:
-      'Problem, solution, mission, vision, roadmap and changelog live in the canonical Loki project profile. This site links to that producer rather than keeping another copy.',
+      'Problem, solution, mission, vision, roadmap and changelog live in the canonical Loki project profile. This site renders them rather than keeping another copy.',
     href: PROJECT_LINKS.profile,
   },
   {
     title: 'Code & reviewed changes',
     detail:
       'Inspect implementation, tests, open pull requests and merged changes in the one product repository. A merged change is not proof of deployment.',
-    href: PROJECT_LINKS.changes,
+    href: PROJECT_LINKS.repo,
   },
   {
     title: 'Technical white paper',

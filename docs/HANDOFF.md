@@ -2,9 +2,13 @@
 
 - created_date: 2026-11-02
 - last_modified_date: 2026-12-23
-- last_modified_summary: Paid models on our key run only for a paying subscriber or a reader using their own key; anonymous and non-paying rewrites stay on the free chain.
+- last_modified_summary: Public `/vision`, `/status` and `/open`; changelog headings dated; paid AI on our key only for a paying subscriber or an own key.
 
 Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
+
+## Public records and what is deployed (23 Dec 2026)
+
+`/vision`, `/status` and `/open` sit with `/about`, `/roadmap` and `/changelog`. Vision reads problem, solution, mission and vision from the Loki fleet map. Status reads the same health facts as `/api/health`, including the live commit, and lists flags that are built and off (`FEATURE_ARTICLE_IMPORT`, `FEATURE_AI_LENSES`, `FEATURE_FIRST_PERSON`, `FEATURE_AUTHOR_PROFILE`, `FEATURE_ARTICLE_ACTIONS`). Open states that the repository is public. Changelog and roadmap still render through `@bitbaum/bip-kit` `DevelopmentPage`. Loki publishes a changelog heading only when it contains a date, so shipped work is dated in `CHANGELOG.md`.
 
 ## Shared article source with OrangeCat (23 Dec 2026)
 
@@ -106,8 +110,8 @@ prefetched `/api/locale` and switched the language unasked (`src/proxy.test.ts`)
   in one message, `voice.simulatedTag`; `label.test.ts` bans the old forms.
 - **Desk**: `/desk` is a dashboard (Readings, Writing, Following, then claims
   and investigations); `readingsOfAccount` in `lib/reports/store.ts`.
-- **Moved**: `/workspace` → `/tools` (308). Footer has no repository link
-  (private repo, 404 signed out).
+- **Moved**: `/workspace` → `/tools` (308). The repository is public
+  (checked 23 Dec 2026); `/open` links to it.
 - **Plan slot**: `_components/PlanSlot.tsx` renders nothing until accountkit
   /paykit ship the plan component (fleet OPEN-ASKS row 16).
 

@@ -27,7 +27,7 @@ not a final brand decision.
   Outlet, Article, Claim, Evidence, Narrative, EditorialDna and HomepageSnapshot;
   `src/lib/domain/claim-verification.ts` provides a deterministic
   evidence-count demonstration (NOT a reliable measure of truth or confidence).
-  `src/app/EvidenceVerifier.tsx` is a small demo, not the finished experience.
+  The earlier evidence-count demo page is gone; `/api/claims/verify` remains a counting demonstration, not a fact check.
 - On 21 October, PR #49 merged the on-demand URL/text pipeline and first-principles
   contract into BiasLens main, superseding PR #46. Truth Seeker's original
   dependency-maintenance PR #57 was still open at initial inspection.

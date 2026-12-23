@@ -56,6 +56,9 @@ export interface SiteCopy {
     models: string;
     about: string;
     journal: string;
+    vision: string;
+    status: string;
+    open: string;
     roadmap: string;
     changelog: string;
     tools: string;

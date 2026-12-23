@@ -234,6 +234,9 @@ test('the serif display face exists only inside .editorial', () => {
   for (const [name, content] of [
     ['home', home],
     ['about', read('src/app/about/page.tsx')],
+    ['vision', read('src/app/vision/page.tsx')],
+    ['status', read('src/app/status/page.tsx')],
+    ['open', read('src/app/open/page.tsx')],
     ['method', method],
   ]) {
     assert.match(content, /className=\{?[`'"][^`'"]*\beditorial\b/, name + ' is an editorial page');
@@ -288,22 +291,9 @@ test('night is its own palette with AA text, never inverted colours', () => {
   assert.doesNotMatch(globals, /filter:\s*invert/);
 });
 
-test('no page links to the private repository', () => {
-  // GitHub answers 404 to a signed-out visitor; every footer link must answer 200.
-  const pages = (dir) =>
-    readdirSync(new URL('../' + dir, import.meta.url), { withFileTypes: true }).flatMap((entry) => {
-      const path = dir + '/' + entry.name;
-      return entry.isDirectory()
-        ? pages(path)
-        : /\.tsx?$/.test(entry.name) && !/\.test\./.test(entry.name)
-          ? [path]
-          : [];
-    });
-  for (const path of [...pages('src/app'), 'src/lib/config/routes.ts']) {
-    assert.doesNotMatch(
-      read(path),
-      /github\.com\/bitbaum\/biaslens/,
-      path + ' links to the private repository',
-    );
-  }
+test('the public repository is linked from the open page', () => {
+  // The repository became public (checked 23 Dec 2026). /open is the page that
+  // points at the code; other pages still reach changes through /changelog.
+  assert.match(read('src/app/open/page.tsx'), /PROJECT_LINKS\.repo/);
+  assert.match(read('src/lib/config/routes.ts'), /github\.com\/bitbaum\/biaslens/);
 });

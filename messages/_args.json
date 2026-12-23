@@ -82,6 +82,8 @@
   "site.home.minutesAgo": ["count"],
   "site.home.hoursAgo": ["count"],
   "pages.about.write": ["contact"],
+  "pages.open.write": ["contact"],
+  "pages.status.commit": ["commit"],
   "pages.method.eyebrow": ["version"],
   "pages.method.measures.oneSidedText": ["min", "share"],
   "pages.method.catalogueIntro": ["count"],
