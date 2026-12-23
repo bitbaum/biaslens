@@ -22,6 +22,7 @@ import { uiLocale } from '@/lib/i18n/ui-locale';
 
 import { AlsoOnOrangeCat } from '../../_components/article/AlsoOnOrangeCat';
 import { ArticleMarkdown } from '../../_components/article/ArticleMarkdown';
+import { OriginallyOnOrangeCat } from '../../_components/article/OriginallyOnOrangeCat';
 import { SeriesNav } from '../../_components/article/SeriesNav';
 import { AuthorName } from '../../_components/author/AuthorName';
 import { ArticleActions } from './ArticleActions';
@@ -168,7 +169,25 @@ export default async function WrittenArticlePage({ params }: Props) {
             reportId={article.reportId}
             language={locale}
           />
-          {showOrangeCat ? <AlsoOnOrangeCat href={orangeCat} label={copy.alsoOnOrangeCat} /> : null}
+          {article.canonicalUrl &&
+          orangeCatUrl({
+            title: article.title,
+            date: null,
+            summary: null,
+            author: null,
+            tags: [],
+            series: article.seriesSlug,
+            seriesTitle: article.seriesTitle,
+            seriesOrder: article.seriesOrder,
+            canonicalUrl: article.canonicalUrl,
+            crosspost: article.crosspost ?? [],
+            published: article.status === 'published',
+            extra: {},
+          }) ? (
+            <OriginallyOnOrangeCat href={article.canonicalUrl} label={copy.originallyOnOrangeCat} />
+          ) : showOrangeCat ? (
+            <AlsoOnOrangeCat href={orangeCat} label={copy.alsoOnOrangeCat} />
+          ) : null}
           <div className={`${styles.body} journalTheme`}>
             <ArticleMarkdown markdown={article.body} charts="lenient" />
           </div>
@@ -176,7 +195,7 @@ export default async function WrittenArticlePage({ params }: Props) {
             <SeriesNav
               series={series}
               labels={{
-                series: copy.seriesEyebrow,
+                partOf: copy.seriesPartOf,
                 previous: copy.seriesPrevious,
                 next: copy.seriesNext,
               }}

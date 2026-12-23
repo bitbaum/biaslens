@@ -1009,6 +1009,8 @@
       "editorialDesk": "Rédaction",
       "method": "Lire et contester la méthode",
       "alsoOnOrangeCat": "Aussi sur OrangeCat",
+      "originallyOnOrangeCat": "D’abord publié sur OrangeCat ({url})",
+      "seriesPartOf": "Dans la série :",
       "seriesEyebrow": "Série",
       "seriesDek": "Les articles de cette série, dans l’ordre.",
       "seriesPart": "Partie {count}",

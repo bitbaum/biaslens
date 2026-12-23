@@ -2,19 +2,30 @@ import Link from 'next/link';
 
 import type { SeriesNeighbourhood } from '@/lib/series/catalog';
 
-/** Previous / next in a series, and a link to the series page. */
+/** Series card: the series name, every published piece, and previous/next. */
 export function SeriesNav({
   series,
   labels,
 }: {
   series: SeriesNeighbourhood;
-  labels: { series: string; previous: string; next: string };
+  labels: { partOf: string; previous: string; next: string };
 }) {
   return (
-    <nav className="seriesNav" aria-label={labels.series}>
+    <nav className="seriesNav" aria-label={labels.partOf}>
       <p className="seriesNavTitle">
-        <Link href={`/series/${series.slug}`}>{series.title}</Link>
+        {labels.partOf} <Link href={`/series/${series.slug}`}>{series.title}</Link>
       </p>
+      <ol className="seriesNavList">
+        {series.items.map((item) => (
+          <li key={item.key}>
+            {item.key === series.current ? (
+              <span aria-current="page">{item.title}</span>
+            ) : (
+              <Link href={item.href}>{item.title}</Link>
+            )}
+          </li>
+        ))}
+      </ol>
       <div className="seriesNavRow">
         {series.previous ? (
           <Link href={series.previous.href}>

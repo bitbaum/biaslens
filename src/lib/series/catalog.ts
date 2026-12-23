@@ -25,6 +25,8 @@ export interface SeriesRecord {
 export interface SeriesNeighbourhood {
   slug: string;
   title: string;
+  items: SeriesItem[];
+  current: string;
   previous: SeriesItem | null;
   next: SeriesItem | null;
 }
@@ -125,6 +127,8 @@ export async function neighbourhoodOf(
   return {
     slug: series.slug,
     title: series.title,
+    items: series.items,
+    current: key,
     previous: series.items[index - 1] ?? null,
     next: series.items[index + 1] ?? null,
   };

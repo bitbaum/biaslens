@@ -2,7 +2,7 @@
 
 - created_date: 2026-11-02
 - last_modified_date: 2026-12-23
-- last_modified_summary: Shared article source with OrangeCat — hood folds, series, canonical URL; import flagged off.
+- last_modified_summary: Aligned the shared article source with the writer's keys, both fold forms, series card, and `?import=`.
 
 Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 
@@ -14,23 +14,21 @@ Frontmatter both products should keep:
 
 ```yaml
 ---
-title: Why the river rose
-date: 2026-03-01
-summary: A short fixture.
-author: Test Desk
-tags: [rivers]
-series: river-notes
-series_title: River notes
-series_order: 1
-canonical_url: https://orangecat.ch/blog/why-the-river-rose
-crosspost: [orangecat]
-published: true
+title: "Why the river rose"
+byline: "Cato"
+date: "2026-03-01"
+series: "Open Builder Stack"
+topic_tags: ["economics", "compute"]
+canonical_url: "https://orangecat.ch/blog/why-the-river-rose"
+crosspost: ["orangecat", "biaslens"]
 ---
 ```
 
-- `topic` is accepted as `series`. `order` is accepted as `series_order`.
-- Hood folds are ` ```deep Title ` (OrangeCat/Loki) or ` ```hood Title `.
-- `/series/<slug>` lists journal posts and published written articles in that series.
+- `author` / `tags` remain accepted aliases. A placeholder or non-https `canonical_url` is treated as absent.
+- Hood folds are ` ```deep Title `, ` ```hood Title `, or `<details><summary>Title</summary>…</details>`.
+- `/write` strips frontmatter on paste. `/write?import=<article.json URL>` prefills from OrangeCat's `sharedArticle()` JSON and keeps uploaded image URLs.
+- `/series/<slug>` lists journal posts and published written articles in that series. Each piece shows "Part of the series: <Name>".
+- When `canonical_url` points at OrangeCat, the article says "Originally published on OrangeCat (<url>)".
 - Import/export of a source file is `FEATURE_ARTICLE_IMPORT` (`/write/import`, `POST /api/articles/import`). Off: those routes 404. No real article was imported.
 
 ## User-review pass (23 Dec 2026)

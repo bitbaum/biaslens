@@ -73,7 +73,56 @@ export function toArticleSegments(
   return segments;
 }
 
-/** Parse a markdown body and lift hood folds. */
-export function parseArticleBody(markdown: string, options?: ParseOptions): ArticleSegment[] {
+const DETAILS = /<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi;
+
+function plainSummary(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Split a body at raw `<details><summary>` folds. bip-kit escapes HTML, so
+ * these tags must be lifted before the markdown parser sees them.
+ */
+export function splitDetailsFolds(
+  markdown: string,
+): { kind: 'markdown' | 'details'; title?: string; text: string }[] {
+  const parts: { kind: 'markdown' | 'details'; title?: string; text: string }[] = [];
+  let last = 0;
+  for (const match of markdown.matchAll(DETAILS)) {
+    const index = match.index ?? 0;
+    if (index > last) parts.push({ kind: 'markdown', text: markdown.slice(last, index) });
+    parts.push({
+      kind: 'details',
+      title: plainSummary(match[1] ?? '') || 'Under the hood',
+      text: (match[2] ?? '').trim(),
+    });
+    last = index + match[0].length;
+  }
+  if (last < markdown.length) parts.push({ kind: 'markdown', text: markdown.slice(last) });
+  return parts.length ? parts : [{ kind: 'markdown', text: markdown }];
+}
+
+function parseMarkdownSegments(markdown: string, options?: ParseOptions): ArticleSegment[] {
+  if (!markdown.trim()) return [];
   return toArticleSegments(parseContentBlocks(normalizeMarkdown(markdown), options), options);
+}
+
+/** Parse a markdown body and lift both ```deep / ```hood fences and <details> folds. */
+export function parseArticleBody(markdown: string, options?: ParseOptions): ArticleSegment[] {
+  const segments: ArticleSegment[] = [];
+  for (const part of splitDetailsFolds(markdown)) {
+    if (part.kind === 'details') {
+      segments.push({
+        kind: 'hood',
+        title: part.title ?? 'Under the hood',
+        blocks: hoodBlocks(part.text, options),
+      });
+      continue;
+    }
+    segments.push(...parseMarkdownSegments(part.text, options));
+  }
+  return segments;
 }

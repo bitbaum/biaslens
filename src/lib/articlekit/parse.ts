@@ -23,7 +23,10 @@ const KNOWN = new Set([
   'excerpt',
   'description',
   'author',
+  'byline',
   'tags',
+  'topic_tags',
+  'topicTags',
   'series',
   'series_title',
   'seriesTitle',
@@ -59,11 +62,15 @@ function list(meta: Record<string, string | string[]>, key: string): string[] {
   return [];
 }
 
-function httpsUrl(value: string): string | null {
+/** A live canonical URL: https only. Placeholders and http are treated as absent. */
+export function canonicalHttpsUrl(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed || /(?:\.\.\.|…|placeholder|todo|tbd|example\.invalid)/i.test(trimmed)) return null;
   try {
-    const url = new URL(value);
-    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    const url = new URL(trimmed);
+    if (url.protocol !== 'https:') return null;
     if (url.username || url.password) return null;
+    if (!url.hostname || url.hostname === 'localhost') return null;
     return url.toString();
   } catch {
     return null;
@@ -91,7 +98,7 @@ function crosspostOf(meta: Record<string, string | string[]>): CrosspostTarget[]
     const site = siteOf(item);
     if (!site || seen.has(site)) continue;
     seen.add(site);
-    targets.push({ site, url: httpsUrl(item) });
+    targets.push({ site, url: canonicalHttpsUrl(item) });
   }
   return targets;
 }
@@ -134,15 +141,15 @@ export function frontmatterFromMeta(
 
   const seriesRaw = scalar(meta, 'series', 'topic');
   const series = seriesSlug(seriesRaw);
-  if (seriesRaw && !series) problems.push('series (or topic) must be a short slug.');
+  if (seriesRaw && !series) problems.push('series must be a name or a short slug.');
 
   const orderRaw = scalar(meta, 'series_order', 'seriesOrder', 'order');
   const seriesOrder = orderOf(orderRaw);
   if (orderRaw && seriesOrder === null) problems.push('series_order must be a positive integer.');
 
   const canonicalRaw = scalar(meta, 'canonical_url', 'canonicalUrl', 'canonical');
-  const canonicalUrl = canonicalRaw ? httpsUrl(canonicalRaw) : null;
-  if (canonicalRaw && !canonicalUrl) problems.push('canonical_url must be an http(s) URL.');
+  // A placeholder or a non-https value is absent, not a parse failure.
+  const canonicalUrl = canonicalRaw ? canonicalHttpsUrl(canonicalRaw) : null;
 
   const extra: Record<string, string | string[]> = {};
   for (const [key, value] of Object.entries(meta)) {
@@ -155,10 +162,14 @@ export function frontmatterFromMeta(
       title,
       date: date && DATE.test(date) ? date : null,
       summary: scalar(meta, 'summary', 'excerpt', 'description'),
-      author: scalar(meta, 'author'),
-      tags: list(meta, 'tags'),
+      author: scalar(meta, 'byline', 'author'),
+      tags: list(meta, 'topic_tags').length
+        ? list(meta, 'topic_tags')
+        : list(meta, 'topicTags').length
+          ? list(meta, 'topicTags')
+          : list(meta, 'tags'),
       series,
-      seriesTitle: scalar(meta, 'series_title', 'seriesTitle'),
+      seriesTitle: scalar(meta, 'series_title', 'seriesTitle') || seriesRaw,
       seriesOrder,
       canonicalUrl,
       crosspost: crosspostOf(meta),
@@ -216,16 +227,16 @@ export function serializeArticleSource(article: {
   const lines = ['---', `title: ${yamlScalar(f.title)}`];
   if (f.date) lines.push(`date: ${f.date}`);
   if (f.summary) lines.push(`summary: ${yamlScalar(f.summary)}`);
-  if (f.author) lines.push(`author: ${yamlScalar(f.author)}`);
-  if (f.tags.length) lines.push(`tags: [${f.tags.map(yamlScalar).join(', ')}]`);
-  if (f.series) lines.push(`series: ${f.series}`);
-  if (f.seriesTitle) lines.push(`series_title: ${yamlScalar(f.seriesTitle)}`);
+  if (f.author) lines.push(`byline: ${yamlScalar(f.author)}`);
+  if (f.tags.length) lines.push(`topic_tags: [${f.tags.map(yamlScalar).join(', ')}]`);
+  if (f.seriesTitle || f.series)
+    lines.push(`series: ${yamlScalar(f.seriesTitle || f.series || '')}`);
   if (f.seriesOrder) lines.push(`series_order: ${f.seriesOrder}`);
-  if (f.canonicalUrl) lines.push(`canonical_url: ${f.canonicalUrl}`);
+  if (f.canonicalUrl) lines.push(`canonical_url: ${yamlScalar(f.canonicalUrl)}`);
   if (f.crosspost.length) {
     const items = f.crosspost.map((target) => target.url ?? target.site);
     lines.push(`crosspost: [${items.map(yamlScalar).join(', ')}]`);
   }
-  lines.push(`published: ${f.published ? 'true' : 'false'}`, '---', '', article.body.trim(), '');
+  lines.push('---', '', article.body.trim(), '');
   return lines.join('\n');
 }

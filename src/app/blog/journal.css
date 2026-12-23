@@ -98,6 +98,16 @@
   color: var(--color-brand);
   text-decoration: none;
 }
+.seriesNavList {
+  margin: 0 0 0.75rem;
+  padding-left: 1.2rem;
+}
+.seriesNavList a,
+.seriesNavList span {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+}
 .seriesNavRow {
   display: grid;
   gap: 12px;

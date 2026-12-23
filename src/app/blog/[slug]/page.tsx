@@ -14,6 +14,7 @@ import { neighbourhoodOf } from '@/lib/series/catalog';
 
 import { AlsoOnOrangeCat } from '../../_components/article/AlsoOnOrangeCat';
 import { ArticleMarkdown } from '../../_components/article/ArticleMarkdown';
+import { OriginallyOnOrangeCat } from '../../_components/article/OriginallyOnOrangeCat';
 import { SeriesNav } from '../../_components/article/SeriesNav';
 import { EnglishOnly } from '../../_components/editorial/Editorial';
 
@@ -80,7 +81,9 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
             <p className={styles.meta}>
               {post.author || copy.editorialDesk} · {BRAND.name}
             </p>
-            {crosspostedOnOrangeCat(frontmatter) ? (
+            {orangeCat && frontmatter.canonicalUrl === orangeCat ? (
+              <OriginallyOnOrangeCat href={orangeCat} label={copy.originallyOnOrangeCat} />
+            ) : crosspostedOnOrangeCat(frontmatter) ? (
               <AlsoOnOrangeCat href={orangeCat} label={copy.alsoOnOrangeCat} />
             ) : null}
           </header>
@@ -92,7 +95,7 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
           <SeriesNav
             series={series}
             labels={{
-              series: copy.seriesEyebrow,
+              partOf: copy.seriesPartOf,
               previous: copy.seriesPrevious,
               next: copy.seriesNext,
             }}

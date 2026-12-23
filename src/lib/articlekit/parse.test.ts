@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { FIXTURE_ARTICLE_A, FIXTURE_ARTICLE_B, FIXTURE_UNPUBLISHED } from './fixture';
+import {
+  FIXTURE_ARTICLE_A,
+  FIXTURE_ARTICLE_B,
+  FIXTURE_PLACEHOLDER_CANONICAL,
+  FIXTURE_SOURCE_KEYS,
+  FIXTURE_UNPUBLISHED,
+} from './fixture';
 import { parseArticleBody } from './folds';
 import {
   crosspostedOnOrangeCat,
@@ -47,17 +53,45 @@ Body.
     expect(orangeCatUrl(parsed.article.frontmatter)).toBe('https://orangecat.ch/blog/topic-alias');
   });
 
-  it('refuses a file without a title or a body, and a bad canonical URL', () => {
-    expect(parseArticleSource('Just a body.').ok).toBe(false);
-    expect(
-      parseArticleSource(`---
+  it('reads byline, topic_tags and a display series name from the real source keys', () => {
+    const parsed = parseArticleSource(FIXTURE_SOURCE_KEYS);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.article.frontmatter).toMatchObject({
+      title: 'Why the river rose',
+      author: 'Cato',
+      date: '2026-03-01',
+      series: 'open-builder-stack',
+      seriesTitle: 'Open Builder Stack',
+      tags: ['economics', 'compute'],
+      canonicalUrl: 'https://orangecat.ch/blog/why-the-river-rose',
+    });
+    expect(parsed.article.frontmatter.crosspost.map((item) => item.site)).toEqual([
+      'orangecat',
+      'biaslens',
+    ]);
+    expect(parsed.article.body.startsWith('---')).toBe(false);
+  });
+
+  it('treats a placeholder or non-https canonical_url as absent', () => {
+    const parsed = parseArticleSource(FIXTURE_PLACEHOLDER_CANONICAL);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    expect(parsed.article.frontmatter.canonicalUrl).toBeNull();
+    const http = parseArticleSource(`---
 title: Named
-canonical_url: javascript:alert(1)
+canonical_url: http://orangecat.ch/blog/x
 ---
 
 Body.
-`).ok,
-    ).toBe(false);
+`);
+    expect(http.ok).toBe(true);
+    if (!http.ok) return;
+    expect(http.article.frontmatter.canonicalUrl).toBeNull();
+  });
+
+  it('refuses a file without a title or a body', () => {
+    expect(parseArticleSource('Just a body.').ok).toBe(false);
   });
 
   it('keeps an unpublished fixture unpublished', () => {
@@ -94,6 +128,17 @@ describe('hood folds', () => {
     expect(hood.find((segment) => segment.kind === 'hood')).toMatchObject({
       kind: 'hood',
       title: 'Under the hood: the shovel rota',
+    });
+  });
+
+  it('lifts a <details><summary> fold into the same collapsible block', () => {
+    const parsed = parseArticleSource(FIXTURE_SOURCE_KEYS);
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+    const segments = parseArticleBody(parsed.article.body, { charts: 'lenient' });
+    expect(segments.find((segment) => segment.kind === 'hood')).toMatchObject({
+      kind: 'hood',
+      title: 'Under the hood: how the gauge is read',
     });
   });
 });

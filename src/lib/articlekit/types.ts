@@ -20,16 +20,20 @@ export interface CrosspostTarget {
 /**
  * Frontmatter both products read. Unknown keys are kept on `extra` and ignored.
  *
- * `topic` is an alias of `series` when `series` is absent. `series_order` is
- * the 1-based place in that series; `order` is accepted as the same field.
+ * Real source files use `byline`, `topic_tags`, and a display `series` name
+ * (`Open Builder Stack`). `author` / `tags` remain accepted aliases.
  */
 export interface ArticleFrontmatter {
   title: string;
   date: string | null;
   summary: string | null;
+  /** From `byline`, else `author`. */
   author: string | null;
+  /** From `topic_tags`, else `tags`. */
   tags: string[];
+  /** URL slug derived from `series`. */
   series: string | null;
+  /** Display name of the series, as written. */
   seriesTitle: string | null;
   seriesOrder: number | null;
   canonicalUrl: string | null;

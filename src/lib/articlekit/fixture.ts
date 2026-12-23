@@ -62,3 +62,35 @@ published: false
 
 This fixture is a draft.
 `;
+
+/** Keys as the real source files write them. Invented copy. */
+export const FIXTURE_SOURCE_KEYS = `---
+title: "Why the river rose"
+byline: "Cato"
+date: "2026-03-01"
+series: "Open Builder Stack"
+topic_tags: ["economics", "compute"]
+canonical_url: "https://orangecat.ch/blog/why-the-river-rose"
+crosspost: ["orangecat", "biaslens"]
+---
+
+The river rose overnight.
+
+<details>
+<summary>Under the hood: how the gauge is read</summary>
+
+The fixture gauge reports centimetres.
+
+</details>
+`;
+
+export const FIXTURE_PLACEHOLDER_CANONICAL = `---
+title: "A piece with no live canonical yet"
+byline: "Cato"
+date: "2026-03-02"
+canonical_url: "https://..."
+crosspost: ["orangecat"]
+---
+
+Body of the fixture.
+`;

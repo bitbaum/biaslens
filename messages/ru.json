@@ -1009,6 +1009,8 @@
       "editorialDesk": "Редакционный стол",
       "method": "Прочитать и оспорить методику",
       "alsoOnOrangeCat": "Также на OrangeCat",
+      "originallyOnOrangeCat": "Сначала опубликовано на OrangeCat ({url})",
+      "seriesPartOf": "Из серии:",
       "seriesEyebrow": "Серия",
       "seriesDek": "Статьи этой серии по порядку.",
       "seriesPart": "Часть {count}",

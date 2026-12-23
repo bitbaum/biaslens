@@ -51,8 +51,8 @@ describe('importing a shared source file', () => {
     const listed = await listPublishedSeriesArticles(db);
     expect(listed.map((row) => row.seriesOrder)).toEqual([1, 2]);
     const source = writtenArticleSource(article!);
-    expect(source).toContain('canonical_url: https://orangecat.ch/blog/why-the-river-rose');
-    expect(source).toContain('series: river-notes');
+    expect(source).toContain('canonical_url: "https://orangecat.ch/blog/why-the-river-rose"');
+    expect(source).toContain('series: River notes');
   });
 
   it('keeps an unpublished fixture as a draft', async () => {

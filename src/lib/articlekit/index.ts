@@ -24,10 +24,12 @@ export {
   hoodTitle,
   isHoodBlock,
   parseArticleBody,
+  splitDetailsFolds,
   toArticleSegments,
   type ArticleSegment,
 } from './folds';
 export {
+  canonicalHttpsUrl,
   crosspostedOnOrangeCat,
   frontmatterFromMeta,
   orangeCatUrl,
