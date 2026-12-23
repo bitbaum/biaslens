@@ -10,9 +10,9 @@ import styles from './Chrome.module.css';
 
 /**
  * Three quiet columns: the product, how it works, the project. Then the legal
- * row, the language row and one line saying what every reading is. Only
- * public addresses: the repository is private (GitHub answers 404 to a
- * signed-out visitor, checked 6 Dec 2026), so nothing here links to it.
+ * row, the language row and one line saying what every reading is. Project
+ * pages (vision, status, open, roadmap, changelog) sit in the last column,
+ * the same place the other fleet sites put them.
  */
 export function SiteFooter({ locale }: { locale: OutputLanguage }) {
   const copy = siteCopy(locale);
@@ -46,6 +46,9 @@ export function SiteFooter({ locale }: { locale: OutputLanguage }) {
           label: f.project,
           links: [
             { href: '/about', label: f.about },
+            { href: ROUTES.vision, label: f.vision },
+            { href: ROUTES.status, label: f.status },
+            { href: ROUTES.open, label: f.open },
             { href: ROUTES.blog, label: f.journal },
             { href: ROUTES.roadmap, label: f.roadmap },
             { href: ROUTES.changelog, label: f.changelog },

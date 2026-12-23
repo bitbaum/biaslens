@@ -23,18 +23,22 @@ export const ROUTES = {
   development: '/development',
   roadmap: '/roadmap',
   changelog: '/changelog',
+  vision: '/vision',
+  status: '/status',
+  open: '/open',
   blog: '/blog',
   arena: '/debates',
 } as const;
 
 /**
- * Public addresses only. The repository is private: GitHub answers 404 to a
- * signed-out visitor (checked 6 Dec 2026), so no page links to it; a
- * challenge goes by mail to the contact address, and the record of changes is
- * the public changelog. `links.test.ts` keeps it that way.
+ * Public addresses. The repository is public (checked 23 Dec 2026): /open
+ * links to the code and to the pull requests. A challenge still goes by mail
+ * to the contact address, and the record of changes is the public changelog.
  */
 export const PROJECT_LINKS = {
   profile: 'https://loki.orangecat.ch/fleet/biaslens',
+  repo: 'https://github.com/bitbaum/biaslens',
   changes: '/changelog',
+  changesRepo: 'https://github.com/bitbaum/biaslens/pulls?q=is%3Apr',
   challenge: `mailto:${BRAND.contact}?subject=${encodeURIComponent(`${BRAND.name}: a challenge to the method`)}`,
 } as const;

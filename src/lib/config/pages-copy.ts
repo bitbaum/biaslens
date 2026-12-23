@@ -7,9 +7,14 @@ type Texts<T> = { [K in keyof T]: T[K] extends string ? string : Texts<T[K]> };
 type Raw = Texts<(typeof en)['pages']>;
 type Count = (count: number) => string;
 
-/** The words of the public pages (About, Method, Numbers, Models, Journal, Tools, 404). */
-export type PagesCopy = Omit<Raw, 'about' | 'method' | 'numbers' | 'models' | 'journal'> & {
+/** The words of the public pages (About, Vision, Status, Open, Method, Numbers, Models, Journal, Tools, 404). */
+export type PagesCopy = Omit<
+  Raw,
+  'about' | 'open' | 'status' | 'method' | 'numbers' | 'models' | 'journal'
+> & {
   about: Omit<Raw['about'], 'write'> & { write: (contact: string) => string };
+  open: Omit<Raw['open'], 'write'> & { write: (contact: string) => string };
+  status: Omit<Raw['status'], 'commit'> & { commit: (commit: string) => string };
   method: Omit<Raw['method'], 'eyebrow' | 'catalogueIntro' | 'measures'> & {
     eyebrow: (version: string) => string;
     catalogueIntro: Count;

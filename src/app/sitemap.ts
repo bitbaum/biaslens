@@ -19,6 +19,9 @@ const PAGES = [
   '/blog',
   '/roadmap',
   '/changelog',
+  '/vision',
+  '/status',
+  '/open',
   '/privacy',
   '/terms',
 ];
