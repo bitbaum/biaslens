@@ -4,15 +4,18 @@
  * deployment names (OWNER_EMAILS or OWNER_ACTOR_IDS), and only while there is
  * no admin. Everybody after that is invited from the People screen.
  */
-import { createManagers, isNamedOwner } from '@bitbaum/accountkit/auth/managers';
+import { createManagers, isNamedOwner, type Run } from '@bitbaum/accountkit/auth/managers';
 
 import { getSession } from '@/lib/auth';
 import { db } from '@/lib/db/client';
 
 type User = NonNullable<Awaited<ReturnType<typeof getSession>>>['user'];
 
+/** accountkit's statements on the app's one pool. */
+export const run: Run = async (text, params) => (await db.$client.query(text, [...params])).rows;
+
 export const access = createManagers<User>({
-  run: async (text, params) => (await db.$client.query(text, [...params])).rows,
+  run,
   isBootstrapAdmin: (user) => isNamedOwner(user),
 });
 
