@@ -19,6 +19,8 @@ export const FEATURE_FLAGS = {
   authorProfile: 'FEATURE_AUTHOR_PROFILE',
   /** The article's closing "what can I do now" actions, and the author's "End with" step. */
   articleActions: 'FEATURE_ARTICLE_ACTIONS',
+  /** Extra AI lenses in the rewrite studio (`src/lib/config/lenses.ts`). */
+  aiLenses: 'FEATURE_AI_LENSES',
   // Next to join: sourceCards: 'FEATURE_SOURCE_CARDS', recordsRequest: 'FEATURE_RECORDS_REQUEST'.
 } as const;
 

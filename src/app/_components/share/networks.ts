@@ -6,6 +6,9 @@ export type Network = {
   href: (text: string, url: string, title: string) => string;
 };
 
+/** The three a reader reaches without opening the rest of the list. */
+export const QUICK_NETWORK_NAMES = ['WhatsApp', 'Telegram', 'X'] as const;
+
 export const NETWORKS: Network[] = [
   { name: 'WhatsApp', href: (text) => 'https://wa.me/?text=' + encodeURIComponent(text) },
   {
@@ -38,3 +41,11 @@ export const NETWORKS: Network[] = [
       'mailto:?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(text),
   },
 ];
+
+export const QUICK_NETWORKS: Network[] = QUICK_NETWORK_NAMES.map((name) =>
+  NETWORKS.find((network) => network.name === name)!,
+);
+
+export const MORE_NETWORKS: Network[] = NETWORKS.filter(
+  (network) => !(QUICK_NETWORK_NAMES as readonly string[]).includes(network.name),
+);

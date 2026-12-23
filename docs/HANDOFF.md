@@ -1,6 +1,18 @@
 # Handoff — BiasLens investigations and rewrite desk
 
+- created_date: 2026-11-02
+- last_modified_date: 2026-12-23
+- last_modified_summary: User-review pass — share a reading, examine headlines here, AI lenses behind a flag.
+
 Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
+
+## User-review pass (23 Dec 2026)
+
+- **Share a reading**: `/r/<id>` and the examination result mount `ShareBar` (`src/app/_components/share/ShareBar.tsx`). WhatsApp, Telegram and X are one tap; other networks stay under "Send with". Written articles keep Share as the primary action and add WhatsApp and Telegram. `/articles/<id>/opengraph-image` draws the article card.
+- **Home**: a headline opens `/analyze?u=…`. "Original" still goes to the publisher. `ContinueReading` reads `biaslens:last-reading` from this browser only.
+- **AI lenses**: `src/lib/config/lenses.ts`, shown in Rewrite only when `FEATURE_AI_LENSES=1`. Off by default.
+- **AI keys**: readings use `@bitbaum/ai-kit` `freeChain('BIASLENS')` with `GROQ_API_KEY` and `OPENROUTER_API_KEY`, the same names OrangeCat and Loki use. Gemini stays off the free chain because it bills.
+
 
 ## New direction (read first)
 

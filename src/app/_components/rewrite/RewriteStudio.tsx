@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { useWritingOperation } from '@/app/_components/writing/useWritingOperation';
 import { ReplyComposer } from '@/app/_components/replies/ReplyComposer';
 import type { ReportResult } from '@/lib/analysis/run';
+import { AI_LENSES } from '@/lib/config/lenses';
 import { localized, PERSPECTIVES, type PerspectiveId } from '@/lib/config/perspectives';
 import { writingLanguage } from '@/lib/config/languages';
 import { errorText, type ApiError } from '@/lib/client/api-error';
@@ -45,11 +46,13 @@ type Props = {
   reportId: string;
   result: ReportResult;
   defaultLens?: PerspectiveId | 'neutral' | null;
+  /** Extra AI lenses from config; off unless FEATURE_AI_LENSES=1. */
+  aiLenses?: boolean;
 };
 export function RewriteStudio(props: Props) {
   return <RewriteWorkspace key={props.reportId} {...props} />;
 }
-function RewriteWorkspace({ reportId, result, defaultLens }: Props) {
+function RewriteWorkspace({ reportId, result, defaultLens, aiLenses = false }: Props) {
   const copy = rewriteCopy(result.language);
   const [form, setForm] = useState<RewriteForm>(
     result.sourceText || result.origin.url ? 'rewrite' : 'response',
@@ -287,6 +290,24 @@ function RewriteWorkspace({ reportId, result, defaultLens }: Props) {
           {kind === 'perspective' && (
             <fieldset className={styles.fieldset}>
               <legend>{copy.axesLabel}</legend>
+              {aiLenses && (
+                <div className={styles.axes}>
+                  {AI_LENSES.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={styles.voice}
+                      aria-pressed={customPremise === localized(item.premise, result.language)}
+                      onClick={() => {
+                        setAxes([]);
+                        setCustomPremise(localized(item.premise, result.language));
+                      }}
+                    >
+                      {localized(item.label, result.language)}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className={styles.axes}>
                 {PERSPECTIVES.map((item) => (
                   <label key={item.id} className={styles.axis}>

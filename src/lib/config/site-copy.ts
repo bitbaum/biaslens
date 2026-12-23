@@ -84,6 +84,8 @@ export interface SiteCopy {
     hoursAgo: (count: number) => string;
     examineIt: string;
     writeAbout: string;
+    original: string;
+    continueReading: string;
     noWire: string;
     featuresTitle: string;
     features: {

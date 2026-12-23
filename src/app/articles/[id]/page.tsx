@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       authors: [byline?.displayName ?? article.authorName],
       siteName: BRAND.name,
     },
-    twitter: { card: 'summary', title: article.title, description: article.excerpt },
+    twitter: { card: 'summary_large_image', title: article.title, description: article.excerpt },
   };
 }
 

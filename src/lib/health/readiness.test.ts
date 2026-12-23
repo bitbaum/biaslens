@@ -22,4 +22,16 @@ describe('public beta readiness without secret leakage', () => {
     expect(report.checks.aiProviderVerified).toBe(false);
     expect(JSON.stringify(report)).not.toContain(secret);
   });
+
+  it('treats the same Groq or OpenRouter key names as OrangeCat and Loki', () => {
+    expect(assessBetaReadiness({ OPENROUTER_API_KEY: 'test-or-key' }).checks.ai).toBe(
+      'credentials-present',
+    );
+    expect(assessBetaReadiness({ GROQ_API_KEY: 'test-groq-key' }).checks.ai).toBe(
+      'credentials-present',
+    );
+    expect(assessBetaReadiness({ GEMINI_API_KEY: 'test-gemini-key' }).checks.ai).toBe(
+      'credentials-missing',
+    );
+  });
 });

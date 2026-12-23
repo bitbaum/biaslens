@@ -21,6 +21,7 @@ import { ExamineForm } from './_components/examine/ExamineForm';
 import { ExamineLink } from './_components/examine/ExamineLink';
 import { ReportLanguageChoice } from './_components/examine/ReportLanguageChoice';
 import { CardImage } from './_components/home/CardImage';
+import { ContinueReading } from './_components/home/ContinueReading';
 import { Photo } from './_components/photo/Photo';
 import styles from './today.module.css';
 
@@ -156,6 +157,7 @@ export default async function Home({ searchParams }: HomeProps = {}) {
               />
             </p>
           </ExamineForm>
+          <ContinueReading label={copy.continueReading} />
         </div>
         <p className={styles.credit}>
           <a href={hero.source}>{site.credit(hero.title, hero.author, hero.year, hero.license)}</a>
@@ -199,20 +201,26 @@ export default async function Home({ searchParams }: HomeProps = {}) {
             <ol className={styles.cardList}>
               {cards.items.map((item) => (
                 <li key={item.link} className={styles.card}>
-                  <a className={styles.cardLink} href={item.link} rel="noreferrer">
+                  <Link
+                    className={styles.cardLink}
+                    href={`/analyze?u=${encodeURIComponent(item.link)}`}
+                  >
                     <CardImage src={previewImageSrc(item.link)} outlet={item.source} />
                     <span className={styles.cardMeta}>
                       {item.source}
                       {when(item) && <> · {when(item)}</>}
                     </span>
                     <span className={styles.cardTitle}>{item.title}</span>
-                  </a>
+                  </Link>
                   <p className={styles.cardActions}>
                     <ExamineLink
                       url={item.link}
                       label={copy.examineIt}
                       className="bb-button bb-button--secondary"
                     />
+                    <a className={styles.quiet} href={item.link} rel="noreferrer">
+                      {copy.original}
+                    </a>
                     <Link className={styles.quiet} href={writeAbout(item)}>
                       {copy.writeAbout}
                     </Link>
@@ -230,14 +238,15 @@ export default async function Home({ searchParams }: HomeProps = {}) {
                         {item.source}
                         {when(item) && <> · {when(item)}</>}
                       </span>
-                      <a href={item.link} rel="noreferrer">
-                        {item.title}
-                      </a>
+                      <Link href={`/analyze?u=${encodeURIComponent(item.link)}`}>{item.title}</Link>
                       <ExamineLink
                         url={item.link}
                         label={copy.examineIt}
                         className={styles.quiet}
                       />
+                      <a className={styles.quiet} href={item.link} rel="noreferrer">
+                        {copy.original}
+                      </a>
                     </li>
                   ))}
                 </ol>
