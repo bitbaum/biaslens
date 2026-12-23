@@ -138,8 +138,7 @@ export function FindProfile({
   };
 
   return (
-    <section className={styles.section} aria-labelledby="find-title">
-      <h2 id="find-title">{copy.title}</h2>
+    <section className={styles.section} aria-label={copy.title}>
       <form className={styles.find} onSubmit={search} role="search">
         <label htmlFor="find-name">{copy.label}</label>
         <div className={styles.findRow}>

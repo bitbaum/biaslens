@@ -2,7 +2,7 @@
 
 - created_date: 2026-10-26
 - last_modified_date: 2026-12-23
-- last_modified_summary: Marked one-tap sharing of a saved reading and examining today's headlines here.
+- last_modified_summary: Marked a lighter first visit to Voices, Write and Desk.
 
 BiasLens shows how an article argues: who speaks, which claims rest on what, and
 which techniques shape the reader's conclusion. Then it lets a reader send a
@@ -18,6 +18,7 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [x] A back office at `/manage`: suggested profiles, who runs BiasLens, what works, the counts
 - [x] Share a simulation or a profile in one tap, with a preview image that carries the label; a nine-entry menu regrouped around what a reader does
 - [x] Share a saved reading in one tap (native sheet, copy link, WhatsApp, Telegram, X) and open today's headline as an examination here
+- [x] A first visit to Voices, Write and Desk asks for one action
 - [x] The voice eval (`pnpm run eval:voices`, 14 sourced cases, code checks and a judge); first baseline on the free chain
 - [x] First fixes from the baseline: no figures from the speaker's own record unless the article reports them; missing marks retried and shown
 - [ ] A full baseline on all 14 cases, with a judge on a different model; then the strong model switched on
