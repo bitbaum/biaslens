@@ -6,6 +6,10 @@ Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 
 As of 2026-11-03 the product direction is `docs/plans/2026-11-one-loop.md`: collapse Examine/Investigate/Rewrite/notebook into one article page (Read · Talk · Check · Rewrite), add chat, a followed-sources feed and sitekit nav. Its last section is a ready-to-paste build brief for phase 1. The briefs further down are superseded where they conflict.
 
+## The back office (23 Dec 2026)
+
+`/manage` is `@bitbaum/adminkit`'s `backOfficePage` over `src/lib/manage/data.ts`; access is the account's role (`src/lib/manage/access.ts`, accountkit's `createManagers`, tables `admin_invites` and `admin_events`). The first admin is named by `OWNER_EMAILS` or `OWNER_ACTOR_IDS` in the box environment; while neither is set and no account has the role, `/manage` is a 404 for everybody. The Inbox is `ProfileSuggestion`: declining and reopening only, since publishing a profile about a person needs the owner's yes.
+
 ## Recent debates feed, ContinueDebate & Desk feed profile (9 Dec 2026)
 
 - **Debates discovery & continuation**: `recentArguments(db, limit)` (`src/lib/entities/store.ts`) surfaces recent public multi-voice `/argument/[id]` threads on `/who`; `src/app/argument/[id]/ContinueDebate.tsx` lets any reader add a new public figure or outlet replying to any turn directly on `/argument/[id]`.

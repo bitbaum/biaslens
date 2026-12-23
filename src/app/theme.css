@@ -105,6 +105,17 @@
   --sk-gutter: var(--layout-gutter);
   --sk-radius: var(--radius-btn);
   --sk-hero-space: 0px;
+  /* The back office (@bitbaum/adminkit, /manage). */
+  --adk-bg: var(--color-bg);
+  --adk-raised: var(--color-surface-muted);
+  --adk-fg: var(--color-text);
+  --adk-fg-2: var(--color-text-muted);
+  --adk-fg-3: var(--color-text-muted);
+  --adk-line: var(--color-border);
+  --adk-line-strong: var(--color-border);
+  --adk-action: var(--color-text);
+  --adk-on-action: var(--color-surface);
+  --adk-focus: var(--color-focus);
   --acct-action: var(--color-text);
   --acct-on-action: var(--color-surface);
   --acct-focus: var(--color-focus);
