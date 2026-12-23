@@ -159,15 +159,22 @@
     {
       "idx": 22,
       "version": "7",
-      "when": 1797175088974,
-      "tag": "0022_author_profiles",
+      "when": 1798016554280,
+      "tag": "0022_back_office",
       "breakpoints": true
     },
     {
       "idx": 23,
       "version": "7",
+      "when": 1797175088974,
+      "tag": "0023_author_profiles",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
       "when": 1797522990514,
-      "tag": "0023_article_actions",
+      "tag": "0024_article_actions",
       "breakpoints": true
     }
   ]

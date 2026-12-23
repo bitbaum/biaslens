@@ -2,8 +2,11 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { AccountControl as SharedAccountControl } from '@bitbaum/accountkit';
+import { isStaff } from '@bitbaum/accountkit/auth/roles';
+import { backOfficeLang, backOfficeWords } from '@bitbaum/adminkit';
 import { authClient } from '@/lib/auth-client';
 import type { OutputLanguage } from '@/lib/config/languages';
+import { BRAND } from '@/lib/config/brand';
 import { siteCopy } from '@/lib/config/site-copy';
 import { PlanSlot } from './PlanSlot';
 import styles from './Chrome.module.css';
@@ -51,6 +54,15 @@ export function AccountControl({ locale }: { locale: OutputLanguage }) {
               { id: 'desk', label: copy.desk, href: '/desk' },
               { id: 'settings', label: copy.settings, href: '/account' },
               { id: 'research', label: copy.notebook, href: '/explore' },
+              ...(isStaff((session?.user as { role?: unknown } | undefined)?.role)
+                ? [
+                    {
+                      id: 'manage',
+                      label: backOfficeWords(backOfficeLang(locale), BRAND.name).eyebrow,
+                      href: '/manage',
+                    },
+                  ]
+                : []),
             ],
           },
         ]}

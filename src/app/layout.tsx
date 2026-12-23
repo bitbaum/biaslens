@@ -14,6 +14,7 @@ import '@bitbaum/sitekit/styles.css';
 import '@bitbaum/langkit/styles.css';
 import '@bitbaum/bip-kit/styles.css';
 import '@bitbaum/accountkit/styles.css';
+import '@bitbaum/adminkit/styles.css';
 import '@bitbaum/chatkit/styles.css';
 // Package defaults load first; the product theme is the final role producer.
 import './theme.css';

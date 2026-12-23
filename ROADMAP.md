@@ -15,6 +15,7 @@ milestone means the capability is implemented and verified, not merely proposed.
 See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisation and an investor each need before BiasLens is ready for them, and the order of work.
 
 - [x] A front door: the home page says what it is and takes a link; `/about`; `robots.txt` and `sitemap.xml`; anonymous usage counts on `/numbers`
+- [x] A back office at `/manage`: suggested profiles, who runs BiasLens, what works, the counts
 - [x] Share a simulation or a profile in one tap, with a preview image that carries the label; a nine-entry menu regrouped around what a reader does
 - [x] Share a saved reading in one tap (native sheet, copy link, WhatsApp, Telegram, X) and open today's headline as an examination here
 - [x] The voice eval (`pnpm run eval:voices`, 14 sourced cases, code checks and a judge); first baseline on the free chain
