@@ -38,6 +38,10 @@ import { ImagePanel } from './ImagePanel';
 import styles from './write.module.css';
 import type { OutputLanguage } from '@/lib/config/languages';
 import { writeCopy } from '@/lib/config/write-copy';
+import { EndWith, needsLink } from './EndWith';
+import type { ArticleAction } from '@/lib/actions/model';
+import { firstPersonCopy } from '@/lib/config/first-person-copy';
+import { ROUTES } from '@/lib/config/routes';
 
 export interface Source {
   url: string;
@@ -56,6 +60,8 @@ export interface Initial {
   status: WritingStatus;
   source: Source | null;
   respondTo: RespondTo | null;
+  /** The author's chosen endings (FEATURE_ARTICLE_ACTIONS). */
+  actions?: ArticleAction[];
   /** When the account copy was last saved (ISO). */
   savedAt?: string;
 }
@@ -125,6 +131,10 @@ type ComposerProps = {
   initialSource: Source | null;
   respondTo: RespondTo | null;
   initial?: Initial;
+  /** FEATURE_FIRST_PERSON, decided on the server: offer the guided first-person account. */
+  firstPerson?: boolean;
+  /** FEATURE_ARTICLE_ACTIONS, decided on the server: offer the "End with" step. */
+  articleActions?: boolean;
 };
 
 export function Composer(props: ComposerProps) {
@@ -145,6 +155,8 @@ function ComposerEditor({
   initialSource,
   respondTo,
   initial,
+  firstPerson = false,
+  articleActions = false,
 }: ComposerProps) {
   const w = writeCopy(language);
   const router = useRouter();
@@ -154,6 +166,7 @@ function ComposerEditor({
   const [body, setBodyState] = useState(initial?.body ?? '');
   const [source, setSourceState] = useState<Source | null>(initial?.source ?? initialSource);
   const answering = initial?.respondTo ?? respondTo;
+  const [endings, setEndings] = useState<ArticleAction[]>(initial?.actions ?? []);
   const [topic, setTopic] = useState<string | null>(initialTopic);
   const [restored, setRestored] = useState<string | null>(null);
   const [offered, setOffered] = useState<{ key: string; draft: Draft } | null>(null);
@@ -444,6 +457,10 @@ function ComposerEditor({
           respondToId: answering?.id ?? null,
           sourceUrl: source?.url ?? null,
           sourceTitle: source ? `${source.title} — ${source.source}` : null,
+          // Only while the step is offered; unfinished link rows are left out.
+          ...(articleActions
+            ? { actions: endings.filter((a) => !needsLink(a.type) || a.url?.trim()) }
+            : {}),
         }),
       });
       const payload = (await response.json()) as {
@@ -536,6 +553,12 @@ function ComposerEditor({
               : w.write}
         </h1>
         {!editingId && <p className={styles.dek}>{answering ? w.responseDek : w.dek}</p>}
+        {firstPerson && !editingId && !answering && (
+          <p className={styles.meta}>
+            {firstPersonCopy(language).entryLead}{' '}
+            <Link href={ROUTES.whatHappened}>{firstPersonCopy(language).entryAction}</Link>
+          </p>
+        )}
       </header>
 
       {answering && (
@@ -946,6 +969,9 @@ function ComposerEditor({
           <p className={styles.meta} id="write-needs">
             {needs}
           </p>
+        )}
+        {articleActions && user && (
+          <EndWith language={language} value={endings} onChange={setEndings} disabled={!!busy} />
         )}
         <div className={styles.actions}>
           {user && !isLive ? (

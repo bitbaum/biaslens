@@ -269,6 +269,14 @@
   font-size: 14px;
 }
 
+.continue {
+  margin: 14px 0 0;
+  font: var(--type-meta);
+}
+.continue a {
+  color: inherit;
+}
+
 .more {
   margin-top: 32px;
   border-top: 1px solid var(--color-border);

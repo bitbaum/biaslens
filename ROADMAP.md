@@ -1,5 +1,9 @@
 # Roadmap
 
+- created_date: 2026-10-26
+- last_modified_date: 2026-12-23
+- last_modified_summary: Marked one-tap sharing of a saved reading and examining today's headlines here.
+
 BiasLens shows how an article argues: who speaks, which claims rest on what, and
 which techniques shape the reader's conclusion. Then it lets a reader send a
 reply worth reading. The build plan behind these items is
@@ -13,6 +17,7 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [x] A front door: the home page says what it is and takes a link; `/about`; `robots.txt` and `sitemap.xml`; anonymous usage counts on `/numbers`
 - [x] A back office at `/manage`: suggested profiles, who runs BiasLens, what works, the counts
 - [x] Share a simulation or a profile in one tap, with a preview image that carries the label; a nine-entry menu regrouped around what a reader does
+- [x] Share a saved reading in one tap (native sheet, copy link, WhatsApp, Telegram, X) and open today's headline as an examination here
 - [x] The voice eval (`pnpm run eval:voices`, 14 sourced cases, code checks and a judge); first baseline on the free chain
 - [x] First fixes from the baseline: no figures from the speaker's own record unless the article reports them; missing marks retried and shown
 - [ ] A full baseline on all 14 cases, with a judge on a different model; then the strong model switched on
@@ -75,6 +80,8 @@ BiasLens is also where you write, not only where you check: the wires suggest wh
 - [x] First-time writer path (dogfood 12 Nov 2026): Save draft to the account that stays in the editor and says when it saved; an honest browser-only line when signed out; sign-in says it is for publishing; named, hover-explained composer tools; a desk that loads on the server with a real empty state; topics on Today that explain themselves
 - [x] Signed-in writer path (dogfood 12 Nov 2026): earlier drafts offered with Resume or Start empty; readable link-buttons; /privacy and /terms
 - [x] Deleting an account deletes the person's articles, comments, texts they brought, claims and positions; their approvals come off, and simulations they asked for stay unsigned
+- [x] Author profiles behind `FEATURE_AUTHOR_PROFILE` (off): `/author/<handle>` with a masthead, the writer's published pieces and one Write action for the writer; edited in settings or on the page; bylines link to it; `/cato` is the owner's (Dec 2026)
+- [ ] Turn on author profiles once the owner has claimed `cato` and reviewed the page
 - [ ] AI illustrations in the composer once the server sets IMAGE_GEN_API / IMAGE_GEN_MODEL
 - [ ] Notify the author of a comment or a response (mail-kit)
 - [ ] Several bylines under one account (Morulia "lives"), so a person can write under more than one name

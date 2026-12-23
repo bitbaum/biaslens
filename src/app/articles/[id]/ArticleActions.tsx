@@ -95,8 +95,13 @@ export function ArticleActions({
   };
 
   const importUrl = url ? url.replace('/articles/', '/api/writing/') : null;
+  const shareText = url ? `${title} ${url}` : title;
   const x = url
     ? `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`
+    : null;
+  const whatsapp = url ? `https://wa.me/?text=${encodeURIComponent(shareText)}` : null;
+  const telegram = url
+    ? `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`
     : null;
 
   return (
@@ -115,6 +120,16 @@ export function ArticleActions({
           >
             {reportId ? 'Examination' : 'Examine'}
           </Link>
+          {whatsapp && (
+            <a className="bb-button bb-button--secondary" href={whatsapp} rel="noreferrer">
+              WhatsApp
+            </a>
+          )}
+          {telegram && (
+            <a className="bb-button bb-button--secondary" href={telegram} rel="noreferrer">
+              Telegram
+            </a>
+          )}
           {x && (
             <a className="bb-button bb-button--secondary" href={x} rel="noreferrer">
               Post on X

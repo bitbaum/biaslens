@@ -437,6 +437,8 @@ export const writtenArticles = pgTable(
     sourceTitle: text('sourceTitle'),
     /** The saved examination of this text, once the author ran one. */
     reportId: text('reportId'),
+    /** The author's chosen "what can I do now" endings (lib/actions/model.ts), or null. */
+    actions: jsonb('actions'),
     createdAt: createdAt(),
     updatedAt: timestamp('updatedAt', { precision: 3, mode: 'date' }).notNull().defaultNow(),
     publishedAt: timestamp('publishedAt', { precision: 3, mode: 'date' }),
@@ -449,6 +451,34 @@ export const writtenArticles = pgTable(
 );
 
 export type WrittenArticleRow = typeof writtenArticles.$inferSelect;
+
+/// A writer's public page (`/author/<handle>`, behind FEATURE_AUTHOR_PROFILE):
+/// the name they publish under, a line about them, an optional portrait and
+/// links. One per account, made by the account itself; not a Wikidata
+/// profile (`Profile`), because a citizen author is not a public record.
+/// Never holds an email or a legal name.
+export const authorProfiles = pgTable(
+  'AuthorProfile',
+  {
+    /** accountkit user id (no FK: the account tables are the package's). Deleted with the account. */
+    accountId: text('accountId').primaryKey(),
+    /** Lowercase address part, unique: SSOT for its shape in `lib/authors/profile.ts`. */
+    handle: text('handle').notNull(),
+    /** The public name every byline shows. */
+    displayName: text('displayName').notNull(),
+    /** One line about the writer. */
+    bio: text('bio').notNull().default(''),
+    /** An uploaded picture's address, or null for the initial mark. */
+    portrait: text('portrait'),
+    /** [{ label, url }], at most four https links. */
+    links: jsonb('links').notNull().default([]),
+    createdAt: createdAt(),
+    updatedAt: timestamp('updatedAt', { precision: 3, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('AuthorProfile_handle_key').on(table.handle)],
+);
+
+export type AuthorProfileRow = typeof authorProfiles.$inferSelect;
 
 /// A comment under a written article: one signed-in person's short say.
 /// Public with the article; the author may delete their own. Not a

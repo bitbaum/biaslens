@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { analyzeArticle } from '@/lib/analysis/run';
 import { FIXTURE_ARTICLE, FIXTURE_ASSESSMENT, FIXTURE_READING } from '@/lib/analysis/test-fixture';
+import { saveAuthorProfile } from '@/lib/authors/store';
 import { startClaim, verifyClaim } from '@/lib/claims/store';
 import { publishOwnAnswer, recordPosition, setApproval } from '@/lib/claims/voice';
 import * as schema from '@/lib/db/schema';
@@ -126,6 +127,13 @@ describe('deleting an account', () => {
     await addComment(db, theirs.id, 'reader', 'Ein eigener Kommentar.');
     await enqueueJob(db, { kind: 'rewrite', requester: 'account:erika', input: {} });
     await enqueueJob(db, { kind: 'rewrite', requester: 'account:reader', input: {} });
+    await saveAuthorProfile(db, 'erika', {
+      handle: 'erika-b',
+      displayName: 'Erika B.',
+      bio: '',
+      portrait: null,
+      links: [],
+    });
 
     const removed = await removeAccountData(db, 'erika');
     expect(removed).toMatchObject({
@@ -139,7 +147,9 @@ describe('deleting an account', () => {
       suggestions: 0,
       follows: 0,
       ownProfile: 0,
+      authorProfile: 1,
     });
+    expect(await db.select().from(schema.authorProfiles)).toHaveLength(0);
 
     const rewrites = await db.select().from(schema.rewrites);
     const ids = rewrites.map((row) => row.id);

@@ -1,6 +1,18 @@
 # Handoff — BiasLens investigations and rewrite desk
 
+- created_date: 2026-11-02
+- last_modified_date: 2026-12-23
+- last_modified_summary: User-review pass — share a reading, examine headlines here, AI lenses behind a flag.
+
 Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
+
+## User-review pass (23 Dec 2026)
+
+- **Share a reading**: `/r/<id>` and the examination result mount `ShareBar` (`src/app/_components/share/ShareBar.tsx`). WhatsApp, Telegram and X are one tap; other networks stay under "Send with". Written articles keep Share as the primary action and add WhatsApp and Telegram. `/articles/<id>/opengraph-image` draws the article card.
+- **Home**: a headline opens `/analyze?u=…`. "Original" still goes to the publisher. `ContinueReading` reads `biaslens:last-reading` from this browser only.
+- **AI lenses**: `src/lib/config/lenses.ts`, shown in Rewrite only when `FEATURE_AI_LENSES=1`. Off by default.
+- **AI keys**: readings use `@bitbaum/ai-kit` `freeChain('BIASLENS')` with `GROQ_API_KEY` and `OPENROUTER_API_KEY`, the same names OrangeCat and Loki use. Gemini stays off the free chain because it bills.
+
 
 ## New direction (read first)
 
@@ -9,6 +21,13 @@ As of 2026-11-03 the product direction is `docs/plans/2026-11-one-loop.md`: coll
 ## The back office (23 Dec 2026)
 
 `/manage` is `@bitbaum/adminkit`'s `backOfficePage` over `src/lib/manage/data.ts`; access is the account's role (`src/lib/manage/access.ts`, accountkit's `createManagers`, tables `admin_invites` and `admin_events`). The first admin is named by `OWNER_EMAILS` or `OWNER_ACTOR_IDS` in the box environment; while neither is set and no account has the role, `/manage` is a 404 for everybody. The Inbox is `ProfileSuggestion`: declining and reopening only, since publishing a profile about a person needs the owner's yes.
+
+## Author profiles, flagged off (13 Dec 2026)
+
+- **Flag**: `FEATURE_AUTHOR_PROFILE=1` (`src/lib/config/features.ts`). Off (the default, and in every deployed environment): `/author/<handle>`, `/cato` and `/api/author` answer 404, settings shows nothing of it and `authorBylines` (`src/lib/authors/load.ts`) returns an empty map, so bylines are unchanged.
+- **Model**: one additive table, `AuthorProfile` (`drizzle/0023_author_profiles.sql`): accountId (PK), unique lowercase `handle`, `displayName`, `bio`, optional `portrait` (a `/media/` upload), up to four https `links`. Not the Wikidata `Profile` table: a citizen author is not a public record. Rules (handle shape, reserved words, owner-only `cato`/"Cato" via the verified `BRAND.contact` address) live in `src/lib/authors/profile.ts`; reads and writes in `src/lib/authors/store.ts`; deleted with the account (`removeAccountData`).
+- **Surfaces**: `/author/[handle]` (editorial masthead, published pieces as a column, `?edit=1` for the writer), `AuthorProfileEditor` in `/settings#author-profile`, `AuthorName` bylines on `/articles` and `/articles/[id]`. Words under `author` in `messages/*.json` (EN/DE/FR/RU).
+- **To switch on**: the owner signs in with the contact address, saves handle `cato` in settings, then the flag can be set.
 
 ## Recent debates feed, ContinueDebate & Desk feed profile (9 Dec 2026)
 

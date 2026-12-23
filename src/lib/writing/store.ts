@@ -7,6 +7,7 @@
 import { and, desc, eq } from 'drizzle-orm';
 
 import { user as users } from '@bitbaum/accountkit/auth/schema';
+import { parseActions, type ArticleAction } from '@/lib/actions/model';
 import { writtenArticles } from '@/lib/db/schema';
 import { newPublicId, type Db } from '@/lib/reports/store';
 
@@ -24,13 +25,15 @@ export interface WrittenArticle {
   sourceUrl: string | null;
   sourceTitle: string | null;
   reportId: string | null;
+  /** The author's chosen endings (FEATURE_ARTICLE_ACTIONS), validated on the way in. */
+  actions: ArticleAction[] | null;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
 }
 
 /** A list entry: everything but the body. */
-export type WrittenArticleSummary = Omit<WrittenArticle, 'body'>;
+export type WrittenArticleSummary = Omit<WrittenArticle, 'body' | 'actions'>;
 
 const columns = {
   id: writtenArticles.id,
@@ -51,6 +54,12 @@ const columns = {
 type Joined = Omit<WrittenArticleSummary, 'status' | 'authorName'> & {
   status: string;
   authorName: string | null;
+};
+
+/** Stored endings read back through the same check that let them in. */
+const storedActions = (value: unknown): ArticleAction[] | null => {
+  const parsed = parseActions(value);
+  return parsed.ok && parsed.actions.length ? parsed.actions : null;
 };
 
 const summarise = (row: Joined): WrittenArticleSummary => ({
@@ -76,6 +85,7 @@ export async function createWrittenArticle(
     respondToId: input.respondToId,
     sourceUrl: input.sourceUrl,
     sourceTitle: input.sourceTitle,
+    actions: input.actions?.length ? input.actions : null,
     createdAt: now,
     updatedAt: now,
     publishedAt: input.status === 'published' ? now : null,
@@ -90,14 +100,14 @@ export async function getWrittenArticle(
   viewerId: string | null = null,
 ): Promise<WrittenArticle | null> {
   const [row] = await db
-    .select({ ...columns, body: writtenArticles.body })
+    .select({ ...columns, body: writtenArticles.body, actions: writtenArticles.actions })
     .from(writtenArticles)
     .leftJoin(users, eq(users.id, writtenArticles.authorId))
     .where(eq(writtenArticles.id, id))
     .limit(1);
   if (!row) return null;
   if (row.status !== 'published' && row.authorId !== viewerId) return null;
-  return { ...summarise(row), body: row.body };
+  return { ...summarise(row), body: row.body, actions: storedActions(row.actions) };
 }
 
 export type UpdateOutcome = { ok: true } | { ok: false; reason: 'not_found' | 'forbidden' };
@@ -125,6 +135,7 @@ export async function updateWrittenArticle(
       status: input.status,
       sourceUrl: input.sourceUrl,
       sourceTitle: input.sourceTitle,
+      ...(input.actions ? { actions: input.actions.length ? input.actions : null } : {}),
       updatedAt: now,
       // The first publication keeps its date through later edits.
       publishedAt: input.status === 'published' ? (row.publishedAt ?? now) : row.publishedAt,

@@ -9,8 +9,14 @@
 .mark circle:first-child {
   stroke: var(--color-text);
 }
-.mark circle:last-child {
+.mark circle:last-of-type {
   stroke: var(--color-brand);
+}
+.mark .spiral {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.1;
+  opacity: 0.28;
 }
 
 /* The name beside the lens: the display face of the page around it. */

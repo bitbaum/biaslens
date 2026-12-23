@@ -112,4 +112,19 @@ describe('written articles', () => {
     await setWrittenArticleReport(db, id, 'anna', 'abcDEF2345');
     expect((await getWrittenArticle(db, id))?.reportId).toBe('abcDEF2345');
   });
+
+  it('keeps the author’s endings, leaves them alone when none are sent, and clears them on []', async () => {
+    const { id } = await createWrittenArticle(
+      db,
+      'anna',
+      input({ actions: [{ type: 'learn', url: 'https://example.org/data', title: 'The data' }] }),
+    );
+    expect((await getWrittenArticle(db, id))?.actions).toEqual([
+      { type: 'learn', url: 'https://example.org/data', title: 'The data' },
+    ]);
+    await updateWrittenArticle(db, id, 'anna', input({ title: 'Edited' }));
+    expect((await getWrittenArticle(db, id))?.actions).toHaveLength(1);
+    await updateWrittenArticle(db, id, 'anna', input({ actions: [] }));
+    expect((await getWrittenArticle(db, id))?.actions).toBeNull();
+  });
 });

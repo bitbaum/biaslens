@@ -1,0 +1,1 @@
+ALTER TABLE "WrittenArticle" ADD COLUMN "actions" jsonb;

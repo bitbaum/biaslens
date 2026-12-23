@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { excerptOf, parseWritingInput, readingMinutes } from './input';
 
@@ -75,5 +75,24 @@ describe('readingMinutes', () => {
   it('is at least one minute and about 220 words a minute', () => {
     expect(readingMinutes('')).toBe(1);
     expect(readingMinutes('w '.repeat(660))).toBe(3);
+  });
+});
+
+describe('actions (FEATURE_ARTICLE_ACTIONS)', () => {
+  afterEach(() => vi.unstubAllEnvs());
+  const body = { title: 'T', body: 'B', actions: [{ type: 'discuss' }] };
+  it('are ignored while the flag is off', () => {
+    vi.stubEnv('FEATURE_ARTICLE_ACTIONS', '');
+    const parsed = parseWritingInput(body);
+    expect(parsed.ok && 'actions' in parsed.data).toBe(false);
+    expect(parseWritingInput({ ...body, actions: 'nonsense' }).ok).toBe(true);
+  });
+  it('are read, and refused when wrong, while it is on', () => {
+    vi.stubEnv('FEATURE_ARTICLE_ACTIONS', '1');
+    const parsed = parseWritingInput(body);
+    expect(parsed.ok && parsed.data.actions).toEqual([{ type: 'discuss' }]);
+    expect(
+      parseWritingInput({ ...body, actions: [{ type: 'read', url: 'http://x.org' }] }).ok,
+    ).toBe(false);
   });
 });

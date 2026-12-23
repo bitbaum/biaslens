@@ -161,5 +161,17 @@
   "rewrite.listenSpeaking": ["speaker", "index", "total"],
   "who.debate.recentTurns": ["count"],
   "who.debate.adding": ["name"],
-  "desk.profile.feeds": ["count"]
+  "desk.profile.feeds": ["count"],
+  "firstPerson.boxes": ["count"],
+  "firstPerson.checkFound": ["count"],
+  "firstPerson.replaced": ["name"],
+  "firstPerson.inBlock": ["block"],
+  "firstPerson.savedDraft": ["time"],
+  "author.pieces": ["count"],
+  "author.since": ["date"],
+  "author.emptyVisitor": ["name"],
+  "author.minutes": ["count"],
+  "author.portraitAlt": ["name"],
+  "author.metaDescription": ["name"],
+  "author.handleHint": ["path"]
 }

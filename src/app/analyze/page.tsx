@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 
 import { incomingSource } from '@/lib/analysis/incoming';
 import { getSession } from '@/lib/auth';
+import { featureEnabled } from '@/lib/config/features';
 import { isOutputLanguage } from '@/lib/config/languages';
 import { db } from '@/lib/db/client';
 import { readerInterests } from '@/lib/follows/store';
@@ -48,6 +49,7 @@ export default async function AnalyzePage({
         article ? { id: article.id, title: article.title, text: article.body } : null
       }
       defaultLens={interests?.lens ?? null}
+      aiLenses={featureEnabled('aiLenses')}
     />
   );
 }

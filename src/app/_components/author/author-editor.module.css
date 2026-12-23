@@ -1,0 +1,164 @@
+/* The author page editor: house direction (design-contract.md), theme roles only. */
+
+.editor {
+  display: grid;
+  gap: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 18px;
+  background: var(--color-surface);
+}
+
+.editor h2 {
+  font: var(--type-card-title);
+  margin: 0;
+}
+
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.field > label,
+.field > legend {
+  font: var(--type-label);
+  padding: 0;
+}
+
+.field :global(.bb-control) {
+  width: 100%;
+  min-height: 44px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.problem {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.handleRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.prefix {
+  color: var(--color-text-muted);
+  font-size: 15px;
+}
+
+.portraitRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font: 600 26px/1 var(--font-sans);
+}
+
+.mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pick {
+  position: relative;
+  display: inline-flex;
+}
+
+.pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pick:focus-within :global(.bb-button) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.linkRow {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr) 44px;
+  gap: 8px;
+  align-items: center;
+}
+
+.linkRow :global(.bb-button) {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 0;
+}
+
+.field :global(.bb-button),
+.actions :global(.bb-button) {
+  min-height: 44px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.editor :global(.bb-button--primary) {
+  color: var(--bb-action-fg);
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
+.status {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+@media (max-width: 520px) {
+  .linkRow {
+    grid-template-columns: minmax(0, 1fr) 44px;
+  }
+  .linkRow input:first-child {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,5 +1,32 @@
 # Changelog
 
+- created_date: 2026-10-26
+- last_modified_date: 2026-12-23
+- last_modified_summary: Reconciled `next` with `main`; author-profile and article-action migrations follow the back office.
+
+## Unreleased — user-review: share a reading, examine today's headlines, extra AI lenses (flagged)
+
+- Saved readings (`/r/<id>`) and a just-finished examination now offer Share, copy link, WhatsApp, Telegram and X. The native share sheet is used on a phone. Link previews for readings were already generated; written articles now have an Open Graph image too.
+- Today's headlines on the home page open the examination here. The publisher's original stays a quiet link. A returning reader sees "Continue your last reading" from this browser only.
+- Extra AI lenses (sceptic, numbers editor, omitted voice, night editor, local reader) live in `src/lib/config/lenses.ts` behind `FEATURE_AI_LENSES`, off in production.
+- AI keys stay the fleet names `GROQ_API_KEY` and `OPENROUTER_API_KEY`, the same as OrangeCat and Loki. `GEMINI_API_KEY` is documented as paid and is not on the free chain.
+
+## Unreleased — "what can I do now" article ending (flagged, `FEATURE_ARTICLE_ACTIONS`)
+
+- Published articles end with up to four plain actions: one primary button, the rest quiet links. Types in v1: read, watch/listen, go (hidden after its date), learn, discuss (write a response), follow (the author's profile page, when they have one). The author picks them in an "End with" step in Write (no dialog); with none chosen, readers get the headline's source, a response link and a follow link. Labels in EN/DE/FR/RU.
+- Nothing is suggested by a model and nothing is sent anywhere: every action is an ordinary link, https only. Left out on purpose until G decides: AI suggestions, `help` (donate or volunteer), `civic` (Solon), click counts, and the move into the shared article kit.
+- Additive migration `0024_article_actions` (nullable `WrittenArticle.actions` jsonb). Flag off: the column is never written, the step and the ending do not render.
+
+## Unreleased — first-person check: word lists by default, AI only by choice (flagged, `FEATURE_FIRST_PERSON`)
+
+- The pre-publish check runs on word lists in the browser by default and sends nothing anywhere. A small inline toggle, "Also check with AI" (EN/DE/FR/RU, no modal), is off by default and remembered per writer in this browser; it is the only thing that sends text to an AI provider. `/api/writing/what-happened/check` refuses a request without `ai: true`.
+
+## Unreleased — first-person check: own offences and named-people false positives (flagged, `FEATURE_FIRST_PERSON`)
+
+- **Own offences** (`src/lib/first-person/check.ts`): the pre-publish check now flags the writer admitting possession, use, purchase or sale of a substance ("I admit I had a small amount of cannabis on me", "Ich hatte etwas Cannabis dabei") and outright admissions ("I admit", "ich gebe zu", "j'avoue", "я признаю") in EN/DE/FR/RU, under "Your own conduct" with its "Talk to a lawyer before publishing" note.
+- **Named people** no longer lists laws, codes, institutions or single letters ("Criminal Procedure Code", "G"): `plausiblePersonName` filters both the rules and the names a model suggests, with a four-language stop-list that leaves surnames like Lawson or Banks alone.
+- **"Black out and add"** goes through `withRedactedDocument` (`src/lib/first-person/account.ts`); `Redactor.test.tsx` confirms the redacted copy is uploaded and lands in "Documents and sources".
+
 ## Unreleased — a back office
 
 - **`/manage`**, for the people who run BiasLens (`@bitbaum/adminkit`): what needs doing, the profiles readers asked for (nobody could see those before), who runs it, what works, and the counts. Everybody else gets a 404. The first admin is the owner named at deploy (`OWNER_EMAILS` or `OWNER_ACTOR_IDS`), once; the rest are invited from its People screen by a link that works once. Declining a suggestion is one press; publishing a profile stays the owner's own step.
@@ -10,6 +37,13 @@
 - **Recent public arguments feed (`/who`)**: added `recentArguments` (`src/lib/entities/store.ts`) listing recent public multi-voice `/argument/[id]` threads grouped under their root turn and surfaced them on `/who` right under `DebateLauncher` so readers can browse, read, and listen to live debates.
 - **Continue any debate (`/argument/[id]`)**: added `ContinueDebate` (`src/app/argument/[id]/ContinueDebate.tsx`) at the bottom of `/argument/[id]` so readers can pick any turn and add another public figure or media outlet directly into the thread.
 - **Feed & edition summary on `/desk`**: wired `readerInterests` into `src/app/desk/page.tsx` with clickable place edition links (`/?place=<code>`), followed topics, custom RSS feed count, default lens, and a quick link to `/settings`.
+
+## Unreleased — author profiles (flagged off, `FEATURE_AUTHOR_PROFILE`)
+
+- **Author pages (`/author/<handle>`)**: any account can have a public author page in the editorial design: the name set like a masthead, one line about the writer, how many pieces and since when, optional portrait or initial mark and links, then their published pieces (headline, dek, date, reading time, lead image). The writer sees one primary action, Write (and the first-person mode when `FEATURE_FIRST_PERSON` is on); visitors see the page only. Never an email or account name.
+- **Editing**: `AuthorProfileEditor` in `/settings` and on the page (`?edit=1`), through `POST /api/author`; handles are unique, validated and never the site's own words; `cato` and "Cato" are the owner's alone. `/cato` redirects to the owner's page.
+- **Bylines** on `/articles` and `/articles/[id]` link to the author's page when the flag is on and the writer has one; unchanged otherwise.
+- **Data**: one additive table, `AuthorProfile` (`drizzle/0023_author_profiles.sql`); removed with the account.
 
 ## Unreleased — Twitterbot share-card access and `@bitbaum/writingkit` 0.6.0
 

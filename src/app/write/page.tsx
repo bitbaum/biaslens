@@ -2,6 +2,7 @@ import { uiLocale } from '@/lib/i18n/ui-locale';
 import type { Metadata } from 'next';
 
 import { getSession } from '@/lib/auth';
+import { featureEnabled } from '@/lib/config/features';
 import { loadWire } from '@/lib/wire/load';
 import { loadWrittenArticle } from '@/lib/writing/load';
 import { trendingTopics } from '@/lib/writing/trending';
@@ -59,6 +60,8 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
         initialTopic={topic?.slice(0, 60) ?? null}
         initialSource={incomingSource(params)}
         respondTo={respondTo}
+        firstPerson={featureEnabled('firstPerson')}
+        articleActions={featureEnabled('articleActions')}
       />
     </main>
   );
