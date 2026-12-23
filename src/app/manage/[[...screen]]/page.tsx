@@ -8,7 +8,10 @@ import {
   screenOf,
   type Provider,
 } from '@bitbaum/adminkit';
+import { numbersScreen, usageReport } from '@bitbaum/adminkit/numbers';
+import { Numbers } from '@bitbaum/adminkit/numbers/react';
 import { backOfficePage } from '@bitbaum/adminkit/react';
+import '@bitbaum/chartkit/styles.css';
 
 import { authSite, mailConfigured } from '@/lib/auth';
 import { BRAND } from '@/lib/config/brand';
@@ -16,15 +19,19 @@ import { ROUTES } from '@/lib/config/routes';
 import { db } from '@/lib/db/client';
 import { assessBetaReadiness } from '@/lib/health/readiness';
 import { uiLocale } from '@/lib/i18n/ui-locale';
-import { access, caller, signedIn } from '@/lib/manage/access';
+import { access, caller, run, signedIn } from '@/lib/manage/access';
 import { newAccounts, readingsPerWeek, suggestions, workLastDay } from '@/lib/manage/data';
+import { usageFacts } from '@/lib/manage/usage';
 import { usageSummary } from '@/lib/usage/store';
 import { decide, invite, remove, revoke } from '../actions';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Manage', robots: { index: false, follow: false } };
 
-const office = defineBackOffice({ product: BRAND.name });
+const office = defineBackOffice({
+  product: BRAND.name,
+  screens: [numbersScreen(BRAND.name)],
+});
 const BASE = '/manage';
 
 /** The back office: adminkit's five screens over BiasLens's own data. */
@@ -216,6 +223,19 @@ export default async function Manage({
         },
       ],
     }),
+    own: {
+      numbers: async () => {
+        const facts = await usageFacts(db, run).catch(() => null);
+        return (
+          <Numbers
+            report={facts && usageReport(facts, new Date())}
+            base={BASE}
+            lang={lang}
+            Link={Link}
+          />
+        );
+      },
+    },
   });
   if (!page) notFound();
   return (

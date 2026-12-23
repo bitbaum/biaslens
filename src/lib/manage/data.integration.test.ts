@@ -8,6 +8,9 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 import * as schema from '@/lib/db/schema';
 import type { Db } from '@/lib/reports/store';
 
+import { count, USAGE_EVENTS, utcDay } from '@/lib/usage/store';
+
+import { usageFacts } from './usage';
 import { decideSuggestion, suggestions, workLastDay } from './data';
 
 const pg = new PGlite();
@@ -72,4 +75,22 @@ it('the migrations carry the back office: the owner becomes the admin once, by a
     ['o', 'admin'],
     ['p', 'staff'],
   ]);
+});
+
+it('the Numbers screen: everybody with an account, and acts that name nobody', async () => {
+  await pg.exec(`insert into users (id, name, email, role) values
+    ('n1', 'Ada', 'numbers@example.org', 'customer')`);
+  await count(db, 'reading');
+  await count(db, 'reading');
+  const facts = await usageFacts(
+    db,
+    async (text, params) => (await pg.query<Record<string, unknown>>(text, [...params])).rows,
+  );
+  expect(facts.people.find((p) => p.id === 'n1')).toMatchObject({ via: 'Email link', name: 'Ada' });
+  expect(facts.use).toContainEqual({
+    actor: null,
+    day: utcDay(),
+    what: USAGE_EVENTS.reading,
+    times: 2,
+  });
 });
