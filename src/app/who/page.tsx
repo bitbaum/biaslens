@@ -119,76 +119,88 @@ export default async function WhoIndex({ searchParams }: Props) {
         action={{ href: ROUTES.analyze, label: copy.action, primary: true }}
         picture="subscribers"
       />
-      <FindProfile signedIn={signedIn} initial={find} language={language} />
-      <DebateLauncher headlines={headlines} language={language} />
+      <details className={styles.fold} open={!!find}>
+        <summary>{copy.findVoice}</summary>
+        <FindProfile signedIn={signedIn} initial={find} language={language} />
+      </details>
+      <details className={styles.fold}>
+        <summary>{copy.startDebate}</summary>
+        <DebateLauncher headlines={headlines} language={language} />
+      </details>
       {debates.length > 0 && (
-        <section className={styles.section} aria-labelledby="recent-debates-title">
-          <h2 id="recent-debates-title">{who.debate.recentTitle}</h2>
-          <p className={styles.note}>{who.debate.recentIntro}</p>
-          <ul className={styles.list}>
-            {debates.map((debate) => {
-              const speakers = [
-                ...new Set(
-                  debate.voices.map((v) => voiceName(v)).filter((n): n is string => Boolean(n)),
-                ),
-              ];
-              return (
-                <li key={debate.rootId} className={styles.item}>
-                  <Link href={`/argument/${debate.rootId}`}>
-                    {speakers.length > 0
-                      ? `${speakers.join(' · ')} — ${debate.articleTitle}`
-                      : debate.articleTitle}
-                  </Link>
-                  <p className={styles.meta}>
-                    {who.debate.recentTurns(debate.turns)} ·{' '}
-                    {zurichTime(debate.latestAt.toISOString())}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+        <details className={styles.fold}>
+          <summary>{who.debate.recentTitle}</summary>
+          <section className={styles.section} aria-labelledby="recent-debates-title">
+            <h2 id="recent-debates-title">{who.debate.recentTitle}</h2>
+            <p className={styles.note}>{who.debate.recentIntro}</p>
+            <ul className={styles.list}>
+              {debates.map((debate) => {
+                const speakers = [
+                  ...new Set(
+                    debate.voices.map((v) => voiceName(v)).filter((n): n is string => Boolean(n)),
+                  ),
+                ];
+                return (
+                  <li key={debate.rootId} className={styles.item}>
+                    <Link href={`/argument/${debate.rootId}`}>
+                      {speakers.length > 0
+                        ? `${speakers.join(' · ')} — ${debate.articleTitle}`
+                        : debate.articleTitle}
+                    </Link>
+                    <p className={styles.meta}>
+                      {who.debate.recentTurns(debate.turns)} ·{' '}
+                      {zurichTime(debate.latestAt.toISOString())}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        </details>
       )}
-      <section className={styles.section} aria-labelledby="pages-title">
-        <h2 id="pages-title">{copy.pagesTitle}</h2>
-        <p className={styles.note}>{copy.pagesIntro}</p>
-        <nav className={styles.placeFilters} aria-label={copy.placeFilterLabel}>
-          <Link
-            href={ROUTES.who}
-            className={styles.placePill}
-            aria-current={!selectedPlace ? 'true' : undefined}
-          >
-            {copy.placeAll}
-          </Link>
-          {availablePlaces.map((code) => (
+      <details className={styles.fold} open={!!selectedPlace}>
+        <summary>{copy.pagesTitle}</summary>
+        <section className={styles.section} aria-labelledby="pages-title">
+          <h2 id="pages-title">{copy.pagesTitle}</h2>
+          <p className={styles.note}>{copy.pagesIntro}</p>
+          <nav className={styles.placeFilters} aria-label={copy.placeFilterLabel}>
             <Link
-              key={code}
-              href={`${ROUTES.who}?place=${encodeURIComponent(code)}`}
+              href={ROUTES.who}
               className={styles.placePill}
-              aria-current={selectedPlace === code ? 'true' : undefined}
+              aria-current={!selectedPlace ? 'true' : undefined}
             >
-              {placeLabel(code, language)}
+              {copy.placeAll}
             </Link>
-          ))}
-        </nav>
-        {visibleItems.length === 0 ? (
-          <p>{selectedPlace ? copy.noneInPlace : copy.none}</p>
-        ) : (
-          <div className={styles.groups}>
-            {KINDS.map((kind) => (
-              <Group
-                key={kind}
-                title={copy.groups[kind]}
-                items={visibleItems.filter((item) => item.kind === kind)}
-                copy={copy}
-              />
+            {availablePlaces.map((code) => (
+              <Link
+                key={code}
+                href={`${ROUTES.who}?place=${encodeURIComponent(code)}`}
+                className={styles.placePill}
+                aria-current={selectedPlace === code ? 'true' : undefined}
+              >
+                {placeLabel(code, language)}
+              </Link>
             ))}
-          </div>
-        )}
-        <p>
-          <Link href={`${ROUTES.who}/new`}>{copy.own} →</Link>
-        </p>
-      </section>
+          </nav>
+          {visibleItems.length === 0 ? (
+            <p>{selectedPlace ? copy.noneInPlace : copy.none}</p>
+          ) : (
+            <div className={styles.groups}>
+              {KINDS.map((kind) => (
+                <Group
+                  key={kind}
+                  title={copy.groups[kind]}
+                  items={visibleItems.filter((item) => item.kind === kind)}
+                  copy={copy}
+                />
+              ))}
+            </div>
+          )}
+          <p>
+            <Link href={`${ROUTES.who}/new`}>{copy.own} →</Link>
+          </p>
+        </section>
+      </details>
     </main>
   );
 }

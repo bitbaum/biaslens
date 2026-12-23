@@ -1035,7 +1035,7 @@
     "hello": "Schön, dass Sie da sind, {name}.",
     "helloAnon": "Ihr Pult",
     "dek": "Was Sie gelesen, geschrieben und abonniert haben, an einem Ort.",
-    "dekSignedOut": "Melden Sie sich an, um Ihre Lesarten, Entwürfe und Abos an einem Ort zu haben. Einen Artikel prüfen geht ohne Konto.",
+    "dekSignedOut": "Melden Sie sich an, um Lesarten, Entwürfe und Abos zu behalten.",
     "examine": "Einen Artikel prüfen",
     "signIn": "Anmelden",
     "readings": {
@@ -1324,6 +1324,8 @@
       "title": "Öffentliche Personen antworten auf die Nachrichten.",
       "dek": "Prüfen Sie einen Artikel und fragen Sie dann eine Person, die er nennt, wie sie antworten würde. Die Antwort schreibt eine KI in ihrer Stimme, mit «{tag}» markiert und auf ihrer Seite getrennt von dem, was sie wirklich gesagt hat.",
       "action": "Einen Artikel prüfen",
+      "findVoice": "Eine Stimme finden",
+      "startDebate": "Eine Debatte beginnen",
       "pagesTitle": "Alle mit einer Seite",
       "pagesIntro": "Autorin oder Autor und Medium jedes hier geprüften Artikels, jede öffentliche Person, die eine Leserin oder ein Leser hören wollte, und alle aus dem öffentlichen Verzeichnis, nach denen jemand gesucht hat. Eine Seite zeigt öffentliche Angaben und eigene Werke; was eine KI in ihrer Stimme schrieb, steht getrennt und gekennzeichnet.",
       "placeFilterLabel": "Stimmen nach Ort filtern",
