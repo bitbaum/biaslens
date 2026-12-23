@@ -34,8 +34,8 @@ importers:
         specifier: ^0.51.0
         version: 0.51.0(react@19.3.1)
       '@bitbaum/design-tokens':
-        specifier: ^1.9.1
-        version: 1.9.1
+        specifier: ^1.9.2
+        version: 1.9.2
       '@bitbaum/langkit':
         specifier: ^0.2.0
         version: 0.2.0(@types/react@19.3.0)(react@19.3.1)
@@ -370,8 +370,8 @@ packages:
     peerDependencies:
       react: '>=18'
 
-  '@bitbaum/design-tokens@1.9.1':
-    resolution: {integrity: sha512-A+75hdBQG2os6uo9WQBJ6pY2PhBQNQIH2VvJZe3Gbj/R6/Lb1JXDoFyJwMrsmDlzaoZGC5orzx5s63UYrj6vFQ==}
+  '@bitbaum/design-tokens@1.9.2':
+    resolution: {integrity: sha512-RXyHz/WYGj5oyFwHfyFEAvrFir/0MX1UL1ADDEQpDNxzORoM/V6i6pRJFklGMfHYmBfLWMU2goXayapo/0m76A==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -3988,7 +3988,7 @@ snapshots:
       pdfjs-dist: 6.4.299
       react: 19.3.1
 
-  '@bitbaum/design-tokens@1.9.1': {}
+  '@bitbaum/design-tokens@1.9.2': {}
 
   '@bitbaum/langkit@0.2.0(@types/react@19.3.0)(react@19.3.1)':
     dependencies:
