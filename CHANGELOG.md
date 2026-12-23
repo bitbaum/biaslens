@@ -1,5 +1,16 @@
 # Changelog
 
+- created_date: 2026-10-26
+- last_modified_date: 2026-12-23
+- last_modified_summary: User-review pass — share a reading, examine headlines here, AI lenses behind a flag.
+
+## Unreleased — user-review: share a reading, examine today's headlines, extra AI lenses (flagged)
+
+- Saved readings (`/r/<id>`) and a just-finished examination now offer Share, copy link, WhatsApp, Telegram and X. The native share sheet is used on a phone. Link previews for readings were already generated; written articles now have an Open Graph image too.
+- Today's headlines on the home page open the examination here. The publisher's original stays a quiet link. A returning reader sees "Continue your last reading" from this browser only.
+- Extra AI lenses (sceptic, numbers editor, omitted voice, night editor, local reader) live in `src/lib/config/lenses.ts` behind `FEATURE_AI_LENSES`, off in production.
+- AI keys stay the fleet names `GROQ_API_KEY` and `OPENROUTER_API_KEY`, the same as OrangeCat and Loki. `GEMINI_API_KEY` is documented as paid and is not on the free chain.
+
 ## Unreleased — "what can I do now" article ending (flagged, `FEATURE_ARTICLE_ACTIONS`)
 
 - Published articles end with up to four plain actions: one primary button, the rest quiet links. Types in v1: read, watch/listen, go (hidden after its date), learn, discuss (write a response), follow (the author's profile page, when they have one). The author picks them in an "End with" step in Write (no dialog); with none chosen, readers get the headline's source, a response link and a follow link. Labels in EN/DE/FR/RU.

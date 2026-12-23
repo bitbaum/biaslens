@@ -14,6 +14,8 @@ import { profiles } from '@/lib/db/schema';
 import { ReplyLauncher } from '@/app/_components/replies/ReplyLauncher';
 import { ReportView } from '@/app/analyze/report/ReportView';
 import { RewriteStudio } from '@/app/_components/rewrite/RewriteStudio';
+import { ShareBar } from '@/app/_components/share/ShareBar';
+import { featureEnabled } from '@/lib/config/features';
 import { reportCopy } from '@/lib/config/report-copy';
 import { siteCopy } from '@/lib/config/site-copy';
 import { readerInterests } from '@/lib/follows/store';
@@ -80,12 +82,22 @@ export default async function SavedReportPage({ params, searchParams }: Props) {
         result={saved.result}
         reportId={saved.id}
         actions={
-          <ReplyLauncher
-            reportId={saved.id}
-            result={saved.result}
-            parentReplyId={parent}
-            initiallyOpen={!!parent}
-          />
+          <>
+            <ReplyLauncher
+              reportId={saved.id}
+              result={saved.result}
+              parentReplyId={parent}
+              initiallyOpen={!!parent}
+            />
+            <ShareBar
+              path={`/r/${saved.id}`}
+              title={saved.result.report.title}
+              text={saved.result.report.insight.headline}
+              imagePath={`/r/${saved.id}/opengraph-image`}
+              language={saved.result.language}
+              shareTone="secondary"
+            />
+          </>
         }
         panels={[
           {
@@ -97,6 +109,7 @@ export default async function SavedReportPage({ params, searchParams }: Props) {
                 reportId={saved.id}
                 result={saved.result}
                 defaultLens={interests?.lens ?? null}
+                aiLenses={featureEnabled('aiLenses')}
               />
             ),
           },

@@ -20,6 +20,7 @@ import { siteCopy, type SiteCopy } from '@/lib/config/site-copy';
 
 import { ReplyLauncher } from '@/app/_components/replies/ReplyLauncher';
 import { RewriteStudio } from '@/app/_components/rewrite/RewriteStudio';
+import { ShareBar } from '@/app/_components/share/ShareBar';
 
 import { ArticleConversation } from './ArticleConversation';
 import { SavedLink } from './SavedLink';
@@ -62,6 +63,7 @@ export function AnalyzeWorkspace({
   incomingArticle = null,
   incomingLanguage = null,
   defaultLens = null,
+  aiLenses = false,
 }: {
   locale: OutputLanguage;
   incoming: string | null;
@@ -69,6 +71,7 @@ export function AnalyzeWorkspace({
   incomingLanguage?: OutputLanguage | null;
   incomingArticle?: IncomingArticle | null;
   defaultLens?: PerspectiveId | 'neutral' | null;
+  aiLenses?: boolean;
 }) {
   const copy = siteCopy(locale).examine;
   const [mode, setMode] = useState<Mode>(incomingArticle ? 'text' : 'url');
@@ -190,7 +193,7 @@ export function AnalyzeWorkspace({
     return (
       <main id="main-content" className={`${styles.page} bb-frame`}>
         <div ref={reportRef} tabIndex={-1} className={styles.reportTarget}>
-          <AnalysisResult result={analysis.result} defaultLens={defaultLens} />
+          <AnalysisResult result={analysis.result} defaultLens={defaultLens} aiLenses={aiLenses} />
         </div>
         <p className={styles.another}>
           <button
@@ -396,9 +399,11 @@ export function AnalyzeWorkspace({
 function AnalysisResult({
   result,
   defaultLens = null,
+  aiLenses = false,
 }: {
   result: ReportResult;
   defaultLens?: PerspectiveId | 'neutral' | null;
+  aiLenses?: boolean;
 }) {
   const copy = reportCopy(result.language);
   const saveJson = () => {
@@ -428,6 +433,14 @@ function AnalysisResult({
         saved ? (
           <>
             <ReplyLauncher reportId={saved.id} result={result} />
+            <ShareBar
+              path={`/r/${saved.id}`}
+              title={result.report.title}
+              text={result.report.insight.headline}
+              imagePath={`/r/${saved.id}/opengraph-image`}
+              language={result.language}
+              shareTone="secondary"
+            />
             <SavedLink id={saved.id} cached={saved.cached} language={result.language} />
           </>
         ) : undefined
@@ -440,7 +453,12 @@ function AnalysisResult({
                 title: copy.tabs.rewrite,
                 hint: copy.tabs.rewriteHint,
                 content: (
-                  <RewriteStudio reportId={saved.id} result={result} defaultLens={defaultLens} />
+                  <RewriteStudio
+                    reportId={saved.id}
+                    result={result}
+                    defaultLens={defaultLens}
+                    aiLenses={aiLenses}
+                  />
                 ),
               },
             ]
