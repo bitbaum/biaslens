@@ -1007,7 +1007,20 @@
       "next": "Examine an article",
       "crossPost": "Post this on OrangeCat",
       "editorialDesk": "Editorial desk",
-      "method": "Read and challenge the method"
+      "method": "Read and challenge the method",
+      "alsoOnOrangeCat": "Also on OrangeCat",
+      "originallyOnOrangeCat": "Originally published on OrangeCat ({url})",
+      "seriesPartOf": "Part of the series:",
+      "seriesEyebrow": "Series",
+      "seriesDek": "The articles in this series, in order.",
+      "seriesPart": "Part {count}",
+      "seriesPrevious": "Previous",
+      "seriesNext": "Next",
+      "importTitle": "Import an article",
+      "importDek": "Paste the same markdown source file OrangeCat reads: frontmatter, then the article.",
+      "importSource": "Article source",
+      "importSubmit": "Import",
+      "importSignIn": "Sign in to import an article"
     },
     "tools": {
       "eyebrow": "More tools",

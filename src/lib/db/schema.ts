@@ -439,6 +439,14 @@ export const writtenArticles = pgTable(
     reportId: text('reportId'),
     /** The author's chosen "what can I do now" endings (lib/actions/model.ts), or null. */
     actions: jsonb('actions'),
+    /** Series slug from the shared source file (`series` / `topic`), or null. */
+    seriesSlug: text('seriesSlug'),
+    seriesTitle: text('seriesTitle'),
+    seriesOrder: integer('seriesOrder'),
+    /** Canonical URL from frontmatter `canonical_url`, or null. */
+    canonicalUrl: text('canonicalUrl'),
+    /** Cross-post targets from frontmatter `crosspost`, or null. */
+    crosspost: jsonb('crosspost'),
     createdAt: createdAt(),
     updatedAt: timestamp('updatedAt', { precision: 3, mode: 'date' }).notNull().defaultNow(),
     publishedAt: timestamp('publishedAt', { precision: 3, mode: 'date' }),
@@ -447,6 +455,7 @@ export const writtenArticles = pgTable(
     index('WrittenArticle_authorId_idx').on(table.authorId),
     index('WrittenArticle_respondToId_idx').on(table.respondToId),
     index('WrittenArticle_status_publishedAt_idx').on(table.status, table.publishedAt),
+    index('WrittenArticle_seriesSlug_idx').on(table.seriesSlug),
   ],
 );
 

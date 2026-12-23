@@ -1007,7 +1007,20 @@
       "next": "Разобрать статью",
       "crossPost": "Опубликовать на OrangeCat",
       "editorialDesk": "Редакционный стол",
-      "method": "Прочитать и оспорить методику"
+      "method": "Прочитать и оспорить методику",
+      "alsoOnOrangeCat": "Также на OrangeCat",
+      "originallyOnOrangeCat": "Сначала опубликовано на OrangeCat ({url})",
+      "seriesPartOf": "Из серии:",
+      "seriesEyebrow": "Серия",
+      "seriesDek": "Статьи этой серии по порядку.",
+      "seriesPart": "Часть {count}",
+      "seriesPrevious": "Предыдущая",
+      "seriesNext": "Следующая",
+      "importTitle": "Импортировать статью",
+      "importDek": "Вставьте тот же исходный файл markdown, который читает OrangeCat: метаданные, затем статью.",
+      "importSource": "Исходник статьи",
+      "importSubmit": "Импортировать",
+      "importSignIn": "Войдите, чтобы импортировать статью"
     },
     "tools": {
       "eyebrow": "Ещё инструменты",

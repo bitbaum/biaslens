@@ -1,26 +1,29 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArticleBody, ReadingProgress } from '@bitbaum/bip-kit/react';
-import { MermaidBlock } from '@bitbaum/bip-kit/react/mermaid';
-import { ArticleChartBlock } from '@bitbaum/writingkit/react/chart';
-import '@bitbaum/chartkit/styles.css';
-import { parseContentBlocks } from '@bitbaum/bip-kit';
+import { ReadingProgress } from '@bitbaum/bip-kit/react';
 
 import { getSession } from '@/lib/auth';
+import { orangeCatUrl, type ArticleFrontmatter } from '@/lib/articlekit';
 import { authorBylines } from '@/lib/authors/load';
 import { authorPath } from '@/lib/authors/profile';
 import { BRAND } from '@/lib/config/brand';
 import { featureEnabled } from '@/lib/config/features';
+import { pagesCopy } from '@/lib/config/pages-copy';
 import { zurichTime } from '@/lib/format-time';
 import { PUBLIC_ID } from '@/lib/reports/store';
 import { readingMinutes } from '@/lib/writing/input';
 import { listComments } from '@/lib/writing/comments';
 import { db } from '@/lib/db/client';
 import { loadResponses, loadWrittenArticle } from '@/lib/writing/load';
+import { neighbourhoodOf } from '@/lib/series/catalog';
 
 import { uiLocale } from '@/lib/i18n/ui-locale';
 
+import { AlsoOnOrangeCat } from '../../_components/article/AlsoOnOrangeCat';
+import { ArticleMarkdown } from '../../_components/article/ArticleMarkdown';
+import { OriginallyOnOrangeCat } from '../../_components/article/OriginallyOnOrangeCat';
+import { SeriesNav } from '../../_components/article/SeriesNav';
 import { AuthorName } from '../../_components/author/AuthorName';
 import { ArticleActions } from './ArticleActions';
 import { ArticleEnding } from './ArticleEnding';
@@ -41,7 +44,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: article.title,
     description: article.excerpt,
     robots: { index: published && !!BRAND.siteOrigin },
-    alternates: BRAND.siteOrigin ? { canonical: `${BRAND.siteOrigin}/articles/${id}` } : undefined,
+    alternates: {
+      canonical:
+        article.canonicalUrl ??
+        (BRAND.siteOrigin ? `${BRAND.siteOrigin}/articles/${id}` : undefined),
+    },
     openGraph: {
       title: article.title,
       description: article.excerpt,
@@ -81,10 +88,28 @@ export default async function WrittenArticlePage({ params }: Props) {
     ...(parent ? [parent.authorId] : []),
     ...responses.map((r) => r.authorId),
   ]);
-  // Lenient: a chart bip-kit's own spec cannot read is handed to writingkit's renderer, never fails the page.
-  const blocks = parseContentBlocks(article.body, { charts: 'lenient' });
   const owner = session?.user.id === article.authorId;
   const url = BRAND.siteOrigin ? `${BRAND.siteOrigin}/articles/${article.id}` : null;
+  const locale = await uiLocale();
+  const copy = pagesCopy(locale).journal;
+  const series = await neighbourhoodOf(article.seriesSlug, `article:${article.id}`);
+  const showOrangeCat = Boolean(article.crosspost?.some((target) => target.site === 'orangecat'));
+  const orangeCat = showOrangeCat
+    ? orangeCatUrl({
+        title: article.title,
+        date: null,
+        summary: null,
+        author: null,
+        tags: [],
+        series: article.seriesSlug,
+        seriesTitle: article.seriesTitle,
+        seriesOrder: article.seriesOrder,
+        canonicalUrl: article.canonicalUrl,
+        crosspost: article.crosspost ?? [],
+        published: article.status === 'published',
+        extra: {},
+      } satisfies ArticleFrontmatter)
+    : null;
 
   return (
     <>
@@ -142,18 +167,44 @@ export default async function WrittenArticlePage({ params }: Props) {
             owner={owner}
             published={article.status === 'published'}
             reportId={article.reportId}
-            language={await uiLocale()}
+            language={locale}
           />
+          {article.canonicalUrl &&
+          orangeCatUrl({
+            title: article.title,
+            date: null,
+            summary: null,
+            author: null,
+            tags: [],
+            series: article.seriesSlug,
+            seriesTitle: article.seriesTitle,
+            seriesOrder: article.seriesOrder,
+            canonicalUrl: article.canonicalUrl,
+            crosspost: article.crosspost ?? [],
+            published: article.status === 'published',
+            extra: {},
+          }) ? (
+            <OriginallyOnOrangeCat href={article.canonicalUrl} label={copy.originallyOnOrangeCat} />
+          ) : showOrangeCat ? (
+            <AlsoOnOrangeCat href={orangeCat} label={copy.alsoOnOrangeCat} />
+          ) : null}
           <div className={`${styles.body} journalTheme`}>
-            <ArticleBody
-              blocks={blocks}
-              components={{ chart: ArticleChartBlock, mermaid: MermaidBlock }}
-            />
+            <ArticleMarkdown markdown={article.body} charts="lenient" />
           </div>
+          {series ? (
+            <SeriesNav
+              series={series}
+              labels={{
+                partOf: copy.seriesPartOf,
+                previous: copy.seriesPrevious,
+                next: copy.seriesNext,
+              }}
+            />
+          ) : null}
           {featureEnabled('articleActions') && (
             <ArticleEnding
               stored={article.actions}
-              language={await uiLocale()}
+              language={locale}
               context={{
                 articleId: article.id,
                 sourceUrl: article.sourceUrl,

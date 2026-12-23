@@ -26,3 +26,108 @@
 .journalTheme {
   --bp-font-display: var(--font-sans);
 }
+
+/* Hood folds: a quiet newspaper rule the reader opens. Native details, no script. */
+.bp-deep {
+  margin: 0 0 1.5rem;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+.bp-deep-summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 0;
+  font-size: 0.8em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.bp-deep-summary::-webkit-details-marker {
+  display: none;
+}
+.bp-deep-summary::before {
+  content: '';
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  margin-right: 0.7em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.15em) rotate(-45deg);
+}
+.bp-deep[open] > .bp-deep-summary::before {
+  transform: translateY(-0.25em) rotate(45deg);
+}
+.bp-deep-summary:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+.bp-deep-body {
+  padding: 0.25rem 0 1rem;
+}
+.bp-deep-body > .bp-article > :last-child {
+  margin-bottom: 0.75rem;
+}
+
+.alsoOn {
+  margin: 0.75rem 0 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+.alsoOn a {
+  color: inherit;
+}
+
+.seriesNav {
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-border);
+}
+.seriesNavTitle {
+  margin: 0 0 0.75rem;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.seriesNavTitle a {
+  color: var(--color-brand);
+  text-decoration: none;
+}
+.seriesNavList {
+  margin: 0 0 0.75rem;
+  padding-left: 1.2rem;
+}
+.seriesNavList a,
+.seriesNavList span {
+  display: inline-block;
+  min-height: 44px;
+  line-height: 44px;
+}
+.seriesNavRow {
+  display: grid;
+  gap: 12px;
+}
+.seriesNavRow a {
+  display: flex;
+  flex-direction: column;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.seriesNavRow a span {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+.seriesNavNext {
+  text-align: right;
+}
+@media (min-width: 640px) {
+  .seriesNavRow {
+    grid-template-columns: 1fr 1fr;
+  }
+}
