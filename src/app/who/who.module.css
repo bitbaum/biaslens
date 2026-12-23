@@ -2,6 +2,17 @@
   padding-block: 24px 64px;
   max-width: 860px;
 }
+.fold {
+  margin-top: 28px;
+  border-top: 1px solid var(--color-border);
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  cursor: pointer;
+}
 .page h1 {
   font-size: clamp(30px, 5vw, 48px);
   margin: 4px 0;

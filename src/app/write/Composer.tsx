@@ -585,8 +585,8 @@ function ComposerEditor({
         !editingId &&
         !answering &&
         wire.length > 0 && (
-          <section className={styles.topics} aria-labelledby="topics-heading">
-            <h2 id="topics-heading">{w.topicsTitle}</h2>
+          <details className={styles.topics}>
+            <summary id="topics-heading">{w.topicsTitle}</summary>
             {topics.length > 0 && (
               <div className={styles.chips} role="group" aria-label={w.topicsLabel}>
                 <span className={styles.meta}>{w.wiresNow}</span>
@@ -627,7 +627,7 @@ function ComposerEditor({
               ))}
             </ul>
             <p className={styles.meta}>{w.topicsNote}</p>
-          </section>
+          </details>
         )
       )}
 

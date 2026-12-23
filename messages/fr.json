@@ -1035,7 +1035,7 @@
     "hello": "Content de vous revoir, {name}.",
     "helloAnon": "Votre bureau",
     "dek": "Ce que vous avez lu, écrit et suivi, au même endroit.",
-    "dekSignedOut": "Connectez-vous pour garder vos lectures, brouillons et abonnements au même endroit. Examiner un article ne demande pas de compte.",
+    "dekSignedOut": "Connectez-vous pour garder vos lectures, brouillons et abonnements.",
     "examine": "Examiner un article",
     "signIn": "Se connecter",
     "readings": {
@@ -1324,6 +1324,8 @@
       "title": "Des personnalités publiques répondent à l’actualité.",
       "dek": "Examinez un article, puis demandez à une personne qu’il cite comment elle répondrait. La réponse est écrite par une IA dans sa voix, porte la mention « {tag} » et reste sur sa page, à part de ce qu’elle a réellement dit.",
       "action": "Examiner un article",
+      "findVoice": "Trouver une voix",
+      "startDebate": "Lancer un débat",
       "pagesTitle": "Tous ceux qui ont une page",
       "pagesIntro": "L’auteur et le média de chaque article examiné ici, chaque personnalité publique qu’un lecteur a voulu entendre, et toute personne du registre public qu’un lecteur a cherchée. Une page montre son profil public et ses propres œuvres ; ce qu’une IA a écrit dans sa voix est tenu à part et signalé.",
       "placeFilterLabel": "Filtrer les voix par lieu",
