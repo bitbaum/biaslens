@@ -2,7 +2,17 @@
 
 - created_date: 2026-10-26
 - last_modified_date: 2026-12-23
-- last_modified_summary: First visit to Voices, Write and Desk asks for one action.
+- last_modified_summary: Shared article source aligned with the writer's keys, both fold forms, series card, and OrangeCat `?import=`.
+
+## Unreleased — shared article source with OrangeCat (import flagged)
+
+- Hood folds render as native `<details>` from ` ```deep ` / ` ```hood ` fences and from raw `<details><summary>` in the source file.
+- `/write` strips YAML frontmatter on paste (`title`, `byline`, `date`, `series`, `topic_tags`, `canonical_url`, `crosspost`). A placeholder or non-https `canonical_url` is ignored.
+- `/series/<slug>` lists the articles in a series. Each piece shows "Part of the series: <Name>" with every published article linked.
+- Frontmatter `canonical_url` becomes `<link rel="canonical">`. When it points at OrangeCat, the article says "Originally published on OrangeCat (<url>)".
+- Cross-post JSON stays bip-kit `sharedArticle()` shape. `/write?import=<url>` accepts that JSON and keeps uploaded image URLs.
+- File import/export remains behind `FEATURE_ARTICLE_IMPORT`, off in production. `@bitbaum/articlekit` is not published; the adapter lives in `src/lib/articlekit/index.ts`.
+- Additive migration `0025_article_source` (series, canonical URL, cross-post on `WrittenArticle`).
 
 ## Unreleased — lighter first visit to Voices, Write and Desk
 

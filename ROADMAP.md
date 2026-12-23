@@ -2,7 +2,7 @@
 
 - created_date: 2026-10-26
 - last_modified_date: 2026-12-23
-- last_modified_summary: Marked a lighter first visit to Voices, Write and Desk.
+- last_modified_summary: Shared article source with OrangeCat — hood folds, series pages, canonical URL; import behind a flag.
 
 BiasLens shows how an article argues: who speaks, which claims rest on what, and
 which techniques shape the reader's conclusion. Then it lets a reader send a
@@ -25,6 +25,7 @@ See `docs/plans/2026-11-ready-for-users.md`: what a reader, a paying organisatio
 - [x] A simulation says which signed-in reader asked for it or brought it; suggested voices are tappable from a simulation
 - [x] Voices from history answer as labelled thought experiments
 - [x] Journal posts can be posted on OrangeCat in one tap (bip-kit cross-post)
+- [x] Shared article source with OrangeCat: hood folds, series pages, canonical URL; import/export behind `FEATURE_ARTICLE_IMPORT`
 - [ ] Change the tone or length of a simulation, or ask for another take, in one tap
 - [x] The product's name used from one place everywhere (`src/lib/config/brand.ts`), so a rename is one change; a test keeps it there
 - [x] A voice answers a voice: the argument as one page people send each other (`/argument/<id>`), with a public recent-arguments feed on `/who`, interactive continuation (`ContinueDebate`), and turn-by-turn Listen playback

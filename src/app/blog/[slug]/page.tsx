@@ -2,14 +2,20 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { crossPostUrl } from '@bitbaum/bip-kit';
-import { ArticleBody, ReadingProgress } from '@bitbaum/bip-kit/react';
+import { ReadingProgress } from '@bitbaum/bip-kit/react';
 
+import { crosspostedOnOrangeCat, frontmatterFromMeta, orangeCatUrl } from '@/lib/articlekit';
 import { BRAND } from '@/lib/config/brand';
 import { publicOrigin } from '@/lib/config/origin';
 import { pagesCopy } from '@/lib/config/pages-copy';
 import { getPublishedPost, listPublishedPosts } from '@/lib/content/blog';
 import { uiLocale } from '@/lib/i18n/ui-locale';
+import { neighbourhoodOf } from '@/lib/series/catalog';
 
+import { AlsoOnOrangeCat } from '../../_components/article/AlsoOnOrangeCat';
+import { ArticleMarkdown } from '../../_components/article/ArticleMarkdown';
+import { OriginallyOnOrangeCat } from '../../_components/article/OriginallyOnOrangeCat';
+import { SeriesNav } from '../../_components/article/SeriesNav';
 import { EnglishOnly } from '../../_components/editorial/Editorial';
 
 import styles from '../blog.module.css';
@@ -29,9 +35,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = getPublishedPost(slug);
   if (!post) return { title: 'Article not found', robots: { index: false, follow: false } };
+  const { frontmatter } = frontmatterFromMeta(post.meta, post.title);
   return {
     title: post.title,
     description: post.summary,
+    ...(frontmatter.canonicalUrl ? { alternates: { canonical: frontmatter.canonicalUrl } } : {}),
     openGraph: {
       title: post.title,
       description: post.summary,
@@ -49,6 +57,9 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
   const origin = await publicOrigin();
   const locale = await uiLocale();
   const copy = pagesCopy(locale).journal;
+  const { frontmatter } = frontmatterFromMeta(post.meta, post.title);
+  const series = await neighbourhoodOf(frontmatter.series, `blog:${post.slug}`);
+  const orangeCat = orangeCatUrl(frontmatter);
 
   return (
     <>
@@ -70,11 +81,26 @@ export default async function JournalPost({ params }: { params: Promise<{ slug: 
             <p className={styles.meta}>
               {post.author || copy.editorialDesk} · {BRAND.name}
             </p>
+            {orangeCat && frontmatter.canonicalUrl === orangeCat ? (
+              <OriginallyOnOrangeCat href={orangeCat} label={copy.originallyOnOrangeCat} />
+            ) : crosspostedOnOrangeCat(frontmatter) ? (
+              <AlsoOnOrangeCat href={orangeCat} label={copy.alsoOnOrangeCat} />
+            ) : null}
           </header>
           <div className={`${styles.articleBody} journalTheme`}>
-            <ArticleBody blocks={post.blocks} />
+            <ArticleMarkdown markdown={post.body} charts="strict" />
           </div>
         </article>
+        {series ? (
+          <SeriesNav
+            series={series}
+            labels={{
+              partOf: copy.seriesPartOf,
+              previous: copy.seriesPrevious,
+              next: copy.seriesNext,
+            }}
+          />
+        ) : null}
         <footer className={styles.articleFooter}>
           <a href={crossPostUrl(ORANGECAT_COMPOSER, `${origin}/api/blog/${slug}`)} rel="noreferrer">
             {copy.crossPost} →

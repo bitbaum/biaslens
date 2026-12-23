@@ -3,6 +3,7 @@
  * write, and the limits are stated once, here.
  */
 import { parseActions, type ArticleAction } from '@/lib/actions/model';
+import { parseArticleSource, type CrosspostTarget } from '@/lib/articlekit';
 import { featureEnabled } from '@/lib/config/features';
 import { PUBLIC_ID } from '@/lib/reports/public-id';
 
@@ -27,6 +28,11 @@ export interface WritingInput {
   sourceTitle: string | null;
   /** The author's chosen endings; undefined leaves what is stored alone (FEATURE_ARTICLE_ACTIONS). */
   actions?: ArticleAction[];
+  seriesSlug?: string | null;
+  seriesTitle?: string | null;
+  seriesOrder?: number | null;
+  canonicalUrl?: string | null;
+  crosspost?: CrosspostTarget[] | null;
 }
 
 export type ParsedWriting = { ok: true; data: WritingInput } | { ok: false; problems: string[] };
@@ -57,12 +63,32 @@ export function parseWritingInput(input: unknown): ParsedWriting {
   const r = input as Record<string, unknown>;
   const problems: string[] = [];
 
-  const title = typeof r.title === 'string' ? r.title.trim() : '';
+  let title = typeof r.title === 'string' ? r.title.trim() : '';
+  let body = typeof r.body === 'string' ? r.body.trim() : '';
+  let seriesSlug = typeof r.seriesSlug === 'string' ? r.seriesSlug : null;
+  let seriesTitle = typeof r.seriesTitle === 'string' ? r.seriesTitle : null;
+  let seriesOrder = typeof r.seriesOrder === 'number' ? r.seriesOrder : null;
+  let canonicalUrl = typeof r.canonicalUrl === 'string' ? r.canonicalUrl : null;
+  let crosspost = Array.isArray(r.crosspost) ? (r.crosspost as CrosspostTarget[]) : null;
+
+  // A pasted source file must not keep its frontmatter as body text.
+  if (body.startsWith('---')) {
+    const parsed = parseArticleSource(body);
+    if (parsed.ok) {
+      body = parsed.article.body;
+      if (!title) title = parsed.article.frontmatter.title;
+      seriesSlug = parsed.article.frontmatter.series;
+      seriesTitle = parsed.article.frontmatter.seriesTitle;
+      seriesOrder = parsed.article.frontmatter.seriesOrder;
+      canonicalUrl = parsed.article.frontmatter.canonicalUrl;
+      crosspost = parsed.article.frontmatter.crosspost;
+    }
+  }
+
   if (!title) problems.push('Give the article a title.');
   else if (title.length > WRITING_LIMITS.title)
     problems.push(`The title must be ${WRITING_LIMITS.title} characters or fewer.`);
 
-  const body = typeof r.body === 'string' ? r.body.trim() : '';
   if (body.length < WRITING_LIMITS.bodyMin) problems.push('Write something before saving.');
   else if (body.length > WRITING_LIMITS.body)
     problems.push(
@@ -106,6 +132,11 @@ export function parseWritingInput(input: unknown): ParsedWriting {
       respondToId,
       sourceUrl: sourceUrl ?? null,
       sourceTitle: sourceTitle ?? null,
+      seriesSlug,
+      seriesTitle,
+      seriesOrder,
+      canonicalUrl,
+      crosspost,
     },
   };
 }

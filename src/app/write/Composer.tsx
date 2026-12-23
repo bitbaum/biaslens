@@ -21,6 +21,7 @@ import { draftState, type ServerCopy } from '@/lib/writing/draft-state';
 import { MermaidBlock } from '@bitbaum/bip-kit/react/mermaid';
 import { ArticleChartBlock } from '@bitbaum/writingkit/react/chart';
 import { previewMarkdown, previewParts } from '@/lib/writing/preview';
+import { parseArticleSource } from '@/lib/articlekit';
 import { readingMinutes, WRITING_LIMITS, type WritingStatus } from '@/lib/writing/input';
 import type { Topic } from '@/lib/writing/trending';
 import { zurichTime } from '@/lib/format-time';
@@ -160,7 +161,7 @@ function ComposerEditor({
 }: ComposerProps) {
   const w = writeCopy(language);
   const router = useRouter();
-  const editingId = initial?.id ?? null;
+  const editingId = initial?.id && /^[a-zA-Z0-9]{8,16}$/.test(initial.id) ? initial.id : null;
   const key = draftKey(user?.id ?? null, editingId);
   const [title, setTitleState] = useState(initial?.title ?? '');
   const [body, setBodyState] = useState(initial?.body ?? '');
@@ -853,9 +854,18 @@ function ComposerEditor({
               const picture = [...event.clipboardData.files].find((f) =>
                 f.type.startsWith('image/'),
               );
-              if (!picture) return;
+              if (picture) {
+                event.preventDefault();
+                offerImage(picture);
+                return;
+              }
+              const pasted = event.clipboardData.getData('text/plain');
+              if (!pasted.trimStart().startsWith('---')) return;
+              const parsed = parseArticleSource(pasted);
+              if (!parsed.ok) return;
               event.preventDefault();
-              offerImage(picture);
+              if (!title.trim()) setTitle(parsed.article.frontmatter.title);
+              setBody(parsed.article.body);
             }}
             onDragOver={(event) => {
               if ([...event.dataTransfer.items].some((item) => item.type.startsWith('image/')))
