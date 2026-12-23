@@ -19,19 +19,29 @@ const serve = (voice: ReturnType<typeof voiceChain>) =>
   );
 
 describe('voiceChain', () => {
-  it('stays on the free chain unless paid AI is switched on, opted in, and a model is named', () => {
+  it('stays on the free chain unless paid AI is on, a model is named, and the reader is paying', () => {
     expect(voiceChain(keys, { simulated: true }).tier).toBe('free');
     expect(voiceChain({ ...keys, ...named }, { simulated: true }).tier).toBe('free');
     expect(voiceChain(on, { simulated: true }).tier).toBe('free');
-    expect(voiceChain({ ...on, ...named }, { simulated: true }).tier).toBe('strong');
+    // Env flags alone never spend: a non-paying reader stays on the free chain.
+    expect(voiceChain({ ...on, ...named }, { simulated: true }).tier).toBe('free');
+    expect(voiceChain({ ...on, ...named }, { simulated: true, paidReader: false }).tier).toBe(
+      'free',
+    );
+    expect(voiceChain({ ...on, ...named }, { simulated: true, paidReader: true }).tier).toBe(
+      'strong',
+    );
     // Only simulated voices: BiasLens's own neutral rewrite never spends.
-    expect(voiceChain({ ...on, ...named }, { simulated: false }).tier).toBe('free');
+    expect(voiceChain({ ...on, ...named }, { simulated: false, paidReader: true }).tier).toBe(
+      'free',
+    );
     // A named model without its vendor's key on the box cannot be reached.
     expect(
       voiceChain(
         { ...on, ANTHROPIC_API_KEY: undefined, ...named },
         {
           simulated: true,
+          paidReader: true,
         },
       ).tier,
     ).toBe('free');
@@ -45,10 +55,41 @@ describe('voiceChain', () => {
       BIASLENS_DAILY_PAID_INPUT_TOKENS: '40000',
       BIASLENS_DAILY_PAID_OUTPUT_TOKENS: '8000',
     };
-    const voice = voiceChain(env, { simulated: true });
+    const voice = voiceChain(env, { simulated: true, paidReader: true });
     const served = [await serve(voice), await serve(voice), await serve(voice)];
     expect(served.slice(0, 2)).toEqual(['anthropic/claude-strong', 'anthropic/claude-strong']);
     expect(served[2]).toMatch(/^groq\//);
+  });
+
+  it('keeps anonymous and signed-in free readers on the free chain when the raised cap is set', async () => {
+    const env = {
+      ...on,
+      ...named,
+      BIASLENS_DAILY_PAID_CALLS: '12',
+      BIASLENS_DAILY_PAID_INPUT_TOKENS: '75000',
+      BIASLENS_DAILY_PAID_OUTPUT_TOKENS: '12000',
+    };
+    const anonymous = voiceChain(env, { simulated: true });
+    const signedInFree = voiceChain(env, { simulated: true, paidReader: false });
+    expect(anonymous.tier).toBe('free');
+    expect(signedInFree.tier).toBe('free');
+    expect(await serve(anonymous)).toMatch(/^groq\//);
+    expect(await serve(signedInFree)).toMatch(/^groq\//);
+    expect(anonymous.chain.some((link) => link.provider.paid)).toBe(false);
+    expect(signedInFree.chain.some((link) => link.provider.paid)).toBe(false);
+  });
+
+  it('lets a paying reader use the paid model within the day’s caps', async () => {
+    const env = {
+      ...on,
+      ...named,
+      BIASLENS_DAILY_PAID_CALLS: '12',
+      BIASLENS_DAILY_PAID_INPUT_TOKENS: '75000',
+      BIASLENS_DAILY_PAID_OUTPUT_TOKENS: '12000',
+    };
+    const paying = voiceChain(env, { simulated: true, paidReader: true });
+    expect(paying.tier).toBe('strong');
+    expect(await serve(paying)).toBe('anthropic/claude-strong');
   });
 
   it('uses a reader’s own key alone, in an env of its own', () => {
@@ -60,6 +101,12 @@ describe('voiceChain', () => {
     expect(JSON.stringify(voice.env)).not.toContain('"g"');
     expect(parseOwnModel({ vendor: 'http://evil.example', apiKey: 'k', model: 'm' })).toBeNull();
     expect(parseOwnModel(null)).toBeNull();
+    // Own key wins even when paid env is on and the reader is not a subscriber.
+    const withPaidEnv = voiceChain(
+      { ...on, ...named },
+      { own, simulated: true, paidReader: false },
+    );
+    expect(withPaidEnv.tier).toBe('own');
   });
 
   it('asks the strongest free voices first and the small model last, for voices only', () => {

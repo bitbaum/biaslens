@@ -2,7 +2,14 @@
 
 - created_date: 2026-10-26
 - last_modified_date: 2026-12-23
-- last_modified_summary: Shared article source aligned with the writer's keys, both fold forms, series card, and OrangeCat `?import=`.
+- last_modified_summary: Paid models on our key run only for a paying subscriber or a reader using their own key.
+
+## Unreleased — paid AI only for a paying subscriber or an own key
+
+- Simulated voices use the paid model the server names only for a signed-in paying reader. Anonymous and non-paying rewrites stay on the free chain, whatever `AI_PAID_DISABLED` and `BIASLENS_AI_PAID_OK` say. A reader's own key still runs on their account.
+- The raised daily paid cap cannot be spent by a non-payer, because they never enter the paid path. Queued jobs re-check the same rule.
+- AI illustrations refuse a non-paying caller when the image API bills.
+- No paykit pass is sold yet, so `isPayingSubscriber` answers false for every account.
 
 ## Unreleased — shared article source with OrangeCat (import flagged)
 

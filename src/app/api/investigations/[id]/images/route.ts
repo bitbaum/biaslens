@@ -1,8 +1,10 @@
-import { generateImage } from '@bitbaum/ai-kit/images';
+import { generateImage, imageCallIsPaid } from '@bitbaum/ai-kit/images';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 import { randomBytes } from 'node:crypto';
 
+import { isPayingSubscriber } from '@/lib/ai/paying';
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
+import { getSession } from '@/lib/auth';
 import { db } from '@/lib/db/client';
 import { generatedImages } from '@/lib/db/schema';
 import { illustrationPrompt, imageGenConfig } from '@/lib/investigations/ai-image';
@@ -64,6 +66,13 @@ export async function POST(request: Request, { params }: Context) {
     return fail('Someone saved a newer version. Reload first.', 409);
   if ((saved.investigation.images ?? []).length >= 6)
     return fail('This investigation already has six images.', 409);
+  // Paid image APIs bill per picture. A non-paying reader costs CHF 0: free
+  // models or their own key only. Illustrations have no own-key path yet.
+  if (imageCallIsPaid(config)) {
+    const accountId = (await getSession().catch(() => null))?.user?.id ?? null;
+    if (!(await isPayingSubscriber(accountId)))
+      return fail('AI illustrations on this server are for a paid pass.', 403);
+  }
   const limit = perIp.check('img:' + clientIp(request.headers));
   const headers = toHeaders(limit);
   if (!limit.allowed || !global.check('img:all').allowed)

@@ -7,6 +7,7 @@
 import { complete } from '@bitbaum/ai-kit';
 import { cooled, minutesUntilCapacity } from '@/lib/ai/capacity';
 
+import { isPayingSubscriber } from '@/lib/ai/paying';
 import { APP, voiceChain } from '@/lib/ai/voice-chain';
 import type { ReportResult } from '@/lib/analysis/run';
 import { labelFor, recordPosition } from '@/lib/claims/voice';
@@ -77,10 +78,13 @@ export type RewriteOutcome = {
 } & Awaited<ReturnType<typeof writeRewrite>>;
 
 /** The chain a queued job runs on: never a reader's own key, which is not stored. */
-export function serverVoice(context: Pick<RewriteContext, 'voice'>): VoiceChoice {
+export async function serverVoice(
+  context: Pick<RewriteContext, 'voice' | 'authorId'>,
+): Promise<VoiceChoice> {
   return voiceChain(process.env, {
     own: null,
     simulated: context.voice.kind === 'person' || context.voice.kind === 'outlet',
+    paidReader: await isPayingSubscriber(context.authorId),
     siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? null,
   });
 }
