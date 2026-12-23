@@ -3,6 +3,7 @@
  * write, and the limits are stated once, here.
  */
 import { parseActions, type ArticleAction } from '@/lib/actions/model';
+import type { CrosspostTarget } from '@/lib/articlekit';
 import { featureEnabled } from '@/lib/config/features';
 import { PUBLIC_ID } from '@/lib/reports/public-id';
 
@@ -27,6 +28,11 @@ export interface WritingInput {
   sourceTitle: string | null;
   /** The author's chosen endings; undefined leaves what is stored alone (FEATURE_ARTICLE_ACTIONS). */
   actions?: ArticleAction[];
+  seriesSlug?: string | null;
+  seriesTitle?: string | null;
+  seriesOrder?: number | null;
+  canonicalUrl?: string | null;
+  crosspost?: CrosspostTarget[] | null;
 }
 
 export type ParsedWriting = { ok: true; data: WritingInput } | { ok: false; problems: string[] };

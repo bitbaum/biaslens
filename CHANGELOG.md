@@ -2,7 +2,15 @@
 
 - created_date: 2026-10-26
 - last_modified_date: 2026-12-23
-- last_modified_summary: First visit to Voices, Write and Desk asks for one action.
+- last_modified_summary: Shared article source with OrangeCat: hood folds, series pages, canonical URL, flagged import.
+
+## Unreleased — shared article source with OrangeCat (import flagged)
+
+- Hood folds (` ```deep ` / ` ```hood `) render as native `<details>` on journal posts and written articles. bip-kit still parses them as code blocks; `src/lib/articlekit` lifts them.
+- `/series/<slug>` lists the articles in a series in order. Each piece in a series has previous/next links.
+- Frontmatter `canonical_url` becomes `<link rel="canonical">`. When `crosspost` names OrangeCat, the article shows a quiet "Also on OrangeCat" line.
+- Import and export of the same markdown source file OrangeCat reads: `/write/import`, `POST /api/articles/import`, `GET /api/writing/<id>/source`, `GET /api/blog/<slug>/source`. Behind `FEATURE_ARTICLE_IMPORT`, off in production. `@bitbaum/articlekit` is not published; the adapter lives in `src/lib/articlekit/index.ts`.
+- Additive migration `0025_article_source` (series, canonical URL, cross-post on `WrittenArticle`).
 
 ## Unreleased — lighter first visit to Voices, Write and Desk
 

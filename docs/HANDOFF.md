@@ -2,9 +2,36 @@
 
 - created_date: 2026-11-02
 - last_modified_date: 2026-12-23
-- last_modified_summary: First visit to Voices, Write and Desk asks for one action.
+- last_modified_summary: Shared article source with OrangeCat — hood folds, series, canonical URL; import flagged off.
 
 Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
+
+## Shared article source with OrangeCat (23 Dec 2026)
+
+`@bitbaum/articlekit` was not in `bitbaum/kits` and not on npm. BiasLens reads the shared file through `src/lib/articlekit` (swap: that folder's `index.ts` becomes `export * from '@bitbaum/articlekit'`).
+
+Frontmatter both products should keep:
+
+```yaml
+---
+title: Why the river rose
+date: 2026-03-01
+summary: A short fixture.
+author: Test Desk
+tags: [rivers]
+series: river-notes
+series_title: River notes
+series_order: 1
+canonical_url: https://orangecat.ch/blog/why-the-river-rose
+crosspost: [orangecat]
+published: true
+---
+```
+
+- `topic` is accepted as `series`. `order` is accepted as `series_order`.
+- Hood folds are ` ```deep Title ` (OrangeCat/Loki) or ` ```hood Title `.
+- `/series/<slug>` lists journal posts and published written articles in that series.
+- Import/export of a source file is `FEATURE_ARTICLE_IMPORT` (`/write/import`, `POST /api/articles/import`). Off: those routes 404. No real article was imported.
 
 ## User-review pass (23 Dec 2026)
 

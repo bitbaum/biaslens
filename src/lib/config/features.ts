@@ -21,6 +21,12 @@ export const FEATURE_FLAGS = {
   articleActions: 'FEATURE_ARTICLE_ACTIONS',
   /** Extra AI lenses in the rewrite studio (`src/lib/config/lenses.ts`). */
   aiLenses: 'FEATURE_AI_LENSES',
+  /**
+   * Import or export a shared markdown source file (the same file OrangeCat
+   * reads). Off: `/write/import`, `POST /api/articles/import` and the source
+   * export routes answer 404, so this path publishes nothing in production.
+   */
+  articleImport: 'FEATURE_ARTICLE_IMPORT',
   // Next to join: sourceCards: 'FEATURE_SOURCE_CARDS', recordsRequest: 'FEATURE_RECORDS_REQUEST'.
 } as const;
 

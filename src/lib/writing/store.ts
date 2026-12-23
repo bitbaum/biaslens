@@ -4,10 +4,11 @@
  * articles are public; drafts are the author's alone; every write checks the
  * author id the session supplied.
  */
-import { and, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull } from 'drizzle-orm';
 
 import { user as users } from '@bitbaum/accountkit/auth/schema';
 import { parseActions, type ArticleAction } from '@/lib/actions/model';
+import type { CrosspostTarget } from '@/lib/articlekit';
 import { writtenArticles } from '@/lib/db/schema';
 import { newPublicId, type Db } from '@/lib/reports/store';
 
@@ -27,6 +28,11 @@ export interface WrittenArticle {
   reportId: string | null;
   /** The author's chosen endings (FEATURE_ARTICLE_ACTIONS), validated on the way in. */
   actions: ArticleAction[] | null;
+  seriesSlug: string | null;
+  seriesTitle: string | null;
+  seriesOrder: number | null;
+  canonicalUrl: string | null;
+  crosspost: CrosspostTarget[] | null;
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
@@ -46,14 +52,41 @@ const columns = {
   sourceUrl: writtenArticles.sourceUrl,
   sourceTitle: writtenArticles.sourceTitle,
   reportId: writtenArticles.reportId,
+  seriesSlug: writtenArticles.seriesSlug,
+  seriesTitle: writtenArticles.seriesTitle,
+  seriesOrder: writtenArticles.seriesOrder,
+  canonicalUrl: writtenArticles.canonicalUrl,
+  crosspost: writtenArticles.crosspost,
   createdAt: writtenArticles.createdAt,
   updatedAt: writtenArticles.updatedAt,
   publishedAt: writtenArticles.publishedAt,
 };
 
-type Joined = Omit<WrittenArticleSummary, 'status' | 'authorName'> & {
+export interface SourceFields {
+  seriesSlug: string | null;
+  seriesTitle: string | null;
+  seriesOrder: number | null;
+  canonicalUrl: string | null;
+  crosspost: CrosspostTarget[] | null;
+}
+
+const storedCrosspost = (value: unknown): CrosspostTarget[] | null => {
+  if (!Array.isArray(value) || value.length === 0) return null;
+  const targets: CrosspostTarget[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue;
+    const site = (item as { site?: unknown }).site;
+    const url = (item as { url?: unknown }).url;
+    if (site !== 'orangecat' && site !== 'biaslens') continue;
+    targets.push({ site, url: typeof url === 'string' ? url : null });
+  }
+  return targets.length ? targets : null;
+};
+
+type Joined = Omit<WrittenArticleSummary, 'status' | 'authorName' | 'crosspost'> & {
   status: string;
   authorName: string | null;
+  crosspost: unknown;
 };
 
 /** Stored endings read back through the same check that let them in. */
@@ -66,6 +99,7 @@ const summarise = (row: Joined): WrittenArticleSummary => ({
   ...row,
   authorName: row.authorName?.trim() || 'A reader',
   status: row.status as WritingStatus,
+  crosspost: storedCrosspost(row.crosspost),
 });
 
 export async function createWrittenArticle(
@@ -89,8 +123,32 @@ export async function createWrittenArticle(
     createdAt: now,
     updatedAt: now,
     publishedAt: input.status === 'published' ? now : null,
+    seriesSlug: input.seriesSlug ?? null,
+    seriesTitle: input.seriesTitle ?? null,
+    seriesOrder: input.seriesOrder ?? null,
+    canonicalUrl: input.canonicalUrl ?? null,
+    crosspost: input.crosspost?.length ? input.crosspost : null,
   });
   return { id };
+}
+
+/** Store series, canonical and cross-post fields from a shared source file. */
+export async function setWrittenArticleSource(
+  db: Db,
+  id: string,
+  authorId: string,
+  source: SourceFields,
+): Promise<void> {
+  await db
+    .update(writtenArticles)
+    .set({
+      seriesSlug: source.seriesSlug,
+      seriesTitle: source.seriesTitle,
+      seriesOrder: source.seriesOrder,
+      canonicalUrl: source.canonicalUrl,
+      crosspost: source.crosspost?.length ? source.crosspost : null,
+    })
+    .where(and(eq(writtenArticles.id, id), eq(writtenArticles.authorId, authorId)));
 }
 
 /** The article with its body, or null. A draft is returned only to its author. */
@@ -100,14 +158,22 @@ export async function getWrittenArticle(
   viewerId: string | null = null,
 ): Promise<WrittenArticle | null> {
   const [row] = await db
-    .select({ ...columns, body: writtenArticles.body, actions: writtenArticles.actions })
+    .select({
+      ...columns,
+      body: writtenArticles.body,
+      actions: writtenArticles.actions,
+    })
     .from(writtenArticles)
     .leftJoin(users, eq(users.id, writtenArticles.authorId))
     .where(eq(writtenArticles.id, id))
     .limit(1);
   if (!row) return null;
   if (row.status !== 'published' && row.authorId !== viewerId) return null;
-  return { ...summarise(row), body: row.body, actions: storedActions(row.actions) };
+  return {
+    ...summarise(row),
+    body: row.body,
+    actions: storedActions(row.actions),
+  };
 }
 
 export type UpdateOutcome = { ok: true } | { ok: false; reason: 'not_found' | 'forbidden' };
@@ -173,6 +239,21 @@ export async function setWrittenArticleReport(
     .update(writtenArticles)
     .set({ reportId })
     .where(and(eq(writtenArticles.id, id), eq(writtenArticles.authorId, authorId)));
+}
+
+/** Published articles that belong to a series, for `/series/<slug>`. */
+export async function listPublishedSeriesArticles(
+  db: Db,
+  limit = 200,
+): Promise<WrittenArticleSummary[]> {
+  const rows = await db
+    .select(columns)
+    .from(writtenArticles)
+    .leftJoin(users, eq(users.id, writtenArticles.authorId))
+    .where(and(eq(writtenArticles.status, 'published'), isNotNull(writtenArticles.seriesSlug)))
+    .orderBy(asc(writtenArticles.seriesOrder), desc(writtenArticles.publishedAt))
+    .limit(limit);
+  return rows.map(summarise);
 }
 
 /** Published articles, newest first. */

@@ -28,6 +28,9 @@ export function articleExport(
     body: article.body,
     author: article.authorName,
     publishedAt: article.publishedAt?.toISOString() ?? null,
-    canonical: origin ? `${origin}/articles/${article.id}` : null,
+    canonical: article.canonicalUrl ?? (origin ? `${origin}/articles/${article.id}` : null),
+    series: article.seriesSlug,
+    seriesOrder: article.seriesOrder,
+    crosspost: article.crosspost,
   };
 }

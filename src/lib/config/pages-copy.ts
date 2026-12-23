@@ -31,7 +31,10 @@ export type PagesCopy = Omit<Raw, 'about' | 'method' | 'numbers' | 'models' | 'j
       readFrom: (date: string) => string;
     };
   };
-  journal: Omit<Raw['journal'], 'minutes'> & { minutes: Count };
+  journal: Omit<Raw['journal'], 'minutes' | 'seriesPart'> & {
+    minutes: Count;
+    seriesPart: Count;
+  };
 };
 
 export function pagesCopy(language: OutputLanguage): PagesCopy {

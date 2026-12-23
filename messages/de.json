@@ -1007,7 +1007,18 @@
       "next": "Einen Artikel prüfen",
       "crossPost": "Auf OrangeCat veröffentlichen",
       "editorialDesk": "Redaktion",
-      "method": "Die Methode lesen und anfechten"
+      "method": "Die Methode lesen und anfechten",
+      "alsoOnOrangeCat": "Auch auf OrangeCat",
+      "seriesEyebrow": "Serie",
+      "seriesDek": "Die Artikel dieser Serie, in der Reihenfolge.",
+      "seriesPart": "Teil {count}",
+      "seriesPrevious": "Vorheriger",
+      "seriesNext": "Nächster",
+      "importTitle": "Einen Artikel importieren",
+      "importDek": "Dieselbe Markdown-Quelldatei einfügen, die OrangeCat liest: Frontmatter, dann der Artikel.",
+      "importSource": "Artikelquelle",
+      "importSubmit": "Importieren",
+      "importSignIn": "Anmelden, um einen Artikel zu importieren"
     },
     "tools": {
       "eyebrow": "Weitere Werkzeuge",

@@ -90,6 +90,7 @@
   "pages.models.freeNow": ["available", "total"],
   "pages.models.fallback": ["date"],
   "pages.journal.minutes": ["count"],
+  "pages.journal.seriesPart": ["count"],
   "voice.ownAnswer": ["voice"],
   "voice.ownFunnel": ["name"],
   "desk.hello": ["name"],
