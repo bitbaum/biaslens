@@ -43,6 +43,20 @@
         }
       ]
     },
+    "backOffice": {
+      "package": "@bitbaum/adminkit",
+      "surfaces": ["src/app/manage/[[...screen]]/page.tsx"],
+      "bindings": [
+        {
+          "file": "src/app/manage/[[...screen]]/page.tsx",
+          "symbols": ["backOfficePage", "defineBackOffice"]
+        },
+        {
+          "file": "src/app/manage/actions.ts",
+          "symbols": ["accessForms"]
+        }
+      ]
+    },
     "publishing": {
       "package": "@bitbaum/bip-kit",
       "surfaces": [

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — a back office
+
+- **`/manage`**, for the people who run BiasLens (`@bitbaum/adminkit`): what needs doing, the profiles readers asked for (nobody could see those before), who runs it, what works, and the counts. Everybody else gets a 404. The first admin is the owner named at deploy (`OWNER_EMAILS` or `OWNER_ACTOR_IDS`), once; the rest are invited from its People screen by a link that works once. Declining a suggestion is one press; publishing a profile stays the owner's own step.
+- Accounts on `@bitbaum/accountkit` 0.37.0.
+
 ## Unreleased — recent public debates feed, interactive continue-debate replies, and Desk feed profile card
 
 - **Recent public arguments feed (`/who`)**: added `recentArguments` (`src/lib/entities/store.ts`) listing recent public multi-voice `/argument/[id]` threads grouped under their root turn and surfaced them on `/who` right under `DebateLauncher` so readers can browse, read, and listen to live debates.
