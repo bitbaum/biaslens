@@ -74,7 +74,7 @@ export const HANDLERS: Record<string, JobHandler> = {
         message: 'Unknown reading.',
         extra: { code: 'UNKNOWN_READING' },
       });
-    const voice = serverVoice(context);
+    const voice = await serverVoice(context);
     // A person's voice written by the weakest free model reads like a press
     // release. When only such models have room, the job waits a little for a
     // stronger one (and the page says so); after HOLD_MS it is written anyway.

@@ -90,6 +90,8 @@
   "pages.models.freeNow": ["available", "total"],
   "pages.models.fallback": ["date"],
   "pages.journal.minutes": ["count"],
+  "pages.journal.seriesPart": ["count"],
+  "pages.journal.originallyOnOrangeCat": ["url"],
   "voice.ownAnswer": ["voice"],
   "voice.ownFunnel": ["name"],
   "desk.hello": ["name"],

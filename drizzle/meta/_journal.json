@@ -176,6 +176,13 @@
       "when": 1797522990514,
       "tag": "0024_article_actions",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798022800302,
+      "tag": "0025_article_source",
+      "breakpoints": true
     }
   ]
 }

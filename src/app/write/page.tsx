@@ -8,6 +8,8 @@ import { loadWrittenArticle } from '@/lib/writing/load';
 import { trendingTopics } from '@/lib/writing/trending';
 import { PUBLIC_ID } from '@/lib/reports/store';
 
+import { fetchImportedCrosspost } from '@/lib/articlekit/crosspost-import';
+
 import { Composer, type RespondTo, type Source } from './Composer';
 
 export const dynamic = 'force-dynamic';
@@ -50,6 +52,8 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
     if (parent) respondTo = { id: parent.id, title: parent.title, authorName: parent.authorName };
   }
   const topic = one(params, 'topic');
+  const importUrl = one(params, 'import');
+  const imported = importUrl ? await fetchImportedCrosspost(importUrl) : null;
   return (
     <main id="main-content" className="bb-frame">
       <Composer
@@ -58,7 +62,33 @@ export default async function WritePage({ searchParams }: { searchParams: Promis
         wire={wire.items}
         topics={trendingTopics(wire.items)}
         initialTopic={topic?.slice(0, 60) ?? null}
-        initialSource={incomingSource(params)}
+        initialSource={
+          imported?.canonical
+            ? {
+                url: imported.canonical,
+                title: imported.title,
+                source: new URL(imported.canonical).hostname,
+              }
+            : incomingSource(params)
+        }
+        initial={
+          imported
+            ? {
+                id: '',
+                title: imported.title,
+                body: imported.body,
+                status: 'draft',
+                source: imported.canonical
+                  ? {
+                      url: imported.canonical,
+                      title: imported.title,
+                      source: new URL(imported.canonical).hostname,
+                    }
+                  : null,
+                respondTo: null,
+              }
+            : undefined
+        }
         respondTo={respondTo}
         firstPerson={featureEnabled('firstPerson')}
         articleActions={featureEnabled('articleActions')}

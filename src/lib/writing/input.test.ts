@@ -13,7 +13,33 @@ describe('parseWritingInput', () => {
         respondToId: null,
         sourceUrl: null,
         sourceTitle: null,
+        seriesSlug: null,
+        seriesTitle: null,
+        seriesOrder: null,
+        canonicalUrl: null,
+        crosspost: null,
       },
+    });
+  });
+
+  it('strips pasted frontmatter so it is not stored as body text', () => {
+    const parsed = parseWritingInput({
+      title: '',
+      body: `---
+title: "Why the river rose"
+byline: "Cato"
+series: "Open Builder Stack"
+topic_tags: ["economics"]
+canonical_url: "https://orangecat.ch/blog/why-the-river-rose"
+---
+
+The river rose overnight.`,
+    });
+    expect(parsed.ok && parsed.data).toMatchObject({
+      title: 'Why the river rose',
+      body: 'The river rose overnight.',
+      seriesSlug: 'open-builder-stack',
+      canonicalUrl: 'https://orangecat.ch/blog/why-the-river-rose',
     });
   });
 

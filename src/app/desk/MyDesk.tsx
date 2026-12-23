@@ -41,7 +41,17 @@ const summarise = (
   };
 };
 
-type Written = Omit<WrittenArticleSummary, 'createdAt' | 'updatedAt' | 'publishedAt'> & {
+type Written = Omit<
+  WrittenArticleSummary,
+  | 'createdAt'
+  | 'updatedAt'
+  | 'publishedAt'
+  | 'seriesSlug'
+  | 'seriesTitle'
+  | 'seriesOrder'
+  | 'canonicalUrl'
+  | 'crosspost'
+> & {
   updatedAt: string;
   publishedAt: string | null;
 };

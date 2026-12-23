@@ -7,13 +7,15 @@
  *     their cost; the key travels with the request and is never stored or
  *     logged here.
  *  2. `strong`: a paid model the server names in `BIASLENS_VOICE_MODEL`
- *     (`vendor:model`, e.g. `anthropic:claude-…`). Used only when ai-kit's
- *     spend rules allow it (kill switch off, BiasLens opted in) and while the
- *     day's caps have room; ai-kit then steps down to the free chain by itself.
+ *     (`vendor:model`). Used only for a signed-in paying reader, and only
+ *     when ai-kit's spend rules allow it (kill switch off, BiasLens opted in)
+ *     and while the day's caps have room; ai-kit then steps down to the free
+ *     chain by itself. Anonymous and non-paying readers stay on the free
+ *     chain whatever the env flags say.
  *  3. `free`: the fleet's free chain, as before.
  *
- * Nothing here decides to spend: that is ai-kit's `spend` module and the
- * server's environment. This only puts the paid link first when one is named.
+ * Env flags alone never spend: a paid link is offered only when the caller
+ * says this reader is a paying subscriber (`paidReader`).
  */
 import {
   freeChain,
@@ -141,7 +143,13 @@ export function parseOwnModel(input: unknown): ByokConfig | null {
 
 export function voiceChain(
   env: Env,
-  options: { own?: ByokConfig | null; simulated: boolean; siteUrl?: string | null },
+  options: {
+    own?: ByokConfig | null;
+    simulated: boolean;
+    siteUrl?: string | null;
+    /** Signed-in paying reader. Unset or false: free chain, even if paid env is on. */
+    paidReader?: boolean;
+  },
 ): VoiceChain {
   if (options.own) {
     const own = byokChain(
@@ -151,7 +159,10 @@ export function voiceChain(
     return { tier: 'own', chain: own.chain, env: own.env, extraHeaders: own.extraHeaders };
   }
   const free = freeChain(APP);
-  const strong = options.simulated && paidAllowed(APP, env) ? strongProvider(env) : null;
+  const strong =
+    options.simulated && options.paidReader === true && paidAllowed(APP, env)
+      ? strongProvider(env)
+      : null;
   if (strong) {
     const chain = usableChain([strong, ...free], env);
     if (chain[0]?.provider === strong)
