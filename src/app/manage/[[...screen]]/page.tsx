@@ -17,7 +17,7 @@ import { db } from '@/lib/db/client';
 import { assessBetaReadiness } from '@/lib/health/readiness';
 import { uiLocale } from '@/lib/i18n/ui-locale';
 import { access, caller, signedIn } from '@/lib/manage/access';
-import { newAccounts, suggestions, workLastDay } from '@/lib/manage/data';
+import { newAccounts, readingsPerWeek, suggestions, workLastDay } from '@/lib/manage/data';
 import { usageSummary } from '@/lib/usage/store';
 import { decide, invite, remove, revoke } from '../actions';
 
@@ -103,11 +103,7 @@ export default async function Manage({
         usageSummary(db, 14),
         newAccounts(db),
       ]);
-      const week = new Date(Date.now() - 6 * 24 * 60 * 60_000).toISOString().slice(0, 10);
-      const readings = (recent: boolean) =>
-        usage.days
-          .filter((row) => row.day >= week === recent)
-          .reduce((sum, row) => sum + (row.counts.reading ?? 0), 0);
+      const readings = readingsPerWeek(usage.days);
       return {
         actions,
         all: query.all === '1',
@@ -115,8 +111,8 @@ export default async function Manage({
         trends: [
           {
             label: say('Articles examined', 'Geprüfte Artikel'),
-            now: readings(true),
-            before: readings(false),
+            now: readings.current,
+            before: readings.previous,
           },
           {
             label: say('New accounts', 'Neue Konten'),

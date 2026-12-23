@@ -64,3 +64,16 @@ export async function newAccounts(db: Db, now = new Date()) {
   ]);
   return { now: week, before: fortnight - week, all: all?.n ?? 0 };
 }
+
+/** Articles examined in the last 7 days, today included, and in the days before. */
+export function readingsPerWeek(
+  days: { day: string; counts: { reading?: number } }[],
+  now = new Date(),
+) {
+  const since = new Date(now.getTime() - 6 * DAY).toISOString().slice(0, 10);
+  const sum = (recent: boolean) =>
+    days
+      .filter((row) => row.day >= since === recent)
+      .reduce((total, row) => total + (row.counts.reading ?? 0), 0);
+  return { current: sum(true), previous: sum(false) };
+}
