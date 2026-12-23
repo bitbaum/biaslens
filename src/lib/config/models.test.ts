@@ -3,6 +3,9 @@ import { describe, expect, it } from 'vitest';
 
 import { MODELS, modelBySlug, modelProfile } from './models';
 
+/** Chain models with no public listing to profile from. */
+const UNPROFILED = new Set(['openrouter/free', 'cohere/north-mini-code:free']);
+
 describe('model profiles', () => {
   it('finds a model however the provider wrote its id', () => {
     expect(modelProfile('groq/qwen/qwen3.8-27b')?.name).toBe('Qwen3.8 27B');
@@ -25,8 +28,11 @@ describe('model profiles', () => {
       GROQ_API_KEY: 'test',
       OPENROUTER_API_KEY: 'test',
     });
-    const known = chain.filter((link) => modelProfile(link.model));
-    // The free router and one model without a public listing have no profile; the rest do.
-    expect(known.length).toBeGreaterThanOrEqual(6);
+    // The free router and one model without a public listing have no profile;
+    // every other model the chain asks has one. Named rather than counted: a
+    // count broke when ai-kit 1.37.1 dropped a retired model from the chain.
+    const unprofiled = chain.filter((link) => !modelProfile(link.model)).map((link) => link.model);
+    expect(unprofiled.every((id) => UNPROFILED.has(id))).toBe(true);
+    expect(chain.length - unprofiled.length).toBeGreaterThanOrEqual(3);
   });
 });

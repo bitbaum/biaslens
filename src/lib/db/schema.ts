@@ -13,6 +13,7 @@
 // default), and `EditorialDna.updatedAt` is likewise set by the client, exactly
 // as Prisma's `@updatedAt` was.
 
+import { createManagerTables } from '@bitbaum/accountkit/auth/schema';
 import { createId } from '@paralleldrive/cuid2';
 import { relations, sql } from 'drizzle-orm';
 import {
@@ -376,6 +377,13 @@ export type RewriteRow = typeof rewrites.$inferSelect;
 
 // Shared account schema owns credentials, sessions, passkeys and second factors.
 export * from '@bitbaum/accountkit/auth/schema';
+
+/**
+ * The back office (/manage): open and used invitations to run BiasLens, and the
+ * history of who was let in or removed. By account id, with no foreign key: the
+ * history outlives the account it names.
+ */
+export const { adminInvites, adminEvents } = createManagerTables();
 
 /// A multi-source investigation: an article, the studies linked to its claims
 /// and the reader's notes. Anyone with the link can read it; only the holder
