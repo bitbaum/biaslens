@@ -62,7 +62,7 @@ export default async function ModelPage({ params }: Props) {
           ))}
         </ul>
         <p className={styles.note}>
-          {copy.readFrom(MODELS_READ)}{' '}
+          {copy.readFrom(model.read ?? MODELS_READ)}{' '}
           {model.sources.map((source, index) => (
             <span key={source.url}>
               {index > 0 ? ', ' : ''}

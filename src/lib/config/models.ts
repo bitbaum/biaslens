@@ -24,6 +24,8 @@ export interface ModelProfile {
   published: string | null;
   /** free: served here at no cost, shared by every reader. */
   tier: 'free';
+  /** When this profile's facts were read, if later than `MODELS_READ`. */
+  read?: string;
   sources: { label: string; url: string }[];
 }
 
@@ -111,6 +113,34 @@ export const MODELS: ModelProfile[] = [
     published: '2026-03-11',
     tier: 'free',
     sources: [hf('google/gemma-4-26B-A4B-it'), or('google/gemma-4-26b-a4b-it')],
+  },
+  // Asked since @bitbaum/ai-kit 1.43. Neither listing shows when the weights
+  // were first published, so that stays empty.
+  {
+    id: 'z-ai/glm-5.3',
+    slug: 'glm-5.3',
+    name: 'GLM 5.3',
+    developer: 'Z.ai',
+    size: '753 billion parameters',
+    openWeights: true,
+    licence: 'glm-5.3 (its own licence)',
+    published: null,
+    tier: 'free',
+    read: '2026-12-26',
+    sources: [hf('zai-org/GLM-5.3'), or('z-ai/glm-5.3')],
+  },
+  {
+    id: 'prime-intellect/intellect-4',
+    slug: 'intellect-4',
+    name: 'INTELLECT-4',
+    developer: 'Prime Intellect',
+    size: '284 billion parameters, 13 billion active at a time',
+    openWeights: true,
+    licence: 'MIT',
+    published: null,
+    tier: 'free',
+    read: '2026-12-26',
+    sources: [hf('PrimeIntellect/INTELLECT-4'), or('prime-intellect/intellect-4')],
   },
 ];
 
