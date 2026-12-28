@@ -8,6 +8,7 @@ import { ask } from '@bitbaum/ai-kit';
 import { minutesUntilCapacity } from '@/lib/ai/capacity';
 
 import { isPayingSubscriber } from '@/lib/ai/paying';
+import { REMEMBER } from '@/lib/ai/app';
 import { APP, voiceChain } from '@/lib/ai/voice-chain';
 import type { ReportResult } from '@/lib/analysis/run';
 import { labelFor, recordPosition } from '@/lib/claims/voice';
@@ -126,6 +127,7 @@ export async function executeRewrite(
         feature: simulated ? 'simulation' : 'rewrite',
         // Queued or not, the person who asked for the text is following it.
         priority: 'waiting',
+        remember: REMEMBER,
         chain: voice.chain,
         env: voice.env,
         extraHeaders: voice.extraHeaders,

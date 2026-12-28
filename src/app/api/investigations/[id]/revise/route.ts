@@ -1,6 +1,6 @@
 import { ask, freeChain, usableChain } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
-import { APP } from '@/lib/ai/app';
+import { APP, REMEMBER } from '@/lib/ai/app';
 
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { db } from '@/lib/db/client';
@@ -58,6 +58,7 @@ export async function POST(request: Request, { params }: Context) {
           app: APP,
           feature: 'investigation',
           priority: 'waiting',
+          remember: REMEMBER,
           chain,
           messages,
           signal,
