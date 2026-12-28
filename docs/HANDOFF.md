@@ -2,9 +2,26 @@
 
 - created_date: 2026-11-02
 - last_modified_date: 2026-12-28
-- last_modified_summary: Every model call asks through one door and says who asks, what for and that a person is waiting.
+- last_modified_summary: The pages say only what the code does: who gets a profile, and what the numbers count.
 
 Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
+
+## The pages say only what is true (28 Dec 2026)
+
+Words only, no behaviour changed (en, de, fr, ru; `CHANGELOG.md` has the list).
+
+- The note under "Find a voice" (`who.find.note`) now says what the code does:
+  the search offers only entries with a Wikipedia article (`offer` in
+  `src/lib/entities/find.ts`), while the author and outlet of an examined
+  article get a profile when the name leads to one Wikidata entry, with or
+  without a Wikipedia article (`resolveProfile` in
+  `src/lib/entities/profile.ts`, called from `src/lib/entities/attach.ts`).
+- **Open, the owner's decision:** whether an author's profile should need a
+  Wikipedia article and a match with the outlet, as a simulated voice does
+  (`checkPublicFigure`), and what happens to profiles made on a name alone. It
+  is not a plan item until that is decided.
+- `/numbers` says that every action counts whoever did it; `count` in
+  `src/lib/usage/store.ts` keeps a day, a kind and a number, nothing else.
 
 ## One door for every model call (28 Dec 2026)
 

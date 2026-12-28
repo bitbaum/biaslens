@@ -2,7 +2,8 @@
 
 Public product name: **BiasLens**. Canonical product repository: `bitbaum/biaslens`.
 
-Open-source investigation of questions, evidence, media, historical narratives and public arguments.
+Open-source reading of news articles: who speaks, what each claim rests on and
+what is missing, with labelled AI simulations of public voices and a writing tool.
 See the [consolidation ledger](docs/consolidation.md) for donor history,
 source inventory and coordinated runtime identity application.
 An article report (`report@4`) takes **a web page, a PDF link, an uploaded PDF or

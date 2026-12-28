@@ -2,7 +2,14 @@
 
 - created_date: 2026-10-26
 - last_modified_date: 2026-12-28
-- last_modified_summary: Every model call asks through one door and says who asks, what for and that a person is waiting.
+- last_modified_summary: The pages say only what the code does: who gets a profile, and what the numbers count.
+
+## Unreleased — the pages say only what is true
+
+- The note under "Find a voice" said a profile is made only for someone with a Wikipedia article, "so it is never about a private person or the wrong one". That holds for the search and for a voice a reader asks to simulate. It does not hold for the author and outlet of an examined article: they get a profile when the name leads to one Wikidata entry, with or without a Wikipedia article (`src/lib/entities/profile.ts`, `src/lib/entities/attach.ts`). The note now says both (en, de, fr, ru). The behaviour is unchanged.
+- Search matches listed apart said they "cannot have a profile"; they are "not offered here", since a signed-in reader can suggest one with sources.
+- `/numbers` now says that every action counts, whoever did it (a reader, an automated visitor, the people who build the site), and that the count keeps nothing that tells them apart (`src/lib/usage/store.ts`).
+- The README's first line described more than is served ("investigation of questions, evidence, media, historical narratives and public arguments"); it now names what exists: article readings, labelled simulations of public voices and a writing tool.
 
 ## Unreleased — every model call goes through one door
 
