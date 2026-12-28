@@ -1,6 +1,6 @@
 import { ask, freeChain, usableChain } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
-import { APP } from '@/lib/ai/app';
+import { APP, REMEMBER } from '@/lib/ai/app';
 
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { requireUser } from '@/lib/auth';
@@ -45,6 +45,7 @@ export async function POST(request: Request) {
       app: APP,
       feature: 'writing-help',
       priority: 'waiting',
+      remember: REMEMBER,
       chain,
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(80_000)]),
       timeoutMs: 40_000,

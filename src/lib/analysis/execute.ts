@@ -6,7 +6,7 @@
  */
 import { ask, freeChain, usableChain } from '@bitbaum/ai-kit';
 
-import { APP } from '@/lib/ai/app';
+import { APP, REMEMBER } from '@/lib/ai/app';
 import { minutesUntilCapacity } from '@/lib/ai/capacity';
 import { attachReportProfiles } from '@/lib/entities/attach';
 import { findCachedReport, saveReport, type Db } from '@/lib/reports/store';
@@ -61,6 +61,7 @@ export function analysisDeps(
         app: APP,
         feature: 'reading',
         priority: 'waiting',
+        remember: REMEMBER,
         chain,
         messages,
         signal: options.signal,

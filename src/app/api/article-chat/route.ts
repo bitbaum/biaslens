@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { APP } from '@/lib/ai/app';
+import { APP, REMEMBER } from '@/lib/ai/app';
 
 import { ask, freeChain, usableChain } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
@@ -112,6 +112,7 @@ export async function POST(request: Request) {
       app: APP,
       feature: 'article-chat',
       priority: 'waiting',
+      remember: REMEMBER,
       chain,
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(45_000)]),
       timeoutMs: 22_000,

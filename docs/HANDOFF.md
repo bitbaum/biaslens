@@ -8,7 +8,7 @@ Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 
 ## One door for every model call (28 Dec 2026)
 
-Every model call is `ask()` from `@bitbaum/ai-kit` (from 1.47.0), never
+Every model call is `ask()` from `@bitbaum/ai-kit` (1.48.1), never
 `complete()`: `src/lib/analysis/execute.ts`, `src/lib/rewrite/execute.ts` and
 five routes (`api/ai/form-assist`, `api/article-chat`,
 `api/investigations/[id]/revise`, `api/writing/assist`,
@@ -28,12 +28,17 @@ What `ask()` keeps: the order of the chain as given (so `VOICE_ORDER` and a
 paid link in front still decide), `timeoutMs` and `maxTokens` for every link,
 and ai-kit's spend rules. What is new for a reader: a model that just answered
 empty or too late is left out for a while, as one at its rate limit always
-was. The memory is ai-kit's (`sharedTurnMemory()`), one per process;
+was. That is `remember: REMEMBER` on every call (`'faults'`,
+`src/lib/ai/app.ts`): ai-kit's own default keeps a model's limits only,
+because in an app with short checks beside a chat an empty answer to a check
+says too little. Here every call is a long answer, so it stays. The memory is
+ai-kit's (`sharedTurnMemory()`), one per process;
 `linkCooldown` in `src/lib/ai/capacity.ts` reads it. A reader's own key is
 asked whatever the server's link of the same name just did.
 
 `src/lib/ai/one-door.test.ts` fails when a file imports `complete` or
-`completeStream` from ai-kit. A test that stands in for ai-kit gives `ask`,
+`completeStream` from ai-kit, and when a call to `ask` does not say
+`remember: REMEMBER`. A test that stands in for ai-kit gives `ask`,
 `sharedTurnMemory`, `ChainExhaustedError` and `TurnUnanswered`, as
 `src/app/api/analyze/route.test.ts` does.
 
