@@ -1,32 +1,37 @@
 /**
- * The free models' capacity, as this process has seen it. One cooldown for
- * every model call: a link that refused with a rate limit (Groq's daily token
- * pool included) is skipped until the time it named, so the next free
- * provider answers at once instead of after a round of refusals, and the
- * health check and /numbers can say what is cooling and until when.
+ * The free models' capacity, as this process has seen it. There is one memory
+ * for every model call and it is ai-kit's: `ask()` leaves out a link that
+ * refused with a rate limit (Groq's daily token pool included) until the time
+ * it named, and for a while one that answered empty or too late, so the next
+ * free provider answers at once instead of after a round of refusals. It is
+ * read here, so the health check, /numbers and /models can say what is
+ * cooling and until when.
  *
- * Process-local, as ai-kit's cooldown is: a restart forgets it, at the cost
- * of one refused request per link.
+ * Process-local, as ai-kit's memory is: a restart forgets it, at the cost of
+ * one refused request per link.
  */
 import {
   ChainExhaustedError,
-  createLinkCooldown,
+  TurnUnanswered,
   freeChain,
   linkId,
+  sharedTurnMemory,
   usableChain,
-  type Link,
   type LinkCooldown,
 } from '@bitbaum/ai-kit';
 
 import { MODELS, modelProfile, type ModelProfile } from '@/lib/config/models';
 
-const state = globalThis as unknown as { biaslensCooldown?: LinkCooldown };
-export const linkCooldown: LinkCooldown = (state.biaslensCooldown ??= createLinkCooldown());
-
-/** Pass into `complete({...})`: the chain without cooling links, and the refusals recorded. */
-export function cooled(chain: Link[]): { chain: Link[]; onLinkFailure: LinkCooldown['record'] } {
-  return { chain: linkCooldown.filter(chain), onLinkFailure: linkCooldown.record };
-}
+/**
+ * The rate limits this process knows of: the cooldown inside the memory every
+ * `ask()` reads and writes. Looked up on each use and never kept, so what the
+ * pages show is what the calls act on.
+ */
+export const linkCooldown: LinkCooldown = {
+  record: (link, error) => sharedTurnMemory().cooldown.record(link, error),
+  filter: (chain) => sharedTurnMemory().cooldown.filter(chain),
+  cooling: () => sharedTurnMemory().cooldown.cooling(),
+};
 
 export interface FreeCapacity {
   /** Free providers with a key on this server, by name (never the key). */
@@ -100,11 +105,17 @@ export function freeModelsHere(
  * truth to the reader instead of "try again later".
  */
 export function minutesUntilCapacity(error: unknown): number | null {
-  if (!(error instanceof ChainExhaustedError) || !error.failures.length) return null;
-  const limited = error.failures.every((failure) =>
-    /\b429\b|rate limit|capacity|daily/i.test(failure.message),
-  );
-  if (!limited) return null;
+  if (!(error instanceof ChainExhaustedError)) return null;
+  // Every link was already at its limit, so none was asked: ai-kit says so itself.
+  const noneAsked =
+    error instanceof TurnUnanswered && error.reason === 'crowded' && !error.failures.length;
+  if (!noneAsked) {
+    if (!error.failures.length) return null;
+    const limited = error.failures.every((failure) =>
+      /\b429\b|rate limit|capacity|daily/i.test(failure.message),
+    );
+    if (!limited) return null;
+  }
   const soonest = linkCooldown
     .cooling()
     .map((item) => item.until)

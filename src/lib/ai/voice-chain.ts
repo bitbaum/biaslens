@@ -28,7 +28,9 @@ import {
 import { byokChain, byokVendor, isByokConfig, type ByokConfig } from '@bitbaum/ai-kit/byok';
 import { BRAND } from '@/lib/config/brand';
 
-export const APP = 'BIASLENS';
+import { APP } from './app';
+
+export { APP };
 
 /**
  * The free models in the order they are asked to write a voice. Not measured

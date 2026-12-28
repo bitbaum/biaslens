@@ -2,7 +2,14 @@
 
 - created_date: 2026-10-26
 - last_modified_date: 2026-12-28
-- last_modified_summary: The models page lists the free models this server asks now; a model no longer asked keeps its page and says so.
+- last_modified_summary: Every model call asks through one door and says who asks, what for and that a person is waiting.
+
+## Unreleased — every model call goes through one door
+
+- Every model call asks through `ask()` of `@bitbaum/ai-kit` (1.47.0) and says who is asking (`APP`, `src/lib/ai/app.ts`), what for, and that a person is waiting: `reading`, `rewrite`, `simulation`, `article-chat`, `investigation`, `writing-help`, `first-person-check`, `form-assist`. Readings and five smaller calls carried no purpose in the usage log before.
+- The memory of busy models is the package's own, one for every call. Besides a model at its rate limit, a model that just answered empty or too late is left out for a while by the next call. The order of the models and the time each one gets are unchanged. `cooled()` is gone; `/api/health`, `/numbers` and `/models` read the same memory.
+- When every free model is already at its limit, so that none can be asked, the reader gets the same "comes back in about N minutes" message as when they all refuse.
+- A test fails when a file asks a model through `complete()` or `completeStream()` by itself (`src/lib/ai/one-door.test.ts`).
 
 ## Unreleased — the models page lists what this server asks
 

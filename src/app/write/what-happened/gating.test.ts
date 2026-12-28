@@ -36,13 +36,16 @@ vi.mock('@/lib/writing/trending', () => ({ trendingTopics: () => [] }));
 vi.mock('./FirstPersonComposer', () => ({ FirstPersonComposer: () => null }));
 vi.mock('@/app/write/Composer', () => ({ Composer: () => null }));
 vi.mock('@bitbaum/ai-kit', () => ({
-  createLinkCooldown: () => ({
-    record: () => undefined,
-    filter: (c: unknown[]) => c,
-    cooling: () => [],
+  sharedTurnMemory: () => ({
+    cooldown: {
+      record: () => undefined,
+      filter: (c: unknown[]) => c,
+      cooling: () => [],
+    },
   }),
   ChainExhaustedError: class extends Error {},
-  complete: async () => ({
+  TurnUnanswered: class extends Error {},
+  ask: async () => ({
     text: JSON.stringify({ people: [{ name: 'Marco Keller', accused: true }], venues: [] }),
   }),
   freeChain: () => [{ name: 'test' }],

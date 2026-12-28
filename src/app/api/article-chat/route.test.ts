@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  complete: vi.fn(async (options: { messages: Array<{ role: string; content: string }> }) => ({
+  ask: vi.fn(async (options: { messages: Array<{ role: string; content: string }> }) => ({
     text: JSON.stringify({
       answer: 'The report says costs fell.',
       source_quote: options.messages[1]?.content.includes('Costs fell by 12%')
@@ -14,20 +14,28 @@ const mocks = vi.hoisted(() => ({
   })),
 }));
 
-vi.mock('@bitbaum/ai-kit', () => ({
-  // A cooldown that cools nothing, and the chain error, for the capacity helpers.
-  createLinkCooldown: () => ({
-    record: () => undefined,
-    filter: (chain: unknown[]) => chain,
-    cooling: () => [],
-  }),
-  ChainExhaustedError: class ChainExhaustedError extends Error {
+vi.mock('@bitbaum/ai-kit', () => {
+  class ChainExhaustedError extends Error {
     failures: unknown[] = [];
-  },
-  complete: mocks.complete,
-  freeChain: () => [{ name: 'configured-in-test' }],
-  usableChain: () => [{ name: 'configured-in-test' }],
-}));
+  }
+  return {
+    // A memory in which nothing is cooling, and the two errors, for the capacity helpers.
+    sharedTurnMemory: () => ({
+      cooldown: {
+        record: () => undefined,
+        filter: (chain: unknown[]) => chain,
+        cooling: () => [],
+      },
+    }),
+    ChainExhaustedError,
+    TurnUnanswered: class TurnUnanswered extends ChainExhaustedError {
+      reason = 'failed';
+    },
+    ask: mocks.ask,
+    freeChain: () => [{ name: 'configured-in-test' }],
+    usableChain: () => [{ name: 'configured-in-test' }],
+  };
+});
 
 import { POST } from './route';
 
@@ -66,14 +74,14 @@ describe('POST /api/article-chat', () => {
       sourceQuote: 'Costs fell by 12%.',
       sourceDigest: DIGEST,
     });
-    expect(mocks.complete).toHaveBeenCalledOnce();
-    expect(mocks.complete.mock.calls[0][0].messages[0].content).toContain(
+    expect(mocks.ask).toHaveBeenCalledOnce();
+    expect(mocks.ask.mock.calls[0][0].messages[0].content).toContain(
       'Write every reader-facing word in English',
     );
   });
 
   it('drops model quotes not found exactly in the inspected article', async () => {
-    mocks.complete.mockResolvedValueOnce({
+    mocks.ask.mockResolvedValueOnce({
       text: JSON.stringify({ answer: 'An answer.', source_quote: 'Invented passage.' }),
       id: 'mock/article-chat',
     });
@@ -82,10 +90,10 @@ describe('POST /api/article-chat', () => {
   });
 
   it('rejects a changed article whose digest does not match the displayed report', async () => {
-    const before = mocks.complete.mock.calls.length;
+    const before = mocks.ask.mock.calls.length;
     const response = await POST(request(payload({ text: TEXT + 'different' }), '203.0.113.112'));
     expect(response.status).toBe(400);
-    expect(mocks.complete).toHaveBeenCalledTimes(before);
+    expect(mocks.ask).toHaveBeenCalledTimes(before);
   });
 
   it('rejects cross-origin requests before calling a model', async () => {
@@ -106,11 +114,11 @@ describe('POST /api/article-chat', () => {
 
   it('rate limits before provider calls', async () => {
     const ip = '203.0.113.116';
-    const before = mocks.complete.mock.calls.length;
+    const before = mocks.ask.mock.calls.length;
     for (let i = 0; i < 8; i++) await POST(request({}, ip));
     const response = await POST(request(payload(), ip));
     expect(response.status).toBe(429);
     expect(response.headers.has('retry-after')).toBe(true);
-    expect(mocks.complete).toHaveBeenCalledTimes(before);
+    expect(mocks.ask).toHaveBeenCalledTimes(before);
   });
 });

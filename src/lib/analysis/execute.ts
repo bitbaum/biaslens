@@ -4,9 +4,10 @@
  * profiles of author and outlet, and the counts. The request path (no
  * database) and the job worker build it the same way.
  */
-import { complete, freeChain, usableChain } from '@bitbaum/ai-kit';
+import { ask, freeChain, usableChain } from '@bitbaum/ai-kit';
 
-import { cooled, minutesUntilCapacity } from '@/lib/ai/capacity';
+import { APP } from '@/lib/ai/app';
+import { minutesUntilCapacity } from '@/lib/ai/capacity';
 import { attachReportProfiles } from '@/lib/entities/attach';
 import { findCachedReport, saveReport, type Db } from '@/lib/reports/store';
 import { count } from '@/lib/usage/store';
@@ -54,8 +55,13 @@ export function analysisDeps(
         }
       : undefined,
     complete: async (messages, pass) => {
-      const response = await complete({
-        ...cooled(chain),
+      // In a request and in the worker alike a person started this reading and
+      // is following it, so it is never a job that steps back.
+      const response = await ask({
+        app: APP,
+        feature: 'reading',
+        priority: 'waiting',
+        chain,
         messages,
         signal: options.signal,
         timeoutMs: 40_000,

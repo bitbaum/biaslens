@@ -4,8 +4,8 @@
  * request (a reader's own key, which is never stored) or in the job worker
  * (everything else), so both paths save, label and count alike.
  */
-import { complete } from '@bitbaum/ai-kit';
-import { cooled, minutesUntilCapacity } from '@/lib/ai/capacity';
+import { ask } from '@bitbaum/ai-kit';
+import { minutesUntilCapacity } from '@/lib/ai/capacity';
 
 import { isPayingSubscriber } from '@/lib/ai/paying';
 import { APP, voiceChain } from '@/lib/ai/voice-chain';
@@ -121,12 +121,14 @@ export async function executeRewrite(
   };
   const deps: RewriteDeps = {
     complete: async (messages, pass) => {
-      const response = await complete({
-        ...cooled(voice.chain),
-        env: voice.env,
-        extraHeaders: voice.extraHeaders,
+      const response = await ask({
         app: APP,
         feature: simulated ? 'simulation' : 'rewrite',
+        // Queued or not, the person who asked for the text is following it.
+        priority: 'waiting',
+        chain: voice.chain,
+        env: voice.env,
+        extraHeaders: voice.extraHeaders,
         messages,
         signal,
         timeoutMs: voice.tier === 'free' ? 45_000 : 90_000,
