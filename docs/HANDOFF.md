@@ -1,10 +1,31 @@
 # Handoff — BiasLens investigations and rewrite desk
 
 - created_date: 2026-11-02
-- last_modified_date: 2026-12-23
-- last_modified_summary: Paid models on our key run only for a paying subscriber or a reader using their own key; anonymous and non-paying rewrites stay on the free chain.
+- last_modified_date: 2026-12-28
+- last_modified_summary: The models page lists the free models this server asks now; a model no longer asked keeps its page and says so.
 
 Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
+
+## The models page follows the chain (28 Dec 2026)
+
+`/models` used to list every profile in `src/lib/config/models.ts`. It now lists
+`freeModelsHere()` (`src/lib/ai/capacity.ts`): the profiles of the models in
+`usableChain(freeChain('BIASLENS'))`, so a provider without a key and a model the
+server keeps for another product (ai-kit's `AI_RESERVED_MODELS`, set in the
+server's shared environment, not in this repository) are not named as writing
+here. Since 28 Dec 2026 the production server keeps `openai/gpt-oss-120b` for
+another product, so the chain here is one link shorter.
+
+- A profile stays in `models.ts` after its model leaves the chain: texts credit
+  it and link to `/models/<slug>`. That page then shows `detail.dekBefore` and
+  `detail.hereBefore` instead of "one of the free models that write".
+- On a machine without a free key the chain is empty; the helper then gives
+  every profile and no count, so a preview shows the table.
+- `VOICE_ORDER` in `src/lib/ai/voice-chain.ts` still names models that are no
+  longer asked. That is harmless: it ranks the links it is given. With
+  `openai/gpt-oss-120b` gone, the only strong links for a full-length voice
+  are the free OpenRouter models; while they are cooling,
+  `strongVoiceAvailable` is false and the job waits (`waiting_for_model`).
 
 ## Shared article source with OrangeCat (23 Dec 2026)
 

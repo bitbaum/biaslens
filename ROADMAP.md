@@ -1,8 +1,8 @@
 # Roadmap
 
 - created_date: 2026-10-26
-- last_modified_date: 2026-12-23
-- last_modified_summary: Paid models on our key run only for a paying subscriber or a reader using their own key.
+- last_modified_date: 2026-12-28
+- last_modified_summary: The models page lists the free models this server asks now; a model no longer asked keeps its page and says so.
 
 BiasLens shows how an article argues: who speaks, which claims rest on what, and
 which techniques shape the reader's conclusion. Then it lets a reader send a
@@ -157,6 +157,7 @@ person who opens it sees something they had not noticed within ten seconds.
 - [x] Suggested voices link to their profile or to a search for them
 - [ ] Every name in a reading links to its profile
 - [x] The model that wrote a simulation shown on its public page, with a page per model: maker, size, open weights, licence, each with its source
+- [x] The list of free models is what this server asks now; a model no longer asked keeps its page and says so
 - [ ] A paid plan with a stronger model, and the path from a free text to it
 - [x] A picture on a profile, from Wikimedia Commons with its credit, never stored here
 - [x] Find a person or outlet on the public record and open their profile; suggest one that is not there, with sources each checked

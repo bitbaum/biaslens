@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { freeCapacity } from '@/lib/ai/capacity';
+import { freeModelsHere } from '@/lib/ai/capacity';
 import { pagesCopy } from '@/lib/config/pages-copy';
-import { MODELS, MODELS_READ } from '@/lib/config/models';
+import { MODELS_READ } from '@/lib/config/models';
 import { uiLocale } from '@/lib/i18n/ui-locale';
 
 import { EditorialHead, Numbered } from '../_components/editorial/Editorial';
@@ -16,11 +16,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: copy.title, description: copy.dek };
 }
 
-/** The models that write here, as a table of facts with a page each, and how to use a stronger one. */
+/**
+ * The models that write here, as a table of facts with a page each, and how to
+ * use a stronger one. The table is what this server asks now (`freeModelsHere`),
+ * not every profile on record: a model that is no longer asked keeps its page,
+ * which the texts it wrote link to, and leaves this list.
+ */
 export default async function Models() {
   const locale = await uiLocale();
   const copy = pagesCopy(locale).models;
-  const capacity = freeCapacity();
+  const here = freeModelsHere();
   const weights = (open: boolean | null) =>
     open === true ? copy.open : open === false ? copy.closed : copy.unknown;
   return (
@@ -30,8 +35,7 @@ export default async function Models() {
       <Numbered n={1} id="free" title={copy.freeTitle}>
         <p>
           {copy.freeText}
-          {capacity.links > 0 &&
-            ` ${copy.freeNow(capacity.links - capacity.cooling.length, capacity.links)}`}
+          {here.available !== null && ` ${copy.freeNow(here.available, here.models.length)}`}
         </p>
         <div className={table.scroll}>
           <table className={table.table}>
@@ -45,7 +49,7 @@ export default async function Models() {
               </tr>
             </thead>
             <tbody>
-              {MODELS.map((model) => (
+              {here.models.map((model) => (
                 <tr key={model.slug}>
                   <th scope="row">
                     <Link href={`/models/${model.slug}`}>{model.name}</Link>

@@ -12,10 +12,13 @@ import {
   ChainExhaustedError,
   createLinkCooldown,
   freeChain,
+  linkId,
   usableChain,
   type Link,
   type LinkCooldown,
 } from '@bitbaum/ai-kit';
+
+import { MODELS, modelProfile, type ModelProfile } from '@/lib/config/models';
 
 const state = globalThis as unknown as { biaslensCooldown?: LinkCooldown };
 export const linkCooldown: LinkCooldown = (state.biaslensCooldown ??= createLinkCooldown());
@@ -43,6 +46,51 @@ export function freeCapacity(env: Record<string, string | undefined> = process.e
       .cooling()
       .filter((item) => item.until > now)
       .map((item) => ({ link: item.link, until: new Date(item.until).toISOString() })),
+  };
+}
+
+export interface FreeModelsHere {
+  /** The free models this server asks, in the order it asks them. */
+  models: ModelProfile[];
+  /** How many of them are not at a rate limit now; null on a server without a free key. */
+  available: number | null;
+}
+
+/**
+ * The free models a text can come from on this server, for the pages that
+ * name them. It is ai-kit's chain after the server's own rules, not the list
+ * of profiles: a provider without a key is not asked, and neither is a model
+ * the server keeps for another product (`AI_RESERVED_MODELS`). `/models`
+ * listed every profile, so it went on naming a model no reader's text could
+ * come from here.
+ *
+ * A link without a profile (the free router) has no row; the page says in a
+ * sentence what it does. On a server without any free key there is nothing to
+ * read the answer from: every profile is given and `available` is null, so a
+ * preview shows the table instead of an empty one.
+ */
+export function freeModelsHere(
+  env: Record<string, string | undefined> = process.env,
+): FreeModelsHere {
+  const chain = usableChain(freeChain('BIASLENS'), env);
+  if (chain.length === 0) return { models: [...MODELS], available: null };
+  const now = Date.now();
+  const cooling = new Set(
+    linkCooldown
+      .cooling()
+      .filter((item) => item.until > now)
+      .map((item) => item.link),
+  );
+  // One model may be served by two providers: it is available while any of them is.
+  const free = new Map<ModelProfile, boolean>();
+  for (const link of chain) {
+    const profile = modelProfile(link.model);
+    if (!profile) continue;
+    free.set(profile, (free.get(profile) ?? false) || !cooling.has(linkId(link)));
+  }
+  return {
+    models: [...free.keys()],
+    available: [...free.values()].filter(Boolean).length,
   };
 }
 

@@ -24,10 +24,14 @@ export type PagesCopy = Omit<Raw, 'about' | 'method' | 'numbers' | 'models' | 'j
   models: Omit<Raw['models'], 'freeNow' | 'fallback' | 'detail'> & {
     freeNow: (available: number, total: number) => string;
     fallback: (date: string) => string;
-    detail: Omit<Raw['models']['detail'], 'metaTitle' | 'metaDescription' | 'dek' | 'readFrom'> & {
+    detail: Omit<
+      Raw['models']['detail'],
+      'metaTitle' | 'metaDescription' | 'dek' | 'dekBefore' | 'readFrom'
+    > & {
       metaTitle: (name: string, developer: string) => string;
       metaDescription: (name: string) => string;
       dek: (developer: string) => string;
+      dekBefore: (developer: string) => string;
       readFrom: (date: string) => string;
     };
   };

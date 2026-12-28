@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import { freeModelsHere } from '@/lib/ai/capacity';
 import { MODELS, MODELS_READ, modelBySlug } from '@/lib/config/models';
 import { pagesCopy } from '@/lib/config/pages-copy';
 import { uiLocale } from '@/lib/i18n/ui-locale';
@@ -29,6 +30,8 @@ export default async function ModelPage({ params }: Props) {
   if (!model) notFound();
   const locale = await uiLocale();
   const copy = pagesCopy(locale).models.detail;
+  // A model this server no longer asks keeps its page: the texts it wrote link here.
+  const asked = freeModelsHere().models.includes(model);
   const rows: [string, string][] = [
     [copy.madeBy, model.developer],
     ...(model.size ? ([[copy.sizeLabel, model.size]] as [string, string][]) : []),
@@ -42,7 +45,7 @@ export default async function ModelPage({ params }: Props) {
     ],
     ...(model.licence ? ([[copy.licenceLabel, model.licence]] as [string, string][]) : []),
     ...(model.published ? ([[copy.publishedLabel, model.published]] as [string, string][]) : []),
-    [copy.hereLabel, copy.hereValue],
+    [copy.hereLabel, asked ? copy.hereValue : copy.hereBefore],
   ];
   return (
     <main id="main-content" className={`bb-frame ${styles.page}`}>
@@ -50,7 +53,9 @@ export default async function ModelPage({ params }: Props) {
         <Link href="/models">{copy.kicker}</Link> · {copy.subtitle}
       </p>
       <h1>{model.name}</h1>
-      <p className={styles.dek}>{copy.dek(model.developer)}</p>
+      <p className={styles.dek}>
+        {asked ? copy.dek(model.developer) : copy.dekBefore(model.developer)}
+      </p>
       <section className={styles.section}>
         <h2>{copy.onRecord}</h2>
         <ul className={styles.list}>
