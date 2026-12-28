@@ -13,8 +13,10 @@ Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
 `usableChain(freeChain('BIASLENS'))`, so a provider without a key and a model the
 server keeps for another product (ai-kit's `AI_RESERVED_MODELS`, set in the
 server's shared environment, not in this repository) are not named as writing
-here. Since 28 Dec 2026 the production server keeps `openai/gpt-oss-120b` for
-another product, so the chain here is one link shorter.
+here. The production server kept `openai/gpt-oss-120b` for another product for a
+few hours on 28 Dec 2026. The line was removed the same day: no product is kept
+from a shared free model. Nothing is kept on the server since then, so the chain
+here is ai-kit's free chain as it is.
 
 - A profile stays in `models.ts` after its model leaves the chain: texts credit
   it and link to `/models/<slug>`. That page then shows `detail.dekBefore` and
@@ -22,9 +24,9 @@ another product, so the chain here is one link shorter.
 - On a machine without a free key the chain is empty; the helper then gives
   every profile and no count, so a preview shows the table.
 - `VOICE_ORDER` in `src/lib/ai/voice-chain.ts` still names models that are no
-  longer asked. That is harmless: it ranks the links it is given. With
-  `openai/gpt-oss-120b` gone, the only strong links for a full-length voice
-  are the free OpenRouter models; while they are cooling,
+  longer asked. That is harmless: it ranks the links it is given. Whenever
+  `openai/gpt-oss-120b` is not in the chain, the only strong links for a
+  full-length voice are the free OpenRouter models; while they are cooling,
   `strongVoiceAvailable` is false and the job waits (`waiting_for_model`).
 
 ## Shared article source with OrangeCat (23 Dec 2026)
