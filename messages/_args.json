@@ -126,6 +126,7 @@
   "pages.models.detail.metaTitle": ["name", "developer"],
   "pages.models.detail.metaDescription": ["name"],
   "pages.models.detail.dek": ["developer"],
+  "pages.models.detail.dekBefore": ["developer"],
   "pages.models.detail.readFrom": ["date"],
   "who.detail.metaDescription": ["label", "description"],
   "who.detail.portraitAlt": ["label"],

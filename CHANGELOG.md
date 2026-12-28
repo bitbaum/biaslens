@@ -1,8 +1,13 @@
 # Changelog
 
 - created_date: 2026-10-26
-- last_modified_date: 2026-12-23
-- last_modified_summary: Paid models on our key run only for a paying subscriber or a reader using their own key.
+- last_modified_date: 2026-12-28
+- last_modified_summary: The models page lists the free models this server asks now; a model no longer asked keeps its page and says so.
+
+## Unreleased — the models page lists what this server asks
+
+- `/models` lists the free models this server asks now, read from the chain (`freeModelsHere` in `src/lib/ai/capacity.ts`), instead of every profile on record. A model the chain has retired, or one the server keeps for another product (ai-kit's `AI_RESERVED_MODELS`), leaves the list. "x of y available" counts the listed models.
+- A model that is no longer asked keeps its page, because the texts it wrote link to it. The page says it wrote here earlier and is not asked at the moment (en, de, fr, ru).
 
 ## Unreleased — paid AI only for a paying subscriber or an own key
 
