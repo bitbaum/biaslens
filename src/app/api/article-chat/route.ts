@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
-import { cooled } from '@/lib/ai/capacity';
+import { APP } from '@/lib/ai/app';
 
-import { complete, freeChain, usableChain } from '@bitbaum/ai-kit';
+import { ask, freeChain, usableChain } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
@@ -108,8 +108,11 @@ export async function POST(request: Request) {
     return invalid('NOT_CONFIGURED', 'The article assistant is not configured yet.', 503);
 
   try {
-    const response = await complete({
-      ...cooled(chain),
+    const response = await ask({
+      app: APP,
+      feature: 'article-chat',
+      priority: 'waiting',
+      chain,
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(45_000)]),
       timeoutMs: 22_000,
       maxTokens: 1_400,

@@ -1,7 +1,7 @@
-import { complete, freeChain, usableChain } from '@bitbaum/ai-kit';
+import { ask, freeChain, usableChain } from '@bitbaum/ai-kit';
 import { clientIp, slidingWindow, toHeaders } from '@bitbaum/limitkit';
 
-import { cooled } from '@/lib/ai/capacity';
+import { APP } from '@/lib/ai/app';
 import { BodyTooLarge, originAllowed, readBoundedJson } from '@/lib/api/guard';
 import { requireUser } from '@/lib/auth';
 import { featureEnabled } from '@/lib/config/features';
@@ -51,8 +51,11 @@ export async function POST(request: Request) {
   if (chain.length === 0)
     return Response.json({ ok: true, people: [], venues: [], model: false }, { headers });
   try {
-    const response = await complete({
-      ...cooled(chain),
+    const response = await ask({
+      app: APP,
+      feature: 'first-person-check',
+      priority: 'waiting',
+      chain,
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(45_000)]),
       timeoutMs: 25_000,
       maxTokens: 800,

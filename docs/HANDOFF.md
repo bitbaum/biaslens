@@ -2,9 +2,40 @@
 
 - created_date: 2026-11-02
 - last_modified_date: 2026-12-28
-- last_modified_summary: The models page lists the free models this server asks now; a model no longer asked keeps its page and says so.
+- last_modified_summary: Every model call asks through one door and says who asks, what for and that a person is waiting.
 
 Last refreshed with the PR that touched it. Read this first, then `AGENTS.md`.
+
+## One door for every model call (28 Dec 2026)
+
+Every model call is `ask()` from `@bitbaum/ai-kit` (from 1.47.0), never
+`complete()`: `src/lib/analysis/execute.ts`, `src/lib/rewrite/execute.ts` and
+five routes (`api/ai/form-assist`, `api/article-chat`,
+`api/investigations/[id]/revise`, `api/writing/assist`,
+`api/writing/what-happened/check`). Each call says three things:
+
+- `app: APP` (`src/lib/ai/app.ts`), the name it is counted and logged under;
+- `feature`, what it is for: `reading`, `rewrite`, `simulation`,
+  `article-chat`, `investigation`, `writing-help`, `first-person-check`,
+  `form-assist`;
+- `priority: 'waiting'`. A person waits for every call BiasLens makes: the job
+  worker only runs readings and texts somebody started and is following. A
+  call nobody waits for (a scheduled job, should one come) says
+  `'background'`; ai-kit then lets it step back while the free models are
+  short, and it ends as `TurnUnanswered` with `reason: 'deferred'`.
+
+What `ask()` keeps: the order of the chain as given (so `VOICE_ORDER` and a
+paid link in front still decide), `timeoutMs` and `maxTokens` for every link,
+and ai-kit's spend rules. What is new for a reader: a model that just answered
+empty or too late is left out for a while, as one at its rate limit always
+was. The memory is ai-kit's (`sharedTurnMemory()`), one per process;
+`linkCooldown` in `src/lib/ai/capacity.ts` reads it. A reader's own key is
+asked whatever the server's link of the same name just did.
+
+`src/lib/ai/one-door.test.ts` fails when a file imports `complete` or
+`completeStream` from ai-kit. A test that stands in for ai-kit gives `ask`,
+`sharedTurnMemory`, `ChainExhaustedError` and `TurnUnanswered`, as
+`src/app/api/analyze/route.test.ts` does.
 
 ## The models page follows the chain (28 Dec 2026)
 
@@ -575,14 +606,15 @@ post page links to OrangeCat's composer with `crossPostUrl`.
 
 ## Free AI capacity (30 Nov 2026)
 
-`src/lib/ai/capacity.ts`: one ai-kit `createLinkCooldown` per process (on
-`globalThis`). Every `complete()` call spreads `...cooled(chain)` (the chain
-without cooling links, plus `onLinkFailure`). `minutesUntilCapacity(error)`
-turns an all-rate-limit `ChainExhaustedError` into the reader's message
-(analyze route, `rewriteError`). `freeCapacity()` feeds `/api/health`
-(`freeAi`) and `/numbers`. Whether the box has an OpenRouter key (the second
-free provider) shows in `freeAi.providers` once this is deployed; without it,
-Groq's limit is the whole free capacity. A new model call must use `cooled()`.
+`src/lib/ai/capacity.ts` reads the memory ai-kit keeps for the process
+(`sharedTurnMemory()`, see "One door for every model call" above); it kept a
+cooldown of its own until 28 Dec 2026. `minutesUntilCapacity(error)` turns an
+all-rate-limit `ChainExhaustedError`, or a `TurnUnanswered` that is `crowded`
+with no model asked, into the reader's message (analyze route,
+`rewriteError`). `freeCapacity()` feeds `/api/health` (`freeAi`) and
+`/numbers`. Whether the box has an OpenRouter key (the second free provider)
+shows in `freeAi.providers`; without it, Groq's limit is the whole free
+capacity. A new model call must use `ask()`.
 
 ## Who made a simulation (29 Nov 2026)
 

@@ -1,4 +1,12 @@
-import { ChainExhaustedError, freeChain, linkId, LinkFailure, usableChain } from '@bitbaum/ai-kit';
+import {
+  ChainExhaustedError,
+  freeChain,
+  linkId,
+  LinkFailure,
+  sharedTurnMemory,
+  TurnUnanswered,
+  usableChain,
+} from '@bitbaum/ai-kit';
 import { describe, expect, it } from 'vitest';
 
 import { MODELS, modelProfile } from '@/lib/config/models';
@@ -93,5 +101,29 @@ describe('the free models this server asks', () => {
     const none = freeModelsHere({});
     expect(none.models).toEqual(MODELS);
     expect(none.available).toBeNull();
+  });
+});
+
+// Last in this file: it cools one more link of the chain.
+describe('one memory with the model calls', () => {
+  it('shows a refusal a model call recorded, and says when capacity is back when none could be asked', () => {
+    const link = usableChain(freeChain('BIASLENS'), env)[1]!;
+    sharedTurnMemory().failed(
+      link,
+      new LinkFailure(link, 'Rate limit reached: tokens per minute', {
+        status: 429,
+        kind: 'capacity',
+        retryAfter: 120,
+      }),
+    );
+    expect(freeCapacity(env).cooling.map((item) => item.link)).toContain(linkId(link));
+
+    // Every link already at its limit, so ai-kit asked none and says so itself.
+    const minutes = minutesUntilCapacity(new TurnUnanswered('crowded', [], Date.now() + 120_000));
+    expect(minutes).toBeGreaterThanOrEqual(1);
+    expect(minutes).toBeLessThanOrEqual(10);
+    // A job that stepped back, or a failure of another kind, is not a full allowance.
+    expect(minutesUntilCapacity(new TurnUnanswered('deferred', [], null))).toBeNull();
+    expect(minutesUntilCapacity(new TurnUnanswered('failed', [], null))).toBeNull();
   });
 });

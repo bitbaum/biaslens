@@ -3,24 +3,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FIXTURE_ARTICLE, FIXTURE_ASSESSMENT, FIXTURE_READING } from '@/lib/analysis/test-fixture';
 
 const mocks = vi.hoisted(() => ({
-  complete: vi.fn(),
+  ask: vi.fn(),
   readSource: vi.fn(),
 }));
 
-vi.mock('@bitbaum/ai-kit', () => ({
-  // A cooldown that cools nothing, and the chain error, for the capacity helpers.
-  createLinkCooldown: () => ({
-    record: () => undefined,
-    filter: (chain: unknown[]) => chain,
-    cooling: () => [],
-  }),
-  ChainExhaustedError: class ChainExhaustedError extends Error {
+vi.mock('@bitbaum/ai-kit', () => {
+  class ChainExhaustedError extends Error {
     failures: unknown[] = [];
-  },
-  complete: mocks.complete,
-  freeChain: () => [{ name: 'configured-in-test' }],
-  usableChain: () => [{ name: 'configured-in-test' }],
-}));
+  }
+  return {
+    // A memory in which nothing is cooling, and the two errors, for the capacity helpers.
+    sharedTurnMemory: () => ({
+      cooldown: {
+        record: () => undefined,
+        filter: (chain: unknown[]) => chain,
+        cooling: () => [],
+      },
+    }),
+    ChainExhaustedError,
+    TurnUnanswered: class TurnUnanswered extends ChainExhaustedError {
+      reason = 'failed';
+    },
+    ask: mocks.ask,
+    freeChain: () => [{ name: 'configured-in-test' }],
+    usableChain: () => [{ name: 'configured-in-test' }],
+  };
+});
 
 vi.mock('@/lib/analysis/source', () => ({ readSource: mocks.readSource }));
 
@@ -35,7 +43,7 @@ afterEach(() => {
 });
 
 beforeEach(() => {
-  mocks.complete.mockImplementation(
+  mocks.ask.mockImplementation(
     async ({ messages }: { messages: { role: string; content: string }[] }) => ({
       text: JSON.stringify(
         messages[0]!.content.includes('make an inventory') ? FIXTURE_READING : FIXTURE_ASSESSMENT,
@@ -77,7 +85,7 @@ describe('POST /api/analyze', () => {
       request({ url: SOURCE }, '203.0.113.61', { origin: 'https://malicious.example' }),
     );
     expect(res.status).toBe(403);
-    expect(mocks.complete).not.toHaveBeenCalled();
+    expect(mocks.ask).not.toHaveBeenCalled();
   });
 
   it('validates malformed inputs without fetching or invoking the model', async () => {
@@ -116,7 +124,7 @@ describe('POST /api/analyze', () => {
       attribution: 'user-asserted',
       kind: 'user-pasted-text',
     });
-    expect(mocks.complete).toHaveBeenCalled();
+    expect(mocks.ask).toHaveBeenCalled();
   });
 
   it('routes fetched articles through the one source reader', async () => {
@@ -145,7 +153,7 @@ describe('POST /api/analyze', () => {
   });
 
   it('streams a failure as an error event', async () => {
-    mocks.complete.mockResolvedValue({ text: 'nonsense', id: 'x' });
+    mocks.ask.mockResolvedValue({ text: 'nonsense', id: 'x' });
     const res = await POST(
       request({ text: TEXT }, '203.0.113.69', { accept: 'application/x-ndjson' }),
     );
@@ -155,7 +163,7 @@ describe('POST /api/analyze', () => {
 
   it('enforces its rate limit before any expensive model call', async () => {
     const ip = '203.0.113.67';
-    const spent = mocks.complete.mock.calls.length;
+    const spent = mocks.ask.mock.calls.length;
     for (let index = 0; index < 8; index++) {
       const response = await POST(request({}, ip));
       expect(response.status).toBe(400);
@@ -163,7 +171,7 @@ describe('POST /api/analyze', () => {
     const blocked = await POST(request({ url: SOURCE }, ip));
     expect(blocked.status).toBe(429);
     expect(blocked.headers.has('retry-after')).toBe(true);
-    expect(mocks.complete.mock.calls.length).toBe(spent);
+    expect(mocks.ask.mock.calls.length).toBe(spent);
   });
 });
 

@@ -2,7 +2,7 @@
 
 - created_date: 2026-10-26
 - last_modified_date: 2026-12-28
-- last_modified_summary: The models page lists the free models this server asks now; a model no longer asked keeps its page and says so.
+- last_modified_summary: Every model call asks through one door and says who asks, what for and that a person is waiting.
 
 BiasLens shows how an article argues: who speaks, which claims rest on what, and
 which techniques shape the reader's conclusion. Then it lets a reader send a
@@ -259,3 +259,4 @@ interruption, and a speaker label is not independently verified.
 - [x] A public method that separates facts, values and causal claims, open to challenge
 - [x] Timed transcript analysis of debates: speaking time and overlaps
 - [x] Accounts with passkeys and two-factor sign-in
+- [x] Every model call asks through one shared entrance and says who asks, what for and whether a person is waiting
