@@ -22,17 +22,17 @@ importers:
         specifier: ^0.12.0
         version: 0.12.0(@bitbaum/chartkit@0.10.2(react@19.3.1))(react@19.3.1)
       '@bitbaum/ai-kit':
-        specifier: ^1.48.1
-        version: 1.48.1(react@19.3.1)
+        specifier: ^1.49.0
+        version: 1.49.1(react@19.3.1)
       '@bitbaum/bip-kit':
-        specifier: ^0.18.0
-        version: 0.18.0(katex@0.18.10)(mermaid@12.4.1)(react@19.3.1)
+        specifier: ^0.20.0
+        version: 0.20.0(katex@0.18.10)(mermaid@12.4.1)(react@19.3.1)
       '@bitbaum/chartkit':
         specifier: ^0.10.2
         version: 0.10.2(react@19.3.1)
       '@bitbaum/chatkit':
-        specifier: ^0.71.1
-        version: 0.71.1(react@19.3.1)
+        specifier: ^0.71.2
+        version: 0.71.2(react@19.3.1)
       '@bitbaum/design-tokens':
         specifier: ^1.9.2
         version: 1.9.2
@@ -50,7 +50,7 @@ importers:
         version: 0.20.4(react@19.3.1)
       '@bitbaum/writingkit':
         specifier: ^0.6.1
-        version: 0.6.1(@bitbaum/chartkit@0.10.2(react@19.3.1))(@bitbaum/chatkit@0.71.1(react@19.3.1))(react@19.3.1)
+        version: 0.6.1(@bitbaum/chartkit@0.10.2(react@19.3.1))(@bitbaum/chatkit@0.71.2(react@19.3.1))(react@19.3.1)
       '@fleet/ai-forms':
         specifier: npm:@bitbaum/ai-forms@0.1.3
         version: '@bitbaum/ai-forms@0.1.3(react@19.3.1)'
@@ -331,8 +331,8 @@ packages:
       react:
         optional: true
 
-  '@bitbaum/ai-kit@1.48.1':
-    resolution: {integrity: sha512-yln5iVffz0k7wK6UtGDuhqKo13gee3XhQtXvBNQFUIJ7MlagVcmNai5fdWLBkr0lbCfHB0cbjHjG/KGxr1K3BQ==}
+  '@bitbaum/ai-kit@1.49.1':
+    resolution: {integrity: sha512-wNVJQi9JIKhkoyb62Z+Oxl5Oto5hu+FeawARTtEtoHn7a94TXiM3APaOxWJpPTW3X58fP0lMFC0eS6X0tja+KQ==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -341,8 +341,8 @@ packages:
       react:
         optional: true
 
-  '@bitbaum/bip-kit@0.18.0':
-    resolution: {integrity: sha512-C6f53Gloxnpy3dbc+EEOOmvTsAfXEmWoAQAo2f8Rx5ii2iJsMJ+B1NYiI1TB2DdGXSeDbfNLzGUdtzXqwI3eJQ==}
+  '@bitbaum/bip-kit@0.20.0':
+    resolution: {integrity: sha512-0ccdxYSPP3LGR9kTxzdrhs1uQnjmhoKsjFivhCLyezA3saO53EDBnxb6U/dkGRfiGGMjg62C8xsUjqRxZHxAdg==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -364,8 +364,8 @@ packages:
     peerDependencies:
       react: '>=18'
 
-  '@bitbaum/chatkit@0.71.1':
-    resolution: {integrity: sha512-nG0TFomcyrI0nGe1b98g/vPxIviFwF8EwWqPn+9JWh6Q8QoL0LHrLEK6GGbBtnPhf/1wnZHIQ+AfNFeY6BHZGw==}
+  '@bitbaum/chatkit@0.71.2':
+    resolution: {integrity: sha512-xCZFRaQQAfhSfepMG9AB+w2XQ3x4ZTYJJfrN34WZkTEmm7AMm9v/9Tiuvr84zFxSynPJongnzZ5WD4tZBruXcQ==}
     engines: {node: '>=20'}
     hasBin: true
     peerDependencies:
@@ -3963,7 +3963,7 @@ snapshots:
     optionalDependencies:
       react: 19.3.1
 
-  '@bitbaum/ai-kit@1.48.1(react@19.3.1)':
+  '@bitbaum/ai-kit@1.49.1(react@19.3.1)':
     dependencies:
       '@mozilla/readability': 0.6.0
       ai-forms: 0.1.3(react@19.3.1)
@@ -3973,7 +3973,7 @@ snapshots:
     transitivePeerDependencies:
       - canvas
 
-  '@bitbaum/bip-kit@0.18.0(katex@0.18.10)(mermaid@12.4.1)(react@19.3.1)':
+  '@bitbaum/bip-kit@0.20.0(katex@0.18.10)(mermaid@12.4.1)(react@19.3.1)':
     dependencies:
       react: 19.3.1
     optionalDependencies:
@@ -3984,7 +3984,7 @@ snapshots:
     dependencies:
       react: 19.3.1
 
-  '@bitbaum/chatkit@0.71.1(react@19.3.1)':
+  '@bitbaum/chatkit@0.71.2(react@19.3.1)':
     dependencies:
       '@bitbaum/threadkit': 0.1.3
       pdfjs-dist: 6.4.299
@@ -4012,10 +4012,10 @@ snapshots:
 
   '@bitbaum/threadkit@0.1.3': {}
 
-  '@bitbaum/writingkit@0.6.1(@bitbaum/chartkit@0.10.2(react@19.3.1))(@bitbaum/chatkit@0.71.1(react@19.3.1))(react@19.3.1)':
+  '@bitbaum/writingkit@0.6.1(@bitbaum/chartkit@0.10.2(react@19.3.1))(@bitbaum/chatkit@0.71.2(react@19.3.1))(react@19.3.1)':
     optionalDependencies:
       '@bitbaum/chartkit': 0.10.2(react@19.3.1)
-      '@bitbaum/chatkit': 0.71.1(react@19.3.1)
+      '@bitbaum/chatkit': 0.71.2(react@19.3.1)
       react: 19.3.1
 
   '@braintree/sanitize-url@7.1.2': {}
